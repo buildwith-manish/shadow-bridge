@@ -1,0 +1,191 @@
+[
+  {
+    "id": 1,
+    "title": "First Cast",
+    "hint": "Drag anywhere to move the light and line up the shadow across the gap, then press GO.",
+    "leftCliffX": 280,
+    "rightCliffX": 680,
+    "exitX": 825,
+    "lightStart": {
+      "x": 215,
+      "y": 112
+    },
+    "lightZone": null,
+    "starMaxMoves": [
+      1,
+      3
+    ],
+    "blocks": [
+      {
+        "x": 350,
+        "y": 250,
+        "w": 260,
+        "h": 28
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "title": "Parallax Twin",
+    "hint": "Higher blocks shift their shadows faster. Overlap both shadows into one bridge.",
+    "leftCliffX": 270,
+    "rightCliffX": 690,
+    "exitX": 845,
+    "lightStart": {
+      "x": 180,
+      "y": 125
+    },
+    "lightZone": null,
+    "starMaxMoves": [
+      2,
+      4
+    ],
+    "blocks": [
+      {
+        "x": 275,
+        "y": 275,
+        "w": 165,
+        "h": 26
+      },
+      {
+        "x": 425,
+        "y": 190,
+        "w": 165,
+        "h": 26
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "title": "Gilded Cage",
+    "hint": "The light is confined to the frame. Cast angled shadows all the way across.",
+    "leftCliffX": 195,
+    "rightCliffX": 765,
+    "exitX": 850,
+    "lightStart": {
+      "x": 178,
+      "y": 162
+    },
+    "lightZone": {
+      "x": 150,
+      "y": 52,
+      "w": 215,
+      "h": 132
+    },
+    "starMaxMoves": [
+      2,
+      5
+    ],
+    "blocks": [
+      {
+        "x": 235,
+        "y": 270,
+        "w": 110,
+        "h": 25
+      },
+      {
+        "x": 330,
+        "y": 205,
+        "w": 98,
+        "h": 25
+      },
+      {
+        "x": 498,
+        "y": 270,
+        "w": 118,
+        "h": 25
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "title": "Drifting Monolith",
+    "hint": "Align the light, wait for the gliding block to connect the path, and time GO!",
+    "leftCliffX": 200,
+    "rightCliffX": 760,
+    "exitX": 848,
+    "lightStart": {
+      "x": 225,
+      "y": 118
+    },
+    "lightZone": null,
+    "starMaxMoves": [
+      2,
+      5
+    ],
+    "blocks": [
+      {
+        "x": 255,
+        "y": 270,
+        "w": 145,
+        "h": 25
+      },
+      {
+        "x": 412,
+        "y": 208,
+        "w": 136,
+        "h": 25,
+        "motion": {
+          "axis": "x",
+          "amp": 56,
+          "speed": 0.72,
+          "phase": 1.9
+        }
+      },
+      {
+        "x": 560,
+        "y": 270,
+        "w": 145,
+        "h": 25
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "title": "Eclipse Sanctum",
+    "hint": "As the center prism rises closer to the light, its shadow blooms wider.",
+    "leftCliffX": 195,
+    "rightCliffX": 765,
+    "exitX": 852,
+    "lightStart": {
+      "x": 775,
+      "y": 155
+    },
+    "lightZone": {
+      "x": 585,
+      "y": 52,
+      "w": 220,
+      "h": 122
+    },
+    "starMaxMoves": [
+      2,
+      5
+    ],
+    "blocks": [
+      {
+        "x": 344,
+        "y": 270,
+        "w": 118,
+        "h": 25
+      },
+      {
+        "x": 524,
+        "y": 228,
+        "w": 110,
+        "h": 25,
+        "motion": {
+          "axis": "y",
+          "amp": 30,
+          "speed": 0.72,
+          "phase": 1.7
+        }
+      },
+      {
+        "x": 614,
+        "y": 270,
+        "w": 112,
+        "h": 25
+      }
+    ]
+  }
+]

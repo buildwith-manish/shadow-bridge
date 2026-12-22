@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Shadow Bridge</title>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header HUD -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <span class="brand-orb" aria-hidden="true"></span>
+        <span class="brand-title">SHADOW BRIDGE</span>
+        <span class="level-subtitle" id="levelNameLabel">Level 1 · First Cast</span>
+      </div>
+
+      <nav class="level-pills" id="levelPills" aria-label="Select Level"></nav>
+
+      <div class="stats-group">
+        <div class="move-badge" title="Fewer light moves earn more stars">
+          <span>Moves</span>
+          <strong id="moveCountLabel">0</strong>
+          <span class="par-stars" id="parHintLabel">★★★ ≤1</span>
+        </div>
+        <button class="icon-btn" id="soundToggleBtn" type="button" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+      </div>
+    </header>
+
+    <p class="hint-bar" id="levelHintBar">Drag anywhere to move the light and line up the shadow across the gap, then press GO.</p>
+
+    <!-- Canvas Stage -->
+    <main class="stage-wrap">
+      <div class="canvas-frame" id="canvasFrame">
+        <canvas id="gameCanvas" width="960" height="540"></canvas>
+
+        <div class="modal-backdrop level-select" id="levelSelect" role="dialog" aria-label="Select level"></div>
+
+        <!-- Completion Modal -->
+        <div class="modal-backdrop" id="victoryModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+          <div class="modal-card">
+            <div class="modal-tag" id="modalTag">Bridge Crossed</div>
+            <h2 class="modal-title" id="modalTitle">Level Complete!</h2>
+            <div class="modal-stars" id="modalStars"></div>
+            <p class="modal-detail" id="modalDetail"></p>
+            <div class="modal-actions">
+              <button class="btn-secondary" id="modalReplayBtn" type="button">Replay</button>
+              <button class="btn-primary" id="modalNextBtn" type="button">Next Level →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Controls -->
+    <footer class="controls-bar">
+      <button class="ctrl-btn" id="undoBtn" type="button" disabled title="Undo last light move (Z)">
+        <span aria-hidden="true">↩</span>
+        <span>Undo</span>
+      </button>
+
+      <button class="go-btn" id="goBtn" type="button" title="Walk across the bridge (Space)">
+        <span>GO</span>
+        <span aria-hidden="true">▶</span>
+      </button>
+
+      <button class="ctrl-btn" id="restartBtn" type="button" title="Restart level (R)">
+        <span aria-hidden="true">↻</span>
+        <span>Restart</span>
+      </button>
+    </footer>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

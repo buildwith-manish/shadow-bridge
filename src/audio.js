@@ -1,0 +1,77 @@
+
+/* =====================================================================
+ * LIGHTWEIGHT WEB AUDIO SYNTH (NO EXTERNAL ASSETS)
+ * ===================================================================== */
+export const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+export let audioCtx = null;
+export let soundEnabled = true;
+
+export function ensureAudio() {
+  if (!soundEnabled) return null;
+  if (!audioCtx) {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    } catch (_) {
+      audioCtx = null;
+    }
+  }
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(() => {});
+  }
+  return audioCtx;
+}
+
+export function playTone(freq, duration, type = 'sine', gainPeak = 0.08, delay = 0, slideTo = null) {
+  const ac = ensureAudio();
+  if (!ac) return;
+  try {
+    const t0 = ac.currentTime + delay;
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    if (slideTo) {
+      osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + duration);
+    }
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.linearRampToValueAtTime(gainPeak, t0 + 0.018);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+    osc.connect(gain);
+    gain.connect(ac.destination);
+    osc.start(t0);
+    osc.stop(t0 + duration + 0.02);
+  } catch (_) {}
+}
+
+export function sfxAha() {
+  playTone(523.25, 0.28, 'triangle', 0.075, 0);
+  playTone(783.99, 0.36, 'sine', 0.08, 0.07);
+  playTone(1046.5, 0.42, 'sine', 0.05, 0.14);
+}
+
+export function sfxGo() {
+  playTone(392.0, 0.14, 'triangle', 0.07, 0, 523.25);
+}
+
+export function sfxFall() {
+  playTone(310, 0.34, 'sawtooth', 0.045, 0, 115);
+}
+
+export function sfxWin() {
+  playTone(523.25, 0.22, 'triangle', 0.08, 0);
+  playTone(659.25, 0.24, 'triangle', 0.08, 0.09);
+  playTone(783.99, 0.28, 'triangle', 0.08, 0.18);
+  playTone(1046.5, 0.50, 'sine', 0.09, 0.28);
+}
+
+export function sfxClick() {
+  playTone(440, 0.07, 'sine', 0.04, 0);
+}
+
+
+export function toggleSound() {
+  soundEnabled = !soundEnabled;
+  if (soundEnabled) { ensureAudio(); sfxClick(); }
+  return soundEnabled;
+}
