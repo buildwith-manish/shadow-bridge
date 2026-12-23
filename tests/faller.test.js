@@ -44,11 +44,11 @@ test('a trap event fires once per try and again after retry', () => {
   const g = createGame(def([faller(0, 300, 0.1)]));
   const fired = () => g.events.filter((e) => e.type === 'trap').length;
   step(g, { go: true });
-  for (let i = 0; i < 2000 && g.mode === 'WALKING'; i++) step(g);
+  for (let i = 0; i < 2000 && g.walker.x < 450; i++) step(g);
   assert.equal(fired(), 1);
   step(g, { retry: true });
   step(g, { go: true });
-  for (let i = 0; i < 2000 && g.mode === 'WALKING'; i++) step(g);
+  for (let i = 0; i < 2000 && g.walker.x < 450; i++) step(g);
   assert.equal(fired(), 2);
 });
 
