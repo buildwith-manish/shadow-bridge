@@ -223,3 +223,15 @@ Steps: 1 deploy gate, 2 fix the 4 failing tests, 3 verify chapter 1, 4 death-tar
 - The L2 and L5 retunes dropped finger slack to 0 and 10 (rule: at least 30), so both were reverted. Those levels keep their pre-retune layout.
 - [x] Step 4 done: misses recorded in `needs-playtest.md`.
 - [x] Step 5 done: verify run 51316255511 (scope=all, commit 04a1fd4). Solvable, no soft-lock and timing windows pass on every level. Only the death targets of levels 1-5 fail. Tests, build and deploy passed on the same commit.
+
+## Phase 3, bot-only acceptance session (main only)
+
+Manish is substituting bots for the phone play-test this round: no phone data, verify scope=all stands in for it. BASE_SHA: b7ba15d (results-only commit, same code/levels as 7487aac).
+
+Steps: 1 confirm tests/build/deploy green, 2 verify scope=all (fresh), 3 report per level, 4 fix unsolvable/soft-lock/failed-window screens and redesign screens where bots get stuck or die far more than elsewhere (using only remaining valid retunes, no rule loosened), 5 re-verify until as green as the rules allow, 6 mark phase 3 done on bot testing only.
+
+- [x] Step 1: `Check` and `Deploy game` both green on `7487aac` (unchanged from last session).
+- [x] Step 2: fresh verify run 51322491123 (scope=all) confirms the same picture as the last session: all 6 levels solvable, no soft-lock by rule, every timing window >= the floor, only the death-target rule fails on levels 1-5 (median 0-1 vs target 2-4). Results committed as `b7ba15d`.
+- Known stuck/outlier screen (not a rule failure, but flagged in `needs-playtest.md`): level 3 screen 3 (3 blocks, 2 fallers) is the one screen with a real difficulty spike - mean 2.4 deaths vs ~0.1-0.2 elsewhere, and the strong/medium/weak bots gave up (30 deaths on one screen) in 16/10/16 of 300 runs. This is the only screen anywhere in chapter 1 showing that pattern; level 5's elevated mean (screen 1, mean 2, part of the level closest to its death target) is not a stuck pattern and was left alone.
+- Retune attempted (search, not hand-narrowing - the per-level hand retune for L3 was already spent on screen 2): ran `tools/probe.js design L3s3:1` in Actions (run 51323678372, ~7m20s; tried 269 candidates, 3 passed: solvable at 30 units slack, timing window >= 150 ms, tracker wins, human-like bot wins >= 18/20 quick seeded attempts - the tool never looks at death counts or give-up rate). Applied candidate 1 (gap 290-700, blocks 180/130/140 wide, fallers at x=290/420) to level 3 screen 3, replacing the gap-270-730 layout.
+- [ ] Next: regenerate routes for level 3, re-verify scope=3 to get a fresh 300-run read on the give-up rate with the new layout, and decide whether it's actually better (if not, revert - a different seed is not guaranteed to fix a tail-risk the search doesn't optimize for).

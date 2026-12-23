@@ -45,9 +45,9 @@ export const LEVELS = [
       traps: [faller(0, 320, 1.0, 266)], hint: ''
     }),
     screen('bridge', {
-      gap: [270, 730], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 134 },
-      blocks: [block(300, 234, 160, 26), block(440, 220, 130, 26), block(630, 248, 120, 26)],
-      traps: [faller(0, 310, 1.0, 330), faller(1, 420, 1.0, 300)]
+      gap: [290, 700], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 100 },
+      blocks: [block(300, 222, 180, 26), block(450, 232, 130, 26), block(640, 236, 140, 26)],
+      traps: [faller(0, 290, 1.0, 320), faller(1, 420, 1.0, 310)]
     }),
     withExit(screen('bridge', {
       gap: [260, 700], light: [215, 112],
