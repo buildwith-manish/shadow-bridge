@@ -34,8 +34,17 @@ if (mode === 'giveup') {
       for (const base of [200000, 300000, 400000]) {
         for (let i = 0; i < 100; i++) {
           const seed = ciSeed(lv.id, base, i);
-          const res = playBot(lv, makeCiBot(r, seed));
-          if (res.stuck) lines.push(`${r}ms seed ${seed} stuck on screen ${res.stuckScreen + 1}, deaths by screen ${res.deathsByScreen.join('/')}`);
+          const bot = makeCiBot(r, seed);
+          const inner = bot.onEvents;
+          const falls = [];
+          bot.onEvents = (evs, g) => {
+            inner(evs, g);
+            for (const e of evs) {
+              if (e.type === 'fall') falls.push(`${e.screen + 1}:${n(e.x - e.screen * 960)}@L${n(g.light.lx - e.screen * 960)},${n(g.light.ly)}`);
+            }
+          };
+          const res = playBot(lv, bot);
+          if (res.stuck) lines.push(`${r}ms seed ${seed} stuck on screen ${res.stuckScreen + 1}, deaths by screen ${res.deathsByScreen.join('/')}, falls ${falls.join(' ')}`);
         }
       }
     }
