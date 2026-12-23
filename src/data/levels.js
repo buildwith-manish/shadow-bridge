@@ -1,11 +1,12 @@
 import { screen, withExit, level, block, faller, plate, runner, ghost, lunge } from './sections.js';
+import { HARDENED } from './hardened.js';
 
 /* =====================================================================
  * LEVELS (data). Each level is a list of screens built from sections.
  * Chapter 1 of LEVELS.md: "First Steps (Fallers)". Chapter 2: "Liars (Ghosts)".
  * ===================================================================== */
 
-export const LEVELS = [
+const BASE_LEVELS = [
   level({
     id: 1, title: 'First Cast',
     hint: 'Drag anywhere to move the light, then press GO.'
@@ -198,5 +199,10 @@ export const LEVELS = [
     }), 830)
   ])
 ];
+
+export const LEVELS = BASE_LEVELS.map((l) => ({
+  ...l,
+  screens: l.screens.map((s, i) => HARDENED[`${l.id}.${i + 1}`] ?? s)
+}));
 
 export default LEVELS;
