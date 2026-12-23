@@ -84,6 +84,22 @@ jobs:
           path: out/identity.md
           if-no-files-found: ignore
 
+  unit:
+    name: unit tests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Game core, bots, solver routes, CI rules (node --test tests/)
+        run: npm test
+      - name: Production build
+        run: npm run build
+
   solve:
     name: solve L${{ matrix.level }}
     needs: [hashes]
@@ -157,7 +173,10 @@ jobs:
         id: run
         if: steps.cache.outputs.cache-hit != 'true'
         continue-on-error: true
-        run: node tools/windows.js --level ${{ matrix.level }} --min 150 --first 300 --out out | tee out/windows-${{ matrix.level }}.txt
+        run: |
+          set -o pipefail
+          mkdir -p out
+          node tools/windows.js --level ${{ matrix.level }} --min 150 --first 300 --out out | tee out/windows-${{ matrix.level }}.txt
       - name: Save the result in the cache (only a pass)
         if: steps.run.outcome == 'success'
         uses: actions/cache/save@v4
@@ -283,7 +302,7 @@ jobs:
 
   report:
     name: report
-    needs: [hashes, identity, solve, windows, bots, plan, flagged]
+    needs: [hashes, identity, unit, solve, windows, bots, plan, flagged]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -349,7 +368,7 @@ jobs:
           fail=0
           [ "${{ steps.report.outputs.status }}" = "pass" ] || { echo "::error::PASS RULES broken (or the report did not run): see the table in the job summary and docs/progress/bots-results.md"; fail=1; }
           [ "${{ needs.identity.result }}" = "success" ] || { echo "::error::identity: a level changed that is not in the Changed levels list (or the job failed)"; fail=1; }
-          for j in hashes solve windows bots; do
+          for j in hashes unit solve windows bots; do
             r=$(echo '${{ toJSON(needs) }}' | jq -r ".$j.result")
             [ "$r" = "success" ] || { echo "::error::job $j finished with: $r"; fail=1; }
           done

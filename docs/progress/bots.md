@@ -20,8 +20,8 @@ Reference (read first, pattern reused): `buildwith-manish/pulse-anchor` -> `CLAU
 | 4 | Safe timing windows (`tools/windows.js`) | done | e02fd3e |
 | 5 | Solvable check (`tools/solve-check.js`); soft-locks come from the bot runs | done | fbe60c1 |
 | 6 | Pass rules and `tools/verify.js` (resolve, identity, plan, report) | done | f5fe3a6 |
-| 7 | `.github/workflows/verify.yml` | done | recorded in step 8 |
-| 8 | Run in Actions, fix, rerun until green (the only testing step) | not done | |
+| 7 | `.github/workflows/verify.yml` | done | 15bcb4d |
+| 8 | Run in Actions, fix, rerun until green (the only testing step) | in progress (see Step 8 log) | |
 
 ## What is reused from pulse-anchor, and what changed
 
@@ -45,6 +45,17 @@ Reference (read first, pattern reused): `buildwith-manish/pulse-anchor` -> `CLAU
 ## Expected result of the final run (known before running)
 
 Levels 1-5 are the old placeholder levels (no traps). The medium bot dies 0 times on them, the chapter 1 target is 2-4, so rule 5 will FAIL for them until phase 3 replaces them with the real chapter 1. That is a true result and the rule is not loosened. Other rules are unknown until step 8.
+
+## Step 8 log (the only testing step; all runs are in GitHub Actions)
+
+### Run 1 (id 51259764486, commit 15bcb4d): first run of the whole pipeline
+- Worked: hashes, identity (all 6 layout hashes identical to BASE_SHA), 6 x solve (all solved by replaying the saved routes), 6 x bots, plan (flagged levels 1-5 for the 300-run rerun, 15 shard jobs), report (table committed by the workflow as `1e9047b`).
+- Bug found in the workflow (not in a level): the `windows` job piped the tool into `tee out/windows-N.txt` before `out/` existed, and the default `bash -e` has no `pipefail`, so the step failed for every level even though the tool printed "windows OK". The same missing `pipefail` would also have hidden a real "too tight" failure. Fixed: `mkdir -p out` and `set -o pipefail`.
+- Gap found: nothing ran `npm test` or the build in Actions. Added the `unit` job (npm ci, npm test, npm run build) and made the report depend on it.
+- Gap found: nothing proved that the rules and tools can fail. Added `tests/ci.test.js` (rules fail on made-up numbers, missing data fails, the window tool returns 0 when no GO clock works, the three bots use fixed 30 / 80 / 250 ms delays, seed ranges never overlap, layout hash ignores title / hint only).
+- Windows result: level 4 (the only level with a timed hazard that is first-appearance, needs 300 ms) is **unbounded**: every GO clock on the 25 ms grid has a route with 30 units of finger slack. Level 5 is unbounded too. This took 14 min for level 4 and 2 min for level 5 (350 and 340 searches), so the cache matters.
+- Bot result (300 runs, all three bots): clear 100% on all 6 levels, 0 median deaths everywhere, no soft-lock, no stuck.
+- **Rule 5 (death target) fails for levels 1-5**: medium-bot median deaths 0, chapter 1 target 2-4. This is the expected result written above. Not fixed on purpose: the levels must not change in this task ("Changed levels: none") and the rule must not be loosened. It is resolved by phase 3 (the real chapter 1 with traps).
 
 ## Known issues to check in the final step
 
