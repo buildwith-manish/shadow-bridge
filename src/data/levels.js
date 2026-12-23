@@ -18,13 +18,17 @@ export const LEVELS = [
   ]),
 
   level({
-    id: 2, title: 'Parallax Twin',
-    hint: 'Higher blocks shift their shadows faster. Overlap both shadows into one bridge.'
+    id: 2, title: 'Loose Stone',
+    hint: 'Cracked corners are worth watching.'
   }, [
-    withExit(screen('pair', {
-      gap: [270, 690], light: [180, 125],
-      low: [275, 275, 165, 26], high: [425, 190, 165, 26]
-    }), 845)
+    screen('bridge', {
+      gap: [280, 680], light: [215, 112], blocks: [{ ...block(350, 250, 260, 28), cracked: true }]
+    }),
+    withExit(screen('bridge', {
+      gap: [240, 720], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 114 },
+      blocks: [block(330, 200, 100, 26), block(470, 200, 150, 26)],
+      traps: [faller(0, 340, 1.0, 300)]
+    }), 825)
   ]),
 
   level({
