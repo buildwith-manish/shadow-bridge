@@ -1,0 +1,43 @@
+/* Difficulty targets for any level number. Pure functions, not wired into the game yet.
+ * The numbers are the ones in chapters.js (CHAPTERS) and tools/harden.js (LADDER); tests/difficulty.test.js checks them. */
+
+// Deaths band of each chapter, placed at its centre level: 3, 8, ..., 48.
+const LO = [2, 3, 4, 5, 6, 7, 8, 9, 10, 12];
+const HI = [4, 5, 6, 8, 9, 10, 12, 14, 16, 20];
+const FIRST = 3;
+const SPAN = 5;
+const LAST = FIRST + SPAN * (LO.length - 1);
+
+// Mean medium-bot deaths of levels 1-10. No data exists past level 10.
+const MEANS = [2.0, 2.35, 2.7, 3.1, 3.5, 3.85, 4.15, 4.45, 4.7, 4.95];
+
+const isLevel = (id) => Number.isInteger(id) && id >= 1;
+
+/** Straight lines between the chapter centres. Below level 3 the first segment carries on.
+ * Past level 48 the line rises at the table's average slope: the last segment alone is so steep
+ * that meanTarget would drop out of the band. */
+function along(points, id) {
+  const end = points.length - 1;
+  if (id > LAST) return points[end] + ((points[end] - points[0]) / (LAST - FIRST)) * (id - LAST);
+  const i = Math.max(0, Math.min(end - 1, Math.floor((id - FIRST) / SPAN)));
+  return points[i] + ((points[i + 1] - points[i]) * (id - (FIRST + SPAN * i))) / SPAN;
+}
+
+/** [low, high] target deaths on a first try, or null if levelId is not a whole number from 1 up. */
+export function targetBand(levelId) {
+  return isLevel(levelId) ? [along(LO, levelId), along(HI, levelId)] : null;
+}
+
+/** Mean deaths the level search aims for, or null. Levels 1-10 are the ladder itself;
+ * after that each level adds the ladder's last step. */
+export function meanTarget(levelId) {
+  if (!isLevel(levelId)) return null;
+  const n = MEANS.length;
+  if (levelId <= n) return MEANS[levelId - 1];
+  return MEANS[n - 1] + (MEANS[n - 1] - MEANS[n - 2]) * (levelId - n);
+}
+
+/** Every tenth level is a boss (LEVELS.md: 10, 20, 30, 40, 50). */
+export function isBoss(levelId) {
+  return isLevel(levelId) && levelId % 10 === 0;
+}
