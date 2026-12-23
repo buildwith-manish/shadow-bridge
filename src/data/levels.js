@@ -55,17 +55,21 @@ export const LEVELS = [
   ]),
 
   level({
-    id: 4, title: 'Drifting Monolith',
-    hint: 'Align the light and let the gliding block connect the path. Time your GO!'
+    id: 4, title: 'Trust Issues',
+    hint: 'Not every crack means what it says.'
   }, [
+    screen('bridge', {
+      gap: [280, 680], light: [215, 112], blocks: [{ ...block(350, 250, 260, 28), cracked: true }]
+    }),
+    screen('bridge', {
+      gap: [240, 720], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 120 },
+      blocks: [block(420, 180, 150, 26)], traps: [faller(0, 290, 1.0, 280, false)], hint: ''
+    }),
     withExit(screen('bridge', {
-      gap: [200, 760], light: [225, 118],
-      blocks: [
-        block(255, 270, 145, 25),
-        block(412, 208, 136, 25, drift('x', 56, 0.72, 1.9)),
-        block(560, 270, 145, 25)
-      ]
-    }), 848)
+      gap: [240, 740], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 104 },
+      blocks: [block(300, 250, 200, 26), block(520, 240, 160, 26)],
+      traps: [faller(1, 440, 1.0, 300)]
+    }), 830)
   ]),
 
   level({
