@@ -57,6 +57,11 @@ Levels 1-5 are the old placeholder levels (no traps). The medium bot dies 0 time
 - Bot result (300 runs, all three bots): clear 100% on all 6 levels, 0 median deaths everywhere, no soft-lock, no stuck.
 - **Rule 5 (death target) fails for levels 1-5**: medium-bot median deaths 0, chapter 1 target 2-4. This is the expected result written above. Not fixed on purpose: the levels must not change in this task ("Changed levels: none") and the rule must not be loosened. It is resolved by phase 3 (the real chapter 1 with traps).
 
+### Run 2 (id 51262459865, commit a53be10)
+- Windows jobs now pass for all 6 levels (workflow fix confirmed). Bot, solve and identity jobs passed again, solve and bots came from the cache.
+- New failure, found by the new `unit` job: `npm test` is `node --test tests/`. That works on Node 20 (used in earlier sessions) but on Node 22 (CI) Node tries to load `tests` as a module and exits with MODULE_NOT_FOUND, so zero tests ran. This is an old problem, only visible now because tests had never run in Actions. Fix: `"test": "node --test"` (auto-discovers the same `tests/*.test.js` files on Node 20 and 22). No test is skipped or changed.
+- Report still FAIL for the same expected reason (rule 5 on levels 1-5).
+
 ## Known issues to check in the final step
 
 - `human.js` was written for a 200-300 ms delay. At 30 ms the bot may behave differently (its decision interval stays 0.1 s, so it is not much faster than 80 ms). Check the strong bot is not worse than the weak one in the results.
