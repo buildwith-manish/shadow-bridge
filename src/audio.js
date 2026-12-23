@@ -65,6 +65,11 @@ export function sfxWin() {
   playTone(1046.5, 0.50, 'sine', 0.09, 0.28);
 }
 
+export function sfxCheckpoint() {
+  playTone(659.25, 0.18, 'triangle', 0.06, 0);
+  playTone(880.0, 0.26, 'sine', 0.06, 0.09);
+}
+
 export function sfxClick() {
   playTone(440, 0.07, 'sine', 0.04, 0);
 }

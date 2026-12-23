@@ -18,9 +18,9 @@
       <nav class="level-pills" id="levelPills" aria-label="Select Level"></nav>
 
       <div class="stats-group">
-        <div class="move-badge" title="Fewer light moves earn more stars">
-          <span>Moves</span>
-          <strong id="moveCountLabel">0</strong>
+        <div class="move-badge" title="Fewer deaths earn more stars">
+          <span>Deaths</span>
+          <strong id="deathCountLabel">0</strong>
           <span class="par-stars" id="parHintLabel">★★★ ≤1</span>
         </div>
         <button class="icon-btn" id="soundToggleBtn" type="button" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
@@ -54,17 +54,17 @@
 
     <!-- Bottom Controls -->
     <footer class="controls-bar">
-      <button class="ctrl-btn" id="undoBtn" type="button" disabled title="Undo last light move (Z)">
+      <button class="ctrl-btn" id="retryBtn" type="button" title="Back to the checkpoint (Z)">
         <span aria-hidden="true">↩</span>
-        <span>Undo</span>
+        <span>Retry</span>
       </button>
 
-      <button class="go-btn" id="goBtn" type="button" title="Walk across the bridge (Space)">
+      <button class="go-btn" id="goBtn" type="button" title="Start walking (Space). Keep dragging the light while you walk.">
         <span>GO</span>
         <span aria-hidden="true">▶</span>
       </button>
 
-      <button class="ctrl-btn" id="restartBtn" type="button" title="Restart level (R)">
+      <button class="ctrl-btn" id="restartBtn" type="button" title="Restart the whole level (R)">
         <span aria-hidden="true">↻</span>
         <span>Restart</span>
       </button>

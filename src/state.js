@@ -1,47 +1,32 @@
 import { CONFIG } from './config.js';
 
 /* =====================================================================
- * GAME STATE
+ * UI STATE (not the simulation). The simulation lives in core/game.js and
+ * is held in state.game. Everything here is input, effects and view.
  * ===================================================================== */
-// Character states: 'INTRO' | 'READY' | 'WALKING' | 'FALLING' | 'VICTORY'
 export const state = {
   levelIndex: 0,
-  lastArrowAt: 0,
-  levelTime: 0,
+  game: null,
   globalTime: 0,
-  moves: 0,
-  undoStack: [],
 
-  light: { x: 200, y: 120 },
-  draggingLight: false,
-  activePointerId: null,
-  dragOffset: { x: 0, y: 0 },
-  dragStartLight: { x: 0, y: 0 },
-
-  char: {
-    x: 72,
-    y: CONFIG.BRIDGE_Y,
-    vy: 0,
-    rot: 0,
-    walkCycle: 0,
-    mode: 'INTRO',
-    alertTimer: 0,
-    alertSymbol: ''
-  },
-
-  liveBlocks: [],
-  shadowData: [],         // Array of { corePoly, innerPenPoly, outerPenPoly, block }
-  gaps: [],               // Uncovered [x0, x1] parts of the gap
-  treadSegments: [],      // Supported horizontal intervals along BRIDGE_Y
-  bridgeConnected: false,
-  ahaTimer: 0,            // Countdown for the "aha" connection sweep animation
+  // Light dragging (pointer) and keyboard
+  pointer: { active: false, id: null, offX: 0, offY: 0, target: null },
+  keys: { left: false, right: false, up: false, down: false, fine: false },
+  goQueued: false,
+  retryQueued: false,
   hasMovedLightOnce: false,
+
+  // Bridge analysis for the current screen (drawn as guides)
+  bridge: { connected: false, gaps: [], segments: [] },
+  ahaTimer: 0,
+  alert: { symbol: '', t: 0 },
+  puffAccum: 0,
 
   particles: [],
   footPuffs: []
 };
 
-// Pre-generate subtle background architectural columns & stars (zero runtime cost)
+// Pre-generate subtle background stars (zero runtime cost)
 export const bgStars = [];
 for (let i = 0; i < 38; i++) {
   bgStars.push({

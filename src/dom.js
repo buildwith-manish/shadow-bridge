@@ -9,10 +9,10 @@ export const canvasFrame = document.getElementById('canvasFrame');
 export const levelNameLabel = document.getElementById('levelNameLabel');
 export const levelHintBar = document.getElementById('levelHintBar');
 export const levelPillsEl = document.getElementById('levelPills');
-export const moveCountLabel = document.getElementById('moveCountLabel');
+export const deathCountLabel = document.getElementById('deathCountLabel');
 export const parHintLabel = document.getElementById('parHintLabel');
 export const soundToggleBtn = document.getElementById('soundToggleBtn');
-export const undoBtn = document.getElementById('undoBtn');
+export const retryBtn = document.getElementById('retryBtn');
 export const goBtn = document.getElementById('goBtn');
 export const restartBtn = document.getElementById('restartBtn');
 

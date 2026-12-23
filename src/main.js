@@ -1,25 +1,142 @@
 import './style.css';
-import './input.js';
-import { loadLevel } from './flow.js';
-import { updateSimulation } from './sim.js';
-import { resizeCanvas } from './canvas.js';
+import { CONFIG } from './config.js';
+import { loadLevel, syncControlsUI, showVictoryModal } from './flow.js';
+import { keyboardMove, releaseDrag } from './input.js';
+import { step, drainEvents, analyzeBridge } from './core/game.js';
+import { state } from './state.js';
+import { calm, sfxGo, sfxFall, sfxWin, sfxAha, sfxCheckpoint } from './audio.js';
+import { spawnBridgeAhaParticles, spawnVictoryParticles, spawnFootPuff } from './particles.js';
+import { resizeCanvas, view } from './canvas.js';
+import { DEV } from './data/all.js';
 import { drawScene } from './render.js';
 
 /* =====================================================================
- * MAIN ANIMATION LOOP
+ * MAIN LOOP: real time in, fixed simulation steps out.
+ * The simulation (core/game.js) never sees the clock, only step().
  * ===================================================================== */
-export let lastTime = performance.now();
+const MAX_STEPS_PER_FRAME = 16;
+let lastTime = performance.now();
+let acc = 0;
+let wasConnected = false;
 
-export function frame(now) {
-  const dt = (now - lastTime) * 0.001;
+function buildInput() {
+  const input = {
+    target: state.pointer.active ? state.pointer.target : null,
+    move: keyboardMove(),
+    go: state.goQueued,
+    retry: state.retryQueued
+  };
+  state.goQueued = false;
+  state.retryQueued = false;
+  return input;
+}
+
+function handleEvent(ev) {
+  const g = state.game;
+  switch (ev.type) {
+    case 'go':
+      sfxGo();
+      state.alert.t = 0;
+      break;
+    case 'fall':
+      sfxFall();
+      state.alert.symbol = '!';
+      state.alert.t = 0.7;
+      break;
+    case 'checkpoint':
+      sfxCheckpoint();
+      // falls through: the light was reset, so a held drag ends
+    case 'respawn':
+    case 'retry':
+      releaseDrag();
+      wasConnected = false;
+      state.alert.symbol = '?';
+      state.alert.t = 0.85;
+      break;
+    case 'win':
+      sfxWin();
+      if (!calm.matches) spawnVictoryParticles(g.walker.x, CONFIG.BRIDGE_Y - 24);
+      showVictoryModal();
+      break;
+    default:
+  }
+}
+
+function frame(now) {
+  const real = Math.min(0.1, (now - lastTime) * 0.001);
   lastTime = now;
+  const g = state.game;
 
-  updateSimulation(dt);
+  acc += real;
+  let n = 0;
+  while (acc >= CONFIG.DT && n < MAX_STEPS_PER_FRAME) {
+    step(g, buildInput());
+    acc -= CONFIG.DT;
+    n++;
+  }
+  if (n >= MAX_STEPS_PER_FRAME) acc = 0; // tab was asleep: do not fast-forward
+
+  const events = drainEvents(g);
+  for (let i = 0; i < events.length; i++) handleEvent(events[i]);
+
+  updateEffects(real);
+  syncControlsUI();
   drawScene();
   requestAnimationFrame(frame);
 }
 
-// Initialize prototype
+function updateEffects(dt) {
+  const g = state.game;
+  if (!calm.matches) state.globalTime += dt;
+
+  if (g.mode === 'READY' || g.mode === 'WALKING') {
+    state.bridge = analyzeBridge(g);
+  } else {
+    state.bridge = { connected: false, gaps: [], segments: [] };
+  }
+  if (g.mode === 'READY') {
+    if (state.bridge.connected && !wasConnected) {
+      const s = g.level.screens[g.screen];
+      if (!calm.matches) {
+        state.ahaTimer = 0.72;
+        spawnBridgeAhaParticles(s.gap.x0, s.gap.x1);
+      }
+      sfxAha();
+    }
+    wasConnected = state.bridge.connected;
+  }
+
+  if (g.mode === 'WALKING') {
+    state.puffAccum += dt;
+    if (state.puffAccum >= 0.17) {
+      state.puffAccum = 0;
+      spawnFootPuff(g.walker.x - 4, g.walker.y - 1);
+    }
+  }
+
+  if (state.ahaTimer > 0) state.ahaTimer = Math.max(0, state.ahaTimer - dt);
+  if (state.alert.t > 0) state.alert.t = Math.max(0, state.alert.t - dt);
+
+  for (let i = state.particles.length - 1; i >= 0; i--) {
+    const p = state.particles[i];
+    p.life -= dt;
+    if (p.life <= 0) { state.particles.splice(i, 1); continue; }
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vy += 45 * dt;
+  }
+  for (let i = state.footPuffs.length - 1; i >= 0; i--) {
+    const f = state.footPuffs[i];
+    f.life -= dt;
+    if (f.life <= 0) { state.footPuffs.splice(i, 1); continue; }
+    f.x += f.vx * dt;
+    f.y += f.vy * dt;
+  }
+}
+
+// QA hook, only with ?dev=1
+if (DEV) window.__sb = { state, view, loadLevel };
+
 resizeCanvas();
 loadLevel(0);
 requestAnimationFrame(frame);

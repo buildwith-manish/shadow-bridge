@@ -1,0 +1,324 @@
+import { CONFIG } from '../config.js';
+import { buildBlockShadowPolygon, isFeetOnAnyShadow } from '../geometry.js';
+import { compileLevel } from './compile.js';
+
+/* =====================================================================
+ * HEADLESS GAME SIMULATION
+ *
+ * No DOM, no clock, no randomness. The world only moves when step() is
+ * called, always by CONFIG.DT. The browser loop and the bots call the
+ * very same step().
+ *
+ * Input for one tick (all fields optional):
+ *   target : {x, y}  light chases this point (screen-local), capped speed
+ *   move   : {x, y}  light moves in this direction (keyboard)
+ *   go     : true    start walking (only in READY)
+ *   retry  : true    go back to the checkpoint without counting a death
+ *
+ * Modes: READY -> WALKING -> (FALLING -> READY at checkpoint) | VICTORY
+ * ===================================================================== */
+
+export const NO_INPUT = Object.freeze({});
+const MAX_EVENTS = 256;
+
+export function createGame(levelDef) {
+  const level = compileLevel(levelDef);
+  const g = {
+    level,
+    tick: 0,
+    time: 0,
+    mode: 'READY',
+    checkpoint: 0,          // index of the screen we respawn on
+    screen: 0,              // screen the walker is in (camera target)
+    deaths: 0,
+    deathsByScreen: level.screens.map(() => 0),
+    clock: 0,               // seconds since the last respawn (drives block motion)
+    fallT: 0,
+    arriving: false,        // walking to the next checkpoint: light is returning
+    walker: { x: 0, y: CONFIG.BRIDGE_Y, vy: 0, rot: 0, walkCycle: 0 },
+    cam: { x: 0 },
+    // lx, ly: screen-local (relative to the camera). x, y: world.
+    light: { lx: 0, ly: 0, x: 0, y: 0 },
+    blocks: [],             // live blocks of the active screen, world coordinates
+    blocksScreen: -1,
+    shadows: [],            // [{ corePoly, block }]
+    events: [],
+    stats: { lightPath: 0 }
+  };
+  respawn(g);
+  g.events.length = 0;
+  return g;
+}
+
+export function emit(g, type, data) {
+  g.events.push({ type, tick: g.tick, ...data });
+  if (g.events.length > MAX_EVENTS) g.events.shift();
+}
+
+export function drainEvents(g) {
+  const out = g.events;
+  g.events = [];
+  return out;
+}
+
+export function screenAt(g, x) {
+  const i = Math.floor((x + CONFIG.CAM_LEAD) / CONFIG.SCREEN_W);
+  return Math.max(0, Math.min(g.level.screens.length - 1, i));
+}
+
+/* ---------- respawn / checkpoint ---------- */
+
+function respawn(g) {
+  const s = g.level.screens[g.checkpoint];
+  const w = g.walker;
+  w.x = s.spawnX;
+  w.y = CONFIG.BRIDGE_Y;
+  w.vy = 0;
+  w.rot = 0;
+  g.mode = 'READY';
+  g.screen = g.checkpoint;
+  g.cam.x = g.screen * CONFIG.SCREEN_W;
+  g.clock = 0;
+  g.fallT = 0;
+  g.arriving = false;
+  g.light.lx = s.lightStart.x;
+  g.light.ly = s.lightStart.y;
+  g.light.x = g.cam.x + g.light.lx;
+  g.light.y = g.light.ly;
+  refreshWorld(g);
+}
+
+/* ---------- blocks, shadows ---------- */
+
+/** Where a compiled block is at a given clock. Shared by the sim and the renderer. */
+export function blockPosition(src, clock, out = {}) {
+  let bx = src.x;
+  let by = src.y;
+  if (src.motion) {
+    const m = src.motion;
+    const off = Math.sin(clock * m.speed + (m.phase || 0)) * m.amp;
+    if (m.axis === 'x') bx += off; else by += off;
+  }
+  out.x = bx;
+  out.y = by;
+  return out;
+}
+
+function refreshBlocks(g) {
+  const s = g.level.screens[g.screen];
+  if (g.blocksScreen !== g.screen) {
+    g.blocks = s.blocks.map((b) => ({ x: b.x, y: b.y, w: b.w, h: b.h, baseX: b.x, baseY: b.y, motion: b.motion }));
+    g.blocksScreen = g.screen;
+  }
+  for (let i = 0; i < s.blocks.length; i++) blockPosition(s.blocks[i], g.clock, g.blocks[i]);
+}
+
+function refreshShadows(g) {
+  const out = [];
+  for (let i = 0; i < g.blocks.length; i++) {
+    const poly = buildBlockShadowPolygon(g.light.x, g.light.y, g.blocks[i], 0);
+    if (poly) out.push({ corePoly: poly, block: g.blocks[i] });
+  }
+  g.shadows = out;
+}
+
+function refreshWorld(g) {
+  refreshBlocks(g);
+  g.light.x = g.cam.x + g.light.lx;
+  g.light.y = g.light.ly;
+  refreshShadows(g);
+}
+
+/* ---------- light ---------- */
+
+/** Clamp a screen-local light position: view limits, zone, and out of blocks. */
+export function clampLight(g, lx, ly) {
+  const s = g.level.screens[g.screen];
+  const z = s.zone;
+  const zPad = 14;
+  const clampZone = () => {
+    if (!z) return;
+    lx = Math.max(z.x + zPad, Math.min(z.x + z.w - zPad, lx));
+    ly = Math.max(z.y + zPad, Math.min(z.y + z.h - zPad, ly));
+  };
+  lx = Math.max(CONFIG.VIEW_X0 + 20, Math.min(CONFIG.VIEW_X1 - 20, lx));
+  ly = Math.max(26, Math.min(CONFIG.BRIDGE_Y - 58, ly));
+  clampZone();
+
+  const clearance = CONFIG.LIGHT_RADIUS + 4;
+  for (let i = 0; i < g.blocks.length; i++) {
+    const b = g.blocks[i];
+    const bx = b.x - g.cam.x; // block in screen-local coordinates
+    const minX = bx - clearance;
+    const maxX = bx + b.w + clearance;
+    const minY = b.y - clearance;
+    const maxY = b.y + b.h + clearance;
+    if (lx > minX && lx < maxX && ly > minY && ly < maxY) {
+      const m = Math.min(lx - minX, maxX - lx, ly - minY, maxY - ly);
+      if (m === ly - minY) ly = minY;
+      else if (m === maxY - ly) ly = maxY;
+      else if (m === lx - minX) lx = minX;
+      else lx = maxX;
+    }
+  }
+  clampZone();
+  return { x: lx, y: ly };
+}
+
+function updateLight(g, input, dt) {
+  const L = g.light;
+  let nx = L.lx;
+  let ny = L.ly;
+  if (g.arriving) {
+    // On the safe ledge between screens: the light drifts to the next start spot
+    const s = g.level.screens[Math.min(g.checkpoint + 1, g.level.screens.length - 1)];
+    const k = 1 - Math.exp(-6 * dt);
+    nx += (s.lightStart.x - nx) * k;
+    ny += (s.lightStart.y - ny) * k;
+    L.lx = nx;
+    L.ly = ny;
+  } else {
+    const t = input.target;
+    const mv = input.move;
+    if (t && Number.isFinite(t.x) && Number.isFinite(t.y)) {
+      const dx = t.x - nx;
+      const dy = t.y - ny;
+      const d = Math.hypot(dx, dy);
+      const m = CONFIG.LIGHT_SPEED * dt;
+      if (d > m) { nx += (dx / d) * m; ny += (dy / d) * m; } else { nx = t.x; ny = t.y; }
+    } else if (mv && (mv.x || mv.y)) {
+      const n = Math.hypot(mv.x, mv.y) || 1;
+      const sp = CONFIG.KEY_LIGHT_SPEED * dt;
+      nx += (mv.x / n) * sp;
+      ny += (mv.y / n) * sp;
+    }
+    const c = clampLight(g, nx, ny);
+    g.stats.lightPath += Math.hypot(c.x - L.lx, c.y - L.ly);
+    L.lx = c.x;
+    L.ly = c.y;
+  }
+  L.x = g.cam.x + L.lx;
+  L.y = L.ly;
+}
+
+/* ---------- support under the walker ---------- */
+
+export function isSupported(g, x) {
+  const s = g.level.screens[g.screen];
+  if (x <= s.gap.x0 + CONFIG.EDGE_MARGIN || x >= s.gap.x1 - CONFIG.EDGE_MARGIN) return true;
+  return isFeetOnAnyShadow(x, CONFIG.BRIDGE_Y, g.shadows, CONFIG.SHADOW_TOLERANCE);
+}
+
+/** Scans the whole gap of the current screen. For the UI (the walk itself only checks the walker's x). */
+export function analyzeBridge(g, stepPx = CONFIG.BRIDGE_SAMPLE_STEP) {
+  const s = g.level.screens[g.screen];
+  const x0 = s.gap.x0 + CONFIG.EDGE_MARGIN;
+  const x1 = s.gap.x1 - CONFIG.EDGE_MARGIN;
+  const gaps = [];
+  const segments = [];
+  let prev = null;
+  for (let x = x0; ; x = Math.min(x1, x + stepPx)) {
+    const ok = isFeetOnAnyShadow(x, CONFIG.BRIDGE_Y, g.shadows, CONFIG.SHADOW_TOLERANCE);
+    const list = ok ? segments : gaps;
+    if (ok !== prev) list.push({ x0: x, x1: x });
+    else list[list.length - 1].x1 = x;
+    prev = ok;
+    if (x >= x1) break;
+  }
+  return { connected: gaps.length === 0, gaps, segments };
+}
+
+/* ---------- the step ---------- */
+
+export function step(g, input = NO_INPUT) {
+  const dt = CONFIG.DT;
+  g.tick++;
+  g.time += dt;
+
+  if (g.mode === 'VICTORY') {
+    updateCamera(g, dt);
+    refreshWorld(g);
+    return g;
+  }
+
+  if (input.retry) {
+    respawn(g); // back to the checkpoint, light and clock reset. Not a death.
+    emit(g, 'retry');
+    return g;
+  }
+  if (input.go && g.mode === 'READY') {
+    g.mode = 'WALKING';
+    emit(g, 'go');
+  }
+
+  g.clock += dt;
+  updateCamera(g, dt);
+  refreshBlocks(g);
+  updateLight(g, input, dt);
+  refreshShadows(g);
+
+  const w = g.walker;
+  if (g.mode === 'WALKING') {
+    w.x += CONFIG.WALK_SPEED * dt;
+    w.walkCycle += dt * 13.5;
+    const prevScreen = g.screen;
+    g.screen = screenAt(g, w.x);
+    if (g.screen !== prevScreen) {
+      g.arriving = true;
+      refreshBlocks(g);
+      refreshShadows(g);
+    }
+
+    const last = g.level.screens.length - 1;
+    if (g.screen === last && g.level.exitX != null && w.x >= g.level.exitX) {
+      w.x = g.level.exitX;
+      g.mode = 'VICTORY';
+      emit(g, 'win', { deaths: g.deaths });
+      return g;
+    }
+
+    const next = g.checkpoint + 1;
+    if (next < g.level.screens.length && w.x >= g.level.screens[next].spawnX) {
+      g.checkpoint = next;
+      respawn(g);
+      emit(g, 'checkpoint', { index: next });
+      return g;
+    }
+
+    if (!isSupported(g, w.x)) {
+      g.mode = 'FALLING';
+      g.fallT = 0;
+      w.vy = 25;
+      g.deaths++;
+      g.deathsByScreen[g.checkpoint]++;
+      emit(g, 'fall', { screen: g.checkpoint, x: w.x });
+    }
+  } else if (g.mode === 'FALLING') {
+    w.vy += CONFIG.GRAVITY * dt;
+    w.y += w.vy * dt;
+    w.x += CONFIG.WALK_SPEED * 0.22 * dt;
+    w.rot += dt * 4.5;
+    g.fallT += dt;
+    if (g.fallT >= CONFIG.FALL_TIME) {
+      respawn(g);
+      emit(g, 'respawn', { screen: g.checkpoint });
+    }
+  }
+  return g;
+}
+
+function updateCamera(g, dt) {
+  const target = g.screen * CONFIG.SCREEN_W;
+  const d = target - g.cam.x;
+  if (Math.abs(d) < 0.5) g.cam.x = target;
+  else g.cam.x += d * (1 - Math.exp(-CONFIG.CAM_RATE * dt));
+}
+
+/** Plain numbers only, rounded, for determinism checks. */
+export function snapshot(g) {
+  const r = (v) => Math.round(v * 1000) / 1000;
+  return JSON.stringify([
+    g.tick, g.mode, g.checkpoint, g.screen, g.deaths, r(g.clock),
+    r(g.walker.x), r(g.walker.y), r(g.cam.x), r(g.light.lx), r(g.light.ly)
+  ]);
+}

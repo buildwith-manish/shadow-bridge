@@ -1,161 +1,115 @@
 import { CONFIG } from './config.js';
-import { canvas, soundToggleBtn, undoBtn, goBtn, restartBtn, victoryModal, modalReplayBtn, modalNextBtn } from './dom.js';
+import { canvas, soundToggleBtn, retryBtn, goBtn, restartBtn, victoryModal, modalReplayBtn, modalNextBtn } from './dom.js';
 import { ensureAudio, sfxClick, toggleSound } from './audio.js';
 import { state } from './state.js';
-import { clampLightPosition, updateBlocksAndShadows } from './world.js';
-import { syncControlsUI, loadLevel, handleGoPressed, handleUndoPressed, handleRestartPressed } from './flow.js';
-import { closeLevelSelect } from './flow.js';
+import { loadLevel, handleGoPressed, handleRetryPressed, handleRestartPressed, closeLevelSelect } from './flow.js';
 import { view } from './canvas.js';
-import LEVELS from './data/levels.json';
+import { ALL_LEVELS as LEVELS } from './data/all.js';
 
 /* =====================================================================
- * POINTER / TOUCH CONTROLS FOR DRAGGING THE LIGHT ORB
+ * POINTER / TOUCH / KEYBOARD CONTROLS
+ * The light follows the pointer at a capped speed inside the simulation,
+ * so a drag works the same while the walker is walking.
  * ===================================================================== */
-export function clientToWorld(clientX, clientY) {
+
+/** Pointer -> screen-local world coordinates (the light is camera-relative). */
+export function clientToLocal(clientX, clientY) {
   const rect = canvas.getBoundingClientRect();
-  if (rect.width <= 0 || rect.height <= 0) return { x: 0, y: 0, cssWidth: CONFIG.WORLD_W };
+  if (rect.width <= 0 || rect.height <= 0) return { x: 0, y: 0 };
   return {
     x: view.x0 + ((clientX - rect.left) / rect.width) * view.w,
-    y: ((clientY - rect.top) / rect.height) * CONFIG.WORLD_H,
-    cssWidth: rect.width
+    y: ((clientY - rect.top) / rect.height) * CONFIG.WORLD_H
   };
+}
+
+function endDrag() {
+  state.pointer.active = false;
+  state.pointer.id = null;
+  state.pointer.target = null;
+  canvas.classList.remove('dragging');
 }
 
 canvas.addEventListener('pointerdown', (e) => {
   ensureAudio();
-  state.lastArrowAt = 0;
-  if (state.char.mode !== 'READY' && state.char.mode !== 'INTRO') return;
-
-  const pt = clientToWorld(e.clientX, e.clientY);
-  if (state.draggingLight) return; // ignore extra fingers
+  const g = state.game;
+  if (g.mode === 'VICTORY' || state.pointer.active) return; // ignore extra fingers
   e.preventDefault();
-  state.draggingLight = true;
-  state.activePointerId = e.pointerId;
-  state.dragOffset.x = state.light.x - pt.x;
-  state.dragOffset.y = state.light.y - pt.y;
-  state.dragStartLight.x = state.light.x;
-  state.dragStartLight.y = state.light.y;
+  const pt = clientToLocal(e.clientX, e.clientY);
+  state.pointer.active = true;
+  state.pointer.id = e.pointerId;
+  // Keep the grab offset so the light does not jump under the finger
+  state.pointer.offX = g.light.lx - pt.x;
+  state.pointer.offY = g.light.ly - pt.y;
+  state.pointer.target = { x: g.light.lx, y: g.light.ly };
   canvas.classList.add('dragging');
-
-  try {
-    canvas.setPointerCapture(e.pointerId);
-  } catch (_) {}
+  try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
 });
 
 canvas.addEventListener('pointermove', (e) => {
-  if (!state.draggingLight || e.pointerId !== state.activePointerId) return;
+  if (!state.pointer.active || e.pointerId !== state.pointer.id) return;
   e.preventDefault();
-  const lvl = LEVELS[state.levelIndex];
-  const pt = clientToWorld(e.clientX, e.clientY);
-  const clamped = clampLightPosition(pt.x + state.dragOffset.x, pt.y + state.dragOffset.y, lvl);
-  state.light.x = clamped.x;
-  state.light.y = clamped.y;
-
-  if (Math.hypot(clamped.x - state.dragStartLight.x, clamped.y - state.dragStartLight.y) > 4) {
-    state.hasMovedLightOnce = true;
-  }
+  const pt = clientToLocal(e.clientX, e.clientY);
+  const tx = pt.x + state.pointer.offX;
+  const ty = pt.y + state.pointer.offY;
+  state.pointer.target = { x: tx, y: ty };
+  const g = state.game;
+  if (Math.hypot(tx - g.light.lx, ty - g.light.ly) > 4) state.hasMovedLightOnce = true;
 });
 
-export function finishLightDrag(e) {
-  if (!state.draggingLight || (e && e.pointerId !== state.activePointerId)) return;
-  state.draggingLight = false;
-  state.activePointerId = null;
-  canvas.classList.remove('dragging');
-
-  try {
-    if (e) canvas.releasePointerCapture(e.pointerId);
-  } catch (_) {}
-
-  const movedDist = Math.hypot(
-    state.light.x - state.dragStartLight.x,
-    state.light.y - state.dragStartLight.y
-  );
-  if (movedDist > 3) {
-    state.undoStack.push({ x: state.dragStartLight.x, y: state.dragStartLight.y });
-    state.moves += 1;
-    syncControlsUI();
-  }
+function finishDrag(e) {
+  if (!state.pointer.active || (e && e.pointerId !== state.pointer.id)) return;
+  try { if (e) canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+  endDrag();
 }
+canvas.addEventListener('pointerup', finishDrag);
+canvas.addEventListener('pointercancel', finishDrag);
 
-canvas.addEventListener('pointerup', finishLightDrag);
-canvas.addEventListener('pointercancel', finishLightDrag);
+/** Called by the main loop when a respawn or checkpoint resets the light. */
+export function releaseDrag() { endDrag(); }
 
-// UI Buttons & Keyboard Shortcuts
-goBtn.addEventListener('click', () => {
-  ensureAudio();
-  handleGoPressed();
-});
+goBtn.addEventListener('click', () => { ensureAudio(); handleGoPressed(); });
+retryBtn.addEventListener('click', () => { ensureAudio(); handleRetryPressed(); });
+restartBtn.addEventListener('click', () => { ensureAudio(); handleRestartPressed(); });
+soundToggleBtn.addEventListener('click', () => { soundToggleBtn.textContent = toggleSound() ? '🔊' : '🔇'; });
 
-undoBtn.addEventListener('click', () => {
-  ensureAudio();
-  handleUndoPressed();
-});
-
-restartBtn.addEventListener('click', () => {
-  ensureAudio();
-  handleRestartPressed();
-});
-
-soundToggleBtn.addEventListener('click', () => {
-  soundToggleBtn.textContent = toggleSound() ? '🔊' : '🔇';
-});
-
-modalReplayBtn.addEventListener('click', () => {
-  sfxClick();
-  loadLevel(state.levelIndex);
-});
-
+modalReplayBtn.addEventListener('click', () => { sfxClick(); loadLevel(state.levelIndex); });
 modalNextBtn.addEventListener('click', () => {
   sfxClick();
-  if (state.levelIndex < LEVELS.length - 1) {
-    loadLevel(state.levelIndex + 1);
-  } else {
-    loadLevel(0);
-  }
+  loadLevel(state.levelIndex < LEVELS.length - 1 ? state.levelIndex + 1 : 0);
 });
 
-export const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+const KEYMAP = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
 
-export function nudgeLight(dx, dy, fine) {
-  if (state.draggingLight || (state.char.mode !== 'READY' && state.char.mode !== 'INTRO')) return;
-  const step = fine ? 2 : 8;
-  const from = { x: state.light.x, y: state.light.y };
-  const to = clampLightPosition(from.x + dx * step, from.y + dy * step, LEVELS[state.levelIndex]);
-  if (Math.hypot(to.x - from.x, to.y - from.y) < 0.5) return;
-  const now = performance.now();
-  if (!state.lastArrowAt || now - state.lastArrowAt > 800) {
-    state.undoStack.push(from);
-    state.moves += 1;
-  }
-  state.lastArrowAt = now;
-  state.light.x = to.x;
-  state.light.y = to.y;
-  state.hasMovedLightOnce = true;
-  updateBlocksAndShadows(true);
+/** Arrow keys as a direction for the simulation (held keys, works while walking). */
+export function keyboardMove() {
+  const k = state.keys;
+  const x = (k.right ? 1 : 0) - (k.left ? 1 : 0);
+  const y = (k.down ? 1 : 0) - (k.up ? 1 : 0);
+  return x || y ? { x: x * (k.fine ? 0.25 : 1), y: y * (k.fine ? 0.25 : 1) } : null;
 }
 
 window.addEventListener('keydown', (e) => {
+  const levelSelect = document.getElementById('levelSelect');
   if (victoryModal.classList.contains('visible')) {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      modalNextBtn.click();
-    }
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); modalNextBtn.click(); }
     return;
   }
-  const levelSelect = document.getElementById('levelSelect');
   if (levelSelect.classList.contains('visible')) {
     if (e.key === 'Escape') closeLevelSelect();
     return;
   }
-  if (ARROWS[e.key]) {
+  if (KEYMAP[e.key]) {
     e.preventDefault();
-    nudgeLight(...ARROWS[e.key], e.shiftKey);
+    state.keys[KEYMAP[e.key]] = true;
+    state.keys.fine = e.shiftKey;
+    state.hasMovedLightOnce = true;
   } else if (e.key === ' ' || e.key === 'Enter') {
     e.preventDefault();
+    ensureAudio();
     handleGoPressed();
-  } else if (e.key === 'z' || e.key === 'Z') {
+  } else if (e.key === 'z' || e.key === 'Z' || e.key === 'Backspace') {
     e.preventDefault();
-    handleUndoPressed();
+    handleRetryPressed();
   } else if (e.key === 'r' || e.key === 'R') {
     e.preventDefault();
     handleRestartPressed();
@@ -163,3 +117,9 @@ window.addEventListener('keydown', (e) => {
     loadLevel(Number(e.key) - 1);
   }
 });
+
+window.addEventListener('keyup', (e) => {
+  if (KEYMAP[e.key]) state.keys[KEYMAP[e.key]] = false;
+  state.keys.fine = e.shiftKey;
+});
+window.addEventListener('blur', () => { Object.keys(state.keys).forEach((k) => { state.keys[k] = false; }); });

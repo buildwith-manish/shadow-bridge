@@ -7,7 +7,6 @@ export const CONFIG = {
   WORLD_H: 540,
   BRIDGE_Y: 385,          // Top surface Y of left & right cliffs
   WALK_SPEED: 175,        // Character horizontal walking speed (px/sec)
-  INTRO_SPEED: 195,       // Initial walk-to-edge speed (px/sec)
   SHADOW_TOLERANCE: 7,    // Forgiveness radius around shadow polygons (px)
   LIGHT_RANGE: 620,       // Max distance from light that shadows project (px)
   GRAVITY: 980,           // Fall acceleration when stepping into a gap (px/sec^2)
@@ -16,6 +15,15 @@ export const CONFIG = {
   PENUMBRA_OUTER: 10,     // Soft shadow outer feather width at far end (px)
   PENUMBRA_INNER: 4.8,    // Soft shadow inner feather width at far end (px)
   BRIDGE_SAMPLE_STEP: 1,  // Gap scan step, shared by the ready check and the walk (px)
+  SCREEN_W: 960,          // One screen is this wide in world units
+  DT: 1 / 120,            // Fixed simulation step (s). Game and bots both use it.
+  LIGHT_SPEED: 900,       // Max speed the light follows the pointer (units/s)
+  KEY_LIGHT_SPEED: 320,   // Light speed from arrow keys (units/s)
+  FALL_TIME: 0.55,        // Seconds from stepping off to being back at the checkpoint
+  CAM_RATE: 7,            // Camera easing rate (1/s)
+  CAM_LEAD: 50,           // Camera moves to the next screen this far before its border
+  SPAWN_MARGIN: 12,       // Walker waits this far before the gap edge
+  EDGE_MARGIN: 2,         // Cliff counts as solid this far into the gap
   VIEW_X0: 110,           // Portrait view crops the world to this x range
   VIEW_X1: 890
 };

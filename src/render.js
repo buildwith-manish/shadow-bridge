@@ -2,10 +2,12 @@ import { CONFIG } from './config.js';
 import { ctx } from './dom.js';
 import { state, bgStars, bgPillars } from './state.js';
 import { view, upright } from './canvas.js';
-import LEVELS from './data/levels.json';
+import { buildBlockShadowPolygon } from './geometry.js';
+import { blockPosition } from './core/game.js';
 
 /* =====================================================================
- * CANVAS 2D RENDERER (SIMPLE FLAT ART, SOFT PENUMBRA, DARK BACKDROP)
+ * CANVAS 2D RENDERER. Reads the simulation, never changes it.
+ * The camera is game.cam.x; every screen is drawn at its world position.
  * ===================================================================== */
 export function fillPolygon(poly, fillStyle) {
   if (!poly || poly.length < 3) return;
@@ -33,39 +35,134 @@ export function drawRoundedRect(x, y, w, h, r) {
   ctx.closePath();
 }
 
-export function drawScene() {
-  const W = CONFIG.WORLD_W;
+const FONT = '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+
+function drawBackdrop(o) {
+  const W = CONFIG.SCREEN_W;
   const H = CONFIG.WORLD_H;
-  const lvl = LEVELS[state.levelIndex];
-  const lx = state.light.x;
-  const ly = state.light.y;
-
-  ctx.save();
-  ctx.setTransform(view.sx, 0, 0, view.sy, -view.x0 * view.sx, 0);
-
-  // 1. Dark nocturnal background
   ctx.fillStyle = '#090d18';
-  ctx.fillRect(0, 0, W, H);
-
-  // Subtle stars in upper night sky
+  ctx.fillRect(o, 0, W, H);
   for (let i = 0; i < bgStars.length; i++) {
     const st = bgStars[i];
     const tw = 0.25 + 0.2 * Math.sin(state.globalTime * 1.8 + st.phase);
     ctx.fillStyle = `rgba(203, 213, 225, ${tw.toFixed(2)})`;
     ctx.beginPath();
-    ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+    ctx.arc(o + st.x, st.y, st.r, 0, Math.PI * 2);
     ctx.fill();
   }
-
-  // Distant flat architectural ruin pillars (gives visual surface for cast shadows)
   ctx.fillStyle = '#0e1424';
   for (let i = 0; i < bgPillars.length; i++) {
     const p = bgPillars[i];
-    ctx.fillRect(p.x, p.topY, p.w, H - p.topY);
-    ctx.fillRect(p.x - 6, p.topY, p.w + 12, 8);
+    ctx.fillRect(o + p.x, p.topY, p.w, H - p.topY);
+    ctx.fillRect(o + p.x - 6, p.topY, p.w + 12, 8);
+  }
+}
+
+function drawGround(s) {
+  const H = CONFIG.WORLD_H;
+  const W = CONFIG.SCREEN_W;
+  const y = CONFIG.BRIDGE_Y;
+  ctx.fillStyle = '#111827';
+  ctx.fillRect(s.origin, y, s.gap.x0 - s.origin, H - y);
+  ctx.fillRect(s.gap.x1, y, s.origin + W - s.gap.x1, H - y);
+  ctx.fillStyle = '#27344d';
+  ctx.fillRect(s.origin, y, s.gap.x0 - s.origin, 5);
+  ctx.fillRect(s.gap.x1, y, s.origin + W - s.gap.x1, 5);
+
+  const mist = ctx.createLinearGradient(0, H - 75, 0, H);
+  mist.addColorStop(0, 'rgba(7, 10, 18, 0)');
+  mist.addColorStop(1, 'rgba(5, 7, 14, 0.92)');
+  ctx.fillStyle = mist;
+  ctx.fillRect(s.gap.x0, H - 75, s.gap.x1 - s.gap.x0, 75);
+}
+
+function drawCheckpointFlag(s, reached) {
+  const x = s.spawnX - 26;
+  const y = CONFIG.BRIDGE_Y;
+  upright(x, y, () => {
+    ctx.strokeStyle = reached ? '#e2e8f0' : '#475569';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x, y - 34);
+    ctx.stroke();
+    ctx.fillStyle = reached ? '#2dd4bf' : '#334155';
+    ctx.beginPath();
+    ctx.moveTo(x, y - 34);
+    ctx.lineTo(x + 18, y - 28);
+    ctx.lineTo(x, y - 21);
+    ctx.closePath();
+    ctx.fill();
+  });
+}
+
+function drawBlock(b, motion, lightY) {
+  const baseX = b.baseX;
+  const baseY = b.baseY;
+  if (motion) {
+    ctx.save();
+    ctx.setLineDash([3, 5]);
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    if (motion.axis === 'x') {
+      const cy = baseY + b.h * 0.5;
+      ctx.moveTo(baseX + b.w * 0.5 - motion.amp, cy);
+      ctx.lineTo(baseX + b.w * 0.5 + motion.amp, cy);
+    } else {
+      const cx = baseX + b.w * 0.5;
+      ctx.moveTo(cx, baseY + b.h * 0.5 - motion.amp);
+      ctx.lineTo(cx, baseY + b.h * 0.5 + motion.amp);
+    }
+    ctx.stroke();
+    ctx.restore();
   }
 
-  // 2. Radial Light Pool (exactly visualizes LIGHT_RANGE on the backdrop wall)
+  drawRoundedRect(b.x, b.y, b.w, b.h, 5);
+  ctx.fillStyle = motion ? '#22314c' : '#1b2438';
+  ctx.fill();
+  ctx.strokeStyle = motion ? 'rgba(56, 189, 248, 0.55)' : 'rgba(148, 163, 184, 0.35)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  if (lightY < b.y) {
+    ctx.strokeStyle = 'rgba(253, 230, 138, 0.65)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(b.x + 4, b.y + 1);
+    ctx.lineTo(b.x + b.w - 4, b.y + 1);
+    ctx.stroke();
+  }
+  if (motion) {
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath();
+    ctx.arc(b.x + b.w * 0.5, b.y + b.h * 0.5, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+export function drawScene() {
+  const g = state.game;
+  if (!g) return;
+  const W = CONFIG.SCREEN_W;
+  const H = CONFIG.WORLD_H;
+  const lx = g.light.x;
+  const ly = g.light.y;
+  const L = g.level;
+
+  ctx.save();
+  ctx.setTransform(view.sx, 0, 0, view.sy, -(g.cam.x + view.x0) * view.sx, 0);
+
+  // Which screens are on the display right now
+  const viewL = g.cam.x + view.x0;
+  const viewR = viewL + view.w;
+  const first = Math.max(0, Math.floor(viewL / W));
+  const lastIdx = Math.min(L.screens.length - 1, Math.floor(viewR / W));
+
+  // 1. Backdrop and ground for each visible screen
+  for (let k = first; k <= lastIdx; k++) drawBackdrop(k * W);
+
+  // 2. Light pool
   const lightPool = ctx.createRadialGradient(lx, ly, 8, lx, ly, CONFIG.LIGHT_RANGE);
   lightPool.addColorStop(0.0, 'rgba(253, 224, 130, 0.28)');
   lightPool.addColorStop(0.35, 'rgba(148, 163, 196, 0.15)');
@@ -76,37 +173,39 @@ export function drawScene() {
   ctx.beginPath();
   ctx.arc(lx, ly, CONFIG.LIGHT_RANGE, 0, Math.PI * 2);
   ctx.fill();
-
-  // Subtle outer ring showing maximum light projection range
   ctx.strokeStyle = 'rgba(251, 191, 36, 0.07)';
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.arc(lx, ly, CONFIG.LIGHT_RANGE, 0, Math.PI * 2);
   ctx.stroke();
 
-  // 3. Cast Shadow Polygons (3-pass fast layered penumbra for silky soft edges)
-  for (let i = 0; i < state.shadowData.length; i++) {
-    const sd = state.shadowData[i];
-    fillPolygon(sd.outerPenPoly, 'rgba(4, 6, 13, 0.24)');
-    fillPolygon(sd.innerPenPoly, 'rgba(4, 6, 13, 0.38)');
-    fillPolygon(sd.corePoly,     'rgba(4, 6, 13, 0.78)');
+  // 3. Cast shadows of the active screen (3-pass soft penumbra)
+  for (let i = 0; i < g.blocks.length; i++) {
+    const b = g.blocks[i];
+    fillPolygon(buildBlockShadowPolygon(lx, ly, b, CONFIG.PENUMBRA_OUTER), 'rgba(4, 6, 13, 0.24)');
+    fillPolygon(buildBlockShadowPolygon(lx, ly, b, CONFIG.PENUMBRA_INNER), 'rgba(4, 6, 13, 0.38)');
+    fillPolygon(buildBlockShadowPolygon(lx, ly, b, 0), 'rgba(4, 6, 13, 0.78)');
   }
 
-  // 4. Subtle Chasm Horizon Guide & Walkable Shadow Treads
-  ctx.save();
-  ctx.setLineDash([5, 7]);
-  ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.moveTo(lvl.leftCliffX, CONFIG.BRIDGE_Y);
-  ctx.lineTo(lvl.rightCliffX, CONFIG.BRIDGE_Y);
-  ctx.stroke();
-  ctx.restore();
+  // 4. Gap guides, walkable treads, "aha" sweep (active screen only)
+  const act = L.screens[g.screen];
+  for (let k = first; k <= lastIdx; k++) {
+    const s = L.screens[k];
+    ctx.save();
+    ctx.setLineDash([5, 7]);
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(s.gap.x0, CONFIG.BRIDGE_Y);
+    ctx.lineTo(s.gap.x1, CONFIG.BRIDGE_Y);
+    ctx.stroke();
+    ctx.restore();
+  }
 
-  // Highlight partial shadow treads along the bridge plane so player sees alignment live
-  if (!state.bridgeConnected) {
-    for (let i = 0; i < state.treadSegments.length; i++) {
-      const seg = state.treadSegments[i];
+  const showGuides = g.mode === 'READY' || g.mode === 'WALKING';
+  if (showGuides && !state.bridge.connected) {
+    for (let i = 0; i < state.bridge.segments.length; i++) {
+      const seg = state.bridge.segments[i];
       ctx.strokeStyle = 'rgba(129, 140, 248, 0.52)';
       ctx.lineWidth = 4;
       ctx.lineCap = 'round';
@@ -115,156 +214,82 @@ export function drawScene() {
       ctx.lineTo(seg.x1, CONFIG.BRIDGE_Y);
       ctx.stroke();
     }
-  } else {
-    // 5. Continuous Bridge Path Glow + "Aha!" Sweep Animation
+  } else if (showGuides) {
     const pulse = 0.72 + 0.28 * Math.sin(state.globalTime * 5.2);
-    const x0 = lvl.leftCliffX;
-    const x1 = lvl.rightCliffX;
-
-    // Wide ambient glow band (no expensive shadowBlur filter)
-    ctx.strokeStyle = `rgba(45, 212, 191, ${(0.22 * pulse).toFixed(3)})`;
-    ctx.lineWidth = 16;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(x0, CONFIG.BRIDGE_Y);
-    ctx.lineTo(x1, CONFIG.BRIDGE_Y);
-    ctx.stroke();
-
-    ctx.strokeStyle = `rgba(56, 189, 248, ${(0.48 * pulse).toFixed(3)})`;
-    ctx.lineWidth = 8;
-    ctx.beginPath();
-    ctx.moveTo(x0, CONFIG.BRIDGE_Y);
-    ctx.lineTo(x1, CONFIG.BRIDGE_Y);
-    ctx.stroke();
-
-    ctx.strokeStyle = '#e0f2fe';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(x0, CONFIG.BRIDGE_Y);
-    ctx.lineTo(x1, CONFIG.BRIDGE_Y);
-    ctx.stroke();
-
-    // Short "Aha!" connection sweep wave when bridge first locks in
-    if (state.ahaTimer > 0) {
-      const prog = 1 - state.ahaTimer / 0.72;
-      const sweepX = x0 + (x1 - x0) * Math.min(1, prog * 1.25);
-      const fade = Math.sin(prog * Math.PI);
-
-      const sweepGrad = ctx.createLinearGradient(sweepX - 90, 0, sweepX + 30, 0);
-      sweepGrad.addColorStop(0, 'rgba(253, 230, 138, 0)');
-      sweepGrad.addColorStop(0.7, `rgba(253, 230, 138, ${(0.85 * fade).toFixed(3)})`);
-      sweepGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
-
-      ctx.strokeStyle = sweepGrad;
-      ctx.lineWidth = 12;
+    const x0 = act.gap.x0;
+    const x1 = act.gap.x1;
+    const line = (style, w) => {
+      ctx.strokeStyle = style;
+      ctx.lineWidth = w;
+      ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(x0, CONFIG.BRIDGE_Y);
       ctx.lineTo(x1, CONFIG.BRIDGE_Y);
       ctx.stroke();
+    };
+    line(`rgba(45, 212, 191, ${(0.22 * pulse).toFixed(3)})`, 16);
+    line(`rgba(56, 189, 248, ${(0.48 * pulse).toFixed(3)})`, 8);
+    line('#e0f2fe', 3);
 
-      // Expanding ring around middle of newly formed bridge
-      const midX = (x0 + x1) * 0.5;
+    if (state.ahaTimer > 0) {
+      const prog = 1 - state.ahaTimer / 0.72;
+      const sweepX = x0 + (x1 - x0) * Math.min(1, prog * 1.25);
+      const fade = Math.sin(prog * Math.PI);
+      const sweepGrad = ctx.createLinearGradient(sweepX - 90, 0, sweepX + 30, 0);
+      sweepGrad.addColorStop(0, 'rgba(253, 230, 138, 0)');
+      sweepGrad.addColorStop(0.7, `rgba(253, 230, 138, ${(0.85 * fade).toFixed(3)})`);
+      sweepGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      line(sweepGrad, 12);
       ctx.strokeStyle = `rgba(56, 189, 248, ${(0.55 * (1 - prog)).toFixed(3)})`;
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.arc(midX, CONFIG.BRIDGE_Y, 14 + prog * 68, 0, Math.PI * 2);
+      ctx.arc((x0 + x1) * 0.5, CONFIG.BRIDGE_Y, 14 + prog * 68, 0, Math.PI * 2);
       ctx.stroke();
     }
   }
 
-  // Red dashes mark every uncovered part of the gap
-  ctx.save();
-  ctx.setLineDash([9, 5]);
-  ctx.strokeStyle = '#f87171';
-  ctx.lineWidth = 4;
-  for (let i = 0; i < state.gaps.length; i++) {
-    const g = state.gaps[i];
-    ctx.beginPath();
-    ctx.moveTo(g.x0 - 1, CONFIG.BRIDGE_Y);
-    ctx.lineTo(g.x1 + 1, CONFIG.BRIDGE_Y);
-    ctx.stroke();
-  }
-  ctx.restore();
-
-  // 6. Floating Blocks & Motion Tracks
-  for (let i = 0; i < state.liveBlocks.length; i++) {
-    const b = state.liveBlocks[i];
-
-    // Draw subtle dotted rail for moving blocks
-    if (b.motion) {
-      ctx.save();
-      ctx.setLineDash([3, 5]);
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      if (b.motion.axis === 'x') {
-        const cy = b.baseY + b.h * 0.5;
-        ctx.moveTo(b.baseX + b.w * 0.5 - b.motion.amp, cy);
-        ctx.lineTo(b.baseX + b.w * 0.5 + b.motion.amp, cy);
-      } else {
-        const cx = b.baseX + b.w * 0.5;
-        ctx.moveTo(cx, b.baseY + b.h * 0.5 - b.motion.amp);
-        ctx.lineTo(cx, b.baseY + b.h * 0.5 + b.motion.amp);
-      }
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    // Block body
-    drawRoundedRect(b.x, b.y, b.w, b.h, 5);
-    ctx.fillStyle = b.motion ? '#22314c' : '#1b2438';
-    ctx.fill();
-
-    // Subtle directional rim highlight facing the light orb
-    ctx.strokeStyle = b.motion ? 'rgba(56, 189, 248, 0.55)' : 'rgba(148, 163, 184, 0.35)';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-
-    if (ly < b.y) {
-      ctx.strokeStyle = 'rgba(253, 230, 138, 0.65)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(b.x + 4, b.y + 1);
-      ctx.lineTo(b.x + b.w - 4, b.y + 1);
-      ctx.stroke();
-    }
-
-    // Center glyph for moving blocks
-    if (b.motion) {
-      const mcx = b.x + b.w * 0.5;
-      const mcy = b.y + b.h * 0.5;
-      ctx.fillStyle = '#38bdf8';
-      ctx.beginPath();
-      ctx.arc(mcx, mcy, 3.5, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-
-  // 7. Solid Foreground Cliffs (Left & Right)
-  ctx.fillStyle = '#111827';
-  ctx.fillRect(0, CONFIG.BRIDGE_Y, lvl.leftCliffX, H - CONFIG.BRIDGE_Y);
-  ctx.fillRect(lvl.rightCliffX, CONFIG.BRIDGE_Y, W - lvl.rightCliffX, H - CONFIG.BRIDGE_Y);
-
-  // Cliff top ledges
-  ctx.fillStyle = '#27344d';
-  ctx.fillRect(0, CONFIG.BRIDGE_Y, lvl.leftCliffX, 5);
-  ctx.fillRect(lvl.rightCliffX, CONFIG.BRIDGE_Y, W - lvl.rightCliffX, 5);
-
-  // Chasm depth mist at bottom
-  const mistGrad = ctx.createLinearGradient(0, H - 75, 0, H);
-  mistGrad.addColorStop(0, 'rgba(7, 10, 18, 0)');
-  mistGrad.addColorStop(1, 'rgba(5, 7, 14, 0.92)');
-  ctx.fillStyle = mistGrad;
-  ctx.fillRect(lvl.leftCliffX, H - 75, lvl.rightCliffX - lvl.leftCliffX, 75);
-
-  // 8. Exit Portal / Archway on Right Cliff
-  upright(lvl.exitX, CONFIG.BRIDGE_Y, () => drawExitPortal(lvl.exitX, CONFIG.BRIDGE_Y));
-
-  // 9. Restricted Light Zone Frame (Levels 3 & 5)
-  if (lvl.lightZone) {
-    const z = lvl.lightZone;
+  if (showGuides && !g.arriving) {
     ctx.save();
-    drawRoundedRect(z.x, z.y, z.w, z.h, 12);
+    ctx.setLineDash([9, 5]);
+    ctx.strokeStyle = '#f87171';
+    ctx.lineWidth = 4;
+    for (let i = 0; i < state.bridge.gaps.length; i++) {
+      const gp = state.bridge.gaps[i];
+      ctx.beginPath();
+      ctx.moveTo(gp.x0 - 1, CONFIG.BRIDGE_Y);
+      ctx.lineTo(gp.x1 + 1, CONFIG.BRIDGE_Y);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // 5. Blocks of every visible screen (same positions the simulation uses)
+  const tmp = { x: 0, y: 0 };
+  for (let k = first; k <= lastIdx; k++) {
+    const s = L.screens[k];
+    for (let i = 0; i < s.blocks.length; i++) {
+      const src = s.blocks[i];
+      blockPosition(src, g.clock, tmp);
+      drawBlock({ x: tmp.x, y: tmp.y, w: src.w, h: src.h, baseX: src.x, baseY: src.y }, src.motion, ly);
+    }
+  }
+
+  // 6. Ground, checkpoints, exit
+  for (let k = first; k <= lastIdx; k++) {
+    drawGround(L.screens[k]);
+    drawCheckpointFlag(L.screens[k], g.checkpoint >= k);
+  }
+  if (L.exitX != null) {
+    const ex = L.exitX;
+    upright(ex, CONFIG.BRIDGE_Y, () => drawExitPortal(ex, CONFIG.BRIDGE_Y));
+  }
+
+  // 7. Light zone frame (camera-relative, like the light)
+  if (act.zone) {
+    const z = act.zone;
+    const zx = g.cam.x + z.x;
+    ctx.save();
+    drawRoundedRect(zx, z.y, z.w, z.h, 12);
     ctx.fillStyle = 'rgba(251, 191, 36, 0.035)';
     ctx.fill();
     ctx.setLineDash([7, 6]);
@@ -273,14 +298,13 @@ export function drawScene() {
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.restore();
-
     ctx.fillStyle = 'rgba(251, 191, 36, 0.72)';
-    ctx.font = '700 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.font = `700 10.5px ${FONT}`;
     ctx.textAlign = 'left';
-    upright(z.x + 10, z.y + 16, () => ctx.fillText('LIGHT ZONE', z.x + 10, z.y + 16));
+    upright(zx + 10, z.y + 16, () => ctx.fillText('LIGHT ZONE', zx + 10, z.y + 16));
   }
 
-  // 10. Footstep Dust & Celebration Particles
+  // 8. Dust and celebration particles
   for (let i = 0; i < state.footPuffs.length; i++) {
     const f = state.footPuffs[i];
     const a = Math.max(0, f.life / f.maxLife) * 0.45;
@@ -289,11 +313,9 @@ export function drawScene() {
     ctx.arc(f.x, f.y, f.r * (1.3 - a), 0, Math.PI * 2);
     ctx.fill();
   }
-
   for (let i = 0; i < state.particles.length; i++) {
     const p = state.particles[i];
-    const a = Math.max(0, Math.min(1, p.life / p.maxLife));
-    ctx.globalAlpha = a;
+    ctx.globalAlpha = Math.max(0, Math.min(1, p.life / p.maxLife));
     ctx.fillStyle = p.color;
     ctx.beginPath();
     ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
@@ -301,10 +323,8 @@ export function drawScene() {
   }
   ctx.globalAlpha = 1;
 
-  // 11. Character
-  upright(state.char.x, state.char.y, drawCharacter);
-
-  // 12. Draggable Light Orb
+  // 9. Character and light orb
+  upright(g.walker.x, g.walker.y, drawCharacter);
   upright(lx, ly, () => drawLightOrb(lx, ly));
 
   ctx.restore();
@@ -342,7 +362,8 @@ export function drawExitPortal(ex, ey) {
 }
 
 export function drawCharacter() {
-  const ch = state.char;
+  const g = state.game;
+  const ch = { ...g.walker, mode: g.mode };
   if (ch.mode === 'VICTORY') return;
 
   ctx.save();
@@ -351,7 +372,7 @@ export function drawCharacter() {
     ctx.rotate(ch.rot);
   }
 
-  const isMoving = ch.mode === 'WALKING' || ch.mode === 'INTRO';
+  const isMoving = ch.mode === 'WALKING';
   const stride = isMoving ? Math.sin(ch.walkCycle) : 0;
   const bodyBob = isMoving ? Math.abs(Math.cos(ch.walkCycle)) * 2.2 : Math.sin(state.globalTime * 3) * 0.8;
 
@@ -400,7 +421,7 @@ export function drawCharacter() {
   ctx.stroke();
 
   // Glowing eyes looking right (or down at the gap when waiting!)
-  const peerDown = ch.mode === 'READY' && !state.bridgeConnected ? 1.3 : 0;
+  const peerDown = ch.mode === 'READY' && !state.bridge.connected ? 1.3 : 0;
   ctx.fillStyle = '#fef08a';
   ctx.beginPath();
   ctx.arc(3.2, -26.5 + peerDown, 1.4, 0, Math.PI * 2);
@@ -408,18 +429,18 @@ export function drawCharacter() {
   ctx.fill();
 
   // Expressive '?' or '!' bubble
-  if (ch.alertTimer > 0 && ch.alertSymbol) {
-    ctx.fillStyle = ch.alertSymbol === '!' ? '#fda4af' : '#fde68a';
+  if (state.alert.t > 0 && state.alert.symbol) {
+    ctx.fillStyle = state.alert.symbol === '!' ? '#fda4af' : '#fde68a';
     ctx.font = '800 14px -apple-system, BlinkMacSystemFont, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(ch.alertSymbol, 1, -39);
+    ctx.fillText(state.alert.symbol, 1, -39);
   }
 
   ctx.restore();
 }
 
 export function drawLightOrb(lx, ly) {
-  const locked = state.char.mode === 'WALKING' || state.char.mode === 'FALLING';
+  const locked = false;
   const pulse = 1 + 0.07 * Math.sin(state.globalTime * 4.2);
 
   // Outer warm bloom
@@ -434,7 +455,7 @@ export function drawLightOrb(lx, ly) {
   ctx.fill();
 
   // Drag tutorial ripple on Level 1 before first move
-  if (!state.hasMovedLightOnce && state.levelIndex === 0 && !locked) {
+  if (!state.hasMovedLightOnce && state.levelIndex === 0 && state.game.mode === 'READY') {
     const ringT = (state.globalTime * 0.9) % 1;
     ctx.strokeStyle = `rgba(253, 224, 71, ${(0.7 * (1 - ringT)).toFixed(3)})`;
     ctx.lineWidth = 2;
@@ -454,10 +475,10 @@ export function drawLightOrb(lx, ly) {
   // Tactile drag ring (or subtle lock ring while walking)
   ctx.strokeStyle = locked
     ? 'rgba(148, 163, 184, 0.45)'
-    : (state.draggingLight ? 'rgba(255, 255, 255, 0.9)' : 'rgba(253, 224, 71, 0.55)');
-  ctx.lineWidth = state.draggingLight ? 2.4 : 1.5;
+    : (state.pointer.active ? 'rgba(255, 255, 255, 0.9)' : 'rgba(253, 224, 71, 0.55)');
+  ctx.lineWidth = state.pointer.active ? 2.4 : 1.5;
   ctx.beginPath();
-  ctx.arc(lx, ly, (CONFIG.LIGHT_RADIUS + 6) * (state.draggingLight ? 1.12 : pulse), 0, Math.PI * 2);
+  ctx.arc(lx, ly, (CONFIG.LIGHT_RADIUS + 6) * (state.pointer.active ? 1.12 : pulse), 0, Math.PI * 2);
   ctx.stroke();
 
   // Solid luminous orb core

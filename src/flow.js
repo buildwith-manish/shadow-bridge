@@ -1,21 +1,14 @@
-import { CONFIG } from './config.js';
-import { canvas, levelNameLabel, levelHintBar, levelPillsEl, moveCountLabel, parHintLabel, undoBtn, goBtn, victoryModal, modalTag, modalTitle, modalStars, modalDetail, modalNextBtn } from './dom.js';
-import { sfxGo, sfxClick } from './audio.js';
+import { deathCountLabel, levelNameLabel, levelHintBar, levelPillsEl, parHintLabel, retryBtn, goBtn, victoryModal, modalTag, modalTitle, modalStars, modalDetail, modalNextBtn, canvas } from './dom.js';
+import { sfxClick } from './audio.js';
 import { bestStars, saveStars } from './save.js';
 import { state } from './state.js';
-import { updateBlocksAndShadows } from './world.js';
-import LEVELS from './data/levels.json';
+import { createGame } from './core/game.js';
+import { starsForDeaths } from './core/rules.js';
+import { ALL_LEVELS as LEVELS } from './data/all.js';
 
 /* =====================================================================
  * LEVEL MANAGEMENT & UI FLOW
  * ===================================================================== */
-export function computeStarsForMoves(lvl, moves) {
-  const usedMoves = Math.max(1, moves);
-  if (usedMoves <= lvl.starMaxMoves[0]) return 3;
-  if (usedMoves <= lvl.starMaxMoves[1]) return 2;
-  return 1;
-}
-
 const PAGE_SIZE = 12;
 let page = 0;
 const levelSelect = document.getElementById('levelSelect');
@@ -30,7 +23,6 @@ function makeButton(className, text, onClick) {
   return btn;
 }
 
-// Header button that opens the level-select screen
 export function renderLevelPills() {
   levelPillsEl.replaceChildren(makeButton('lvl-pill', `☰ Levels · ${totalStars()}★`, openLevelSelect));
 }
@@ -54,7 +46,7 @@ function renderLevelSelect() {
     const stars = bestStars[idx];
     const btn = makeButton('lvl-pill' + (idx === state.levelIndex ? ' active' : ''), '', () => loadLevel(idx));
     btn.title = lvl.title;
-    btn.innerHTML = `<span>${idx + 1}</span><span class="pill-stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</span>`;
+    btn.innerHTML = `<span>${lvl.id}</span><span class="pill-stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</span>`;
     grid.appendChild(btn);
   });
 
@@ -69,137 +61,74 @@ function renderLevelSelect() {
   levelSelect.replaceChildren(grid, nav);
 }
 
-export const uiCache = {
-  levelIndex: -1,
-  moves: -1,
-  undoDisabled: null,
-  goDisabled: null,
-  goGlow: null
-};
+const cache = { key: '', deaths: -1, retryDisabled: null, goDisabled: null, goGlow: null, status: '' };
 
+/** Cheap: only touches the DOM when something changed. Call every frame. */
 export function syncControlsUI() {
+  const g = state.game;
   const lvl = LEVELS[state.levelIndex];
-  if (uiCache.levelIndex !== state.levelIndex) {
-    uiCache.levelIndex = state.levelIndex;
-    levelNameLabel.textContent = `Level ${lvl.id} · ${lvl.title}`;
-    parHintLabel.textContent = `★★★ ≤${lvl.starMaxMoves[0]}`;
+  const n = g.level.screens.length;
+  const key = `${state.levelIndex}:${g.screen}`;
+  if (cache.key !== key) {
+    cache.key = key;
+    levelNameLabel.textContent = `Level ${lvl.id} · ${lvl.title}` + (n > 1 ? ` · ${g.screen + 1}/${n}` : '');
+    parHintLabel.textContent = '★★★ ≤2';
   }
-  const mode = state.char.mode;
-  const status = mode === 'WALKING' ? 'Careful now… blocks hold still while you cross.'
-    : mode === 'FALLING' ? 'Part of the gap was uncovered. Move the light and try again.'
-    : mode === 'VICTORY' ? 'You made it!'
-    : state.bridgeConnected ? 'Bridge connected, press GO!'
-    : lvl.hint;
-  if (levelHintBar.textContent !== status) levelHintBar.textContent = status;
-  if (uiCache.moves !== state.moves) {
-    uiCache.moves = state.moves;
-    moveCountLabel.textContent = String(state.moves);
+  if (cache.deaths !== g.deaths) {
+    cache.deaths = g.deaths;
+    deathCountLabel.textContent = String(g.deaths);
   }
 
-  const canAct = state.char.mode === 'READY' || state.char.mode === 'INTRO';
-  const undoDisabled = ((state.undoStack.length === 0 && (state.char.mode === 'READY' || state.char.mode === 'INTRO')) || state.char.mode === 'VICTORY');
-  const goDisabled = !canAct;
-  const goGlow = canAct && state.bridgeConnected;
+  const screenHint = g.level.screens[g.checkpoint].hint || g.level.hint;
+  const status = g.mode === 'WALKING' ? 'Keep dragging: the shadow must stay under your feet!'
+    : g.mode === 'FALLING' ? 'Back to the checkpoint…'
+    : g.mode === 'VICTORY' ? 'You made it!'
+    : state.bridge.connected ? 'Bridge connected. Press GO, then keep the light moving.'
+    : screenHint || 'Drag the light to cast a shadow across the gap, then press GO.';
+  if (cache.status !== status) {
+    cache.status = status;
+    levelHintBar.textContent = status;
+  }
 
-  if (uiCache.undoDisabled !== undoDisabled) {
-    uiCache.undoDisabled = undoDisabled;
-    undoBtn.disabled = undoDisabled;
-  }
-  if (uiCache.goDisabled !== goDisabled) {
-    uiCache.goDisabled = goDisabled;
-    goBtn.disabled = goDisabled;
-  }
-  if (uiCache.goGlow !== goGlow) {
-    uiCache.goGlow = goGlow;
-    goBtn.classList.toggle('ready-glow', goGlow);
-  }
-}
-
-export function resetCharacterToStart(doIntroWalk = true) {
-  const lvl = LEVELS[state.levelIndex];
-  const stopX = lvl.leftCliffX - 12;
-  state.char.y = CONFIG.BRIDGE_Y;
-  state.char.vy = 0;
-  state.char.rot = 0;
-  state.char.walkCycle = 0;
-  state.char.alertTimer = 0;
-  state.char.alertSymbol = '';
-
-  if (doIntroWalk) {
-    state.char.x = Math.max(58, stopX - 115);
-    state.char.mode = 'INTRO';
-  } else {
-    state.char.x = stopX;
-    state.char.mode = 'READY';
-  }
-  syncControlsUI();
+  const goDisabled = g.mode !== 'READY';
+  const retryDisabled = g.mode === 'VICTORY';
+  const goGlow = g.mode === 'READY' && state.bridge.connected;
+  if (cache.goDisabled !== goDisabled) { cache.goDisabled = goDisabled; goBtn.disabled = goDisabled; }
+  if (cache.retryDisabled !== retryDisabled) { cache.retryDisabled = retryDisabled; retryBtn.disabled = retryDisabled; }
+  if (cache.goGlow !== goGlow) { cache.goGlow = goGlow; goBtn.classList.toggle('ready-glow', goGlow); }
 }
 
 export function loadLevel(idx) {
-  state.lastArrowAt = 0;
   state.levelIndex = Math.max(0, Math.min(LEVELS.length - 1, idx));
-  const lvl = LEVELS[state.levelIndex];
-
+  state.game = createGame(LEVELS[state.levelIndex]);
   victoryModal.classList.remove('visible');
   closeLevelSelect();
-  state.levelTime = 0;
-  state.moves = 0;
-  state.undoStack = [];
-  state.draggingLight = false;
-  state.activePointerId = null;
-  canvas.classList.remove('dragging');
-
-  state.light.x = lvl.lightStart.x;
-  state.light.y = lvl.lightStart.y;
-  state.bridgeConnected = false;
+  state.pointer.active = false;
+  state.pointer.id = null;
+  state.pointer.target = null;
+  state.goQueued = false;
+  state.retryQueued = false;
+  state.bridge = { connected: false, gaps: [], segments: [] };
   state.ahaTimer = 0;
+  state.alert.symbol = '';
+  state.alert.t = 0;
   state.particles.length = 0;
   state.footPuffs.length = 0;
-
-  resetCharacterToStart(true);
-  updateBlocksAndShadows(false);
+  canvas.classList.remove('dragging');
+  cache.key = '';
+  cache.deaths = -1;
   renderLevelPills();
   syncControlsUI();
 }
 
 export function handleGoPressed() {
-  state.lastArrowAt = 0;
-  if (state.char.mode !== 'READY' && state.char.mode !== 'INTRO') return;
-  const lvl = LEVELS[state.levelIndex];
-  if (state.char.mode === 'INTRO') {
-    state.char.x = lvl.leftCliffX - 12;
-  }
-  state.draggingLight = false;
-  state.activePointerId = null;
-  canvas.classList.remove('dragging');
-
-  updateBlocksAndShadows(false); // lock in the exact frame being walked
-  state.char.mode = 'WALKING';
-  state.char.alertTimer = 0;
-  sfxGo();
-  syncControlsUI();
+  if (state.game.mode === 'READY') state.goQueued = true;
 }
 
-export function handleUndoPressed() {
-  state.lastArrowAt = 0;
-  if (state.char.mode === 'VICTORY') return;
+/** Back to the checkpoint right now. Not a death. */
+export function handleRetryPressed() {
   sfxClick();
-
-  // If currently walking or falling, stop and place character back at gap edge first
-  if (state.char.mode === 'WALKING' || state.char.mode === 'FALLING') {
-    resetCharacterToStart(false);
-    updateBlocksAndShadows(false);
-    return;
-  }
-
-  if (state.undoStack.length > 0) {
-    const prev = state.undoStack.pop();
-    state.light.x = prev.x;
-    state.light.y = prev.y;
-    state.moves = Math.max(0, state.moves - 1);
-    resetCharacterToStart(false);
-    updateBlocksAndShadows(false);
-  }
+  if (state.game.mode !== 'VICTORY') state.retryQueued = true;
 }
 
 export function handleRestartPressed() {
@@ -210,7 +139,8 @@ export function handleRestartPressed() {
 export function showVictoryModal() {
   const idx = state.levelIndex;
   const lvl = LEVELS[idx];
-  const earned = computeStarsForMoves(lvl, state.moves);
+  const deaths = state.game.deaths;
+  const earned = starsForDeaths(deaths);
   if (earned > bestStars[idx]) {
     bestStars[idx] = earned;
     saveStars();
@@ -222,21 +152,13 @@ export function showVictoryModal() {
   modalTitle.textContent = isLast ? 'Master of Shadows!' : lvl.title;
 
   let starsHtml = '';
-  for (let s = 1; s <= 3; s++) {
-    starsHtml += `<span class="${s <= earned ? 'star-on' : 'star-off'}">★</span>`;
-  }
+  for (let s = 1; s <= 3; s++) starsHtml += `<span class="${s <= earned ? 'star-on' : 'star-off'}">★</span>`;
   modalStars.innerHTML = starsHtml;
 
-  const moveWord = state.moves === 1 ? '1 light move' : `${state.moves} light moves`;
-  if (isLast) {
-    modalDetail.textContent = `Finished in ${moveWord}. Total rating across all ${LEVELS.length} levels: ${totalStars()} / ${LEVELS.length * 3} ★`;
-    modalNextBtn.textContent = 'Play Again ↻';
-  } else {
-    const hintPar = earned < 3 ? ` (3★ par: ≤${lvl.starMaxMoves[0]} move${lvl.starMaxMoves[0] > 1 ? 's' : ''})` : ' — Optimal!';
-    modalDetail.textContent = `Crossed safely in ${moveWord}${hintPar}`;
-    modalNextBtn.textContent = `Level ${idx + 2} →`;
-  }
-
+  const deathWord = deaths === 0 ? 'no deaths' : deaths === 1 ? '1 death' : `${deaths} deaths`;
+  modalDetail.textContent = isLast
+    ? `Beat level ${lvl.id} with ${deathWord}. Total: ${totalStars()} / ${LEVELS.length * 3} ★`
+    : `Beat level ${lvl.id} with ${deathWord}.` + (earned < 3 ? ' 3★ needs 2 or fewer.' : ' Perfect!');
+  modalNextBtn.textContent = isLast ? 'Play Again ↻' : `Level ${LEVELS[idx + 1].id} →`;
   victoryModal.classList.add('visible');
-  syncControlsUI();
 }

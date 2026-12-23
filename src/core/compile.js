@@ -1,0 +1,74 @@
+import { CONFIG } from '../config.js';
+
+/* =====================================================================
+ * LEVEL COMPILER (pure data -> world coordinates, no DOM)
+ *
+ * A level definition lists screens. Each screen uses LOCAL coordinates
+ * (0..SCREEN_W). The compiler turns them into world coordinates:
+ * world x = screen index * SCREEN_W + local x.
+ * ===================================================================== */
+
+export function compileLevel(def) {
+  const W = CONFIG.SCREEN_W;
+  const screens = def.screens.map((s, i) => {
+    const o = i * W;
+    return {
+      index: i,
+      origin: o,
+      id: s.id || `s${i + 1}`,
+      hint: s.hint || '',
+      gap: { x0: o + s.gap.x0, x1: o + s.gap.x1 },
+      spawnX: o + (s.spawnX != null ? s.spawnX : s.gap.x0 - CONFIG.SPAWN_MARGIN),
+      lightStart: { x: s.light.x, y: s.light.y },
+      zone: s.zone ? { x: s.zone.x, y: s.zone.y, w: s.zone.w, h: s.zone.h } : null,
+      exitX: s.exitX != null ? o + s.exitX : null,
+      blocks: s.blocks.map((b) => ({
+        x: o + b.x, y: b.y, w: b.w, h: b.h,
+        motion: b.motion ? { ...b.motion } : null
+      }))
+    };
+  });
+  const last = screens[screens.length - 1];
+  return {
+    id: def.id,
+    title: def.title,
+    hint: def.hint || '',
+    screens,
+    exitX: last ? last.exitX : null,
+    width: screens.length * W
+  };
+}
+
+/** Returns a list of problems. Empty list means the level data is well formed. */
+export function validateLevel(def) {
+  const W = CONFIG.SCREEN_W;
+  const errs = [];
+  const bad = (m) => errs.push(`level ${def && def.id}: ${m}`);
+  if (!def || typeof def.id !== 'number') { bad('missing numeric id'); return errs; }
+  if (!def.title) bad('missing title');
+  if (!Array.isArray(def.screens) || def.screens.length === 0) { bad('no screens'); return errs; }
+  def.screens.forEach((s, i) => {
+    const p = `screen ${i + 1}`;
+    if (!s.gap || !(s.gap.x1 > s.gap.x0)) { bad(`${p}: bad gap`); return; }
+    // The camera switches CAM_LEAD before the border; keep the gap clear of it
+    if (s.gap.x0 < CONFIG.VIEW_X0 + 20) bad(`${p}: gap starts left of the portrait view`);
+    if (s.gap.x1 > CONFIG.VIEW_X1 - 20) bad(`${p}: gap ends right of the portrait view`);
+    const sp = s.spawnX != null ? s.spawnX : s.gap.x0 - CONFIG.SPAWN_MARGIN;
+    if (sp < 20 || sp > s.gap.x0) bad(`${p}: spawn not on the left ledge`);
+    if (!s.light || typeof s.light.x !== 'number') bad(`${p}: missing light start`);
+    if (!Array.isArray(s.blocks) || s.blocks.length === 0) bad(`${p}: needs at least one block`);
+    (s.blocks || []).forEach((b, j) => {
+      if (!(b.w > 0 && b.h > 0)) bad(`${p} block ${j + 1}: bad size`);
+      if (b.y + b.h >= CONFIG.BRIDGE_Y) bad(`${p} block ${j + 1}: touches the ground line`);
+      if (b.x < 0 || b.x + b.w > W) bad(`${p} block ${j + 1}: leaves the screen`);
+    });
+    const isLast = i === def.screens.length - 1;
+    if (isLast && s.exitX == null) bad(`${p}: last screen needs exitX`);
+    if (!isLast && s.exitX != null) bad(`${p}: only the last screen has an exit`);
+    if (s.exitX != null && s.exitX <= s.gap.x1) bad(`${p}: exit must be past the gap`);
+    if (s.zone && s.light &&
+      (s.light.x < s.zone.x || s.light.x > s.zone.x + s.zone.w ||
+       s.light.y < s.zone.y || s.light.y > s.zone.y + s.zone.h)) bad(`${p}: light starts outside its zone`);
+  });
+  return errs;
+}

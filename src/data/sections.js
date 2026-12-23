@@ -1,0 +1,50 @@
+/* =====================================================================
+ * REUSABLE SCREEN SECTIONS
+ *
+ * A section is a function: params -> screen. A screen is one "moment":
+ * a left ledge (where the walker waits at the checkpoint), a gap, blocks
+ * casting the shadows that bridge it, and a right ledge.
+ * All numbers are screen-local (0..960 wide, 540 high).
+ *
+ * Levels (levels.js) are lists of sections, so a layout is written once
+ * and reused or tweaked with overrides.
+ * ===================================================================== */
+
+export const block = (x, y, w, h, motion = null) => (motion ? { x, y, w, h, motion } : { x, y, w, h });
+export const drift = (axis, amp, speed, phase = 0) => ({ axis, amp, speed, phase });
+
+/** Fully general bridge screen. Every other section builds on it. */
+function bridge({ id = 'bridge', gap, light, zone = null, blocks, hint = '', spawnX }) {
+  const s = { id, gap: { x0: gap[0], x1: gap[1] }, light: { x: light[0], y: light[1] }, zone, blocks, hint };
+  if (spawnX != null) s.spawnX = spawnX;
+  return s;
+}
+
+/** One wide slab. The light height sets how wide its shadow is. */
+function slab({ gap = [280, 680], light = [215, 112], at = [350, 250, 260, 28], zone = null, hint = '' } = {}) {
+  return bridge({ id: 'slab', gap, light, zone, blocks: [block(...at)], hint });
+}
+
+/** Two blocks at different heights: their shadows shift at different speeds. */
+function pair({ gap = [270, 690], light = [180, 125], low = [275, 275, 165, 26], high = [425, 190, 165, 26], zone = null, hint = '' } = {}) {
+  return bridge({ id: 'pair', gap, light, zone, blocks: [block(...low), block(...high)], hint });
+}
+
+export const SECTIONS = { bridge, slab, pair };
+
+/** Build a screen from a named section. */
+export function screen(name, params) {
+  const make = SECTIONS[name];
+  if (!make) throw new Error(`unknown section "${name}"`);
+  return make(params);
+}
+
+/** The last screen of a level needs a door. */
+export function withExit(scr, exitX) {
+  return { ...scr, exitX };
+}
+
+/** Level metadata + screens. */
+export function level(meta, screens) {
+  return { ...meta, screens };
+}
