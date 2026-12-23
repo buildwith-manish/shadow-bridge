@@ -1,0 +1,55 @@
+# Bot CI: progress
+
+Task: pulse-anchor style bot CI for shadow-bridge. Resume point: read this file first and continue from the first step not marked done.
+
+BASE_SHA: e6a76e85e193ba4164a29a0091c0b9f4a89dd566
+
+Changed levels: none
+
+Working rules are in `CLAUDE.md`. Short version: work on main, one commit per numbered step ("Bot CI N/8: ..."), no running of tests or bots in build steps 1-7, everything is run in GitHub Actions in step 8.
+
+Reference (read first, pattern reused): `buildwith-manish/pulse-anchor` -> `CLAUDE.md`, `.github/workflows/verify.yml`, `tools/bot-level.js`, `tools/verify.js`.
+
+## Steps
+
+| # | Step | Status | Commit |
+|---|---|---|---|
+| 1 | Progress file, working rules, shared Node action | done | recorded in step 2 |
+| 2 | Layout hash and code hash tools (`tools/ci/`, `tools/level-hash.js`) | not done | |
+| 3 | Strong / medium / weak bots, one level per run (`tools/bot-level.js`) | not done | |
+| 4 | Safe timing windows (`tools/windows.js`) | not done | |
+| 5 | Solvable and soft-lock check (`tools/solve-check.js`) | not done | |
+| 6 | Pass rules and `tools/verify.js` (matrix, identity, plan, report) | not done | |
+| 7 | `.github/workflows/verify.yml` | not done | |
+| 8 | Run in Actions, fix, rerun until green (the only testing step) | not done | |
+
+## What is reused from pulse-anchor, and what changed
+
+| pulse-anchor | shadow-bridge |
+|---|---|
+| `verify.yml`: manual run, one job per level, cache keyed by layout hash + bot-code hash, flagged levels rerun in 3 shards of 100 (own seed ranges), report job commits the table to `docs/progress/` | same shape. The level list comes from the game data (5 levels + dev level 99 today), not a fixed 1-50 matrix, because levels 6-50 do not exist yet |
+| `bot-level.js`: three reaction delays 30 / 80 / 250 ms in three child processes, JSON per level | same. The bot is the existing human-like bot (`tools/bots/human.js`) with its reaction delay fixed to 30 / 80 / 250 ms. It runs through the same `step()` as the game |
+| `verify.js`: `resolve`, `layouts`, `identity`, `plan`, `report` | same subcommands, ESM, plus `matrix` |
+| safe laser windows, `tools/windows.js` | safe timing windows of timed hazards, measured by the solver search (see decisions) |
+
+## Decisions (interpretations, each one open for correction)
+
+1. **Bots.** Strong / medium / weak = the human-like bot with a fixed reaction delay of 30 / 80 / 250 ms. 60 runs each, seeds `seedBase + level * 1000 + i`. Flagged levels are rerun with 300 runs (3 shards of 100, seed bases 200000 / 300000 / 400000), and the 300-run numbers replace the 60-run ones.
+2. **Unsolvable.** The saved solver route is replayed through `step()` (every screen and the whole level, 0 deaths). If the level changed since the route was saved (hash differs) or there is no route, the CI job runs the full solver for that level. Unsolved = fail.
+3. **Soft-lock.** Any run of any of the three bots that makes no progress for 60 s of game time, or hits the time cap. A bot that dies 30 times on one screen is reported as "stuck" and is NOT a failure by itself (it is the bot being too weak, not the level having no way through). Say so if you want stuck to fail.
+4. **Safe timing window.** A screen has a timed hazard when a block moves on a clock (traps do not exist in the core yet, they arrive in phase 3). For such a screen the window is the longest run of consecutive GO clocks, on a 25 ms grid over a full period, for which the solver search still finds a way across with 30 units of finger slack. Rule: at least 150 ms, and at least 300 ms on the first screen (in level order) where that kind of hazard appears. A screen with no timed hazard has no window to measure. If a screen contains a `traps` field the tool does not know how to measure, the job FAILS (it never passes silently).
+5. **Death target.** The target is the "Target deaths, first try" range of the level's chapter in LEVELS.md (levels 1-5 = chapter 1 = 2-4). The level misses its target when the MEDIUM bot's median deaths per run is below the low end or above the high end. Dev level 99 has no chapter and is exempt. This is the literal reading. Earlier (phase 2) the repo flagged only "above 1.5 x the top"; the literal range is stricter, nothing is loosened.
+6. **Layout hash.** Hash of the level data without `title` and `hint`. The identity job compares every level at BASE_SHA and at HEAD and fails on a difference for any level not in the "Changed levels" line.
+7. **Cache.** Bot, solve and window results are cached per (level, layout hash, engine+bot code hash, runs, cache_version). An unchanged level is not rerun.
+
+## Expected result of the final run (known before running)
+
+Levels 1-5 are the old placeholder levels (no traps). The medium bot dies 0 times on them, the chapter 1 target is 2-4, so rule 5 will FAIL for them until phase 3 replaces them with the real chapter 1. That is a true result and the rule is not loosened. Other rules are unknown until step 8.
+
+## Known issues to check in the final step
+
+(none yet; add here during steps 2-7)
+
+## Log
+
+- Step 1: read `CLAUDE.md`, `verify.yml`, `tools/bot-level.js`, `tools/verify.js` of pulse-anchor and all of shadow-bridge `src/core`, `src/data`, `tools/`, `tests/`. Created `CLAUDE.md`, `.github/actions/node-ci/action.yml`, this file. The sandbox working copy is a clone in `shadow-bridge/` (the project root is an unrelated template).
