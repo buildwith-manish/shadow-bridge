@@ -195,3 +195,4 @@ Steps: 1 Faller support, 2 Runner door, 3 pressure plate, 4 levels 1-5, 5 verify
 - [x] Step 4.2: level 2 replaced (Loose Stone).
 - [x] Step 4.3: level 3 replaced (Domino).
 - [x] Step 4.4: level 4 replaced (Trust Issues).
+- [x] Step 4.5: level 5 replaced (Rockfall Hall).

@@ -1,4 +1,4 @@
-import { screen, withExit, level, block, drift, faller, plate, runner } from './sections.js';
+import { screen, withExit, level, block, faller, plate, runner } from './sections.js';
 
 /* =====================================================================
  * LEVELS (data). Each level is a list of screens built from sections.
@@ -73,18 +73,23 @@ export const LEVELS = [
   ]),
 
   level({
-    id: 5, title: 'Eclipse Sanctum',
-    hint: 'As the centre prism rises closer to the light, its shadow blooms wider.'
+    id: 5, title: 'Rockfall Hall',
+    hint: 'Everything here is loose.'
   }, [
+    screen('bridge', {
+      gap: [220, 740], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 114 },
+      blocks: [block(270, 246, 140, 26), block(410, 246, 140, 26), block(550, 246, 140, 26)],
+      traps: [faller(0, 230), faller(1, 360), faller(2, 490)]
+    }),
+    screen('bridge', {
+      gap: [240, 720], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 120 },
+      blocks: [block(420, 180, 150, 26)], traps: [faller(0, 240, 1.0, 280)], hint: ''
+    }),
     withExit(screen('bridge', {
-      gap: [195, 765], light: [775, 155],
-      zone: { x: 585, y: 52, w: 220, h: 122 },
-      blocks: [
-        block(344, 270, 118, 25),
-        block(524, 228, 110, 25, drift('y', 30, 0.72, 1.7)),
-        block(614, 270, 112, 25)
-      ]
-    }), 852)
+      gap: [210, 750], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 114 },
+      blocks: [block(270, 246, 140, 26), block(410, 246, 140, 26), block(550, 246, 140, 26)],
+      traps: [faller(0, 215), faller(1, 365), faller(2, 515)]
+    }), 800, runner(720, 860))
   ])
 ];
 
