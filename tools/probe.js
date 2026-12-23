@@ -28,7 +28,16 @@ const say = (title, lines) => console.log(`::notice title=${title}::${lines.join
 const n = (v) => Math.round(v);
 
 if (mode === 'giveup') {
+  // Optional PATCH='{"1.blocks.1.y":242}' tries one hand edit (screen index first) without changing src/.
+  const patch = Object.entries(JSON.parse(process.env.PATCH?.startsWith('{') ? process.env.PATCH : '{}'));
   for (const lv of LEVELS.filter((l) => ids.includes(l.id))) {
+    for (const [path, v] of patch) {
+      const keys = path.split('.');
+      const last = keys.pop();
+      const obj = keys.reduce((o, k) => o[k], lv.screens);
+      if (!(last in obj)) throw new Error(`no such field ${path}`);
+      obj[last] = v;
+    }
     const lines = [];
     for (const r of REACTS) {
       for (const base of [200000, 300000, 400000]) {
@@ -48,7 +57,7 @@ if (mode === 'giveup') {
         }
       }
     }
-    say(`giveup L${lv.id}`, [`${lines.length} give-ups in ${REACTS.length * 300} runs`, ...lines]);
+    say(`giveup L${lv.id}`, [`${lines.length} give-ups in ${REACTS.length * 300} runs, patch ${JSON.stringify(patch)}`, ...lines]);
   }
 }
 

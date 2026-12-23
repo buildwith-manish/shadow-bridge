@@ -25,6 +25,7 @@ jobs:
       - env:
           MODE: ${{ inputs.mode }}
           LEVELS: ${{ inputs.levels }}
+          PATCH: ${{ inputs.seed }}
         run: node tools/probe.js "$MODE" "$LEVELS"
   list:
     if: inputs.mode == 'fix' || inputs.mode == 'harden'
