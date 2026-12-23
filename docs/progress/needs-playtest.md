@@ -1,3 +1,25 @@
+# Needs play-test: chapter 3 (Two Suns, levels 11-15) - bot-tested only, not human play-tested
+
+Numbers: verify 51419839029 (scope=chapter3), 51424276408 (scope=all). Death target 4-6 median (medium bot). Each level had its one retune.
+
+## Misses (no second retune)
+- Level 11: median 2 (300 runs). Every death is on 11.2 (mean 3.9); the bots' slider guess is rough, so many runs have 0-2 deaths and a few have many. 11.1 and 11.3 give 0.
+- Level 12: median 2. Windows 1900 / 525 / 525 ms; bots time a beat well, so the screens are easy for a bot.
+- Level 13: median 3. All deaths are on 13.4 (slider shield, mean 4); 13.1 to 13.3 give about 0. A bot is never fooled by the ghost, and wind does not change a still-light solution.
+- Level 14: median 0 (mean 0.2). 14.1 and 14.3 are solved by a still light; 14.2 has an 1800 ms window.
+- Level 15: median 3 at 300 runs, 4 at 60 runs: on the edge of 4-6. Deaths are on 15.3 (mean 4).
+- Bots cannot judge the visual tells, the muted-phone twins or whether a slider reads as "it follows my light". These are the real reasons for the phone list.
+
+## Check on a phone (what to play first)
+- 11.2 and 15.3: you must park the light on the right before GO, or the purple block drifts to your light and the lamp burns the bridge. Is the chevron and rope tell enough, and does the lamp's "ON SOON!" flicker read?
+- 12.1 to 12.3: the ring that shows what is left of the beat, and the OFF/ON words, with the sound off.
+- 13.1: wind alone: do the pennant, streaks and "GUST SOON!" tell you before it hits? Under wind a Faller's drop is tied to your x, not to time (slow motion in a headwind): does it look odd?
+- 13.4 and 15.3: the first slider screens in the chapter's later half: do you work out "shade the lamp with the purple block" without help?
+- 14.1: the lamp comes on and nothing happens (it points away). 14.2: the dashed cone while it turns. 14.3: the teal HELPS lamp, a shadow that is a bridge.
+- 15.4: the lamp hangs over you; the slabs shade it except in the middle, the purple block must be there (light about x 460 to 560).
+- Finger slack: 40 or more everywhere in chapter 3 (the minimum of 30 is met). Timing windows: 11.2 600, 14.1 600, 15.3 600, 15.4 600, 12.2 and 12.3 525 ms.
+- Is the whole chapter too easy for a person (all bots miss the target from below)? Do the two lamps feel like a new idea or a re-skin of the slider?
+
 # Needs play-test: harder ladder (current layouts)
 
 Numbers: verify 51388286827, means 51388290910, audit 51388295283. The chapter 1 and 2 sections below describe older layouts.
