@@ -40,3 +40,5 @@ Death target 3-5 median deaths (medium bot). Numbers from verify run 51366739941
 | 10 The Mimic | 0 / 0 / 1 | 10.2 blocks narrower | no: broke the screen |
 
 Also check on a phone: 7.2 (new layout), 8.2 (the falling block is not needed to cross), 8.4 (tightest: slack 30, window 150 ms), 10.3 (the wait for the lunge).
+
+Level 10 length: bots finish in about 21 s; LEVELS.md asks for 1-2 minutes on a successful run. Time yourself.

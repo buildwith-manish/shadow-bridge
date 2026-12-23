@@ -52,8 +52,12 @@ Resume point: read this first, continue from the first step not marked done.
 - 7.2 relaid (checker seed 3, passes every rule and no bot gives up in 600 runs at 30/80/250 ms): gap 230-760, blocks (340,224,280) and (510,188,80), fade mark 270.
 - Level 7 route regenerated (run 51366546969). Running verify scope=all on the final layouts.
 - Final: verify 51366739941 (scope=all, 7ad2ccf): levels 6-10 solvable, no soft-lock, windows ok, unit tests ok, identity ok, no bot give-ups. Only death targets fail (1-6, 8-10; 1-5 are unchanged from chapter 1).
-- Audit 51366743965: doing nothing wins no screen after any tried wait; 7.2, 7.3, 8.2, 8.3, 8.4, 10.2 have no still-light win. Finger slack is 30 or more on every screen.
+- Audit 51366743965: doing nothing wins no screen after any tried wait; 7.2, 7.3, 8.2, 8.3, 8.4, 10.2 have no still-light win. (The slack figure was not printed by that run; see the recheck below.)
 - LEVELS.md differences: level 8 has 4 screens (rail alone first); 8.3 third block is plain, so the rail is never mixed with traps; 10.3 lunges on a 3.0 s timer; 7.2 fades a little before halfway.
 
 ## Recheck of step 10 (slack)
-- `tools/audit.js` now prints solver slack and moving-light need for each real screen. Rerunning the audit on the final layouts.
+- Audit run 51368762468 (0dc5bd7) solved all 16 real screens fresh and printed slack: 6.1-7.3, 8.1, 8.2, 9.1, 9.3, 10.1, 10.2 = 60; 8.3, 9.2, 10.3 = 50; 8.4 = 30.
+- No screen: idle win, or a bot giving up (300 runs each at 30/80/250 ms). The screens that need a moving light (7.2, 7.3, 8.2, 8.3, 8.4, 10.2) have no still-light win.
+- Layouts are unchanged since verify 51366739941, so it was not rerun.
+- LEVELS.md difference also: boss rule asks for a 1-2 minute successful run; bots finish level 10 in about 21 s.
+- Level 8.2: only the third block is needed, so the Faller and the Ghost there can be ignored.
