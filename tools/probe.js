@@ -2,7 +2,9 @@
 //   node tools/probe.js track 2,3,5    where the greedy tracker of tests/helpers.js falls
 //   node tools/probe.js design L2s2    seeded search for a layout that needs a moving light and is
 //                                      solvable with 30 units of finger slack, well formed, and won by
-//                                      the human-like bot in at least 18 of 20 seeded attempts
+//                                      the human-like bot in at least 18 of 20 seeded attempts, and (trap
+//                                      screens) has the safe timing window verify asks for. It never looks
+//                                      at death counts.
 import { LEVELS } from '../src/data/levels.js';
 import { clampLight, createGame, drainEvents, step } from '../src/core/game.js';
 import { validateLevel } from '../src/core/compile.js';
@@ -12,6 +14,7 @@ import { CONFIG } from '../src/config.js';
 import { tracker, staticSolutionExists } from '../tests/helpers.js';
 import { solveScreen } from './bots/solver.js';
 import { makeRng } from './bots/rng.js';
+import { measureTrapWindow } from './bots/window.js';
 import { runGame } from '../src/core/run.js';
 import { block, faller, level, runner, screen, withExit } from '../src/data/sections.js';
 
@@ -64,7 +67,23 @@ function families(rng) {
     const s = screen('bridge', p);
     return exit ? withExit(s, 800, door === 'run' ? runner(720, 860) : null) : s;
   };
+  // one or two blocks, the last one falls a short or long way
+  const one = (crack, late, exit) => () => {
+    const gap = [r(220, 290), r(670, 750)];
+    const y = r(170, 244, 2);
+    const blocks = [block(r(250, 450), y, r(90, 220), 26)];
+    if (rng.range(0, 1) < 0.6) blocks.push(block(r(400, 600), r(180, 250, 2), r(80, 200), 26));
+    const i = Math.floor(rng.range(0, blocks.length));
+    const rest = Math.min(350, blocks[i].y + r(30, 130));
+    const m = late ? r(400, 560, 5) : r(gap[0] - 20, 420, 5);
+    const s = screen('bridge', { gap, light: [240, 100], zone: { x: 130, y: 26, w: 700, h: r(96, 130, 2) }, blocks, traps: [faller(i, m, 1.0, rest, crack)], hint: '' });
+    return exit ? withExit(s, 830) : s;
+  };
   return {
+    L3s2: one(true, false, false),
+    L4s2: one(false, false, false),
+    L4s3: one(true, true, true),
+    L5s2: one(true, false, false),
     L2s2: () => {
       const s = screen('bridge', {
         gap: [r(240, 290), r(660, 740)], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: r(100, 150, 2) },
@@ -96,8 +115,10 @@ if (mode === 'design') {
   const make = families(rng)[family];
   const t0 = Date.now();
   const found = [];
-  const count = { tried: 0, invalid: 0, still: 0, unsolved: 0, tracker: 0, bot: 0 };
-  for (let i = 0; i < MAX_CANDIDATES && found.length < 4 && Date.now() - t0 < BUDGET_MS; i++) {
+  const count = { tried: 0, invalid: 0, still: 0, window: 0, unsolved: 0, tracker: 0, bot: 0 };
+  // verify asks for 300 ms where a hazard first appears (the first faller is on level 2 screen 2), else 150 ms
+  const need = family === 'L2s2' ? 300 : 150;
+  for (let i = 0; i < MAX_CANDIDATES && found.length < 3 && Date.now() - t0 < BUDGET_MS; i++) {
     const s = make();
     const def = level({ id: 90, title: 'candidate' }, [s.exitX != null ? s : withExit(s, 825)]);
     count.tried++;
@@ -105,8 +126,9 @@ if (mode === 'design') {
     const c0 = clampLight(g0, g0.light.lx, g0.light.ly);
     if (validateLevel(def).length || Math.hypot(c0.x - g0.light.lx, c0.y - g0.light.ly) >= 0.01) { count.invalid++; continue; }
     if (staticSolutionExists(def, 0, 8) || staticSolutionExists(def, 0, 4)) { count.still++; continue; }
+    if (s.traps && s.traps.length && measureTrapWindow(def, 0).widthMs < need) { count.window++; continue; }
     const res = solveScreen(def, 0, { slackSteps: [30], quick: true });
-    if (!res.solved) { count.unsolved++; continue; }
+    if (!res.solved || !res.needsMovement) { count.unsolved++; continue; }
     if (runGame(def, tracker(), { maxSeconds: 30 }).mode !== 'VICTORY') { count.tracker++; continue; }
     let wins = 0;
     for (let k = 1; k <= 20; k++) if (playBot(def, createHuman(90000 + k)).won) wins++;
