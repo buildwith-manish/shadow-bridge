@@ -12,10 +12,11 @@ import { measureWindow } from './bots/window.js';
 import { makeRng } from './bots/rng.js';
 import { playBot } from './bots/play.js';
 import { createHuman } from './bots/human.js';
+import { makeCiBot, REACTS } from './bots/ci-bots.js';
 
 // move: a still light must not win. forced: it is the ghost that forces the move. need: blocks that must matter.
 const RULES = {
-  '6.2': { need: [0, 2] }, '7.2': { move: true, forced: true, window: 300 }, '7.3': { move: true, forced: true },
+  '6.2': { need: [0, 2] }, '7.2': { move: true, forced: true, window: 300, nostuck: 600 }, '7.3': { move: true, forced: true },
   '8.2': { move: true }, '8.3': { move: true, need: [2] }, '8.4': { move: true },
   '9.3': { need: [0] }, '10.2': { move: true }, '10.3': { window: 300 }
 };
@@ -55,6 +56,10 @@ function problem(s) {
   const res = solve(def, [0, 10, 20, 30]);
   if (!res.solved || res.slack < 30) return `slack ${res.slack}`;
   if (!lunge && res.needsMovement !== !still) return 'solver and brute force disagree about moving';
+  // no bot may give up (30 deaths) in this many runs at any of the three reaction delays
+  for (let k = 0; k < (rule.nostuck || 0); k++) {
+    for (const r of REACTS) if (playBot(def, makeCiBot(r, 500000 + lid * 1000 + k)).stuck) return 'bots give up';
+  }
   return null;
 }
 
