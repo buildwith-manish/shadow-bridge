@@ -201,7 +201,8 @@ test('the camera scrolls to the next screen and lands exactly on it', () => {
 test('instant retry works mid-fall too', () => {
   const g = createGame(LEVELS[0]);
   step(g, { go: true });
-  while (g.mode !== 'FALLING') step(g, {});
+  for (let i = 0; i < 30 * 120 && g.mode !== 'FALLING'; i++) step(g, {});
+  assert.equal(g.mode, 'FALLING');
   step(g, { retry: true });
   assert.equal(g.mode, 'READY');
 });

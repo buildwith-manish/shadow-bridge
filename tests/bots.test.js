@@ -42,12 +42,12 @@ for (const lv of ALL) {
   });
 }
 
-test('the solver\'s "needs movement" answer matches an independent brute force (still screens)', () => {
+test('the solver\'s "needs movement" answer matches an independent brute force', () => {
   for (const lv of ALL) {
     const saved = loadRoutes(lv.id);
     lv.screens.forEach((s, i) => {
-      if (s.blocks.some((b) => b.motion)) return; // the brute force helper only knows clock 0
-      const brute = staticSolutionExists(lv, i) !== null;
+      const clocks = goClocks(gameAtScreen(lv, i).level.screens[i]);
+      const brute = clocks.some((t) => staticSolutionExists(lv, i, 4, t) !== null);
       assert.equal(saved.screens[i].needsMovement, !brute, `level ${lv.id} screen ${i + 1}`);
     });
   }

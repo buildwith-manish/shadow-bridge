@@ -209,3 +209,4 @@ From now on there is one branch, `main`. Chapter 1 was merged before it was gree
 Steps: 1 deploy gate, 2 fix the 4 failing tests, 3 verify chapter 1, 4 death-target retunes, 5 verify all.
 
 - [x] Step 1: `deploy.yml` runs `npm test` and `npm run build` before it publishes. A red test now blocks the deploy.
+- Step 2 (in progress; step 1 is c262092): the greedy tracker and the brute-force static check in `tests/helpers.js` now use block positions at the time the walker gets there (`probeBlocks`). Same tolerance, same assertions. The brute force no longer skips screens with moving blocks. All test loops have a tick limit.

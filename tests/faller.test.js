@@ -14,7 +14,7 @@ const def = (traps) => level({ id: 98, title: 'faller test' }, [withExit(screen(
 test('faller drops only after the mark plus warning, and resets on retry', () => {
   const g = createGame(def([faller(0, 300, 0.2)]));
   step(g, { go: true });
-  while (g.mode === 'WALKING' && g.walker.x < 300 + CONFIG.WALK_SPEED * 0.2) step(g);
+  for (let i = 0; i < 2000 && g.mode === 'WALKING' && g.walker.x < 300 + CONFIG.WALK_SPEED * 0.2; i++) step(g);
   assert.equal(g.blocks[0].y, 250);
   for (let i = 0; i < 20 && g.mode === 'WALKING'; i++) step(g);
   assert.ok(g.blocks[0].y > 250);
@@ -25,7 +25,7 @@ test('faller drops only after the mark plus warning, and resets on retry', () =>
 test('probeBlocks matches step() on every tick of a walk', () => {
   const g = createGame(def([faller(0, 290, 0.1)]));
   step(g, { go: true });
-  while (g.mode === 'WALKING') {
+  for (let i = 0; i < 2000 && g.mode === 'WALKING'; i++) {
     const before = g.walker.x;
     step(g);
     if (g.mode === 'VICTORY') break;
