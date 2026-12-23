@@ -18,8 +18,8 @@ Reference (read first, pattern reused): `buildwith-manish/pulse-anchor` -> `CLAU
 | 2 | Layout hash and code hash tools (`tools/ci/`, `tools/level-hash.js`) | done | 4c3b068 |
 | 3 | Strong / medium / weak bots, one level per run (`tools/bot-level.js`) | done | e892fd8 |
 | 4 | Safe timing windows (`tools/windows.js`) | done | e02fd3e |
-| 5 | Solvable check (`tools/solve-check.js`); soft-locks come from the bot runs | done | recorded in step 6 |
-| 6 | Pass rules and `tools/verify.js` (matrix, identity, plan, report) | not done | |
+| 5 | Solvable check (`tools/solve-check.js`); soft-locks come from the bot runs | done | fbe60c1 |
+| 6 | Pass rules and `tools/verify.js` (resolve, identity, plan, report) | done | recorded in step 7 |
 | 7 | `.github/workflows/verify.yml` | not done | |
 | 8 | Run in Actions, fix, rerun until green (the only testing step) | not done | |
 
@@ -52,11 +52,14 @@ Levels 1-5 are the old placeholder levels (no traps). The medium bot dies 0 time
 - Windows: the scan is 350 searches for level 4 (period 8.7 s) and 8.6 s / 0.025 for level 5. Time per search is unknown. If a job is too slow, split by screen. Do NOT coarsen the grid (a coarse grid can miss a short gap inside a run and overstate the window).
 - Windows: the period is the slowest block's period (as in the solver's `goClocks`). Two moving blocks with different speeds would need the common period. Today no screen has two moving blocks.
 - Windows: the first-appearance order is "shipped levels in list order, then dev levels". Level 4 is the first with a moving block, so its screen needs 300 ms, and level 5 needs 150 ms.
+- Report: the "Level" column title lookup in `verify.js report` is clumsy (reads `title` from bot data). Check the table renders.
+- `plan` uses only bot data. Failing solve / window rules do not trigger reruns (they are not noisy).
 - Solve check: if a route is stale, level 4 takes about 4 minutes to solve on 2 cores (phase 2 note). The job timeout must cover that.
 - `bot-level.js` child reads the level through `loadLevels()` of the current checkout, so bot results always match the checked-out level data.
 
 ## Log
 
+- Step 6: added `tools/level-rules.js` (pure: `botChecks`, `needsRerun`, `evaluate`; rules unsolvable / softlock / window / deaths; missing data = failure) and `tools/verify.js` (`resolve`, `identity`, `plan`, `report`; ESM). The level matrix comes from `level-hash.js` output (`ids`) through `jq`, so there is no `matrix` subcommand. Soft-lock evidence is summed over the 60-run and the 300-run set (a soft-lock must not vanish because the rerun used other seeds); the death-target rule uses the merged 300-run numbers.
 - Step 5: added `tools/solve-check.js`: saved route with matching `levelHash` is replayed (each screen, then whole level, 0 deaths); no route or a stale one runs `solveLevel` in the job; unsolved exits 1; writes `solve-N.json`. Routes are never written by CI. Soft-locks are counted by the bot runs (`playBot` idle limit 60 s and time cap) in step 3, and judged in step 6.
 - Step 4: added `tools/bots/window.js` (`hazardsOf`, `measureWindow`: 25 ms grid of GO clocks over one period, `searchScreen` with slack 30, cyclic runs, width = (n-1) x 25 ms) and `tools/windows.js` (per screen: window vs 150 ms, 300 ms on the first screen where a hazard kind appears; writes `windows-N.json`; prints `<-- tight` on failures; a screen with a `traps` field fails as "unmeasured"). `searchScreen` and `solver.js` are NOT edited.
 - Step 3: added `tools/bots/ci-bots.js` (`REACTS` 30/80/250, `ciSeed`, `makeCiBot` = `createHuman(seed, {delayLo, delayHi})` with both ends the fixed delay) and `tools/bot-level.js` (parent spawns one child per delay; child plays `playBot` for each seed and records deaths per run, per screen, death spots, stuck / soft-lock / timeout counts). `human.js` and `play.js` are NOT edited, so the existing 49 bot tests keep their meaning. Files in `tools/bots/` are part of the code hash, so editing the bots invalidates the cache on purpose.
