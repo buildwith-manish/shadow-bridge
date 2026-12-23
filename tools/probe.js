@@ -73,7 +73,18 @@ function families(rng) {
       });
       return withExit(s, 825);
     },
-    L3s3: three(false, 'two'),
+    L3s3: () => {
+      const x0 = r(210, 290);
+      const w = () => r(90, 180);
+      const x = r(250, 320);
+      const d1 = r(110, 190);
+      const m = r(x0, 330, 5);
+      return screen('bridge', {
+        gap: [x0, r(670, 750)], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: r(100, 140, 2) },
+        blocks: [block(x, r(220, 250, 2), w(), 26), block(x + d1, r(220, 250, 2), w(), 26), block(x + d1 + r(110, 190), r(220, 250, 2), w(), 26)],
+        traps: [faller(0, m, 1.0, r(280, 340)), faller(1, m + r(80, 190, 5), 1.0, r(280, 340))]
+      });
+    },
     L5s1: three(false, 'three'),
     L5s3: three(true, 'run')
   };
