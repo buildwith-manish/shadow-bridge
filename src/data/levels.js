@@ -13,7 +13,7 @@ export const LEVELS = [
     screen('slab', { gap: [280, 680], light: [215, 112], at: [350, 250, 260, 28], hint: 'Cast one shadow across the gap, then press GO.' }),
     withExit(screen('bridge', {
       gap: [200, 760], light: [700, 80], zone: { x: 130, y: 26, w: 700, h: 110 },
-      blocks: [block(380, 262, 200, 24)], hint: 'Too wide for a still light. Keep moving it as you walk.'
+      blocks: [block(398, 262, 164, 24)], hint: 'Too wide for a still light. Keep moving it as you walk.'
     }), 825)
   ]),
 
@@ -26,7 +26,7 @@ export const LEVELS = [
     }),
     withExit(screen('bridge', {
       gap: [240, 680], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 126 },
-      blocks: [block(300, 230, 110, 26), block(480, 250, 160, 26)],
+      blocks: [block(308, 230, 94, 26), block(492, 250, 136, 26)],
       traps: [faller(0, 450, 1.0, 320)]
     }), 825)
   ]),
@@ -41,7 +41,7 @@ export const LEVELS = [
     }),
     screen('bridge', {
       gap: [280, 670], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 104 },
-      blocks: [block(340, 206, 160, 26)],
+      blocks: [block(352, 206, 136, 26)],
       traps: [faller(0, 320, 1.0, 266)], hint: ''
     }),
     screen('bridge', {
@@ -69,7 +69,7 @@ export const LEVELS = [
     }),
     withExit(screen('bridge', {
       gap: [280, 690], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 96 },
-      blocks: [block(420, 234, 90, 26), block(470, 218, 90, 26)],
+      blocks: [block(426, 234, 78, 26), block(476, 218, 78, 26)],
       traps: [faller(1, 560, 1.0, 298)]
     }), 830)
   ]),
@@ -80,7 +80,7 @@ export const LEVELS = [
   }, [
     screen('bridge', {
       gap: [230, 730], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 94 },
-      blocks: [block(280, 242, 130, 26), block(430, 242, 130, 26), block(580, 242, 130, 26)],
+      blocks: [block(290, 242, 110, 26), block(440, 242, 110, 26), block(590, 242, 110, 26)],
       traps: [faller(0, 225), faller(1, 335), faller(2, 445)]
     }),
     screen('bridge', {
