@@ -196,3 +196,10 @@ Steps: 1 Faller support, 2 Runner door, 3 pressure plate, 4 levels 1-5, 5 verify
 - [x] Step 4.3: level 3 replaced (Domino).
 - [x] Step 4.4: level 4 replaced (Trust Issues).
 - [x] Step 4.5: level 5 replaced (Rockfall Hall).
+
+## Merged to main with failing tests (Manish's instruction)
+
+From now on there is one branch, `main`. Chapter 1 was merged before it was green. Still failing:
+- `tests/core.test.js`: the tracker does not finish levels 2, 3 and 5.
+- `tests/bots.test.js`: the brute-force "needs movement" check ignores traps and plates (level 3 screen 1).
+- Verify (`scope=chapter1`, then `all`) not run. Missed death targets not yet recorded in `needs-playtest.md`.
