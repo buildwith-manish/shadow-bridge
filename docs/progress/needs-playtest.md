@@ -1,3 +1,21 @@
+# Needs play-test: harder ladder (current layouts)
+
+Numbers: verify 51388286827, means 51388290910, audit 51388295283. The chapter 1 and 2 sections below describe older layouts.
+
+## Misses (no third search round)
+- Level 1: medium median 1 (target 2-4), mean 2.09.
+- Mean medium-bot deaths do not rise at level 7 (3.92, level 6 is 4.04) or level 10 (3.76, level 9 is 4.43).
+- Screen 2.2: the strong bot gave up in 1 of 900 runs (seed 202006). The one edit that cured it made the screen far too easy (see harder.md).
+
+## Check on a phone
+- 1.1, 1.2: is level 1 too easy, or right for a first-time player?
+- 2.2: can you recover after the block falls? Window 300 ms, the minimum for a first hazard.
+- 3.1: the plate now moves the block only 24 units (180 to 204). Is it noticeable?
+- 4.3: does the later-screen drop still read as "one step before the door"? (mark 560 to 520)
+- 6.1: the ghost block now sits well left of the gap. Is it still obvious that one block is fake?
+- Finger slack at the minimum of 30: 1.2, 5.2, 7.1, 8.2, 8.3, 9.1, 9.3.
+- 10.3: the wait for the lunge. Level 10 length (bots about 29 s; LEVELS.md asks 1-2 minutes).
+
 # Needs play-test: chapter 1
 
 Source: verify run 51316255511 (scope=all, commit 04a1fd4). Table in `bots-results.md`.
