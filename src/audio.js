@@ -76,6 +76,10 @@ export function sfxGhost() {
   playTone(1980, 0.26, 'sine', 0.03, 0.04, 930);
 }
 
+export function sfxRail() {
+  playTone(180, 0.3, 'square', 0.025, 0, 240);
+}
+
 export function sfxCheckpoint() {
   playTone(659.25, 0.18, 'triangle', 0.06, 0);
   playTone(880.0, 0.26, 'sine', 0.06, 0.09);

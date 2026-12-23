@@ -81,6 +81,19 @@ export function castsShadow(b, lx, ly) {
   return true;
 }
 
+/* ---------- sliding rail ---------- */
+
+/** New slide offset of a rail block after one tick. It moves only while the walker, over the gap,
+ * stands on THIS block's shadow. `live` is the block as it is now, `src` the level data. */
+export function railStep(screen, live, src, wlx, wly, x, off) {
+  if (x <= screen.gap.x0 + CONFIG.EDGE_MARGIN || x >= screen.gap.x1 - CONFIG.EDGE_MARGIN) return off;
+  if (!castsShadow(live, wlx, wly)) return off;
+  const poly = buildBlockShadowPolygon(wlx, wly, live, 0);
+  if (!poly || !isPointInPolygonWithTolerance(x, CONFIG.BRIDGE_Y, poly, CONFIG.SHADOW_TOLERANCE)) return off;
+  const end = src.rail.to - src.x;
+  return off + Math.sign(end - off) * Math.min(Math.abs(end - off), CONFIG.RAIL_SPEED * CONFIG.DT);
+}
+
 /* ---------- respawn / checkpoint ---------- */
 
 function respawn(g) {
@@ -97,6 +110,7 @@ function respawn(g) {
   g.fallT = 0;
   g.arriving = false;
   g.fired.clear();
+  g.blocksScreen = -1; // fresh blocks: rails slide back
   g.light.lx = s.lightStart.x;
   g.light.ly = s.lightStart.y;
   g.light.x = g.cam.x + g.light.lx;
@@ -160,10 +174,13 @@ export function doorX(level, walkerX) {
 function refreshBlocks(g) {
   const s = g.level.screens[g.screen];
   if (g.blocksScreen !== g.screen) {
-    g.blocks = s.blocks.map((b) => ({ x: b.x, y: b.y, w: b.w, h: b.h, baseX: b.x, baseY: b.y, motion: b.motion }));
+    g.blocks = s.blocks.map((b) => ({ x: b.x, y: b.y, w: b.w, h: b.h, baseX: b.x, baseY: b.y, motion: b.motion, off: 0 }));
     g.blocksScreen = g.screen;
   }
-  for (let i = 0; i < s.blocks.length; i++) blockPosition(s.blocks[i], g.clock, g.blocks[i]);
+  for (let i = 0; i < s.blocks.length; i++) {
+    blockPosition(s.blocks[i], g.clock, g.blocks[i]);
+    g.blocks[i].x += g.blocks[i].off;
+  }
   applyTraps(s, g.blocks, g.walker.x);
   for (let i = 0; i < s.traps.length; i++) {
     const id = `${g.level.id}:${g.screen}:${i}`;
@@ -278,9 +295,10 @@ export function isSupported(g, x) {
 /** Blocks of a screen at a given clock, world coordinates. */
 export function probeBlocks(g, screenIndex, clock, walkerX = -Infinity) {
   const s = g.level.screens[screenIndex];
-  return applyTraps(s, s.blocks.map((b) => {
+  return applyTraps(s, s.blocks.map((b, i) => {
     const p = blockPosition(b, clock, {});
-    return { x: p.x, y: p.y, w: b.w, h: b.h };
+    const off = g.blocksScreen === screenIndex ? g.blocks[i].off : 0; // where a rail has slid to now
+    return { x: p.x + off, y: p.y, w: b.w, h: b.h };
   }), walkerX);
 }
 
@@ -393,6 +411,8 @@ export function step(g, input = NO_INPUT) {
       g.deaths++;
       g.deathsByScreen[g.checkpoint]++;
       emit(g, 'fall', { screen: g.checkpoint, x: w.x });
+    } else {
+      slideRails(g);
     }
   } else if (g.mode === 'FALLING') {
     w.vy += CONFIG.GRAVITY * dt;
@@ -406,6 +426,21 @@ export function step(g, input = NO_INPUT) {
     }
   }
   return g;
+}
+
+function slideRails(g) {
+  const s = g.level.screens[g.screen];
+  for (let i = 0; i < s.blocks.length; i++) {
+    if (!s.blocks[i].rail) continue;
+    const off = railStep(s, g.blocks[i], s.blocks[i], g.light.x, g.light.y, g.walker.x, g.blocks[i].off);
+    if (off === g.blocks[i].off) continue;
+    g.blocks[i].off = off;
+    const id = `${g.level.id}:${g.screen}:rail${i}`;
+    if (!g.fired.has(id)) {
+      g.fired.add(id);
+      emit(g, 'rail', { id, screen: g.screen, index: i });
+    }
+  }
 }
 
 function updateCamera(g, dt) {

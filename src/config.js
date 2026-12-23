@@ -26,5 +26,6 @@ export const CONFIG = {
   EDGE_MARGIN: 2,         // Cliff counts as solid this far into the gap
   VIEW_X0: 110,           // Portrait view crops the world to this x range
   VIEW_X1: 890,
+  RAIL_SPEED: 87.5,       // A rail block slides at half walking speed while the walker is on its shadow
   DOOR_SPEED: 240         // Runner door slide speed (px/sec)
 };

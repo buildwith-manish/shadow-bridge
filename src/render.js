@@ -310,6 +310,7 @@ export function drawScene() {
         const depth = warning ? 0.5 : solidNow && !src.flicker ? 0.14 : 0.3;
         alpha = 1 - depth * (0.5 + 0.5 * Math.sin(state.globalTime * rate + i * 2) * Math.sin(state.globalTime * 3.3 + i));
       }
+      if (src.rail) drawRail(src);
       ctx.save();
       ctx.globalAlpha = alpha;
       if (!solidNow) ctx.setLineDash([11, 4]); // still visible with reduced motion
@@ -379,6 +380,21 @@ export function drawScene() {
   upright(lx, ly, () => drawLightOrb(lx, ly));
 
   ctx.restore();
+}
+
+/* The track of a sliding block, with a stop at its far end. */
+function drawRail(src) {
+  const y = src.y + src.h * 0.5;
+  const a = src.x + src.w * 0.5;
+  const b = src.rail.to + src.w * 0.5;
+  ctx.strokeStyle = 'rgba(45, 212, 191, 0.55)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(a, y);
+  ctx.lineTo(b, y);
+  ctx.moveTo(b, y - 12);
+  ctx.lineTo(b, y + 12);
+  ctx.stroke();
 }
 
 /* An in-world sign. It may lie. */

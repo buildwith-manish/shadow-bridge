@@ -1,6 +1,6 @@
 import { CONFIG } from '../src/config.js';
 import { buildBlockShadowPolygon, isPointInPolygonWithTolerance } from '../src/geometry.js';
-import { castsShadow, clampLight, createGame, probeBlocks, step } from '../src/core/game.js';
+import { castsShadow, clampLight, createGame, probeBlocks, railStep, step } from '../src/core/game.js';
 
 /* Test helpers. Not a bot: a simple greedy "keep the shadow under my feet"
  * controller used to check the engine works. The real solver is phase 2. */
@@ -80,6 +80,25 @@ export function tracker({ goDelay = 0.3 } = {}) {
 
 export const holdStill = () => (g) => (g.mode === 'READY' ? { go: true } : {});
 
+/** A still light on a rail screen: the block slides as the walk goes, so simulate it tick by tick. */
+function railHolds(g, s, frames, lx, ly) {
+  const ri = s.blocks.findIndex((b) => b.rail);
+  let off = 0;
+  for (const f of frames) {
+    if (f.x >= s.gap.x1 - CONFIG.EDGE_MARGIN) return true;
+    if (f.x <= s.gap.x0 + CONFIG.EDGE_MARGIN) continue;
+    const blocks = f.blocks.map((b, i) => (i === ri ? { ...b, x: b.x + off } : b));
+    const ok = blocks.some((b) => {
+      if (!castsShadow(b, g.cam.x + lx, ly)) return false;
+      const p = buildBlockShadowPolygon(g.cam.x + lx, ly, b, 0);
+      return p && isPointInPolygonWithTolerance(f.x, CONFIG.BRIDGE_Y, p, CONFIG.SHADOW_TOLERANCE);
+    });
+    if (!ok) return false;
+    off = railStep(s, blocks[ri], s.blocks[ri], g.cam.x + lx, ly, f.x, off);
+  }
+  return true;
+}
+
 /** Brute force: is there ANY single light position that carries the walker over screen i without
  * moving? Every tick of the walk is checked with the blocks as they are on that tick, so traps,
  * plates and drifting blocks count. */
@@ -104,6 +123,10 @@ export function staticSolutionExists(levelDef, screenIndex = 0, gridStep = 4, go
   for (let ly = 26; ly <= CONFIG.BRIDGE_Y - 58; ly += gridStep) {
     for (let lx = 130; lx <= 870; lx += gridStep) {
       if (!stays(lx, ly, frames[0].blocks)) continue;
+      if (s.blocks.some((b) => b.rail)) {
+        if (railHolds(g, s, frames, lx, ly)) return { x: lx, y: ly };
+        continue;
+      }
       const ok = walk.every((f) => f.blocks.some((b) => {
         if (!castsShadow(b, g.cam.x + lx, ly)) return false;
         const p = buildBlockShadowPolygon(g.cam.x + lx, ly, b, 0);

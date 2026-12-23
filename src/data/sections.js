@@ -11,6 +11,8 @@
  * ===================================================================== */
 
 export const block = (x, y, w, h, motion = null) => (motion ? { x, y, w, h, motion } : { x, y, w, h });
+/** A block on a rail: it slides to x = `to` while the walker stands on its shadow. */
+export const rail = (x, y, w, h, to) => ({ x, y, w, h, rail: { to } });
 export const faller = (blockIndex, at, warn = 1.0, rest, crack = true) =>
   ({ kind: 'faller', block: blockIndex, at, warn, ...(rest != null ? { rest } : {}), ...(crack ? {} : { crack: false }) });
 /** Ghost trap. No options: never casts a shadow. { at, warn }: fades when passed. { at, solid: true }:
@@ -39,7 +41,12 @@ function pair({ gap = [270, 690], light = [180, 125], low = [275, 275, 165, 26],
   return bridge({ id: 'pair', gap, light, zone, blocks: [block(...low), block(...high)], hint });
 }
 
-export const SECTIONS = { bridge, slab, pair };
+/** The sliding rail on its own: step on the shadow and watch the block carry it ahead of you. */
+function railAlone({ gap = [260, 700], light = [215, 112], hint = 'Stand on its shadow. Watch the block.' } = {}) {
+  return bridge({ id: 'railAlone', gap, light, zone: { x: 130, y: 26, w: 700, h: 110 }, blocks: [rail(300, 250, 170, 26, 480)], hint });
+}
+
+export const SECTIONS = { bridge, slab, pair, railAlone };
 
 /** Build a screen from a named section. */
 export function screen(name, params) {

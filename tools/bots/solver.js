@@ -1,5 +1,5 @@
 import { CONFIG } from '../../src/config.js';
-import { clampLight, gameAtScreen, probeBlocks, supportedWith, step } from '../../src/core/game.js';
+import { clampLight, gameAtScreen, probeBlocks, railStep, supportedWith, step } from '../../src/core/game.js';
 import { routeController, verifySlack } from './route.js';
 
 /* =====================================================================
@@ -106,6 +106,9 @@ export function searchScreen(base, screenIndex, goClock, opts = {}) {
   for (let n = 0; n <= nTicks + shift; n++) blocksAt[n] = probeBlocks(g, screenIndex, goClock + n * CONFIG.DT, walkerX(Math.max(0, n - 1)));
   const camX = g.cam.x;
   let nodes = 0;
+  if (s.blocks.some((b) => b.rail)) {
+    return searchRail({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, walkerX, camX });
+  }
 
   const supportedAt = (n, lx, ly) => shifts.every((d) => {
     const m = Math.max(0, n + d);
@@ -214,6 +217,95 @@ export function searchScreen(base, screenIndex, goClock, opts = {}) {
   if (!frontier.length) return { found: false, nodes };
 
   // walk back from any cell of the last layer
+  const path = new Array(L);
+  let c = frontier[0];
+  for (let k = L - 1; k >= 0; k--) {
+    path[k] = [cellX(c), cellY(c)];
+    c = parent[k * NC + c];
+  }
+  return { found: true, goClock, path, nodes };
+}
+
+/* A rail screen has one more piece of state: how far the block has slid, which depends on where the
+ * light has been. Each reached node carries the offset of the path that reached it (the nearest
+ * parent that works). That can miss a route, never invent one: every route is replayed through step(). */
+function searchRail({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, walkerX, camX }) {
+  const s = g.level.screens[screenIndex];
+  const ri = s.blocks.findIndex((b) => b.rail);
+  const src = s.blocks[ri];
+  let nodes = 0;
+  const at = (n, off, fn) => {
+    const b = blocksAt[n][ri];
+    const x = b.x;
+    b.x = x + off;
+    const out = fn(blocksAt[n]);
+    b.x = x;
+    return out;
+  };
+  const supported = (n, off, lx, ly) => shifts.every((d) => {
+    const m = Math.max(0, n + d);
+    return at(m, off, (bl) => supportedWith(g, screenIndex, bl, camX + lx, ly, walkerX(m)));
+  });
+  const safe = (n, off, lx, ly) => {
+    if (!supported(n, off, lx, ly)) return false;
+    for (const q of r > 0 ? [r, r / 2] : []) {
+      for (let i = 0; i < 8; i++) if (!supported(n, off, lx + RING[i][0] * q, ly + RING[i][1] * q)) return false;
+    }
+    return true;
+  };
+  const allowed = (n, off, lx, ly) => at(n, off, (bl) => {
+    const c = clampLight(g, lx, ly, bl);
+    return Math.abs(c.x - lx) < 0.5 && Math.abs(c.y - ly) < 0.5;
+  });
+  // walk one slice from cell p to cell c; returns the offset at its end, or null if the walker falls
+  const edge = (k, p, c, off) => {
+    const px = cellX(p), py = cellY(p), cx = cellX(c), cy = cellY(c);
+    for (let j = 1; j <= SLICE_TICKS; j++) {
+      const n = (k - 1) * SLICE_TICKS + j;
+      const [lx, ly] = chase(px, py, cx, cy, j);
+      if (!safe(n, off, lx, ly)) return null;
+      off = at(n, off, (bl) => railStep(s, bl[ri], src, camX + lx, ly, walkerX(n), off));
+    }
+    return allowed(k * SLICE_TICKS, off, cx, cy) ? off : null;
+  };
+  const parent = new Int32Array(L * NC).fill(-1);
+  const slid = new Float64Array(L * NC);
+  let frontier = [];
+  for (let c = 0; c < NC; c++) {
+    if (allowed(0, 0, cellX(c), cellY(c)) && safe(0, 0, cellX(c), cellY(c))) frontier.push(c);
+  }
+  const reached = new Uint8Array(L * NC);
+  for (const c of frontier) reached[c] = 1;
+  const pull = offsets.slice().sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1]));
+  for (let k = 1; k < L && frontier.length; k++) {
+    const tried = new Uint8Array(NC);
+    const next = [];
+    for (const f of frontier) {
+      for (const [ox, oy] of offsets) {
+        const ci = (f % NX) + ox, cj = Math.floor(f / NX) + oy;
+        if (ci < 0 || ci >= NX || cj < 0 || cj >= NY) continue;
+        const c = cj * NX + ci;
+        if (tried[c]) continue;
+        tried[c] = 1;
+        nodes++;
+        for (const [dx, dy] of pull) {
+          const pi = ci - dx, pj = cj - dy;
+          if (pi < 0 || pi >= NX || pj < 0 || pj >= NY) continue;
+          const p = pj * NX + pi;
+          if (!reached[(k - 1) * NC + p]) continue;
+          const off = edge(k, p, c, slid[(k - 1) * NC + p]);
+          if (off === null) continue;
+          reached[k * NC + c] = 1;
+          parent[k * NC + c] = p;
+          slid[k * NC + c] = off;
+          next.push(c);
+          break;
+        }
+      }
+    }
+    frontier = next;
+  }
+  if (!frontier.length) return { found: false, nodes };
   const path = new Array(L);
   let c = frontier[0];
   for (let k = L - 1; k >= 0; k--) {

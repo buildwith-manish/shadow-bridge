@@ -33,6 +33,7 @@ export function compileLevel(def) {
       sign: s.sign ? { x: o + s.sign.x, text: s.sign.text } : null,
       blocks: s.blocks.map((b, j) => ({
         flicker: !!b.flicker,
+        rail: b.rail ? { to: o + b.rail.to } : null,
         x: o + b.x, y: b.y, w: b.w, h: b.h,
         cracked: !!b.cracked || (s.traps || []).some((t) => t.block === j && t.kind === 'faller' && t.crack !== false),
         motion: b.motion ? { ...b.motion } : null
@@ -73,7 +74,9 @@ export function validateLevel(def) {
       if (!(b.w > 0 && b.h > 0)) bad(`${p} block ${j + 1}: bad size`);
       if (b.y + b.h >= CONFIG.BRIDGE_Y) bad(`${p} block ${j + 1}: touches the ground line`);
       if (b.x < 0 || b.x + b.w > W) bad(`${p} block ${j + 1}: leaves the screen`);
+      if (b.rail && !(b.rail.to >= 0 && b.rail.to + b.w <= W && b.rail.to !== b.x && !b.motion)) bad(`${p} block ${j + 1}: bad rail`);
     });
+    if ((s.blocks || []).filter((b) => b.rail).length > 1) bad(`${p}: one rail per screen`);
     (s.traps || []).forEach((t, j) => {
       const q = `${p} trap ${j + 1}`;
       const b = s.blocks && s.blocks[t.block];
