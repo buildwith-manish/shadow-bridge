@@ -19,28 +19,43 @@ function covers(g, blocks, lx, ly, x) {
   });
 }
 
-function bestSpot(g, xs) {
+const AHEAD = [0, 12, 24, 36, 48, 60, 80, 100, 125, 150];
+
+/** The legal spot that stays good furthest ahead (nearest one wins a tie). While walking, the light
+ * must also keep the feet shaded on the way there, at the game's light speed. */
+function bestSpot(g, xs, { travel = false } = {}) {
   const L = g.light;
   const frames = xs.map((x) => ({ x, blocks: blocksWhen(g, x) }));
+  const soon = new Map();
+  const onTheWay = (c, d) => [1 / 3, 2 / 3].every((f) => {
+    const x = Math.round(g.walker.x + CONFIG.WALK_SPEED * (d / CONFIG.LIGHT_SPEED) * f);
+    if (!soon.has(x)) soon.set(x, blocksWhen(g, x));
+    return covers(g, soon.get(x), L.lx + (c.x - L.lx) * f, L.ly + (c.y - L.ly) * f, x);
+  });
   let best = null;
+  let bestN = 0;
   let bestD = Infinity;
   for (let ly = 30; ly <= 330; ly += 10) {
     for (let lx = 130; lx <= 870; lx += 10) {
       const c = clampLight(g, lx, ly);
       if (Math.abs(c.x - lx) > 0.5 || Math.abs(c.y - ly) > 0.5) continue; // not allowed there
+      let n = 0;
+      while (n < frames.length && covers(g, frames[n].blocks, c.x, c.y, frames[n].x)) n++;
+      if (!n || n < bestN) continue;
       const d = Math.hypot(c.x - L.lx, c.y - L.ly);
-      if (d >= bestD) continue;
-      if (!frames.every((f) => covers(g, f.blocks, c.x, c.y, f.x))) continue;
-      bestD = d;
+      if (n === bestN && d >= bestD) continue;
+      if (travel && !onTheWay(c, d)) continue;
       best = c;
+      bestN = n;
+      bestD = d;
     }
   }
   return best;
 }
 
-/** Greedy tracker: move the light to the nearest spot that shades the feet now and just ahead,
+/** Greedy tracker: keep the shadow under the feet now and as far ahead as one spot can,
  * with the blocks where they will be by then (a player who has learned the screen). */
-export function tracker({ look = [0, 30, 60], goDelay = 0.3 } = {}) {
+export function tracker({ goDelay = 0.3 } = {}) {
   let readySince = null;
   return (g) => {
     const s = g.level.screens[g.screen];
@@ -48,9 +63,7 @@ export function tracker({ look = [0, 30, 60], goDelay = 0.3 } = {}) {
       if (readySince === null) readySince = g.time;
       const xs = [];
       for (let x = s.gap.x0 + 6; x <= s.gap.x1 - 6; x += 12) xs.push(x);
-      // one spot for the whole gap if there is one, else a spot for the first steps
-      const spot = bestSpot(g, xs) || bestSpot(g, xs.slice(0, 5)) || bestSpot(g, xs.slice(0, 1));
-      const input = { target: spot };
+      const input = { target: bestSpot(g, xs) };
       if (g.time - readySince > goDelay) input.go = true;
       return input;
     }
@@ -58,7 +71,8 @@ export function tracker({ look = [0, 30, 60], goDelay = 0.3 } = {}) {
     if (g.mode !== 'WALKING') return {};
     const x = g.walker.x;
     if (x < s.gap.x0 - 40 || x > s.gap.x1 + 10) return {};
-    const spot = bestSpot(g, look.map((d) => x + d)) || bestSpot(g, [x, x + 15]) || bestSpot(g, [x]);
+    const xs = AHEAD.map((d) => x + d);
+    const spot = bestSpot(g, xs, { travel: true }) || bestSpot(g, xs);
     return spot ? { target: spot } : {};
   };
 }
