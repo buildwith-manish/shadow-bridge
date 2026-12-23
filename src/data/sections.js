@@ -11,12 +11,14 @@
  * ===================================================================== */
 
 export const block = (x, y, w, h, motion = null) => (motion ? { x, y, w, h, motion } : { x, y, w, h });
+export const faller = (blockIndex, at, warn = 1.0, rest) => ({ kind: 'faller', block: blockIndex, at, warn, ...(rest != null ? { rest } : {}) });
 export const drift = (axis, amp, speed, phase = 0) => ({ axis, amp, speed, phase });
 
 /** Fully general bridge screen. Every other section builds on it. */
-function bridge({ id = 'bridge', gap, light, zone = null, blocks, hint = '', spawnX }) {
+function bridge({ id = 'bridge', gap, light, zone = null, blocks, hint = '', spawnX, traps }) {
   const s = { id, gap: { x0: gap[0], x1: gap[1] }, light: { x: light[0], y: light[1] }, zone, blocks, hint };
   if (spawnX != null) s.spawnX = spawnX;
+  if (traps) s.traps = traps;
   return s;
 }
 

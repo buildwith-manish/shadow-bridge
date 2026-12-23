@@ -104,6 +104,19 @@ export function blockPosition(src, clock, out = {}) {
   return out;
 }
 
+/* Fallers: a block drops `warn` seconds after the walker passes `at`. The walk
+ * speed is fixed, so the drop is a pure function of the walker's x: the game,
+ * the solver and the bots all get the same answer, and a respawn resets it. */
+export function applyTraps(screen, blocks, walkerX) {
+  for (const t of screen.traps) {
+    const fall = (walkerX - t.at) / CONFIG.WALK_SPEED - t.warn;
+    if (fall <= 0) continue;
+    const b = blocks[t.block];
+    b.y = Math.min(t.rest, b.y + 0.5 * CONFIG.GRAVITY * fall * fall);
+  }
+  return blocks;
+}
+
 function refreshBlocks(g) {
   const s = g.level.screens[g.screen];
   if (g.blocksScreen !== g.screen) {
@@ -111,6 +124,7 @@ function refreshBlocks(g) {
     g.blocksScreen = g.screen;
   }
   for (let i = 0; i < s.blocks.length; i++) blockPosition(s.blocks[i], g.clock, g.blocks[i]);
+  applyTraps(s, g.blocks, g.walker.x);
 }
 
 function refreshShadows(g) {
@@ -214,11 +228,12 @@ export function isSupported(g, x) {
  * but never change the game. */
 
 /** Blocks of a screen at a given clock, world coordinates. */
-export function probeBlocks(g, screenIndex, clock) {
-  return g.level.screens[screenIndex].blocks.map((b) => {
+export function probeBlocks(g, screenIndex, clock, walkerX = -Infinity) {
+  const s = g.level.screens[screenIndex];
+  return applyTraps(s, s.blocks.map((b) => {
     const p = blockPosition(b, clock, {});
     return { x: p.x, y: p.y, w: b.w, h: b.h };
-  });
+  }), walkerX);
 }
 
 /** Would a walker at world x be supported, for a light at world (wlx, wly) and these blocks? */

@@ -99,8 +99,9 @@ export function searchScreen(base, screenIndex, goClock, opts = {}) {
 
   // blocks at every tick, shared by all cells
   const blocksAt = new Array(nTicks + 1);
-  for (let n = 0; n <= nTicks; n++) blocksAt[n] = probeBlocks(g, screenIndex, goClock + n * CONFIG.DT);
   const walkerX = (n) => s.spawnX + walkPerTick * n;
+  // step() places blocks before it moves the walker, so traps see the previous tick's x
+  for (let n = 0; n <= nTicks; n++) blocksAt[n] = probeBlocks(g, screenIndex, goClock + n * CONFIG.DT, walkerX(Math.max(0, n - 1)));
   const camX = g.cam.x;
   let nodes = 0;
 

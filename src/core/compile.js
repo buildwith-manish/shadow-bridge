@@ -22,6 +22,11 @@ export function compileLevel(def) {
       lightStart: { x: s.light.x, y: s.light.y },
       zone: s.zone ? { x: s.zone.x, y: s.zone.y, w: s.zone.w, h: s.zone.h } : null,
       exitX: s.exitX != null ? o + s.exitX : null,
+      traps: (s.traps || []).map((t) => ({
+        ...t,
+        at: o + t.at,
+        rest: t.rest != null ? t.rest : CONFIG.BRIDGE_Y - s.blocks[t.block].h - 1
+      })),
       blocks: s.blocks.map((b) => ({
         x: o + b.x, y: b.y, w: b.w, h: b.h,
         motion: b.motion ? { ...b.motion } : null
@@ -61,6 +66,15 @@ export function validateLevel(def) {
       if (!(b.w > 0 && b.h > 0)) bad(`${p} block ${j + 1}: bad size`);
       if (b.y + b.h >= CONFIG.BRIDGE_Y) bad(`${p} block ${j + 1}: touches the ground line`);
       if (b.x < 0 || b.x + b.w > W) bad(`${p} block ${j + 1}: leaves the screen`);
+    });
+    (s.traps || []).forEach((t, j) => {
+      const q = `${p} trap ${j + 1}`;
+      const b = s.blocks && s.blocks[t.block];
+      if (t.kind !== 'faller') bad(`${q}: unknown kind "${t.kind}"`);
+      if (!b) { bad(`${q}: no such block`); return; }
+      if (!(t.at > sp && t.at < s.gap.x1)) bad(`${q}: mark must be between spawn and the gap end`);
+      if (!(t.warn > 0)) bad(`${q}: needs a warning time`);
+      if (t.rest != null && !(t.rest >= b.y && t.rest + b.h < CONFIG.BRIDGE_Y)) bad(`${q}: bad rest height`);
     });
     const isLast = i === def.screens.length - 1;
     if (isLast && s.exitX == null) bad(`${p}: last screen needs exitX`);

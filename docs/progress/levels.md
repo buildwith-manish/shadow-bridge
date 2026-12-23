@@ -58,6 +58,11 @@ Each phase ends with: `npm run build`, all tests passing, one commit pushed to m
 - [x] Phase 2 commit + push: the commit that adds this line (see `git log`).
 - [ ] WAITING for Manish's OK before phase 3
 
+## Phase 3 log (branch phase3-chapter1)
+
+- [x] Faller in core (`applyTraps`), level validation, `faller()` section helper, solver support, `tests/faller.test.js`.
+- [ ] Next: cracked-corner tell and crunch in the UI; make the human bot and `tools/bots/window.js` handle fallers (window.js still fails a screen with traps as unmeasured); Runner door; pressure plate; levels 1-5.
+
 ## How to run the bots (phase 2)
 
 - `npm run solve [ids] [-- --quick]`: the solver proves every screen and saves `tests/routes/level-N.json`. Needed after any level data change. About 5 minutes for all 6 current levels on 2 cores (level 4, with a moving block, takes about 4 minutes).
