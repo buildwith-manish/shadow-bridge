@@ -214,3 +214,4 @@ Steps: 1 deploy gate, 2 fix the 4 failing tests, 3 verify chapter 1, 4 death-tar
 - `.github/workflows/routes.yml` regenerates solver routes and commits `tests/routes/`.
 - Second layouts for L2 screen 2 and L5 screens 1 and 3 (the first were invalid data on L5 and unwinnable for the human-like bot on L2). The probe search now checks both.
 - Routes for levels 2 and 5 regenerated (run 51303764061): all screens solved.
+- Level 3 screen 3: applied the searched layout (gap 220-690, three blocks, two fallers). Routes to be regenerated. Not counted as the death-target retune.
