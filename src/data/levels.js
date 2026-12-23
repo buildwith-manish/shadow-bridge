@@ -124,9 +124,9 @@ export const LEVELS = [
       gap: [260, 690], light: [215, 112], blocks: [block(340, 240, 240, 26)]
     }),
     screen('bridge', {
-      gap: [240, 750], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 110 },
-      blocks: [block(320, 230, 250, 26), block(540, 182, 70, 26)],
-      traps: [ghost(0, { at: 260 })]
+      gap: [230, 760], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 110 },
+      blocks: [block(340, 224, 280, 26), block(510, 188, 80, 26)],
+      traps: [ghost(0, { at: 270 })]
     }),
     withExit(screen('bridge', {
       gap: [250, 760], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 90 },

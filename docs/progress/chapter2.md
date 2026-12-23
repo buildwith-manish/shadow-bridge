@@ -50,3 +50,4 @@ Resume point: read this first, continue from the first step not marked done.
 - Run 51363538929 (60fddfc): only unit test 85 failed besides death targets. The fixture in `tests/mimic.test.js` had a gap of 500-502 with the lunge mark at 400, which the validator rejects. Fixture now has a real gap (300-460) bridged by a block; assertions unchanged.
 - Added `tools/audit.js` (probe.yml mode `audit`): per-screen still light, idle wins, needed blocks, bot give-ups.
 - Run 51364961762 (4a7eb23, scope=chapter2): only death targets fail. Audit (51364967087): 7.2 bots give up (1/1/2 of 300); searching with a no-give-up rule.
+- 7.2 relaid (checker seed 3, passes every rule and no bot gives up in 600 runs at 30/80/250 ms): gap 230-760, blocks (340,224,280) and (510,188,80), fade mark 270.
