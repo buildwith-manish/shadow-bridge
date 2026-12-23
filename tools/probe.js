@@ -27,6 +27,25 @@ const BUDGET_MS = 12 * 60 * 1000;
 const say = (title, lines) => console.log(`::notice title=${title}::${lines.join('%0A')}`);
 const n = (v) => Math.round(v);
 
+if (mode === 'windows') {
+  // Chapter 3 diagnostic: the safe timing window of single screens, one annotation each. List entries are
+  // "13" (every screen of level 13) or "13.2" (screen 2 only). Same tool and rules as tools/windows.js.
+  const { measureWindow, hazardsOf } = await import('./bots/window.js');
+  for (const item of list.split(',')) {
+    const [lid, sn] = item.split('.').map(Number);
+    const lv = LEVELS.find((l) => l.id === lid);
+    lv.screens.forEach((sc, i) => {
+      if (sn && sn !== i + 1) return;
+      const t0 = Date.now();
+      const m = measureWindow(lv, i);
+      const h = hazardsOf(sc).kinds.join('+') || 'none';
+      const w = !m.timed ? 'no timed hazard' : m.unbounded ? 'unbounded' : `${m.widthMs} ms (${m.feasible}/${m.samples} GO clocks work, period ${m.periodS} s, runs ${JSON.stringify(m.runs)})`;
+      say(`windows ${lid}.${i + 1}`, [`hazards ${h}`, `window ${w}`, `took ${Math.round((Date.now() - t0) / 1000)} s`]);
+    });
+  }
+  process.exit(0);
+}
+
 if (mode === 'giveup') {
   // Optional PATCH='{"1.blocks.1.y":242}' tries one hand edit (screen index first) without changing src/.
   const patch = Object.entries(JSON.parse(process.env.PATCH?.startsWith('{') ? process.env.PATCH : '{}'));
