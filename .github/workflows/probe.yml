@@ -16,7 +16,7 @@ permissions:
   contents: read
 jobs:
   probe:
-    if: inputs.mode != 'fix' && inputs.mode != 'audit'
+    if: inputs.mode != 'fix' && inputs.mode != 'audit' && inputs.mode != 'harden'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -27,7 +27,7 @@ jobs:
           LEVELS: ${{ inputs.levels }}
         run: node tools/probe.js "$MODE" "$LEVELS"
   list:
-    if: inputs.mode == 'fix'
+    if: inputs.mode == 'fix' || inputs.mode == 'harden'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -39,6 +39,7 @@ jobs:
         run: echo "screens=$(echo "$LEVELS" | jq -Rc 'split(",")')" >> "$GITHUB_OUTPUT"
   fix:
     needs: [list]
+    if: inputs.mode == 'fix'
     name: fix ${{ matrix.screen }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -71,3 +72,20 @@ jobs:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/node-ci
       - run: node tools/audit.js ${{ matrix.level }}
+  harden:
+    needs: [list]
+    if: inputs.mode == 'harden'
+    name: harden ${{ matrix.screen }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        screen: ${{ fromJSON(needs.list.outputs.screens) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/node-ci
+      - env:
+          SCREEN: ${{ matrix.screen }}
+          SEED: ${{ inputs.seed }}
+        run: node tools/harden.js "$SCREEN:$SEED"
