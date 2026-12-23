@@ -193,3 +193,4 @@ Steps: 1 Faller support, 2 Runner door, 3 pressure plate, 4 levels 1-5, 5 verify
 - [x] Step 3: Pressure plate (`plate(block, at, rest)`): a mark on the walking line that slides a block up or down. Position-driven, so solver, bot memory and timing windows use the same code as fallers. `tests/plate.test.js`.
 - [x] Step 4.1: level 1 replaced (First Cast).
 - [x] Step 4.2: level 2 replaced (Loose Stone).
+- [x] Step 4.3: level 3 replaced (Domino).

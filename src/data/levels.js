@@ -32,14 +32,26 @@ export const LEVELS = [
   ]),
 
   level({
-    id: 3, title: 'Gilded Cage',
-    hint: 'The light is confined to the frame. Cast angled shadows all the way across.'
+    id: 3, title: 'Domino',
+    hint: 'Stones fall. Plates move things.'
   }, [
+    screen('bridge', {
+      gap: [300, 680], spawnX: 200, light: [215, 112], zone: { x: 130, y: 26, w: 700, h: 110 },
+      blocks: [block(370, 180, 200, 28)], traps: [plate(0, 215, 270)], hint: 'Step on the plate and watch the block.'
+    }),
+    screen('bridge', {
+      gap: [240, 720], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 120 },
+      blocks: [block(420, 180, 150, 26)], traps: [faller(0, 230, 1.0, 280)], hint: ''
+    }),
+    screen('bridge', {
+      gap: [220, 740], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 114 },
+      blocks: [block(270, 246, 140, 26), block(410, 246, 140, 26), block(550, 246, 140, 26)],
+      traps: [faller(0, 230), faller(1, 360)]
+    }),
     withExit(screen('bridge', {
-      gap: [195, 765], light: [178, 162],
-      zone: { x: 150, y: 52, w: 215, h: 132 },
-      blocks: [block(235, 270, 110, 25), block(330, 205, 98, 25), block(498, 270, 118, 25)]
-    }), 850)
+      gap: [260, 700], light: [215, 112],
+      blocks: [block(330, 250, 290, 28), block(160, 180, 70, 24)], traps: [faller(1, 340)]
+    }), 820)
   ]),
 
   level({
