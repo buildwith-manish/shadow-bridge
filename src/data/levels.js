@@ -133,6 +133,28 @@ export const LEVELS = [
       blocks: [block(290, 245, 200, 26), block(560, 200, 150, 26)],
       traps: [ghost(0, { at: 340 }), ghost(1, { at: 340, solid: true })]
     }), 830)
+  ]),
+
+  level({
+    id: 8, title: 'Crack and Fade',
+    hint: 'Some fall. Some fade. One slides.'
+  }, [
+    screen('railAlone'),
+    screen('bridge', {
+      gap: [260, 700], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 110 },
+      blocks: [block(290, 240, 150, 26), block(450, 240, 80, 26), block(540, 195, 150, 26)],
+      traps: [faller(0, 320, 0.9, 320), ghost(1)]
+    }),
+    screen('bridge', {
+      gap: [260, 710], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 110 },
+      blocks: [block(300, 240, 170, 26), block(480, 245, 140, 26), rail(600, 185, 130, 26, 500)],
+      traps: [faller(0, 340, 0.9, 320), ghost(1)]
+    }),
+    withExit(screen('bridge', {
+      gap: [250, 720], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 110 },
+      blocks: [block(280, 245, 160, 26), block(440, 215, 150, 26), block(590, 195, 140, 26)],
+      traps: [ghost(0, { at: 300 }), faller(1, 370, 0.9, 290), ghost(2, { at: 450 })]
+    }), 830)
   ])
 ];
 

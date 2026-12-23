@@ -12,8 +12,8 @@ Resume point: read this first, continue from the first step not marked done.
 | 3 | Solver, human bot, timing windows, test helpers for ghosts | done | 9242d27 |
 | 4 | Sliding rail + its alone screen | done | 4389f1f |
 | 5 | Level 6 See-Through | done | 2398d37 |
-| 6 | Level 7 Late Liar | done | |
-| 7 | Level 8 Crack and Fade | | |
+| 6 | Level 7 Late Liar | done | fb73f05 |
+| 7 | Level 8 Crack and Fade | done | |
 | 8 | Level 9 Honest Ghost | | |
 | 9 | Level 10 boss: The Mimic (lunge, face, cloak) | | |
 | 10 | Test and fix in GitHub Actions | | |
@@ -28,5 +28,7 @@ Resume point: read this first, continue from the first step not marked done.
 - Step 5 (src/data/levels.js): screens 1-3 follow LEVELS.md; layouts are first drafts, checked in step 10.
 
 - Step 6 (src/data/levels.js): screen 2 fades one block at a mark; screen 3 swaps which block is solid.
+
+- Step 7 (src/data/levels.js): 4 screens: the rail alone first (decision 6), then Ghost+Faller, Faller with a Ghost backup and a rail third block, then fade/fall/fade.
 
 ## Known issues to check in the final step
