@@ -6,6 +6,7 @@ import { buildBlockShadowPolygon } from './geometry.js';
 import { applyTraps, blockPosition, castsShadow, doorX, trapElapsed } from './core/game.js';
 import { bestStars } from './save.js';
 import { ALL_LEVELS } from './data/all.js';
+import { drawLampBeams, drawLampBodies, drawSliderMark, drawSliderTrack, drawWind } from './render-lamps.js';
 
 /* =====================================================================
  * CANVAS 2D RENDERER. Reads the simulation, never changes it.
@@ -216,6 +217,8 @@ export function drawScene() {
     fillPolygon(buildBlockShadowPolygon(lx, ly, b, 0), 'rgba(4, 6, 13, 0.78)');
   }
 
+  drawLampBeams(g, first, lastIdx);
+
   // 4. Gap guides, walkable treads, "aha" sweep (active screen only)
   const act = L.screens[g.screen];
   for (let k = first; k <= lastIdx; k++) {
@@ -314,6 +317,7 @@ export function drawScene() {
         alpha = 1 - depth * (0.5 + 0.5 * Math.sin(state.globalTime * rate + i * 2) * Math.sin(state.globalTime * 3.3 + i));
       }
       if (src.rail) drawRail(src);
+      if (src.slide) drawSliderTrack(src);
       const leap = k === g.screen && s.traps.find((t) => t.kind === 'lunge' && t.block === i);
       const waking = leap && g.clock > leap.clock - 0.9; // the warning: it shakes and shows its face
       if (waking && g.clock < leap.clock) tmp.x += Math.sin(state.globalTime * 40) * 3;
@@ -322,10 +326,12 @@ export function drawScene() {
       if (!solidNow) ctx.setLineDash([11, 4]); // still visible with reduced motion
       drawBlock({ x: tmp.x, y: tmp.y, w: src.w, h: src.h, baseX: src.x, baseY: src.y, cracked: src.cracked }, src.motion, ly);
       ctx.restore();
+      if (src.slide) drawSliderMark(tmp, src, g, k === g.screen);
       if (waking) drawFace(tmp.x + src.w / 2, tmp.y + src.h / 2, src.w / 3, true);
     }
     if (s.sign) drawSign(s.sign);
   }
+  drawLampBodies(g, first, lastIdx);
 
   // 6. Ground, checkpoints, exit
   for (let k = first; k <= lastIdx; k++) {
@@ -362,6 +368,8 @@ export function drawScene() {
     ctx.textAlign = 'left';
     upright(zx + 10, z.y + 16, () => ctx.fillText('LIGHT ZONE', zx + 10, z.y + 16));
   }
+
+  drawWind(g, act);
 
   // 8. Dust and celebration particles
   for (let i = 0; i < state.footPuffs.length; i++) {

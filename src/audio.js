@@ -80,6 +80,22 @@ export function sfxRail() {
   playTone(180, 0.3, 'square', 0.025, 0, 240);
 }
 
+/* Lamp tells with an audio twin (the visual tell is the one that counts on a muted phone). */
+export function sfxLampOn() {
+  playTone(95, 0.22, 'sawtooth', 0.05, 0, 190);
+  playTone(1900, 0.06, 'square', 0.02, 0.02);
+}
+
+export function sfxLampWarn() {
+  playTone(1500, 0.05, 'square', 0.03, 0);
+  playTone(1500, 0.05, 'square', 0.03, 0.09);
+}
+
+export function sfxWind() {
+  playTone(240, 0.6, 'triangle', 0.035, 0, 520);
+  playTone(360, 0.6, 'sine', 0.025, 0.05, 700);
+}
+
 export function sfxBite() {
   playTone(220, 0.2, 'sawtooth', 0.08, 0, 70);
   playTone(130, 0.18, 'square', 0.06, 0.1, 55);

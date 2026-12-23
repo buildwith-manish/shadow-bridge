@@ -4,7 +4,7 @@ import { compileLevel } from './compile.js';
 import { lampStates, lampsAllow, NO_LAMPS } from './lamp.js';
 import { windSpeed } from './wind.js';
 
-export { lampStates, lampLit, lampReaches, lampShaded, lampsAllow, lampOnAt, clockPeriod } from './lamp.js';
+export { lampStates, lampLit, lampShadows, lampReaches, lampShaded, lampsAllow, lampOnAt, clockPeriod } from './lamp.js';
 export { windSpeed, windTell, walkerPath, slowestSpeed } from './wind.js';
 
 /* =====================================================================

@@ -15,8 +15,8 @@ Rules for this task (from the request): work on main only; build steps contain n
 |---|---|---|---|
 | 1 | Progress file, BASE_SHA, Changed levels, plan | done | 86445e7 |
 | 2 | Core lamp (src/core/lamp.js, game, compile, validate, slider block) | done | 408f6e7 |
-| 3 | Core wind (src/core/wind.js, walker speed, walker table for the solver) | done | |
-| 4 | Rendering and sound (lamp tell, beam, wind streaks, slider chevrons, muted-phone twins) | not done | |
+| 3 | Core wind (src/core/wind.js, walker speed, walker table for the solver) | done | 2c5063f |
+| 4 | Rendering and sound (lamp tell, beam, wind streaks, slider chevrons, muted-phone twins) | done | |
 | 5 | Tools: solver, bots, windows, verify rules, tests helpers, unit tests | not done | |
 | 6 | Levels 11-15 (sections, data, wind-alone screen) | not done | |
 | 7 | FINAL: verify scope=chapter3, fix, retune once, verify scope=all once, record | not done | |
@@ -66,6 +66,7 @@ A fixed lamp with fixed shield blocks cannot constrain the player at all: the wa
 ## Step notes
 - Step 2 (files: src/core/lamp.js new; src/core/game.js, compile.js, src/config.js): `lampStates`, `lampsAllow` (the one support rule) used by `isSupported`, `supportedWith`, `analyzeBridge`. `probeBlocks` and live `g.blocks` carry a `.lamps` list, so the solver's `supportedWith(g, i, blocks, ...)` call needs no new argument. `slideStep` serves the rail and the slider. A switch lamp coming on emits a `trap` event of kind `lamp` (id `level:screen:lampN`). `clockPeriod(screen)` gives the common period of blink, sweep and wind. Validator: at most 2 lamps, ranges, one rail or slider per screen, common period at most 24 s. Not run (build step).
 - Step 3 (files: src/core/wind.js new; src/core/game.js, compile.js, src/config.js): `windSpeed`, `windTell` (speed now, the gust due within `WIND_WARN`), `walkerPath(screen, goClock, ticks)` (x after each tick since GO, same additions as step()), `slowestSpeed`. step() multiplies the walker's speed only on a screen with `wind` (other screens run the exact old code). `g.goTick` records the tick of GO so the route controller can count ticks walked when the speed is not constant. Validator: gusts inside the period, speed 0.5 to 1.5, no overlap. Not run (build step).
+- Step 4 (files: src/render-lamps.js new; src/render.js, src/audio.js, src/main.js): the lamp always shows its cone (dashed lines), so a lamp that points away or turns is visible before it matters. States are shape-coded: ON = filled bulb, rays and the word ON; OFF = hollow ring and OFF; about to go on = dashed ring, "!" and ON SOON!; helper = teal and HELPS. Lit ground = orange strip with ticks under the beam (teal for a helper), also red dashes from the existing bridge check, which now counts lamps. A blinking lamp has a ring that shows what is left of the current beat. Slider: dashed track and chevrons pointing where it will slide, a rope to the light while it slides. Wind: pennant and label (TAILWIND >>, << HEADWIND, GUST SOON!), streaks that fade in over `WIND_WARN`. Audio twins (lamp comes on, lamp about to, gust coming) are extra: nothing depends on sound. Not run (build step).
 
 ## Known issues to check in the final step
 - Faller marks are x marks, so under wind (step 3) a Faller's drop is tied to the walker's x, not to real time: a block falls in slow motion during a headwind. Deterministic and fair, looks odd. Look at it on the phone list.

@@ -2,9 +2,9 @@ import './style.css';
 import { CONFIG } from './config.js';
 import { loadLevel, syncControlsUI, showVictoryModal } from './flow.js';
 import { keyboardMove, releaseDrag } from './input.js';
-import { step, drainEvents, analyzeBridge } from './core/game.js';
+import { step, drainEvents, analyzeBridge, windTell } from './core/game.js';
 import { state } from './state.js';
-import { calm, sfxGo, sfxFall, sfxWin, sfxAha, sfxCheckpoint, sfxCrunch, sfxClick, sfxGhost, sfxRail, sfxBite } from './audio.js';
+import { calm, sfxGo, sfxFall, sfxWin, sfxAha, sfxCheckpoint, sfxCrunch, sfxClick, sfxGhost, sfxRail, sfxBite, sfxLampOn, sfxLampWarn, sfxWind } from './audio.js';
 import { spawnBridgeAhaParticles, spawnVictoryParticles, spawnFootPuff } from './particles.js';
 import { resizeCanvas, view } from './canvas.js';
 import { DEV } from './data/all.js';
@@ -61,6 +61,7 @@ function handleEvent(ev) {
       else if (ev.kind === 'plate') sfxClick();
       else if (ev.kind === 'ghost') sfxGhost();
       else if (ev.kind === 'lunge' || ev.kind === 'bite') sfxBite();
+      else if (ev.kind === 'lamp') sfxLampOn();
       break;
     case 'win':
       sfxWin();
@@ -87,11 +88,31 @@ function frame(now) {
 
   const events = drainEvents(g);
   for (let i = 0; i < events.length; i++) handleEvent(events[i]);
+  watchTells(g);
 
   updateEffects(real);
   syncControlsUI();
   drawScene();
   requestAnimationFrame(frame);
+}
+
+/* Audio twins of the visual tells: a lamp coming on or about to, and a gust about to blow. */
+const tellMemo = { screen: -1, lamps: [], wind: false };
+function watchTells(g) {
+  if (g.mode === 'FALLING') return;
+  const s = g.level.screens[g.screen];
+  if (tellMemo.screen !== g.screen) { tellMemo.screen = g.screen; tellMemo.lamps = []; tellMemo.wind = false; }
+  const lamps = g.blocks.lamps || [];
+  for (let i = 0; i < lamps.length; i++) {
+    const L = lamps[i];
+    const prev = tellMemo.lamps[i];
+    if (prev && !prev.on && L.on && s.lamps[i].blink) sfxLampOn();
+    else if (prev && !prev.warn && L.warn && !L.on) sfxLampWarn();
+    tellMemo.lamps[i] = { on: L.on, warn: L.warn };
+  }
+  const coming = !!(s.wind && windTell(s.wind, g.clock).coming);
+  if (coming && !tellMemo.wind) sfxWind();
+  tellMemo.wind = coming;
 }
 
 function updateEffects(dt) {
