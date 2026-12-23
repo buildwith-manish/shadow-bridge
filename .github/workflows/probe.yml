@@ -16,7 +16,7 @@ permissions:
   contents: read
 jobs:
   probe:
-    if: inputs.mode != 'fix'
+    if: inputs.mode != 'fix' && inputs.mode != 'audit'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -58,3 +58,16 @@ jobs:
             echo "::error title=fix $SCREEN crashed::$(tail -15 fix.log | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             exit 1
           }
+  audit:
+    if: inputs.mode == 'audit'
+    name: audit L${{ matrix.level }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        level: [6, 7, 8, 9, 10]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/node-ci
+      - run: node tools/audit.js ${{ matrix.level }}

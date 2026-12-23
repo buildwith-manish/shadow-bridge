@@ -45,3 +45,7 @@ Resume point: read this first, continue from the first step not marked done.
 - One death-target retune: 8.4 kept (right block 130 to 110). 6.3 reverted (screen checker: tracker falls). 9.2 reverted (solver slack 20). 10 reverted earlier (broke 10.2). Level 7 meets its target.
 - All 16 screens passed `tools/screen-fix.js`. Solver slack is 30 or more on every screen (30 is on 8.4).
 - Level 7: bots give up in 1 to 4 of 300 runs. One try (wider 7.2 backup block) let a still light win, so it was reverted. Not fixed.
+
+## Step 10, finishing session
+- Run 51363538929 (60fddfc): only unit test 85 failed besides death targets. The fixture in `tests/mimic.test.js` had a gap of 500-502 with the lunge mark at 400, which the validator rejects. Fixture now has a real gap (300-460) bridged by a block; assertions unchanged.
+- Added `tools/audit.js` (probe.yml mode `audit`): per-screen still light, idle wins, needed blocks, bot give-ups.

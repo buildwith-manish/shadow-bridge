@@ -5,7 +5,7 @@ import { createGame, step } from '../src/core/game.js';
 import { block, level, lunge, screen, withExit } from '../src/data/sections.js';
 
 const def = () => level({ id: 95, title: 'mimic test' }, [withExit(screen('bridge', {
-  gap: [500, 502], spawnX: 230, light: [215, 112], blocks: [block(600, 250, 80, 26)], traps: [lunge(0, 3, 400)]
+  gap: [300, 460], spawnX: 230, light: [215, 112], blocks: [block(600, 250, 80, 26), block(250, 250, 120, 28)], traps: [lunge(0, 3, 400)]
 }), 800)]);
 const run = (waitS) => {
   const g = createGame(def());
