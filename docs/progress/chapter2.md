@@ -40,3 +40,8 @@ Resume point: read this first, continue from the first step not marked done.
 ## Known issues to check in the final step
 - 10a: screens 7.2, 7.3, 8.2, 8.4, 10.3 replaced by layouts from `tools/screen-fix.js` (same rules as before). Routes saved for 6, 7, 9, 10.
 - Resume point: 6.2 (a block is not needed / tracker falls) and 8.3 (still light wins) failed every nudged candidate. Running a from-scratch search (probe.yml, mode `fix`, seeds `d1`..). Then routes for 6 and 8, green Check, verify scope=chapter2, then scope=all.
+
+## Step 10 results
+- One death-target retune: 8.4 kept (right block 130 to 110). 6.3 reverted (screen checker: tracker falls). 9.2 reverted (solver slack 20). 10 reverted earlier (broke 10.2). Level 7 meets its target.
+- All 16 screens passed `tools/screen-fix.js`. Solver slack is 30 or more on every screen (30 is on 8.4).
+- Level 7: bots give up in 1 to 4 of 300 runs. One try (wider 7.2 backup block) let a still light win, so it was reverted. Not fixed.

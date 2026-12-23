@@ -26,3 +26,16 @@ Each level has had its one retune. No more bot tuning without a phone play-test.
 - Level 5 screen 2: does the fallen block feel like your next shadow caster?
 - Do the deaths of 2 to 4 per level happen for a real first-time player?
 - Cracked corners, crunch sound, pressure plate and runner door: are they visible and audible?
+
+# Needs play-test: chapter 2
+
+Death target 3-5 median deaths (medium bot). Numbers from run 51358542259, before the 8.4 retune.
+
+| Level | Median | Retune | Kept? |
+|---|---|---|---|
+| 6 See-Through | 0 | 6.3 blocks narrower | no: tracker falls |
+| 8 Crack and Fade | 0 | 8.4 right block narrower | yes |
+| 9 Honest Ghost | 1 | 9.2 block narrower | no: finger slack 20 |
+| 10 The Mimic | 0 | 10.2 blocks narrower | no: broke the screen |
+
+Also check on a phone: level 7 screen 2 (bots sometimes give up), 8.4 (tightest: slack 30, window 150 ms).
