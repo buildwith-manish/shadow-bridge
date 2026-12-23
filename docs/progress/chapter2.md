@@ -1,0 +1,22 @@
+# Chapter 2: Liars (Ghosts), levels 6-10
+
+BASE_SHA: bfaebf18b101eb28b369856f23374bace43cc027
+
+Resume point: read this first, continue from the first step not marked done.
+
+## Steps
+| # | Step | Status | Commit |
+|---|---|---|---|
+| 1 | Progress file, BASE_SHA, Changed levels | done | |
+| 2 | Ghost: core, validation, tell, sound | | |
+| 3 | Solver, human bot, timing windows, test helpers for ghosts | | |
+| 4 | Sliding rail + its alone screen | | |
+| 5 | Level 6 See-Through | | |
+| 6 | Level 7 Late Liar | | |
+| 7 | Level 8 Crack and Fade | | |
+| 8 | Level 9 Honest Ghost | | |
+| 9 | Level 10 boss: The Mimic (lunge, face, cloak) | | |
+| 10 | Test and fix in GitHub Actions | | |
+
+## Decisions and changes from LEVELS.md
+## Known issues to check in the final step
