@@ -1,0 +1,211 @@
+import { CONFIG } from '../../src/config.js';
+import { clampLight } from '../../src/core/game.js';
+import { makeRng } from './rng.js';
+import { windowScore, MARGIN_CAP } from './mind.js';
+
+/* =====================================================================
+ * HUMAN-LIKE BOT
+ *
+ * What makes it human:
+ *  - It reacts to the world as it was 200-300 ms ago (a fresh delay per decision).
+ *  - It decides about 10 times a second, not every tick.
+ *  - Its finger is slow (a speed limit under the game's light cap) and shaky
+ *    (smooth random drift, a different steadiness for each seeded attempt).
+ *  - It judges shadows by eye (tools/bots/mind.js), not with the engine's polygons.
+ *  - It only looks about half a second ahead, and extrapolates moving blocks linearly.
+ *  - It does not know any trap before it triggers it. After dying it remembers.
+ *    Today (phase 2) there are no traps, so it only remembers where it fell and
+ *    then looks further ahead and steadies its hand around that spot.
+ *    The trap hook is `memory.traps`, filled from 'trap' events (phase 4).
+ *  - It has patience: it presses GO once the shadow near the ledge looks fine,
+ *    or when its patience runs out, even if it does not look fine.
+ *
+ * It is NOT given the solver's route and never reads future block positions.
+ * ===================================================================== */
+
+const DECISION_TICKS = 12;          // 0.1 s
+const RING = 64;                    // observations kept (0.53 s)
+const WINDOW = [0.1, 0.2, 0.35, 0.5]; // seconds ahead it checks under the feet
+const KEEP_MARGIN = 10;             // it leaves the light alone while the shadow looks this safe
+
+export function createHuman(seed, overrides = {}) {
+  const rng = makeRng(seed);
+  const P = {
+    delayLo: 0.2, delayHi: 0.3,
+    noise: rng.range(5, 12),           // finger shakiness, units (std dev)
+    noiseTau: 0.25,                    // seconds
+    handSpeed: rng.range(450, 700),    // finger speed, units/s (game cap is 900)
+    think: rng.range(0.5, 1.2),        // seconds before it presses GO at the earliest
+    patience: rng.range(1.8, 3.5),     // seconds in READY before it goes anyway
+    ...overrides
+  };
+  const memory = { falls: [], traps: new Set() };   // persists across deaths
+  const stats = { delays: [], ages: [] };           // for tests: how late its view really was
+  const ring = [];
+  let life = 0;                // counts respawns, so it can tell a new try started
+  let finger = null;           // screen-local pointer position
+  let intent = null;           // where it wants the light
+  let noise = { x: 0, y: 0 };
+  let goFlag = false;
+  let seenLife = -1;
+  let readySince = 0;
+  let thinkT = P.think;
+  let patienceT = P.patience;
+  let mode = 'static';         // READY plan type, informational
+
+  function observe(g) {
+    ring.push({
+      t: g.time, mode: g.mode, checkpoint: g.checkpoint, screen: g.screen, life,
+      wx: g.walker.x, camX: g.cam.x, clock: g.clock,
+      lx: g.light.lx, ly: g.light.ly,
+      blocks: g.blocks.map((b) => ({ x: b.x, y: b.y, w: b.w, h: b.h }))
+    });
+    if (ring.length > RING) ring.shift();
+  }
+
+  function seenAt(t) {
+    for (let i = ring.length - 1; i >= 0; i--) if (ring[i].t <= t) return ring[i];
+    return ring[0];
+  }
+
+  /** Blocks as the bot expects them T seconds after the observation (linear guess from what it saw). */
+  function blocksAhead(o, T) {
+    const older = seenAt(o.t - 0.1);
+    const same = older && older !== o && older.screen === o.screen && older.life === o.life;
+    const span = same ? o.t - older.t : 0;
+    return o.blocks.map((b, i) => {
+      if (!span) return { x: b.x - o.camX, y: b.y, w: b.w, h: b.h };
+      const ob = older.blocks[i];
+      const vx = (b.x - ob.x) / span;
+      const vy = (b.y - ob.y) / span;
+      return { x: b.x - o.camX + vx * T, y: b.y + vy * T, w: b.w, h: b.h };
+    });
+  }
+
+  function moving(o) {
+    const older = seenAt(o.t - 0.1);
+    if (!older || older === o || older.screen !== o.screen || older.life !== o.life) return false;
+    return o.blocks.some((b, i) => Math.abs(b.x - older.blocks[i].x) + Math.abs(b.y - older.blocks[i].y) > 0.05);
+  }
+
+  /** Grid search for the light spot with the best worst-case margin over xs (world ground points). */
+  function best(g, o, blocks, xs, { around = null, radius = 170, step = 16 } = {}) {
+    const fake = { level: g.level, screen: o.screen, cam: { x: o.camX } };
+    const worldBlocks = blocks.map((b) => ({ x: b.x + o.camX, y: b.y, w: b.w, h: b.h }));
+    let top = null;
+    const x0 = around ? around.x - radius : CONFIG.VIEW_X0 + 20;
+    const x1 = around ? around.x + radius : CONFIG.VIEW_X1 - 20;
+    const y0 = around ? around.y - radius : 26;
+    const y1 = around ? around.y + radius : CONFIG.BRIDGE_Y - 58;
+    for (let y = y0; y <= y1; y += step) {
+      for (let x = x0; x <= x1; x += step) {
+        const c = clampLight(fake, x, y, worldBlocks);
+        if (Math.abs(c.x - x) > 0.5 || Math.abs(c.y - y) > 0.5) continue;
+        let sc = windowScore(c.x + o.camX, c.y, worldBlocks, xs);
+        if (around) sc -= 0.012 * Math.hypot(c.x - around.x, c.y - around.y);
+        if (!top || sc > top.score) top = { x: c.x, y: c.y, score: sc };
+      }
+    }
+    return top;
+  }
+
+  function nearMemory(o, ahead) {
+    // is the walker close before a place where it fell on this screen?
+    return memory.falls.some((f) => f.screen === o.checkpoint && o.wx > f.x - 120 && o.wx < f.x + ahead);
+  }
+
+  function decide(g) {
+    if (ring.length < 2) return;
+    const delay = rng.range(P.delayLo, P.delayHi);
+    const o = seenAt(g.time - delay);
+    const age = g.time - o.t;
+    stats.delays.push(delay);
+    stats.ages.push(age);
+    const s = g.level.screens[o.mode === 'WALKING' || o.mode === 'READY' ? o.checkpoint : o.screen] || g.level.screens[g.screen];
+
+    if (o.mode === 'READY') {
+      if (seenLife !== o.life) {
+        seenLife = o.life;
+        readySince = g.time;
+        thinkT = P.think;
+        patienceT = P.patience;
+      }
+      const T = age + 0.4;
+      const still = !moving(o);
+      const bl = blocksAhead(o, T);
+      const gapXs = [];
+      for (let x = s.gap.x0 + 4; x <= s.gap.x1 - 4; x += 24) gapXs.push(x);
+      const startXs = WINDOW.map((w) => o.wx + CONFIG.WALK_SPEED * w);
+      let plan = null;
+      if (still) {
+        plan = best(g, o, bl, gapXs);
+        mode = 'static';
+        if (!plan || plan.score < 8) plan = null;
+      }
+      if (!plan) { plan = best(g, o, bl, startXs); mode = 'dynamic'; }
+      if (plan) intent = { x: plan.x, y: plan.y };
+      const near = intent && finger && Math.hypot(finger.x - intent.x, finger.y - intent.y) < 20;
+      const waited = g.time - readySince;
+      if (near && waited >= thinkT && ((plan && plan.score >= 6) || waited >= patienceT)) goFlag = true;
+      return;
+    }
+
+    if (o.mode === 'WALKING') {
+      const xNow = o.wx + CONFIG.WALK_SPEED * age;
+      if (xNow < s.gap.x0 - 40 || xNow > s.gap.x1 + 10) return; // on a ledge: nothing to do
+      const look = nearMemory(o, 60) ? 1.4 : 1;
+      const xs = WINDOW.map((w) => xNow + CONFIG.WALK_SPEED * w * look);
+      const bl = blocksAhead(o, age + 0.15);
+      const cur = finger || { x: o.lx, y: o.ly };
+      const here = windowScore(cur.x + o.camX, cur.y, bl.map((b) => ({ x: b.x + o.camX, y: b.y, w: b.w, h: b.h })), xs);
+      if (here >= KEEP_MARGIN) { intent = { x: cur.x, y: cur.y }; return; }
+      const plan = best(g, o, bl, xs, { around: cur });
+      if (plan && plan.score > here + 2) intent = { x: plan.x, y: plan.y };
+    }
+  }
+
+  return {
+    params: P,
+    memory,
+    stats,
+    act(g) {
+      observe(g);
+      if (!finger) { finger = { x: g.light.lx, y: g.light.ly }; intent = { ...finger }; }
+      if (g.tick % DECISION_TICKS === 0) decide(g);
+      // the hand: smooth shaky drift, slow movement
+      const dt = CONFIG.DT;
+      const steady = nearMemory(ring[ring.length - 1], 60) ? 0.75 : 1;
+      const k = Math.exp(-dt / P.noiseTau);
+      const sd = P.noise * steady * Math.sqrt(1 - k * k);
+      noise.x = noise.x * k + sd * rng.gauss();
+      noise.y = noise.y * k + sd * rng.gauss();
+      const tx = intent.x + noise.x;
+      const ty = intent.y + noise.y;
+      const dx = tx - finger.x;
+      const dy = ty - finger.y;
+      const d = Math.hypot(dx, dy);
+      const m = P.handSpeed * dt;
+      if (d > m) { finger.x += (dx / d) * m; finger.y += (dy / d) * m; } else { finger.x = tx; finger.y = ty; }
+      const input = { target: { x: finger.x, y: finger.y } };
+      if (goFlag) { input.go = true; goFlag = false; }
+      return input;
+    },
+    onEvents(evs, g) {
+      for (const e of evs) {
+        if (e.type === 'fall') memory.falls.push({ screen: e.screen, x: e.x });
+        if (e.type === 'trap' && e.id != null) memory.traps.add(e.id); // phase 4: learned only once it fired
+        if (e.type === 'respawn' || e.type === 'checkpoint' || e.type === 'retry') {
+          life++;
+          // the light snaps back to its start spot; the finger goes with it
+          finger = { x: g.light.lx, y: g.light.ly };
+          intent = { ...finger };
+          noise = { x: 0, y: 0 };
+          goFlag = false;
+        }
+      }
+    },
+    get plan() { return mode; }
+  };
+}
+
+export { MARGIN_CAP };

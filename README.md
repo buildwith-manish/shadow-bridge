@@ -14,3 +14,10 @@
 - `docs/progress/levels.md`  build progress and open questions about LEVELS.md.
 
 Give each level a new, unique `id`.
+
+## Bots and tests
+
+- `npm test` runs the headless tests (game core and bots).
+- `npm run solve` proves every screen with the solver bot and saves the winning routes in `tests/routes/`.
+- `npm run report` runs the solver replay, 200 human-like attempts and the lazy bots per level, and writes `docs/bot-report.md`.
+- Progress and open questions: `docs/progress/levels.md`.

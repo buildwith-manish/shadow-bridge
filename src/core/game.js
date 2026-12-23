@@ -1,5 +1,5 @@
 import { CONFIG } from '../config.js';
-import { buildBlockShadowPolygon, isFeetOnAnyShadow } from '../geometry.js';
+import { buildBlockShadowPolygon, isFeetOnAnyShadow, isPointInPolygonWithTolerance } from '../geometry.js';
 import { compileLevel } from './compile.js';
 
 /* =====================================================================
@@ -132,7 +132,7 @@ function refreshWorld(g) {
 /* ---------- light ---------- */
 
 /** Clamp a screen-local light position: view limits, zone, and out of blocks. */
-export function clampLight(g, lx, ly) {
+export function clampLight(g, lx, ly, blocks = g.blocks) {
   const s = g.level.screens[g.screen];
   const z = s.zone;
   const zPad = 14;
@@ -146,8 +146,8 @@ export function clampLight(g, lx, ly) {
   clampZone();
 
   const clearance = CONFIG.LIGHT_RADIUS + 4;
-  for (let i = 0; i < g.blocks.length; i++) {
-    const b = g.blocks[i];
+  for (let i = 0; i < blocks.length; i++) {
+    const b = blocks[i];
     const bx = b.x - g.cam.x; // block in screen-local coordinates
     const minX = bx - clearance;
     const maxX = bx + b.w + clearance;
@@ -207,6 +207,37 @@ export function isSupported(g, x) {
   const s = g.level.screens[g.screen];
   if (x <= s.gap.x0 + CONFIG.EDGE_MARGIN || x >= s.gap.x1 - CONFIG.EDGE_MARGIN) return true;
   return isFeetOnAnyShadow(x, CONFIG.BRIDGE_Y, g.shadows, CONFIG.SHADOW_TOLERANCE);
+}
+
+/* ---------- probes: "what if" questions for bots and tools ----------
+ * They use the same block motion, shadow polygons and tolerance as step(),
+ * but never change the game. */
+
+/** Blocks of a screen at a given clock, world coordinates. */
+export function probeBlocks(g, screenIndex, clock) {
+  return g.level.screens[screenIndex].blocks.map((b) => {
+    const p = blockPosition(b, clock, {});
+    return { x: p.x, y: p.y, w: b.w, h: b.h };
+  });
+}
+
+/** Would a walker at world x be supported, for a light at world (wlx, wly) and these blocks? */
+export function supportedWith(g, screenIndex, blocks, wlx, wly, x) {
+  const s = g.level.screens[screenIndex];
+  if (x <= s.gap.x0 + CONFIG.EDGE_MARGIN || x >= s.gap.x1 - CONFIG.EDGE_MARGIN) return true;
+  for (let i = 0; i < blocks.length; i++) {
+    const poly = buildBlockShadowPolygon(wlx, wly, blocks[i], 0);
+    if (poly && isPointInPolygonWithTolerance(x, CONFIG.BRIDGE_Y, poly, CONFIG.SHADOW_TOLERANCE)) return true;
+  }
+  return false;
+}
+
+/** A game parked at the start of a screen (READY, at its checkpoint). Used as a probe base. */
+export function gameAtScreen(levelDef, screenIndex) {
+  const g = createGame(levelDef);
+  g.checkpoint = screenIndex;
+  step(g, { retry: true });
+  return g;
 }
 
 /** Scans the whole gap of the current screen. For the UI (the walk itself only checks the walker's x). */

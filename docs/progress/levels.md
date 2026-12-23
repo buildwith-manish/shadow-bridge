@@ -10,8 +10,8 @@ Rule for the push token: it is used only on the command line for one push at a t
 | Phase | Scope | Status |
 |---|---|---|
 | 0 | Read LEVELS.md and src/, write this file, list unclear items | DONE |
-| 1 | Drag while walking, scrolling camera, checkpoints, instant retry, headless simulation | DONE, waiting for Manish's OK |
-| 2 | Bots (solver, human-like, lazy), proven on the current 5 levels | not started |
+| 1 | Drag while walking, scrolling camera, checkpoints, instant retry, headless simulation | DONE (OK given) |
+| 2 | Bots (solver, human-like, lazy), proven on the current 5 levels | DONE, waiting for Manish's OK |
 | 3 | Chapter 1 (levels 1-5), phone playtest by Manish | not started |
 | 4 | Chapters 2-10, one at a time, new features and bosses | not started |
 | 5 | Polish: deaths, sounds, shake, skip option, secrets, death count | not started |
@@ -30,7 +30,29 @@ Each phase ends with: `npm run build`, all tests passing, one commit pushed to m
 - [x] Phase 1 build passes.
 - [x] Phase 1 commit + push: `5863816` is on origin/main.
 - [x] Re-verified in a fresh session: `npm ci`, `npm run build` and `npm test` (23/23) pass. A scan found no tokens in the tree, and `.git/config` has a plain remote URL.
-- [ ] WAITING for Manish's OK before phase 2
+- [x] Manish gave the OK for phase 2. Decisions 1-6 not answered, so the defaults in the table below apply.
+- [x] Phase 2 step A: probe API in core (`probeBlocks`, `supportedWith`, `gameAtScreen`; `clampLight` takes explicit blocks). 23 old tests still pass.
+- [x] Phase 2 step B: solver written (`tools/bots/solver.js`, `route.js`, `routes-io.js`, CLI `tools/solve.js`). Slack is proven by replay with the finger off-route. Routes for levels 1-5 and 99 saved in `tests/routes/level-N.json`, all solved.
+- [x] Phase 2 step C: human-like bot and lazy bots written (`tools/bots/human.js`, `lazy.js`, `mind.js`, `play.js`, `rng.js`). Smoke test on levels 1,2,3,99: human wins 20/20, lazy fails all. Full 200-seed run is in the report.
+- [x] Phase 2 step D: `tools/report.js` -> `docs/bot-report.md` (repeatable, same bytes on rerun). Rules for the two flags are tested on made-up numbers (`tools/ladder.js`).
+- [x] Phase 2 step E: `tests/bots.test.js`, 49 tests pass, `npm run build` passes.
+- [x] Phase 2 commit + push: the commit that adds this line (see `git log`).
+- [ ] WAITING for Manish's OK before phase 3
+
+## How to run the bots (phase 2)
+
+- `npm run solve [ids] [-- --quick]`: the solver proves every screen and saves `tests/routes/level-N.json`. Needed after any level data change. About 5 minutes for all 6 current levels on 2 cores (level 4, with a moving block, takes about 4 minutes).
+- `npm run report`: replays the saved routes, runs 200 seeded human-like attempts and both lazy bots per level, writes `docs/bot-report.md`. About 15 s.
+- `npm test`: 49 tests. A saved route is tied to the level data by a hash. If a level changes and its routes are not re-proven, the test fails and the report says STALE.
+- Bots live in `tools/bots/` (not in the shipped bundle: the build output is the same size).
+
+## Phase 2 results
+
+- Solver: all 5 current levels and the dev corridor are solved. Every route was replayed through the real `step()` with 0 deaths, per screen and as a whole level. Slack (finger error the route survives, proven by 16 replays per level) is 60 or more everywhere except dev corridor screen 2 (40, the only screen that needs a moving light).
+- Human-like bot, 200 seeded attempts per level: wins 100%, median 0 deaths on all 6 levels, no stuck, no soft-lock.
+- Lazy bots (still, follow): both fail every level on screen 1, including level 1.
+- Flags raised: none. The five levels are all below their chapter 1 target (2-4 deaths). That is noted in the report, and not changed, because phase 3 replaces them.
+- Mistakes found and fixed on the way (each by a test or a replay, none by widening a tolerance): the slack search first claimed 60 on screens where a replay with a shaky finger died; the cause was zig-zag routes and unchecked ticks between layers. Fixed by choosing the nearest parent and checking a ring around the light on every tick. Dev corridor screen 2 went from a claimed 0 to a verified 40 once routes were smoother.
 
 ## What the repo was at the start
 
@@ -119,7 +141,17 @@ Each phase ends with: `npm run build`, all tests passing, one commit pushed to m
 - Level 4 and 5 blocks now keep moving while you walk (before, they froze). Phase 2 will show if they are still fair.
 - The browser for the phone check needed system libraries unpacked into /tmp. Nothing from that is in the repo.
 
+## Phase 2: what I could not verify
+
+- The human-like bot is an optimistic player. It has a 200-300 ms late view, a slow shaky finger, a short look-ahead and a memory, but it never misunderstands a screen. With no traps yet, a real person will die more than its 0. Its medians are a floor, not a forecast, until the traps of phase 4 exist. A test shows its settings do matter (a clumsy variant dies 10x more).
+- Traps, boss phases and the other new features do not exist yet. The solver, the route replay and the bot's trap memory (`memory.traps`, filled from a 'trap' event) are written for screens that are a gap plus blocks. Each trap type in phase 4 needs its own solver support, and I will add it with the trap. A boss phase is a screen to the solver, so it fits.
+- The solver samples GO times every 0.25 s over the slowest block period. "Solved" is a proof (a replayed route). "Not solved" only means none was found.
+- Slack is a lower bound: the search stops at 60, and uses stricter-than-needed grid checks. Whether 30 units really feels loose on a phone is not tested.
+- A whole-session note: the sandbox lost the `.git` folder between my sessions. I re-attached with `git init` + `fetch` + `reset` (no file touched). The history on GitHub is unchanged.
+- The phone-size browser check of phase 1 was not repeated: phase 2 changed no UI code (only added exports and a default argument in `src/core/game.js`, covered by the 23 old tests).
+
 ## Change log
 
 - Phase 0: docs only.
+- Phase 2: added `tools/` (bots, solve, report, ladder rules), `tests/bots.test.js`, `tests/routes/`, `src/data/chapters.js`, `docs/bot-report.md`, `docs/level-changes.md`. `src/core/game.js`: `clampLight` takes an optional blocks list, new exports `probeBlocks`, `supportedWith`, `gameAtScreen`. No level data changed.
 - Phase 1: added `src/core/*`, `src/data/*.js`, tests, camera/checkpoint/retry UI. Dev corridor screen 2 was redesigned once: the first version had a static solution (light at 742,70), so it did not prove drag-while-walking.

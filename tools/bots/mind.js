@@ -1,0 +1,54 @@
+import { CONFIG } from '../../src/config.js';
+
+/* =====================================================================
+ * WHAT A PLAYER CAN SEE (used by the human-like bot)
+ *
+ * A person does not run polygon maths. They see where a shadow lands on
+ * the ground line and judge how far under it their feet are. This is
+ * that judgement: project the block's corners from the light onto the
+ * ground and take the span. It is close to the engine but not the same
+ * code on purpose, so the bot can misjudge by a few units like a person.
+ * ===================================================================== */
+
+const G = CONFIG.BRIDGE_Y;
+
+/** [a, b] ground span of a block's shadow for a light at (lx, ly), or null (light not above the block). */
+export function groundSpan(lx, ly, b) {
+  if (ly >= b.y - 1) return null;
+  const t0 = (G - ly) / (b.y - ly);
+  const t1 = (G - ly) / (b.y + b.h - ly);
+  const xs = [lx + (b.x - lx) * t0, lx + (b.x + b.w - lx) * t0, lx + (b.x - lx) * t1, lx + (b.x + b.w - lx) * t1];
+  let a = Math.min(...xs);
+  let c = Math.max(...xs);
+  const dy = G - ly;
+  if (dy >= CONFIG.LIGHT_RANGE) return null;
+  const reach = Math.sqrt(CONFIG.LIGHT_RANGE * CONFIG.LIGHT_RANGE - dy * dy);
+  a = Math.max(a, lx - reach);
+  c = Math.min(c, lx + reach);
+  return c > a ? [a, c] : null;
+}
+
+export const MARGIN_CAP = 24;
+
+/** How safely x is under a shadow: depth inside the best span, capped. Negative = distance outside. */
+export function margin(spans, x) {
+  let best = -80;
+  for (let i = 0; i < spans.length; i++) {
+    const s = spans[i];
+    if (!s) continue;
+    const m = Math.min(x - s[0], s[1] - x);
+    if (m > best) best = m;
+  }
+  return Math.min(best, MARGIN_CAP);
+}
+
+/** Worst margin over a list of ground points for a light at (lx, ly) and these blocks. */
+export function windowScore(lx, ly, blocks, xs) {
+  const spans = blocks.map((b) => groundSpan(lx, ly, b));
+  let worst = MARGIN_CAP;
+  for (let i = 0; i < xs.length; i++) {
+    const m = margin(spans, xs[i]);
+    if (m < worst) worst = m;
+  }
+  return worst;
+}
