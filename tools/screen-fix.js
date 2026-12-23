@@ -42,9 +42,9 @@ function problem(s) {
     const solid = { ...s, traps: s.traps.filter((t) => t.kind !== 'ghost') };
     if (!staticSolutionExists(wrap(solid), 0, 8)) return 'the ghost is not what forces the move';
   }
+  if (runGame(def, tracker(), { maxSeconds: 30 }).mode !== 'VICTORY') return 'tracker falls';
   const w = measureWindow(def, 0);
   if (w.timed && !w.unbounded && w.widthMs < (rule.window || 150)) return `timing window ${w.widthMs} ms`;
-  if (runGame(def, tracker(), { maxSeconds: 30 }).mode !== 'VICTORY') return 'tracker falls';
   let wins = 0;
   for (let k = 1; k <= 20; k++) if (playBot(def, createHuman(90000 + k)).won) wins++;
   if (wins < 18) return `human bot wins only ${wins}/20`;
@@ -77,17 +77,44 @@ function jitter(rng, wide) {
   return s;
 }
 
+/* Seed "dN": lay the screen out from scratch instead of nudging it. The blocks keep their kinds,
+ * order and traps; the light zone's width and place vary too, which is what can make a block needed. */
+function design(rng) {
+  const s = structuredClone(original);
+  const pick = (a, b, stp) => a + stp * Math.floor(rng.range(0, (b - a) / stp + 0.999));
+  s.gap.x0 = pick(210, 330, 10);
+  s.gap.x1 = Math.min(760, s.gap.x0 + pick(300, 500, 10));
+  const zw = pick(160, 700, 20);
+  const zx = pick(130, 830 - zw, 10);
+  s.zone = { x: zx, y: 26, w: zw, h: pick(70, 160, 2) };
+  s.light = { x: pick(zx + 20, zx + zw - 20, 10), y: pick(50, 26 + s.zone.h - 20, 2) };
+  const span = s.gap.x1 - s.gap.x0;
+  const n = s.blocks.length;
+  s.blocks.forEach((b, i) => {
+    b.w = pick(40, 220, 10);
+    b.y = pick(170, 290, 2);
+    b.x = Math.round((s.gap.x0 + (span * (i + rng.range(-0.2, 0.8))) / n) / 10) * 10;
+    if (b.rail) b.rail.to = b.x + pick(60, 200, 10);
+  });
+  for (const t of s.traps || []) {
+    if (t.at != null) t.at = pick(s.gap.x0, s.gap.x1 - 80, 5);
+    if (t.rest != null) t.rest = Math.min(330, s.blocks[t.block].y + pick(20, 90, 2));
+  }
+  return s;
+}
+
 const say = (title, body) => console.log(`::notice title=${title}::${body}`);
 const first = problem(original);
 if (!first) say(`${key} OK`, 'passes as written');
 else {
-  const rng = makeRng(20261223 + lid * 10 + sn + Number(seed) * 1000);
+  const fresh = seed.startsWith('d');
+  const rng = makeRng(20261223 + lid * 10 + sn + Number(seed.replace('d', '')) * 1000);
   const t0 = Date.now();
   const why = {};
   let found = null;
   let tried = 0;
-  while (!found && tried < 6000 && Date.now() - t0 < 22 * 60 * 1000) {
-    const s = jitter(rng, Math.min(1.6, 0.5 + tried / 300));
+  while (!found && tried < (fresh ? 200000 : 6000) && Date.now() - t0 < 22 * 60 * 1000) {
+    const s = fresh ? design(rng) : jitter(rng, Math.min(1.6, 0.5 + tried / 300));
     tried++;
     const p = problem(s);
     if (!p) found = s;

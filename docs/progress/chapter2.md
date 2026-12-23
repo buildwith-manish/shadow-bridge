@@ -16,7 +16,7 @@ Resume point: read this first, continue from the first step not marked done.
 | 7 | Level 8 Crack and Fade | done | b49033e |
 | 8 | Level 9 Honest Ghost | done | 406829c |
 | 9 | Level 10 boss: The Mimic (lunge, face, cloak) | done | |
-| 10 | Test and fix in GitHub Actions | | |
+| 10 | Test and fix in GitHub Actions | in progress | |
 
 ## Decisions and changes from LEVELS.md
 - Step 2 (src/core, src/data/sections.js, render, audio, main): ghost is a trap entry (static, `at`, `solid`, `near`); `castsShadow()` in core is the one rule for who casts. A fade at a mark warns 0.9 s (chapter 2). Blocks that are or can turn ghost flicker and get a dashed edge. `flicker` marks a real block that flickers.
@@ -36,3 +36,5 @@ Resume point: read this first, continue from the first step not marked done.
 - Step 9 (core, sections, levels, render, audio, flow, bots, helpers, tests/mimic.test.js): Boss: 3 phases = 3 screens. 'Step back and let it lunge' (decision 12): the Mimic leaps 3.0 s after the screen starts; a walker who set off sooner is caught at mid-gap. It shakes and shows its face 0.9 s before. A missing shadow marks it. Reward cloak is cosmetic.
 
 ## Known issues to check in the final step
+- 10a: screens 7.2, 7.3, 8.2, 8.4, 10.3 replaced by layouts from `tools/screen-fix.js` (same rules as before). Routes saved for 6, 7, 9, 10.
+- Resume point: 6.2 (a block is not needed / tracker falls) and 8.3 (still light wins) failed every nudged candidate. Running a from-scratch search (probe.yml, mode `fix`, seeds `d1`..). Then routes for 6 and 8, green Check, verify scope=chapter2, then scope=all.
