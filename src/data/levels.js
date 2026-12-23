@@ -1,8 +1,8 @@
-import { screen, withExit, level, block, faller, plate, runner } from './sections.js';
+import { screen, withExit, level, block, faller, plate, runner, ghost, rail } from './sections.js';
 
 /* =====================================================================
  * LEVELS (data). Each level is a list of screens built from sections.
- * Chapter 1 of LEVELS.md: "First Steps (Fallers)".
+ * Chapter 1 of LEVELS.md: "First Steps (Fallers)". Chapter 2: "Liars (Ghosts)".
  * ===================================================================== */
 
 export const LEVELS = [
@@ -93,6 +93,27 @@ export const LEVELS = [
       blocks: [block(270, 246, 140, 26), block(420, 246, 140, 26), block(570, 246, 140, 26)],
       traps: [faller(0, 210), faller(1, 320), faller(2, 430)]
     }), 800, runner(720, 860))
+  ]),
+
+  level({
+    id: 6, title: 'See-Through',
+    hint: 'No shadow, no bridge.'
+  }, [
+    screen('bridge', {
+      gap: [300, 660], light: [215, 112], zone: { x: 130, y: 26, w: 700, h: 110 },
+      blocks: [block(150, 215, 150, 26), block(365, 250, 230, 28)],
+      traps: [ghost(0)], hint: 'One of these throws no shadow.'
+    }),
+    screen('bridge', {
+      gap: [240, 700], light: [215, 112], zone: { x: 130, y: 26, w: 700, h: 110 },
+      blocks: [block(290, 250, 160, 26), block(455, 232, 55, 26), block(520, 185, 150, 26)],
+      traps: [ghost(1)]
+    }),
+    withExit(screen('bridge', {
+      gap: [230, 720], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 110 },
+      blocks: [block(270, 250, 160, 26), block(420, 215, 120, 26), block(540, 195, 150, 26)],
+      traps: [ghost(1)]
+    }), 830)
   ])
 ];
 

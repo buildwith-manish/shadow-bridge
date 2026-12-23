@@ -10,8 +10,8 @@ Resume point: read this first, continue from the first step not marked done.
 | 1 | Progress file, BASE_SHA, Changed levels | done | 7d3e223 |
 | 2 | Ghost: core, validation, tell, sound | done | 6c139e2 |
 | 3 | Solver, human bot, timing windows, test helpers for ghosts | done | 9242d27 |
-| 4 | Sliding rail + its alone screen | done | |
-| 5 | Level 6 See-Through | | |
+| 4 | Sliding rail + its alone screen | done | 4389f1f |
+| 5 | Level 6 See-Through | done | |
 | 6 | Level 7 Late Liar | | |
 | 7 | Level 8 Crack and Fade | | |
 | 8 | Level 9 Honest Ghost | | |
@@ -24,5 +24,7 @@ Resume point: read this first, continue from the first step not marked done.
 - Step 3 (tools/bots/{mind,human,window}.js, tests/helpers.js, tests/ghost.test.js): the solver needs no change (it asks `supportedWith`). The human bot sees which blocks cast a shadow now, and learns the light-shy rule only after watching it. A ghost without a mark has no timing window.
 
 - Step 4 (src/core, config, sections, render, audio, solver, tests): LEVELS.md L8 as decided earlier (item 11): a rail block slides at half walking speed only while the walker stands on its shadow over the gap. The solver keeps one slide offset per reached node (it can miss a route, never invent one). The alone screen is section `railAlone`, used as screen 1 of level 8.
+
+- Step 5 (src/data/levels.js): screens 1-3 follow LEVELS.md; layouts are first drafts, checked in step 10.
 
 ## Known issues to check in the final step
