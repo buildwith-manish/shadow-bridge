@@ -114,6 +114,25 @@ export const LEVELS = [
       blocks: [block(270, 250, 160, 26), block(420, 215, 120, 26), block(540, 195, 150, 26)],
       traps: [ghost(1)]
     }), 830)
+  ]),
+
+  level({
+    id: 7, title: 'Late Liar',
+    hint: 'It was solid a moment ago.'
+  }, [
+    screen('bridge', {
+      gap: [260, 690], light: [215, 112], blocks: [block(340, 240, 240, 26)]
+    }),
+    screen('bridge', {
+      gap: [240, 720], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 110 },
+      blocks: [block(300, 250, 200, 26), block(590, 190, 140, 26)],
+      traps: [ghost(0, { at: 330 })]
+    }),
+    withExit(screen('bridge', {
+      gap: [240, 720], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 110 },
+      blocks: [block(290, 245, 200, 26), block(560, 200, 150, 26)],
+      traps: [ghost(0, { at: 340 }), ghost(1, { at: 340, solid: true })]
+    }), 830)
   ])
 ];
 
