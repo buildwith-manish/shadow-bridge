@@ -1,0 +1,37 @@
+name: Routes
+# Manual: re-prove levels with the solver and commit the saved routes (only tests/routes/).
+on:
+  workflow_dispatch:
+    inputs:
+      levels:
+        description: level ids separated by spaces
+        type: string
+        required: true
+permissions:
+  contents: write
+jobs:
+  routes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/node-ci
+      - name: Solve
+        env:
+          LEVELS: ${{ inputs.levels }}
+        run: |
+          set -o pipefail
+          node tools/solve.js $LEVELS | tee solve.log || {
+            echo "::error title=solver::$(grep -- '->' solve.log | awk '{printf "%s%%0A", $0}')"
+            exit 1
+          }
+          echo "::notice title=solver::$(grep -- '->' solve.log | awk '{printf "%s%%0A", $0}')"
+      - name: Commit the routes
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add tests/routes
+          if git diff --cached --quiet; then echo "routes unchanged"; else
+            git commit -m "Solver routes for levels ${{ inputs.levels }} [skip ci]"
+            for i in 1 2 3 4; do git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && break; sleep 5; done
+          fi
