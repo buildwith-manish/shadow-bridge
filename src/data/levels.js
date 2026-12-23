@@ -105,8 +105,8 @@ export const LEVELS = [
       traps: [ghost(0)], hint: 'One of these throws no shadow.'
     }),
     screen('bridge', {
-      gap: [260, 690], light: [215, 112], zone: { x: 130, y: 26, w: 700, h: 110 },
-      blocks: [block(290, 262, 140, 26), block(445, 250, 50, 26), block(520, 188, 90, 26)],
+      gap: [240, 650], light: [540, 78], zone: { x: 370, y: 26, w: 400, h: 116 },
+      blocks: [block(300, 282, 210, 26), block(420, 238, 90, 26), block(580, 224, 210, 26)],
       traps: [ghost(1)]
     }),
     withExit(screen('bridge', {
@@ -130,7 +130,7 @@ export const LEVELS = [
     }),
     withExit(screen('bridge', {
       gap: [250, 760], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 90 },
-      blocks: [block(380, 237, 200, 26), block(590, 230, 60, 26)],
+      blocks: [block(380, 237, 200, 26), block(582, 230, 76, 26)],
       traps: [ghost(0, { at: 290 }), ghost(1, { at: 260, solid: true })]
     }), 830)
   ]),
@@ -166,7 +166,7 @@ export const LEVELS = [
     }),
     screen('bridge', {
       gap: [280, 690], light: [480, 150], zone: { x: 130, y: 26, w: 700, h: 150 },
-      blocks: [block(350, 250, 250, 28)], traps: [ghost(0, { near: 150 })]
+      blocks: [block(340, 250, 270, 28)], traps: [ghost(0, { near: 150 })]
     }),
     withExit(screen('bridge', {
       gap: [270, 700], light: [215, 112], sign: { x: 195, text: 'LEFT ONE IS FAKE' },
@@ -187,7 +187,7 @@ export const LEVELS = [
     // phase 2: three blocks, each cracked, fall after their marks
     screen('bridge', {
       gap: [220, 750], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 108 }, boss: { x: 480, y: 70 },
-      blocks: [block(270, 246, 140, 26), block(420, 246, 140, 26), block(570, 246, 140, 26)],
+      blocks: [block(280, 246, 120, 26), block(430, 246, 120, 26), block(580, 246, 120, 26)],
       traps: [faller(0, 220, 0.9), faller(1, 320, 0.9), faller(2, 430, 0.9)]
     }),
     // phase 3: the Mimic hides as a fourth block; wait for it to lunge
