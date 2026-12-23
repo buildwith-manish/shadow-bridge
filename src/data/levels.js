@@ -166,7 +166,7 @@ export const LEVELS = [
     }),
     screen('bridge', {
       gap: [280, 690], light: [480, 150], zone: { x: 130, y: 26, w: 700, h: 150 },
-      blocks: [block(355, 250, 240, 28)], traps: [ghost(0, { near: 150 })]
+      blocks: [block(340, 250, 270, 28)], traps: [ghost(0, { near: 150 })]
     }),
     withExit(screen('bridge', {
       gap: [270, 700], light: [215, 112], sign: { x: 195, text: 'LEFT ONE IS FAKE' },
