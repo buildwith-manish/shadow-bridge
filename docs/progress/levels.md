@@ -203,3 +203,9 @@ From now on there is one branch, `main`. Chapter 1 was merged before it was gree
 - `tests/core.test.js`: the tracker does not finish levels 2, 3 and 5.
 - `tests/bots.test.js`: the brute-force "needs movement" check ignores traps and plates (level 3 screen 1).
 - Verify (`scope=chapter1`, then `all`) not run. Missed death targets not yet recorded in `needs-playtest.md`.
+
+## Phase 3, finishing session (main only)
+
+Steps: 1 deploy gate, 2 fix the 4 failing tests, 3 verify chapter 1, 4 death-target retunes, 5 verify all.
+
+- [x] Step 1: `deploy.yml` runs `npm test` and `npm run build` before it publishes. A red test now blocks the deploy.

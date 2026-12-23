@@ -23,6 +23,15 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Nothing below this line publishes unless the unit tests and the build both pass.
+      - name: Unit tests
+        run: |
+          set -o pipefail
+          npm test 2>&1 | tee test.log || {
+            msg=$(grep -E -A14 '^ *not ok' test.log | head -70 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            echo "::error title=deploy blocked, npm test failed::$msg"
+            exit 1
+          }
       - run: npm run build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
