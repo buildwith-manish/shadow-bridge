@@ -63,6 +63,8 @@ Each phase ends with: `npm run build`, all tests passing, one commit pushed to m
 - [x] Faller in core (`applyTraps`), level validation, `faller()` section helper, solver support, `tests/faller.test.js`.
 - [ ] Next: cracked-corner tell and crunch in the UI; make the human bot and `tools/bots/window.js` handle fallers (window.js still fails a screen with traps as unmeasured); Runner door; pressure plate; levels 1-5.
 
+Merged to main (0ecaf4c): unit tests, build, identity and the deploy passed. From now on work goes on main; push only what keeps unit tests and build green. Fixed: the verify report job pushed to main even from a branch run. CI log downloads are blocked in the chat sandbox, so read failures from check-run annotations.
+
 ## How to run the bots (phase 2)
 
 - `npm run solve [ids] [-- --quick]`: the solver proves every screen and saves `tests/routes/level-N.json`. Needed after any level data change. About 5 minutes for all 6 current levels on 2 cores (level 4, with a moving block, takes about 4 minutes).
