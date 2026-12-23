@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CONFIG } from '../src/config.js';
 import { LEVELS } from '../src/data/levels.js';
+import { OLD_LEVELS } from './fixtures/old-levels.js';
 import { DEV_LEVELS } from '../src/data/dev-levels.js';
 import { level, screen, block, withExit } from '../src/data/sections.js';
 import { gameAtScreen, step } from '../src/core/game.js';
@@ -89,7 +90,7 @@ test('negative control: a damaged route fails its replay', () => {
 });
 
 test('negative control: an absurd slack is refused by the slack replays', () => {
-  const lv = LEVELS[2]; // light confined to a small frame
+  const lv = OLD_LEVELS[2]; // light confined to a small frame
   const r = routesOf(loadRoutes(lv.id))[0];
   assert.ok(verifySlack(lv, 0, r, 20).ok);
   assert.equal(verifySlack(lv, 0, r, 400).ok, false);
@@ -124,7 +125,7 @@ test('the solver only uses a light that obeys the speed cap (replayed through th
 test('go-clock sampling: still screens get one, moving screens a spread over the slowest period', () => {
   const still = gameAtScreen(LEVELS[0], 0).level.screens[0];
   assert.equal(goClocks(still).length, 1);
-  const moving = gameAtScreen(LEVELS[3], 0).level.screens[0];
+  const moving = gameAtScreen(OLD_LEVELS[3], 0).level.screens[0];
   assert.ok(goClocks(moving).length > 20);
 });
 
