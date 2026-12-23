@@ -25,9 +25,9 @@ export const LEVELS = [
       gap: [280, 680], light: [215, 112], blocks: [{ ...block(350, 250, 260, 28), cracked: true }]
     }),
     withExit(screen('bridge', {
-      gap: [250, 720], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 118 },
-      blocks: [block(360, 240, 90, 26), block(470, 240, 110, 26)],
-      traps: [faller(0, 335, 1.0, 330)]
+      gap: [240, 680], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 126 },
+      blocks: [block(300, 230, 110, 26), block(480, 250, 160, 26)],
+      traps: [faller(0, 450, 1.0, 320)]
     }), 825)
   ]),
 
@@ -40,13 +40,14 @@ export const LEVELS = [
       blocks: [block(370, 180, 200, 28)], traps: [plate(0, 215, 270)], hint: 'Step on the plate and watch the block.'
     }),
     screen('bridge', {
-      gap: [240, 720], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 120 },
-      blocks: [block(420, 180, 150, 26)], traps: [faller(0, 230, 1.0, 280)], hint: ''
+      gap: [280, 670], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 104 },
+      blocks: [block(340, 206, 160, 26)],
+      traps: [faller(0, 320, 1.0, 266)], hint: ''
     }),
     screen('bridge', {
-      gap: [220, 690], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 110 },
-      blocks: [block(310, 224, 160, 26), block(460, 234, 100, 26), block(640, 248, 90, 26)],
-      traps: [faller(0, 250, 1.0, 290), faller(1, 370, 1.0, 300)]
+      gap: [270, 720], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 136 },
+      blocks: [block(310, 240, 160, 26), block(450, 226, 120, 26), block(640, 234, 150, 26)],
+      traps: [faller(0, 280, 1.0, 300), faller(1, 420, 1.0, 290)]
     }),
     withExit(screen('bridge', {
       gap: [260, 700], light: [215, 112],
@@ -62,13 +63,14 @@ export const LEVELS = [
       gap: [280, 680], light: [215, 112], blocks: [{ ...block(350, 250, 260, 28), cracked: true }]
     }),
     screen('bridge', {
-      gap: [240, 720], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 120 },
-      blocks: [block(420, 180, 150, 26)], traps: [faller(0, 290, 1.0, 280, false)], hint: ''
+      gap: [240, 740], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 98 },
+      blocks: [block(440, 220, 170, 26), block(410, 242, 120, 26)],
+      traps: [faller(0, 270, 1.0, 350, false)], hint: ''
     }),
     withExit(screen('bridge', {
-      gap: [240, 740], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 104 },
-      blocks: [block(300, 250, 200, 26), block(520, 240, 160, 26)],
-      traps: [faller(1, 440, 1.0, 300)]
+      gap: [280, 690], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 96 },
+      blocks: [block(420, 234, 90, 26), block(470, 218, 90, 26)],
+      traps: [faller(1, 560, 1.0, 298)]
     }), 830)
   ]),
 
@@ -82,13 +84,14 @@ export const LEVELS = [
       traps: [faller(0, 225), faller(1, 335), faller(2, 445)]
     }),
     screen('bridge', {
-      gap: [240, 720], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 120 },
-      blocks: [block(420, 180, 150, 26)], traps: [faller(0, 240, 1.0, 280)], hint: ''
+      gap: [260, 730], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 128 },
+      blocks: [block(280, 238, 180, 26), block(430, 204, 100, 26)],
+      traps: [faller(1, 325, 1.0, 334)], hint: ''
     }),
     withExit(screen('bridge', {
-      gap: [210, 750], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 100 },
-      blocks: [block(270, 244, 140, 26), block(410, 244, 140, 26), block(550, 244, 140, 26)],
-      traps: [faller(0, 260), faller(1, 375), faller(2, 490)]
+      gap: [220, 760], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 108 },
+      blocks: [block(270, 246, 140, 26), block(420, 246, 140, 26), block(570, 246, 140, 26)],
+      traps: [faller(0, 210), faller(1, 320), faller(2, 430)]
     }), 800, runner(720, 860))
   ])
 ];

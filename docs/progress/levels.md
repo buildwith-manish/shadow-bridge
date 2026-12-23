@@ -216,3 +216,5 @@ Steps: 1 deploy gate, 2 fix the 4 failing tests, 3 verify chapter 1, 4 death-tar
 - Routes for levels 2 and 5 regenerated (run 51303764061): all screens solved.
 - Level 3 screen 3: applied the searched layout (gap 220-690, three blocks, two fallers). Routes to be regenerated. Not counted as the death-target retune.
 - Step 2 done: all tests and the build pass with regenerated level 3 routes (run 51310715936, all four screens solved).
+- Step 3, verify run 51311248045 (scope=chapter1): solvable and no soft-lock on every level, timing window 0 ms (too tight) on L2 s2, L3 s2, L3 s3, L4 s2, L5 s2, L5 s3; death targets missed on L1-L4. L4 s3 could also be crossed with a still light although LEVELS.md means it to need movement.
+- Replaced those seven screens with layouts from `tools/probe.js design`, which now also requires the verify timing window (it never looks at deaths). This includes the L3 s3 layout applied in step 2 (its window was 0 ms). Not counted as the death-target retune.
