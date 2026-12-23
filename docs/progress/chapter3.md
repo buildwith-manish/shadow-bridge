@@ -18,8 +18,8 @@ Rules for this task (from the request): work on main only; build steps contain n
 | 3 | Core wind (src/core/wind.js, walker speed, walker table for the solver) | done | 2c5063f |
 | 4 | Rendering and sound (lamp tell, beam, wind streaks, slider chevrons, muted-phone twins) | done | fd6591c |
 | 5 | Tools: solver, bots, windows, verify rules, tests helpers, unit tests | done | 5c6e950 |
-| 6 | Levels 11-15 (sections, data, wind-alone screen) | done | |
-| 7 | FINAL: verify scope=chapter3, fix, retune once, verify scope=all once, record | not done | |
+| 6 | Levels 11-15 (sections, data, wind-alone screen) | done | cdb4620 |
+| 7 | FINAL: verify scope=chapter3, fix, retune once, verify scope=all once, record | in progress | |
 
 ## Decisions (design, taken now, so later steps do not re-argue them)
 
@@ -90,4 +90,5 @@ A fixed lamp with fixed shield blocks cannot constrain the player at all: the wa
 - The human bot ignores lamps until step 5.
 
 ## Final step log
-(empty)
+- Test fixes first (the four bugs listed above in this file were in my own step-5 tests; no rule, threshold or layout touched).
+

@@ -63,7 +63,7 @@ test('sweep swings the aim, follow hangs ahead of the walker', () => {
 });
 
 test('a slider moves toward the light only while walking, at SLIDE_SPEED, inside its range', () => {
-  const def = lvl({ blocks: [SLAB, { x: 600, y: 180, w: 100, h: 24, slide: { min: 500, max: 760 } }], light: { x: 215, y: 112 } });
+  const def = lvl({ blocks: [SLAB, { x: 600, y: 180, w: 100, h: 24, slide: { min: 300, max: 760 } }], light: { x: 215, y: 112 } });
   const g = createGame(def);
   tick(g, 120);
   assert.equal(g.blocks[1].off, 0, 'READY: it does not move');
@@ -73,7 +73,7 @@ test('a slider moves toward the light only while walking, at SLIDE_SPEED, inside
   for (let i = 0; i < 120; i++) off = slideStep(sc, g.blocks[1], src, 215, 112, 300, off);
   assert.ok(Math.abs(off + CONFIG.SLIDE_SPEED) < 1e-6, 'one second left at 120 units/s');
   for (let i = 0; i < 1200; i++) off = slideStep(sc, g.blocks[1], src, 215, 112, 300, off);
-  assert.equal(src.x + off, src.slide.min, 'stops at its range');
+  assert.ok(Math.abs(src.x + off - src.slide.min) < 1e-6, 'stops at its range');
 });
 
 test('a lamp that nothing shades kills a walker the shadow alone would carry; without it the walker wins', () => {
