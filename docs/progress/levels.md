@@ -12,7 +12,7 @@ Rule for the push token: it is used only on the command line for one push at a t
 | 0 | Read LEVELS.md and src/, write this file, list unclear items | DONE |
 | 1 | Drag while walking, scrolling camera, checkpoints, instant retry, headless simulation | DONE (OK given) |
 | 2 | Bots (solver, human-like, lazy), proven on the current 5 levels | DONE, waiting for Manish's OK |
-| 3 | Chapter 1 (levels 1-5), phone playtest by Manish | in progress |
+| 3 | Chapter 1 (levels 1-5), phone playtest by Manish | built and verified; death targets missed, waiting for Manish's play-test |
 | 4 | Chapters 2-10, one at a time, new features and bosses | not started |
 | 5 | Polish: deaths, sounds, shake, skip option, secrets, death count | not started |
 
@@ -221,3 +221,5 @@ Steps: 1 deploy gate, 2 fix the 4 failing tests, 3 verify chapter 1, 4 death-tar
 - [x] Step 3 done: verify run 51315084489 (scope=chapter1): solvable, no soft-lock and every timing window pass; only the death targets fail (medium median L1-L4 0, L5 1; target 2-4).
 - Step 4 retune (the one per level, by hand, no search): narrower blocks on L1 s2, L2 s2, L3 s2, L4 s3, L5 s1.
 - The L2 and L5 retunes dropped finger slack to 0 and 10 (rule: at least 30), so both were reverted. Those levels keep their pre-retune layout.
+- [x] Step 4 done: misses recorded in `needs-playtest.md`.
+- [x] Step 5 done: verify run 51316255511 (scope=all, commit 04a1fd4). Solvable, no soft-lock and timing windows pass on every level. Only the death targets of levels 1-5 fail. Tests, build and deploy passed on the same commit.
