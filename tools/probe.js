@@ -1,5 +1,6 @@
 // Diagnostics for level work, run in Actions (.github/workflows/probe.yml). Prints one annotation per level.
 //   node tools/probe.js track 2,3,5    where the greedy tracker of tests/helpers.js falls
+//   node tools/probe.js giveup 2       which verify 300-run seeds give up, and on which screen
 //   node tools/probe.js design L2s2    seeded search for a layout that needs a moving light and is
 //                                      solvable with 30 units of finger slack, well formed, and won by
 //                                      the human-like bot in at least 18 of 20 seeded attempts, and (trap
@@ -10,6 +11,7 @@ import { clampLight, createGame, drainEvents, step } from '../src/core/game.js';
 import { validateLevel } from '../src/core/compile.js';
 import { playBot } from './bots/play.js';
 import { createHuman } from './bots/human.js';
+import { ciSeed, makeCiBot, REACTS } from './bots/ci-bots.js';
 import { CONFIG } from '../src/config.js';
 import { tracker, staticSolutionExists } from '../tests/helpers.js';
 import { solveScreen } from './bots/solver.js';
@@ -24,6 +26,22 @@ const MAX_CANDIDATES = 1500;
 const BUDGET_MS = 12 * 60 * 1000;
 const say = (title, lines) => console.log(`::notice title=${title}::${lines.join('%0A')}`);
 const n = (v) => Math.round(v);
+
+if (mode === 'giveup') {
+  for (const lv of LEVELS.filter((l) => ids.includes(l.id))) {
+    const lines = [];
+    for (const r of REACTS) {
+      for (const base of [200000, 300000, 400000]) {
+        for (let i = 0; i < 100; i++) {
+          const seed = ciSeed(lv.id, base, i);
+          const res = playBot(lv, makeCiBot(r, seed));
+          if (res.stuck) lines.push(`${r}ms seed ${seed} stuck on screen ${res.stuckScreen + 1}, deaths by screen ${res.deathsByScreen.join('/')}`);
+        }
+      }
+    }
+    say(`giveup L${lv.id}`, [`${lines.length} give-ups in ${REACTS.length * 300} runs`, ...lines]);
+  }
+}
 
 if (mode === 'track') {
   for (const lv of LEVELS.filter((l) => ids.includes(l.id))) {
