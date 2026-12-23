@@ -17,6 +17,17 @@ Numbers: verify 51388286827, means 51388290910, audit 51388295283. The chapter 1
 - Finger slack at the minimum of 30: 1.2, 5.2, 7.1, 8.2, 8.3, 9.1, 9.3.
 - 10.3: the wait for the lunge. Level 10 length (bots about 29 s; LEVELS.md asks 1-2 minutes).
 
+## Bot stand-ins for the phone list (run 51394320894, 900 runs per profile)
+
+Diagnostic only; the pass/fail numbers above are unchanged. Profiles in `tools/playtest.js` (`novice` = slow reactions, `shaky` = finger noise 20; neither is calibrated to a real player).
+
+- Level 1: medium median 1, 32% of runs deathless. First try: 1.1 48%, 1.2 64%.
+- 2.2: first try 67% (medium); after a death only 25% clear on the next attempt.
+- 6 vs 7: medium 3.83 +-0.18 vs 3.92 +-0.14: no real difference. 9 vs 10: 4.27 +-0.23 vs 3.60 +-0.21: 10 is easier. 10.3 is 83% first try.
+- Shaky finger, worst screens (mean deaths): 8.3 13.25, 9.3 10.07, 8.2 8.03, 7.1 7.64. Level 8 finished in 687 of 900 runs.
+- Level 10 time (medium): median 27.9 s, p90 42.1 s; LEVELS.md asks 1-2 minutes.
+- Bots cannot judge: visibility of the 3.1 plate move, how the 4.3 drop reads, or 6.1 (the bot sees a ghost block at once, so it is never fooled).
+
 # Needs play-test: chapter 1
 
 Source: verify run 51316255511 (scope=all, commit 04a1fd4). Table in `bots-results.md`.
