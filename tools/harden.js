@@ -1,4 +1,4 @@
-// Run in Actions (probe.yml, mode "harden"): node tools/harden.js 7.2
+// Run in Actions (probe.yml, mode "harden"): node tools/harden.js 7.2@0.3:1  (screen @ extra mean deaths : seed)
 // Hill-climbs one screen toward a mean death count (medium bot), so that difficulty rises level by level.
 // A candidate is accepted only if it passes the same screen rules as before and keeps the screen's lesson.
 import { LEVELS } from '../src/data/levels.js';
@@ -8,7 +8,7 @@ import { runGame } from '../src/core/run.js';
 import { level, withExit } from '../src/data/sections.js';
 import { tracker, holdStill, staticSolutionExists } from '../tests/helpers.js';
 import { solveScreen } from './bots/solver.js';
-import { measureWindow } from './bots/window.js';
+import { measureWindow, hazardsOf } from './bots/window.js';
 import { makeRng } from './bots/rng.js';
 import { playBot } from './bots/play.js';
 import { makeCiBot, REACTS } from './bots/ci-bots.js';
@@ -16,11 +16,11 @@ import { makeCiBot, REACTS } from './bots/ci-bots.js';
 /** Mean medium-bot deaths wanted for each whole level. Strictly rising. */
 export const LADDER = [2.0, 2.35, 2.7, 3.1, 3.5, 3.85, 4.15, 4.45, 4.7, 4.95];
 
-const [key, seed = '0'] = process.argv[2].split(':');
+const [spec, seed = '0'] = process.argv[2].split(':');
+const [key, delta] = spec.split('@');
 const [lid, sn] = key.split('.').map(Number);
 const lv = LEVELS.find((l) => l.id === lid);
 const original = lv.screens[sn - 1];
-const goal = LADDER[lid - 1] / lv.screens.length;
 const wrap = (s) => level({ id: lid, title: 'candidate' }, [s.exitX != null ? s : withExit(s, 825)]);
 const lunge = (original.traps || []).some((t) => t.kind === 'lunge');
 const still = (s) => !lunge && !!(staticSolutionExists(wrap(s), 0, 8) || staticSolutionExists(wrap(s), 0, 4));
@@ -32,8 +32,19 @@ const stillBefore = still(original);
 const idleBefore = idle(original);
 const trackerBefore = runGame(wrap(original), tracker(), { maxSeconds: 30 }).mode === 'VICTORY';
 const needed = original.blocks.map((_, i) => i).filter((i) => needs(original, i));
-const windowBefore = measureWindow(wrap(original), 0);
-const windowNeed = windowBefore.timed && !windowBefore.unbounded && windowBefore.widthMs < 300 ? 150 : 300;
+// Window and slack are checked on the screen inside its real level, as verify does.
+const inLevel = (s) => ({ ...lv, screens: lv.screens.map((x, i) => (i === sn - 1 ? s : x)) });
+const seen = new Set();
+let firstAppearance = false;
+for (const l of LEVELS) {
+  l.screens.forEach((s, i) => {
+    for (const k of hazardsOf(s).kinds) {
+      if (!seen.has(k) && l.id === lid && i === sn - 1) firstAppearance = true;
+      seen.add(k);
+    }
+  });
+}
+const windowNeed = firstAppearance ? 300 : 150;
 
 function deaths(s, runs) {
   const def = wrap(s);
@@ -64,10 +75,10 @@ function problem(s) {
   if (!idleBefore && idle(s)) return 'doing nothing wins';
   if (!stillBefore && still(s)) return 'a still light wins';
   if (trackerBefore && runGame(def, tracker(), { maxSeconds: 30 }).mode !== 'VICTORY') return 'tracker falls';
-  const w = measureWindow(def, 0);
+  const w = measureWindow(inLevel(s), sn - 1);
   if (w.timed && !w.unbounded && w.widthMs < windowNeed) return 'timing window';
   if (runGame(def, holdStill(), { maxSeconds: 30 }).mode === 'VICTORY' && !idleBefore) return 'doing nothing wins';
-  const res = solveScreen(def, 0, { slackSteps: [0, 10, 20, 30], quick: false });
+  const res = solveScreen(inLevel(s), sn - 1, { slackSteps: [0, 10, 20, 30], quick: false });
   if (!res.solved || res.slack < 30) return 'slack';
   if (needed.some((i) => !needs(s, i))) return 'a block stopped mattering';
   for (let k = 0; k < 300; k++) {
@@ -113,24 +124,29 @@ function mutate(rng, from) {
 
 const score = (m) => Math.abs(m - goal);
 const rng = makeRng(31000 + lid * 100 + sn + Number(seed) * 7919);
-const startDeaths = deaths(original, 80);
+const RUNS = 200;
+const startDeaths = deaths(original, RUNS);
+const goal = delta != null ? startDeaths + Number(delta) : LADDER[lid - 1] / lv.screens.length;
+const startProblem = problem(original);
 let best = original;
 let bestDeaths = startDeaths;
+let bestScore = startProblem ? Infinity : Math.abs(startDeaths - goal);
 let tried = 0;
 let accepted = 0;
 const why = {};
 const t0 = Date.now();
-while (score(bestDeaths) > 0.12 && Date.now() - t0 < 32 * 60 * 1000) {
+while (bestScore > 0.1 && Date.now() - t0 < 25 * 60 * 1000) {
   const s = mutate(rng, best);
   tried++;
   if (validateLevel(wrap(s)).length || !legalLight(s)) continue;
-  const m = deaths(s, 80);
-  if (!(score(m) < score(bestDeaths) - 0.03)) continue;
+  const m = deaths(s, RUNS);
+  if (!(score(m) < bestScore - 0.03)) continue;
   const p = problem(s);
   if (p) { why[p] = (why[p] || 0) + 1; continue; }
   best = s;
   bestDeaths = m;
+  bestScore = score(m);
   accepted++;
-  console.log(`::notice title=${key} step ${accepted}::${JSON.stringify({ deaths: m, screen: s })}`);
+  console.log(`step ${accepted} ${key} ${JSON.stringify({ deaths: m, screen: s })}`);
 }
-console.log(`::notice title=${key} result::${JSON.stringify({ goal, before: startDeaths, after: bestDeaths, tried, accepted, why, screen: best })}`);
+console.log(`::notice title=${key} result::${JSON.stringify({ goal, startProblem, before: startDeaths, after: bestDeaths, tried, accepted, why, screen: best })}`);
