@@ -21,7 +21,7 @@ Reference (read first, pattern reused): `buildwith-manish/pulse-anchor` -> `CLAU
 | 5 | Solvable check (`tools/solve-check.js`); soft-locks come from the bot runs | done | fbe60c1 |
 | 6 | Pass rules and `tools/verify.js` (resolve, identity, plan, report) | done | f5fe3a6 |
 | 7 | `.github/workflows/verify.yml` | done | 15bcb4d |
-| 8 | Run in Actions, fix, rerun until green (the only testing step) | in progress (see Step 8 log) | |
+| 8 | Run in Actions, fix, rerun (the only testing step) | done: pipeline works, run is RED only for the expected death-target rule on levels 1-5 | a53be10, 258f073 |
 
 ## What is reused from pulse-anchor, and what changed
 
@@ -61,6 +61,32 @@ Levels 1-5 are the old placeholder levels (no traps). The medium bot dies 0 time
 - Windows jobs now pass for all 6 levels (workflow fix confirmed). Bot, solve and identity jobs passed again, solve and bots came from the cache.
 - New failure, found by the new `unit` job: `npm test` is `node --test tests/`. That works on Node 20 (used in earlier sessions) but on Node 22 (CI) Node tries to load `tests` as a module and exits with MODULE_NOT_FOUND, so zero tests ran. This is an old problem, only visible now because tests had never run in Actions. Fix: `"test": "node --test"` (auto-discovers the same `tests/*.test.js` files on Node 20 and 22). No test is skipped or changed.
 - Report still FAIL for the same expected reason (rule 5 on levels 1-5).
+
+### Run 3 (id 51264708160, commit 258f073): final state of this task
+- Every job is green except `report`. `report` is red only because of rule 5 (death target) on levels 1-5, nothing else.
+- `unit`: 62 tests, 62 pass, 0 fail on Node 22 (49 existing + 13 new in `tests/ci.test.js`), and `npm run build` passes.
+- `identity`: all 6 layout hashes identical to BASE_SHA (`Changed levels: none`).
+- `solve`: all 6 levels solved by replaying the saved routes (0 deaths, every screen and the whole level).
+- `windows`: no failure. Level 4 (needs 300 ms, first appearance of a moving block) and level 5 (needs 150 ms): unbounded. The other levels have no timed hazard.
+- `bots`: 60 runs x 3 bots, then 300-run reruns for levels 1-5: 100% clear at 30 / 80 / 250 ms, median deaths 0, no soft-lock, no stuck.
+- Cache: windows, solve and bots for L4 were "Cache restored successfully" in run 3, so unchanged levels are not rerun (the 300-run reruns are not cached, they run each time for flagged levels).
+- Results table committed by the workflow: `docs/progress/bots-results.md`.
+
+### Why the run stays red, and what is NOT being done about it
+Levels 1-5 are the old placeholder levels without traps. The medium bot dies 0 times, the chapter 1 target is 2-4. Making them harder here would change layouts the task says must not change, and loosening the rule is forbidden. It turns green when phase 3 replaces levels 1-5 with the real chapter 1 (Fallers). When that happens, add the changed levels to the `Changed levels:` line at the top of this file, set a new BASE_SHA, and run the workflow again.
+
+### Could not verify
+- The window rule has only been measured on moving blocks. Traps (phase 3) are not in the core yet; a screen with a `traps` field fails as "unmeasured" until the tool learns that trap kind.
+- "Median deaths of the medium bot" has only been seen at 0. How well the human-like bot matches real first-try deaths once traps exist is unknown. Calibrate with your phone playtest of chapter 1.
+- At 30 ms the bot still decides every 0.1 s, so strong and medium may behave almost the same (all medians are 0 here, so the data cannot tell).
+- The two-block case (moving blocks with different speeds) uses the slowest period, not the common period.
+- The stale-cache path (`levels` input with a changed layout and no cached result) was not exercised.
+- The report commit to main used the built-in `GITHUB_TOKEN`; it worked (branch protection is off).
+
+### Questions for you
+1. Death target: I used the literal LEVELS.md range `[low, high]` on the MEDIUM bot's median (below the range = too easy = fail). Earlier you wanted a flag only at "more than 50% above". Keep the literal range?
+2. Stuck (a bot dies 30 times on one screen) is a note, not a failure. Make it a failure?
+3. Is the window rule (solver search with 30 units of slack, per GO clock) the meaning you want for "safe timing window", or should it be measured on the human-like bots instead?
 
 ## Known issues to check in the final step
 
