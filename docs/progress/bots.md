@@ -15,8 +15,8 @@ Reference (read first, pattern reused): `buildwith-manish/pulse-anchor` -> `CLAU
 | # | Step | Status | Commit |
 |---|---|---|---|
 | 1 | Progress file, working rules, shared Node action | done | bd3b810 |
-| 2 | Layout hash and code hash tools (`tools/ci/`, `tools/level-hash.js`) | done | recorded in step 3 |
-| 3 | Strong / medium / weak bots, one level per run (`tools/bot-level.js`) | not done | |
+| 2 | Layout hash and code hash tools (`tools/ci/`, `tools/level-hash.js`) | done | 4c3b068 |
+| 3 | Strong / medium / weak bots, one level per run (`tools/bot-level.js`) | done | recorded in step 4 |
 | 4 | Safe timing windows (`tools/windows.js`) | not done | |
 | 5 | Solvable and soft-lock check (`tools/solve-check.js`) | not done | |
 | 6 | Pass rules and `tools/verify.js` (matrix, identity, plan, report) | not done | |
@@ -48,9 +48,11 @@ Levels 1-5 are the old placeholder levels (no traps). The medium bot dies 0 time
 
 ## Known issues to check in the final step
 
-(none yet; add here during steps 2-7)
+- `human.js` was written for a 200-300 ms delay. At 30 ms the bot may behave differently (its decision interval stays 0.1 s, so it is not much faster than 80 ms). Check the strong bot is not worse than the weak one in the results.
+- `bot-level.js` child reads the level through `loadLevels()` of the current checkout, so bot results always match the checked-out level data.
 
 ## Log
 
+- Step 3: added `tools/bots/ci-bots.js` (`REACTS` 30/80/250, `ciSeed`, `makeCiBot` = `createHuman(seed, {delayLo, delayHi})` with both ends the fixed delay) and `tools/bot-level.js` (parent spawns one child per delay; child plays `playBot` for each seed and records deaths per run, per screen, death spots, stuck / soft-lock / timeout counts). `human.js` and `play.js` are NOT edited, so the existing 49 bot tests keep their meaning. Files in `tools/bots/` are part of the code hash, so editing the bots invalidates the cache on purpose.
 - Step 2: added `tools/ci/layout.js` (canonical JSON with sorted keys, `layoutHash`, `loadLevels(root)` by dynamic import so it also works on the BASE_SHA worktree, `codeHash(root)` over `src/config.js`, `src/geometry.js`, `src/core/*`, `tools/bots/*`) and `tools/level-hash.js`. Not run (build step).
 - Step 1: read `CLAUDE.md`, `verify.yml`, `tools/bot-level.js`, `tools/verify.js` of pulse-anchor and all of shadow-bridge `src/core`, `src/data`, `tools/`, `tests/`. Created `CLAUDE.md`, `.github/actions/node-ci/action.yml`, this file. The sandbox working copy is a clone in `shadow-bridge/` (the project root is an unrelated template).
