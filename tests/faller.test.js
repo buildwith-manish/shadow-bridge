@@ -6,7 +6,7 @@ import { createGame, probeBlocks, step } from '../src/core/game.js';
 import { faller, level, screen, withExit } from '../src/data/sections.js';
 
 const def = (traps) => level({ id: 98, title: 'faller test' }, [withExit(screen('bridge', {
-  gap: [500, 502], light: [215, 112], blocks: [{ x: 350, y: 250, w: 260, h: 28 }], traps
+  gap: [500, 502], spawnX: 230, light: [215, 112], blocks: [{ x: 350, y: 250, w: 260, h: 28 }], traps
 }), 800)]);
 
 test('faller drops only after the mark plus warning, and resets on retry', () => {
