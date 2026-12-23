@@ -2,7 +2,7 @@ name: Check
 # Unit tests and build on every push. The build runs even when a test fails.
 on:
   push:
-    branches: [main, phase3-levels]
+    branches: [main]
 permissions:
   contents: read
 jobs:
