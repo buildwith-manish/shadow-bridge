@@ -111,7 +111,7 @@ export const LEVELS = [
     }),
     withExit(screen('bridge', {
       gap: [230, 720], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 110 },
-      blocks: [block(270, 250, 160, 26), block(420, 215, 120, 26), block(540, 195, 150, 26)],
+      blocks: [block(280, 250, 140, 26), block(420, 215, 120, 26), block(550, 195, 130, 26)],
       traps: [ghost(1)]
     }), 830)
   ]),
@@ -125,7 +125,7 @@ export const LEVELS = [
     }),
     screen('bridge', {
       gap: [240, 750], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 110 },
-      blocks: [block(320, 230, 250, 26), block(540, 182, 70, 26)],
+      blocks: [block(320, 230, 250, 26), block(535, 182, 80, 26)],
       traps: [ghost(0, { at: 260 })]
     }),
     withExit(screen('bridge', {
@@ -152,7 +152,7 @@ export const LEVELS = [
     }),
     withExit(screen('bridge', {
       gap: [250, 710], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 102 },
-      blocks: [block(250, 253, 150, 26), block(410, 207, 130, 26), block(620, 205, 130, 26)],
+      blocks: [block(250, 253, 150, 26), block(410, 207, 130, 26), block(630, 205, 110, 26)],
       traps: [ghost(0, { at: 285 }), faller(1, 355, 0.9, 284), ghost(2, { at: 480 })]
     }), 830)
   ]),
@@ -166,7 +166,7 @@ export const LEVELS = [
     }),
     screen('bridge', {
       gap: [280, 690], light: [480, 150], zone: { x: 130, y: 26, w: 700, h: 150 },
-      blocks: [block(340, 250, 270, 28)], traps: [ghost(0, { near: 150 })]
+      blocks: [block(355, 250, 240, 28)], traps: [ghost(0, { near: 150 })]
     }),
     withExit(screen('bridge', {
       gap: [270, 700], light: [215, 112], sign: { x: 195, text: 'LEFT ONE IS FAKE' },
