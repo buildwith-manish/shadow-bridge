@@ -1,5 +1,6 @@
 import { supportedWith as supportedWithLamps, slideStep as slideStepAny, walkerPath as walkerPathAny } from '../src/core/game.js';
 import { CONFIG } from '../src/config.js';
+import { lampsAllow } from '../src/core/lamp.js';
 import { buildBlockShadowPolygon, isPointInPolygonWithTolerance } from '../src/geometry.js';
 import { castsShadow, clampLight, createGame, lungeClock, probeBlocks, railStep, step } from '../src/core/game.js';
 
@@ -14,11 +15,41 @@ function blocksWhen(g, x) {
 
 function covers(g, blocks, lx, ly, x) {
   const wx = g.cam.x + lx;
-  return blocks.some((b) => {
+  const own = blocks.some((b) => {
     if (!castsShadow(b, wx, ly)) return false;
     const p = buildBlockShadowPolygon(wx, ly, b, 0);
     return p && isPointInPolygonWithTolerance(x, CONFIG.BRIDGE_Y, p, CONFIG.SHADOW_TOLERANCE - 3);
   });
+  // chapter 3: the game's own support rule, an erasing lamp that lights x always wins
+  return blocks.lamps && blocks.lamps.length ? lampsAllow(blocks.lamps, blocks, x, own) : own;
+}
+
+/** Chapter 3: where the slider will be when the walker gets to x if the light stays at c (it moves toward the
+ * light at SLIDE_SPEED while the walker walks). Other screens: the blocks as they are. */
+function withSlider(g, s, blocks, c, x) {
+  const i = s.blocks.findIndex((b) => b.slide);
+  if (i < 0) return blocks;
+  const src = s.blocks[i];
+  const want = Math.max(src.slide.min, Math.min(src.slide.max, g.cam.x + c.x - src.w / 2));
+  const d = want - blocks[i].x;
+  const dt = Math.max(0, x - g.walker.x) / CONFIG.WALK_SPEED;
+  const out = blocks.map((b, j) => (j === i ? { ...b, x: b.x + Math.sign(d) * Math.min(Math.abs(d), CONFIG.SLIDE_SPEED * dt) } : b));
+  out.lamps = blocks.lamps;
+  return out;
+}
+
+/** Chapter 3: a blinking or turning lamp. Set off only when no erasing lamp lights any ground of the gap, now or
+ * 0.12 s either side of the walker's arrival (the lit ground does not depend on the light). */
+function lampsClear(g, s) {
+  if (!s.lamps.some((l) => l.blink || l.sweep)) return true;
+  for (let x = s.gap.x0 + CONFIG.EDGE_MARGIN; x <= s.gap.x1 - CONFIG.EDGE_MARGIN; x += 6) {
+    const t0 = Math.max(0, x - g.walker.x) / CONFIG.WALK_SPEED;
+    for (const dt of [-0.12, 0, 0.12]) {
+      const blocks = probeBlocks(g, g.screen, g.clock + Math.max(0, t0 + dt), x);
+      if (!lampsAllow(blocks.lamps, blocks, x, true)) return false;
+    }
+  }
+  return true;
 }
 
 const AHEAD = [0, 12, 24, 36, 48, 60, 80, 100, 125, 150];
@@ -27,6 +58,8 @@ const AHEAD = [0, 12, 24, 36, 48, 60, 80, 100, 125, 150];
  * must also keep the feet shaded on the way there, at the game's light speed. */
 function bestSpot(g, xs, { travel = false } = {}) {
   const L = g.light;
+  const scr = g.level.screens[g.screen];
+  const slides = scr.blocks.some((b) => b.slide);
   const frames = xs.map((x) => ({ x, blocks: blocksWhen(g, x) }));
   const soon = new Map();
   const onTheWay = (c, d) => [1 / 3, 2 / 3].every((f) => {
@@ -42,7 +75,7 @@ function bestSpot(g, xs, { travel = false } = {}) {
       const c = clampLight(g, lx, ly);
       if (Math.abs(c.x - lx) > 0.5 || Math.abs(c.y - ly) > 0.5) continue; // not allowed there
       let n = 0;
-      while (n < frames.length && covers(g, frames[n].blocks, c.x, c.y, frames[n].x)) n++;
+      while (n < frames.length && covers(g, slides ? withSlider(g, scr, frames[n].blocks, c, frames[n].x) : frames[n].blocks, c.x, c.y, frames[n].x)) n++;
       if (!n || n < bestN) continue;
       const d = Math.hypot(c.x - L.lx, c.y - L.ly);
       if (n === bestN && d >= bestD) continue;
@@ -66,7 +99,7 @@ export function tracker({ goDelay = 0.3 } = {}) {
       const xs = [];
       for (let x = s.gap.x0 + 6; x <= s.gap.x1 - 6; x += 12) xs.push(x);
       const input = { target: bestSpot(g, xs) };
-      if (g.time - readySince > goDelay && (!lungeClock(s) || g.clock > lungeClock(s))) input.go = true;
+      if (g.time - readySince > goDelay && (!lungeClock(s) || g.clock > lungeClock(s)) && lampsClear(g, s)) input.go = true;
       return input;
     }
     readySince = null;
