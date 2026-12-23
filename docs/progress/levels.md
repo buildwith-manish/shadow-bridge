@@ -213,3 +213,4 @@ Steps: 1 deploy gate, 2 fix the 4 failing tests, 3 verify chapter 1, 4 death-tar
 - Layout changes (levels 2, 3, 5): L2 screen 2, L3 screen 3, L5 screens 1 and 3 could be crossed with a still light. Replaced with layouts found by `tools/probe.js design` (still-light brute force fails, solver route with 30 units of slack, tracker wins). This also fixes the tracker on level 2. Not counted as the death-target retune.
 - `.github/workflows/routes.yml` regenerates solver routes and commits `tests/routes/`.
 - Second layouts for L2 screen 2 and L5 screens 1 and 3 (the first were invalid data on L5 and unwinnable for the human-like bot on L2). The probe search now checks both.
+- Routes for levels 2 and 5 regenerated (run 51303764061): all screens solved.
