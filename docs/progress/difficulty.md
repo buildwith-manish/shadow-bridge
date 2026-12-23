@@ -9,7 +9,7 @@ New files only: `src/data/difficulty.js`, `tests/difficulty.test.js`, this file.
 | # | Step | Status | Commit |
 |---|---|---|---|
 | 1 | Read the tables, record findings | done | 6ee954c |
-| 2 | src/data/difficulty.js | done | see step 3 |
+| 2 | src/data/difficulty.js | done | 6422932 |
 | 3 | FINAL: unit tests, CI green, error table | not done | |
 
 ## Findings

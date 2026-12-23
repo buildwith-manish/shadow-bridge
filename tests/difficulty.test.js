@@ -1,0 +1,47 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { CHAPTERS } from '../src/data/chapters.js';
+import { isBoss, meanTarget, targetBand } from '../src/data/difficulty.js';
+
+const TOL = 1e-9;
+// Copy of LADDER in tools/harden.js (importing that file would start a search).
+const LADDER = [2.0, 2.35, 2.7, 3.1, 3.5, 3.85, 4.15, 4.45, 4.7, 4.95];
+const near = (got, want, what) => assert.ok(Math.abs(got - want) <= TOL, `${what}: got ${got}, want ${want}`);
+
+test('targetBand gives each chapter band at the chapter centre', () => {
+  CHAPTERS.forEach((c, i) => {
+    const id = 3 + 5 * i;
+    const [lo, hi] = targetBand(id);
+    near(lo, c.deaths[0], `level ${id} low`);
+    near(hi, c.deaths[1], `level ${id} high`);
+  });
+});
+
+test('meanTarget gives the ladder values for levels 1-10', () => {
+  LADDER.forEach((want, i) => near(meanTarget(i + 1), want, `level ${i + 1}`));
+});
+
+test('levels 1-200: all targets rise strictly and the mean stays inside the band', () => {
+  for (let id = 1; id <= 200; id++) {
+    const [lo, hi] = targetBand(id);
+    const mean = meanTarget(id);
+    assert.ok(lo > 0 && lo < mean && mean < hi, `level ${id}: ${lo} < ${mean} < ${hi}`);
+    if (id === 1) continue;
+    const [plo, phi] = targetBand(id - 1);
+    assert.ok(lo > plo && hi > phi && mean > meanTarget(id - 1), `level ${id} does not rise`);
+  }
+});
+
+test('isBoss is true for levels 10, 20, 30, 40, 50 and no other level up to 50', () => {
+  const bosses = [];
+  for (let id = 1; id <= 50; id++) if (isBoss(id)) bosses.push(id);
+  assert.deepEqual(bosses, [10, 20, 30, 40, 50]);
+});
+
+test('ids that are not levels give null or false', () => {
+  for (const id of [0, -10, 2.5, NaN, undefined]) {
+    assert.equal(targetBand(id), null);
+    assert.equal(meanTarget(id), null);
+    assert.equal(isBoss(id), false);
+  }
+});
