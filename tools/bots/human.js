@@ -1,5 +1,5 @@
 import { CONFIG } from '../../src/config.js';
-import { applyTraps, castsShadow, clampLight } from '../../src/core/game.js';
+import { applyTraps, castsShadow, clampLight, clockPeriod, lampLit, lampStates, windSpeed } from '../../src/core/game.js';
 import { makeRng } from './rng.js';
 import { windowScore, MARGIN_CAP } from './mind.js';
 
@@ -55,10 +55,20 @@ export function createHuman(seed, overrides = {}) {
   let mode = 'static';         // READY plan type, informational
   let levelRef = null;
 
+  const slideOf = (g, i) => g.level.screens[g.screen].blocks[i].slide;
+
+  /* What it expects of the second lamp(s) at a moment `dt` seconds after the observation, when the walker is at x.
+   * A beat, a swing or a follower can be read off the lamp; a switch lamp is a surprise until it has gone on once. */
+  function lampList(o, s, dt, x) {
+    if (!s.lamps.length) return null;
+    return lampStates(s, o.clock + dt, x).filter((L) => !(s.lamps[L.i].at != null && !memory.traps.has(`${levelRef.id}:${o.checkpoint}:lamp${L.i}`)));
+  }
+
   function observe(g) {
     ring.push({
       t: g.time, mode: g.mode, checkpoint: g.checkpoint, screen: g.screen, life,
       wx: g.walker.x, camX: g.cam.x, clock: g.clock,
+      mult: windSpeed(g.level.screens[g.checkpoint].wind, g.clock), // it feels a gust (1 when there is no wind)
       lx: g.light.lx, ly: g.light.ly,
       // It sees whether a block casts a shadow right now. The rule behind a light-shy ghost is
       // only known after it has watched one fade.
@@ -70,6 +80,7 @@ export function createHuman(seed, overrides = {}) {
           x: b.x, y: b.y, w: b.w, h: b.h,
           ...(known ? { near: b.near } : {}),
           ...(b.gone ? { gone: true } : {}),
+          ...(slideOf(g, i) ? { slide: slideOf(g, i) } : {}),
           ...(b.ghost || (b.near && !known && !castsShadow(b, g.light.x, g.light.y)) ? { ghost: true } : {})
         };
       })
@@ -120,10 +131,16 @@ export function createHuman(seed, overrides = {}) {
   }
 
   /** Grid search for the light spot with the best worst-case margin over xs (world ground points). */
-  function best(g, o, blocks, xs, { around = null, radius = 170, step = 16 } = {}) {
+  function best(g, o, blocks, xs, { around = null, radius = 170, step = 16, lamps = null } = {}) {
     const fake = { level: g.level, screen: o.screen, cam: { x: o.camX } };
     const worldBlocks = blocks.map((b) => ({ ...b, x: b.x + o.camX }));
     let top = null;
+    const hasSlider = worldBlocks.some((b) => b.slide);
+    const slid = (b, lightWx) => {
+      const want = Math.max(b.slide.min, Math.min(b.slide.max, lightWx - b.w / 2));
+      const reach = CONFIG.SLIDE_SPEED * 0.5;
+      return { ...b, x: Math.max(b.x - reach, Math.min(b.x + reach, want)) };
+    };
     const x0 = around ? around.x - radius : CONFIG.VIEW_X0 + 20;
     const x1 = around ? around.x + radius : CONFIG.VIEW_X1 - 20;
     const y0 = around ? around.y - radius : 26;
@@ -132,7 +149,9 @@ export function createHuman(seed, overrides = {}) {
       for (let x = x0; x <= x1; x += step) {
         const c = clampLight(fake, x, y, worldBlocks);
         if (Math.abs(c.x - x) > 0.5 || Math.abs(c.y - y) > 0.5) continue;
-        let sc = windowScore(c.x + o.camX, c.y, worldBlocks, xs);
+        // a slider block drifts toward the light: expect it about half a second closer to where this light would pull it
+        const wb = hasSlider ? worldBlocks.map((b) => (b.slide ? slid(b, c.x + o.camX) : b)) : worldBlocks;
+        let sc = windowScore(c.x + o.camX, c.y, wb, xs, lamps);
         if (around) sc -= 0.012 * Math.hypot(c.x - around.x, c.y - around.y);
         if (!top || sc > top.score) top = { x: c.x, y: c.y, score: sc };
       }
@@ -161,6 +180,7 @@ export function createHuman(seed, overrides = {}) {
         readySince = g.time;
         thinkT = P.think;
         patienceT = P.patience;
+        if (clockPeriod(s) > 0) patienceT += clockPeriod(s) + 1; // a blink or a gust cycle: it may wait one full turn for its chance
       }
       const T = age + 0.4;
       const still = !moving(o);
@@ -168,13 +188,20 @@ export function createHuman(seed, overrides = {}) {
       const gapXs = [];
       for (let x = s.gap.x0 + 4; x <= s.gap.x1 - 4; x += 24) gapXs.push(x);
       const startXs = WINDOW.map((w) => o.wx + CONFIG.WALK_SPEED * w);
+      // where each lamp would be when the walker gets to each point, if it set off after T
+      const gapLamps = s.lamps.length ? gapXs.map((x) => lampList(o, s, T + (x - o.wx) / CONFIG.WALK_SPEED, x)) : null;
+      const startLamps = s.lamps.length ? startXs.map((x, i) => lampList(o, s, T + WINDOW[i], x)) : null;
       let plan = null;
       if (still) {
-        plan = best(g, o, bl, gapXs);
+        plan = best(g, o, bl, gapXs, { lamps: gapLamps });
         mode = 'static';
         if (!plan || plan.score < 8) plan = null;
       }
-      if (!plan) { plan = best(g, o, bl, startXs); mode = 'dynamic'; }
+      if (!plan) { plan = best(g, o, bl, startXs, { lamps: startLamps }); mode = 'dynamic'; }
+      // on a screen with a beat to wait for, it only sets off when no lit patch is on its way (it can see the lamp's cycle)
+      const worldBl = bl.map((b) => ({ ...b, x: b.x + o.camX }));
+      const clocked = clockPeriod(s) > 0;
+      const clear = !clocked || !gapLamps || gapXs.every((x, i) => !(gapLamps[i] || []).some((L) => !L.helps && lampLit(L, worldBl, x)));
       if (plan) intent = { x: plan.x, y: plan.y };
       const near = intent && finger && Math.hypot(finger.x - intent.x, finger.y - intent.y) < 20;
       const waited = g.time - readySince;
@@ -182,20 +209,23 @@ export function createHuman(seed, overrides = {}) {
       const lurking = levelRef.screens[o.checkpoint].traps.some((t, i) => t.kind === 'lunge' &&
         (memory.traps.has(`${levelRef.id}:${o.checkpoint}:${i}`) || memory.traps.has(`${levelRef.id}:${o.checkpoint}:bite`)) &&
         !(o.blocks[t.block] && o.blocks[t.block].gone));
-      if (near && !lurking && waited >= thinkT && ((plan && plan.score >= 6) || waited >= patienceT)) goFlag = true;
+      const hold = clocked && !clear && waited < patienceT;
+      if (near && !lurking && !hold && waited >= thinkT && ((plan && plan.score >= 6) || waited >= patienceT)) goFlag = true;
       return;
     }
 
     if (o.mode === 'WALKING') {
-      const xNow = o.wx + CONFIG.WALK_SPEED * age;
+      const sp = CONFIG.WALK_SPEED * o.mult; // it knows how fast the wind has it going right now
+      const xNow = o.wx + sp * age;
       if (xNow < s.gap.x0 - 40 || xNow > s.gap.x1 + 10) return; // on a ledge: nothing to do
       const look = nearMemory(o, 60) ? 1.4 : 1;
-      const xs = WINDOW.map((w) => xNow + CONFIG.WALK_SPEED * w * look);
+      const xs = WINDOW.map((w) => xNow + sp * w * look);
+      const lampsW = s.lamps.length ? xs.map((x, i) => lampList(o, s, age + WINDOW[i] * look, x)) : null;
       const bl = blocksAhead(o, age + 0.15);
       const cur = finger || { x: o.lx, y: o.ly };
-      const here = windowScore(cur.x + o.camX, cur.y, bl.map((b) => ({ ...b, x: b.x + o.camX })), xs);
+      const here = windowScore(cur.x + o.camX, cur.y, bl.map((b) => ({ ...b, x: b.x + o.camX })), xs, lampsW);
       if (here >= KEEP_MARGIN) { intent = { x: cur.x, y: cur.y }; return; }
-      const plan = best(g, o, bl, xs, { around: cur });
+      const plan = best(g, o, bl, xs, { around: cur, lamps: lampsW });
       if (plan && plan.score > here + 2) intent = { x: plan.x, y: plan.y };
     }
   }

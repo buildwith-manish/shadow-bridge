@@ -1,4 +1,4 @@
-import { gameAtScreen, lungeClock } from '../../src/core/game.js';
+import { clockPeriod, gameAtScreen, lungeClock } from '../../src/core/game.js';
 import { CONFIG } from '../../src/config.js';
 import { searchScreen, SLICE_TICKS } from './solver.js';
 import { replayScreen } from './route.js';
@@ -55,6 +55,13 @@ export function hazardsOf(screenDef) {
   const kinds = new Set();
   const unknown = [];
   for (const b of screenDef.blocks || []) if (b.motion) kinds.add('drift');
+  for (const l of screenDef.lamps || []) { // chapter 3: lamps and wind
+    if (l.blink) kinds.add('lamp-blink');
+    if (l.sweep) kinds.add('lamp-sweep');
+    if (l.follow) kinds.add('lamp-follow');
+    if (l.at != null) kinds.add('lamp-switch');
+  }
+  if (screenDef.wind) kinds.add('wind');
   if (screenDef.traps && screenDef.traps.length) {
     for (const t of screenDef.traps) {
       if (t && TIMED_TRAPS.includes(t.kind)) { if (isTimed(t)) kinds.add(t.kind); }
@@ -78,22 +85,27 @@ export function measureWindow(levelDef, screenIndex, { slack = WINDOW_SLACK, ste
   const base = gameAtScreen(levelDef, screenIndex);
   const screen = base.level.screens[screenIndex];
   const moving = screen.blocks.some((b) => b.motion);
-  const timedTraps = screen.traps.some(isTimed);
-  if (timedTraps && !moving) {
+  // position-driven timing: a trap, a switch lamp, a lamp that follows the walker (finger early or late)
+  const timedTraps = screen.traps.some(isTimed) || screen.lamps.some((l) => l.at != null || l.follow);
+  const clocked = clockPeriod(screen) > 0; // blink, sweep, wind: the GO clock is the player's timing decision
+  if (timedTraps && !moving && !clocked) {
     const t = measureTrapWindow(levelDef, screenIndex);
     return { timed: true, periodS: 0, samples: 0, feasible: 0, unbounded: false, widthMs: t.widthMs, runs: [] };
   }
-  if (!moving) return { timed: false };
-  // a screen with both moving blocks and traps is not measured: fail loudly
-  if (timedTraps) return { timed: true, periodS: 0, samples: 0, feasible: 0, unbounded: false, widthMs: 0, runs: [] };
+  if (!moving && !clocked) return { timed: false };
+  // moving blocks together with traps or lamps are not measured: fail loudly
+  if (moving && (timedTraps || clocked)) return { timed: true, periodS: 0, samples: 0, feasible: 0, unbounded: false, widthMs: 0, runs: [] };
 
-  const period = periodOf(screen);
+  // clock-driven: every GO clock of one common period. With position traps on the screen the route must also
+  // survive a finger 150 ms early or late (9 ticks, the same size as the smallest trap window).
+  const shift = timedTraps ? Math.round(0.15 / 2 / CONFIG.DT) : 0;
+  const period = clocked ? Math.min(MAX_PERIOD, clockPeriod(screen)) : periodOf(screen);
   const n = Math.round(period / step);
   const ok = new Array(n);
   let feasible = 0;
   for (let i = 0; i < n; i++) {
     const t = Math.round((WINDOW_START + i * step) * 1000) / 1000;
-    ok[i] = !!searchScreen(base, screenIndex, t, { r: slack, speedFrac: 0.85 }).found;
+    ok[i] = !!searchScreen(base, screenIndex, t, { r: slack, speedFrac: 0.85, shift }).found;
     if (ok[i]) feasible++;
   }
   if (feasible === n) return { timed: true, periodS: round3(period), samples: n, feasible, unbounded: true, widthMs: Infinity, runs: [] };

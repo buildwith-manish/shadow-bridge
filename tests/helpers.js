@@ -1,3 +1,4 @@
+import { supportedWith as supportedWithLamps, slideStep as slideStepAny, walkerPath as walkerPathAny } from '../src/core/game.js';
 import { CONFIG } from '../src/config.js';
 import { buildBlockShadowPolygon, isPointInPolygonWithTolerance } from '../src/geometry.js';
 import { castsShadow, clampLight, createGame, lungeClock, probeBlocks, railStep, step } from '../src/core/game.js';
@@ -82,19 +83,15 @@ export const holdStill = () => (g) => (g.mode === 'READY' ? { go: true } : {});
 
 /** A still light on a rail screen: the block slides as the walk goes, so simulate it tick by tick. */
 function railHolds(g, s, frames, lx, ly) {
-  const ri = s.blocks.findIndex((b) => b.rail);
+  const ri = s.blocks.findIndex((b) => b.rail || b.slide);
   let off = 0;
   for (const f of frames) {
     if (f.x >= s.gap.x1 - CONFIG.EDGE_MARGIN) return true;
     if (f.x <= s.gap.x0 + CONFIG.EDGE_MARGIN) continue;
     const blocks = f.blocks.map((b, i) => (i === ri ? { ...b, x: b.x + off } : b));
-    const ok = blocks.some((b) => {
-      if (!castsShadow(b, g.cam.x + lx, ly)) return false;
-      const p = buildBlockShadowPolygon(g.cam.x + lx, ly, b, 0);
-      return p && isPointInPolygonWithTolerance(f.x, CONFIG.BRIDGE_Y, p, CONFIG.SHADOW_TOLERANCE);
-    });
-    if (!ok) return false;
-    off = railStep(s, blocks[ri], s.blocks[ri], g.cam.x + lx, ly, f.x, off);
+    blocks.lamps = f.blocks.lamps;
+    if (!supportedWithLamps(g, g.screen, blocks, g.cam.x + lx, ly, f.x)) return false;
+    off = slideStepAny(s, blocks[ri], s.blocks[ri], g.cam.x + lx, ly, f.x, off);
   }
   return true;
 }
@@ -111,11 +108,14 @@ export function staticSolutionExists(levelDef, screenIndex = 0, gridStep = 4, go
   if (lungeClock(s)) goClock = Math.max(goClock, lungeClock(s) + 0.5);
   const perTick = CONFIG.WALK_SPEED * CONFIG.DT;
   const frames = [];
-  const ticks = Math.ceil((s.gap.x1 - s.spawnX) / perTick) + 2;
+  const slowest = s.wind ? Math.min(1, ...s.wind.gusts.map((q) => q.speed)) : 1;
+  const ticks = Math.ceil((s.gap.x1 - s.spawnX) / (perTick * slowest)) + 2;
+  const wp = s.wind ? walkerPathAny(s, goClock, ticks) : null; // with wind the walker is not on a straight line of time
   for (let n = 0; n <= ticks; n++) {
-    const x = s.spawnX + perTick * n;
+    const x = wp ? wp[n] : s.spawnX + perTick * n;
     // step() places the blocks before it moves the walker, so traps see the previous tick's x
-    frames.push({ x, blocks: probeBlocks(g, screenIndex, goClock + n * CONFIG.DT, Math.max(s.spawnX, x - perTick)) });
+    const before = wp ? wp[Math.max(0, n - 1)] : Math.max(s.spawnX, x - perTick);
+    frames.push({ x, blocks: probeBlocks(g, screenIndex, goClock + n * CONFIG.DT, before) });
   }
   const walk = frames.filter((f) => f.x > s.gap.x0 + CONFIG.EDGE_MARGIN && f.x < s.gap.x1 - CONFIG.EDGE_MARGIN);
   const stays = (lx, ly, blocks) => {
@@ -125,15 +125,11 @@ export function staticSolutionExists(levelDef, screenIndex = 0, gridStep = 4, go
   for (let ly = 26; ly <= CONFIG.BRIDGE_Y - 58; ly += gridStep) {
     for (let lx = 130; lx <= 870; lx += gridStep) {
       if (!stays(lx, ly, frames[0].blocks)) continue;
-      if (s.blocks.some((b) => b.rail)) {
+      if (s.blocks.some((b) => b.rail || b.slide)) {
         if (railHolds(g, s, frames, lx, ly)) return { x: lx, y: ly };
         continue;
       }
-      const ok = walk.every((f) => f.blocks.some((b) => {
-        if (!castsShadow(b, g.cam.x + lx, ly)) return false;
-        const p = buildBlockShadowPolygon(g.cam.x + lx, ly, b, 0);
-        return p && isPointInPolygonWithTolerance(f.x, CONFIG.BRIDGE_Y, p, CONFIG.SHADOW_TOLERANCE);
-      }));
+      const ok = walk.every((f) => supportedWithLamps(g, screenIndex, f.blocks, g.cam.x + lx, ly, f.x));
       if (ok && frames.every((f) => stays(lx, ly, f.blocks))) return { x: lx, y: ly };
     }
   }

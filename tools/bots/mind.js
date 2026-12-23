@@ -1,5 +1,5 @@
 import { CONFIG } from '../../src/config.js';
-import { castsShadow } from '../../src/core/game.js';
+import { castsShadow, lampLit, lampShadows } from '../../src/core/game.js';
 
 /* =====================================================================
  * WHAT A PLAYER CAN SEE (used by the human-like bot)
@@ -44,11 +44,17 @@ export function margin(spans, x) {
 }
 
 /** Worst margin over a list of ground points for a light at (lx, ly) and these blocks. */
-export function windowScore(lx, ly, blocks, xs) {
+export function windowScore(lx, ly, blocks, xs, lamps = null) {
   const spans = blocks.map((b) => (castsShadow(b, lx, ly) ? groundSpan(lx, ly, b) : null)); // ghosts it has noticed
   let worst = MARGIN_CAP;
   for (let i = 0; i < xs.length; i++) {
-    const m = margin(spans, xs[i]);
+    let m = margin(spans, xs[i]);
+    // a second lamp: lit ground is plain to see (an orange strip), so it counts as no shadow at all;
+    // a helper lamp's shadow is a bridge. `lamps[i]` is what the bot expects at the moment it reaches xs[i].
+    if (lamps && lamps[i] && lamps[i].length) {
+      if (lamps[i].some((L) => !L.helps && lampLit(L, blocks, xs[i]))) m = -30;
+      else if (m < 0 && lamps[i].some((L) => L.helps && lampShadows(L, blocks, xs[i]))) m = 12;
+    }
     if (m < worst) worst = m;
   }
   return worst;

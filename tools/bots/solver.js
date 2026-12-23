@@ -1,5 +1,5 @@
 import { CONFIG } from '../../src/config.js';
-import { bitten, clampLight, lungeClock, gameAtScreen, probeBlocks, railStep, supportedWith, step } from '../../src/core/game.js';
+import { bitten, clampLight, clockPeriod, lungeClock, gameAtScreen, probeBlocks, slideStep, slowestSpeed, supportedWith, walkerPath, step } from '../../src/core/game.js';
 import { routeController, verifySlack } from './route.js';
 
 /* =====================================================================
@@ -78,8 +78,9 @@ export function goClocks(screen, { step: stp = 0.25, start = 1.0 } = {}) {
   const moving = screen.blocks.filter((b) => b.motion);
   const leap = lungeClock(screen); // setting off before the Mimic has left is death
   if (leap) return [leap + 0.5];
-  if (!moving.length) return [start];
-  const period = Math.min(24, Math.max(...moving.map((b) => (2 * Math.PI) / Math.max(0.05, b.motion.speed))));
+  const clocked = clockPeriod(screen); // blinking or swinging lamps, wind: they repeat on the respawn clock
+  if (!moving.length && !clocked) return [start];
+  const period = Math.min(24, Math.max(clocked, ...moving.map((b) => (2 * Math.PI) / Math.max(0.05, b.motion.speed))));
   const out = [];
   for (let t = start; t < start + period; t += stp) out.push(Math.round(t * 120) / 120);
   return out;
@@ -97,18 +98,20 @@ export function searchScreen(base, screenIndex, goClock, opts = {}) {
   const s = g.level.screens[screenIndex];
   const offsets = still ? [[0, 0]] : offsetsFor(speedFrac);
   const walkPerTick = CONFIG.WALK_SPEED * CONFIG.DT;
-  const nEnd = Math.ceil((s.gap.x1 - s.spawnX) / walkPerTick) + 2;
+  const nEnd = Math.ceil((s.gap.x1 - s.spawnX) / (walkPerTick * slowestSpeed(s))) + 2; // wind: the slowest gust sets the length
   const L = Math.ceil(nEnd / SLICE_TICKS) + 1;
   const nTicks = L * SLICE_TICKS;
 
   // blocks at every tick, shared by all cells
   const blocksAt = new Array(nTicks + shift + 1);
-  const walkerX = (n) => s.spawnX + walkPerTick * n;
+  // with wind the walker's x is not a straight line of time: use the game's own table (same additions as step())
+  const wpath = s.wind ? walkerPath(s, goClock, nTicks + shift + 2) : null;
+  const walkerX = wpath ? (n) => wpath[Math.min(n, wpath.length - 1)] : (n) => s.spawnX + walkPerTick * n;
   // step() places blocks before it moves the walker, so traps see the previous tick's x
   for (let n = 0; n <= nTicks + shift; n++) blocksAt[n] = probeBlocks(g, screenIndex, goClock + n * CONFIG.DT, walkerX(Math.max(0, n - 1)));
   const camX = g.cam.x;
   let nodes = 0;
-  if (s.blocks.some((b) => b.rail)) {
+  if (s.blocks.some((b) => b.rail || b.slide)) {
     return searchRail({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, walkerX, camX });
   }
 
@@ -234,7 +237,7 @@ export function searchScreen(base, screenIndex, goClock, opts = {}) {
  * parent that works). That can miss a route, never invent one: every route is replayed through step(). */
 function searchRail({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, walkerX, camX }) {
   const s = g.level.screens[screenIndex];
-  const ri = s.blocks.findIndex((b) => b.rail);
+  const ri = s.blocks.findIndex((b) => b.rail || b.slide);
   const src = s.blocks[ri];
   let nodes = 0;
   const at = (n, off, fn) => {
@@ -267,7 +270,7 @@ function searchRail({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, 
       const n = (k - 1) * SLICE_TICKS + j;
       const [lx, ly] = chase(px, py, cx, cy, j);
       if (!safe(n, off, lx, ly)) return null;
-      off = at(n, off, (bl) => railStep(s, bl[ri], src, camX + lx, ly, walkerX(n), off));
+      off = at(n, off, (bl) => slideStep(s, bl[ri], src, camX + lx, ly, walkerX(n), off));
     }
     return allowed(k * SLICE_TICKS, off, cx, cy) ? off : null;
   };
