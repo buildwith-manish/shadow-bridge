@@ -105,8 +105,8 @@ export const LEVELS = [
       traps: [ghost(0)], hint: 'One of these throws no shadow.'
     }),
     screen('bridge', {
-      gap: [240, 700], light: [215, 112], zone: { x: 130, y: 26, w: 700, h: 110 },
-      blocks: [block(290, 250, 160, 26), block(455, 232, 55, 26), block(520, 185, 150, 26)],
+      gap: [260, 690], light: [215, 112], zone: { x: 130, y: 26, w: 700, h: 110 },
+      blocks: [block(290, 262, 140, 26), block(445, 250, 50, 26), block(520, 188, 90, 26)],
       traps: [ghost(1)]
     }),
     withExit(screen('bridge', {
@@ -124,14 +124,14 @@ export const LEVELS = [
       gap: [260, 690], light: [215, 112], blocks: [block(340, 240, 240, 26)]
     }),
     screen('bridge', {
-      gap: [240, 720], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 110 },
-      blocks: [block(300, 250, 200, 26), block(590, 190, 140, 26)],
-      traps: [ghost(0, { at: 330 })]
+      gap: [240, 750], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 110 },
+      blocks: [block(320, 230, 250, 26), block(540, 182, 70, 26)],
+      traps: [ghost(0, { at: 260 })]
     }),
     withExit(screen('bridge', {
-      gap: [240, 720], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 110 },
-      blocks: [block(290, 245, 200, 26), block(560, 200, 150, 26)],
-      traps: [ghost(0, { at: 340 }), ghost(1, { at: 340, solid: true })]
+      gap: [250, 760], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 90 },
+      blocks: [block(380, 237, 200, 26), block(590, 230, 60, 26)],
+      traps: [ghost(0, { at: 290 }), ghost(1, { at: 260, solid: true })]
     }), 830)
   ]),
 
@@ -141,19 +141,19 @@ export const LEVELS = [
   }, [
     screen('railAlone'),
     screen('bridge', {
-      gap: [260, 700], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 110 },
-      blocks: [block(290, 240, 150, 26), block(450, 240, 80, 26), block(540, 195, 150, 26)],
-      traps: [faller(0, 320, 0.9, 320), ghost(1)]
+      gap: [270, 650], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 134 },
+      blocks: [block(280, 282, 70, 26), block(370, 236, 40, 26), block(440, 219, 80, 26)],
+      traps: [faller(0, 405, 0.9, 308), ghost(1)]
     }),
     screen('bridge', {
-      gap: [260, 710], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 110 },
-      blocks: [block(300, 240, 170, 26), block(480, 245, 140, 26), rail(600, 185, 130, 26, 500)],
-      traps: [faller(0, 340, 0.9, 320), ghost(1)]
+      gap: [260, 690], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 120 },
+      blocks: [block(290, 244, 130, 26), block(430, 244, 90, 26), rail(520, 205, 130, 26, 620)],
+      traps: [faller(0, 330, 0.9, 310), ghost(1)]
     }),
     withExit(screen('bridge', {
-      gap: [250, 720], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 110 },
-      blocks: [block(280, 245, 160, 26), block(440, 215, 150, 26), block(590, 195, 140, 26)],
-      traps: [ghost(0, { at: 300 }), faller(1, 370, 0.9, 290), ghost(2, { at: 450 })]
+      gap: [250, 710], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 102 },
+      blocks: [block(250, 253, 150, 26), block(410, 207, 130, 26), block(620, 205, 130, 26)],
+      traps: [ghost(0, { at: 285 }), faller(1, 355, 0.9, 284), ghost(2, { at: 480 })]
     }), 830)
   ]),
 
@@ -192,9 +192,9 @@ export const LEVELS = [
     }),
     // phase 3: the Mimic hides as a fourth block; wait for it to lunge
     withExit(screen('bridge', {
-      gap: [230, 720], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 110 },
-      blocks: [block(270, 250, 160, 26), block(455, 232, 70, 26), block(540, 195, 150, 26), block(150, 200, 60, 26)],
-      traps: [lunge(1, 3.0, 420)]
+      gap: [210, 700], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 102 },
+      blocks: [block(270, 236, 150, 26), block(445, 222, 60, 26), block(550, 179, 170, 26), block(110, 192, 70, 26)],
+      traps: [lunge(1, 3.0, 450)]
     }), 830)
   ])
 ];

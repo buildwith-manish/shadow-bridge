@@ -19,7 +19,7 @@ const RULES = {
   '8.2': { move: true }, '8.3': { move: true, need: [2] }, '8.4': { move: true },
   '9.3': { need: [0] }, '10.2': { move: true }, '10.3': { window: 300 }
 };
-const key = process.argv[2];
+const [key, seed = '0'] = process.argv[2].split(':');
 const [lid, sn] = key.split('.').map(Number);
 const rule = RULES[key] || {};
 const original = LEVELS.find((l) => l.id === lid).screens[sn - 1];
@@ -81,7 +81,7 @@ const say = (title, body) => console.log(`::notice title=${title}::${body}`);
 const first = problem(original);
 if (!first) say(`${key} OK`, 'passes as written');
 else {
-  const rng = makeRng(20261223 + lid * 10 + sn + Number(process.argv[3] || 0) * 1000);
+  const rng = makeRng(20261223 + lid * 10 + sn + Number(seed) * 1000);
   const t0 = Date.now();
   const why = {};
   let found = null;
