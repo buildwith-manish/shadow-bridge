@@ -26,6 +26,7 @@ export function compileLevel(def) {
       traps: (s.traps || []).map((t) => ({
         ...t,
         at: o + t.at,
+        ...(t.kind === 'plate' ? { warn: t.warn != null ? t.warn : 0.1, speed: t.speed || 220 } : {}),
         rest: t.rest != null ? t.rest : CONFIG.BRIDGE_Y - s.blocks[t.block].h - 1
       })),
       blocks: s.blocks.map((b, j) => ({
@@ -73,11 +74,15 @@ export function validateLevel(def) {
     (s.traps || []).forEach((t, j) => {
       const q = `${p} trap ${j + 1}`;
       const b = s.blocks && s.blocks[t.block];
-      if (t.kind !== 'faller') bad(`${q}: unknown kind "${t.kind}"`);
+      if (t.kind !== 'faller' && t.kind !== 'plate') bad(`${q}: unknown kind "${t.kind}"`);
       if (!b) { bad(`${q}: no such block`); return; }
       if (!(t.at > sp && t.at < s.gap.x1)) bad(`${q}: mark must be between spawn and the gap end`);
-      if (!(t.warn > 0)) bad(`${q}: needs a warning time`);
-      if (t.rest != null && !(t.rest >= b.y && t.rest + b.h < CONFIG.BRIDGE_Y)) bad(`${q}: bad rest height`);
+      if (t.kind === 'plate') {
+        if (!(t.rest >= 60 && t.rest + b.h < CONFIG.BRIDGE_Y)) bad(`${q}: a plate needs a target height`);
+      } else {
+        if (!(t.warn > 0)) bad(`${q}: needs a warning time`);
+        if (t.rest != null && !(t.rest >= b.y && t.rest + b.h < CONFIG.BRIDGE_Y)) bad(`${q}: bad rest height`);
+      }
     });
     const isLast = i === def.screens.length - 1;
     if (isLast && s.exitX == null) bad(`${p}: last screen needs exitX`);

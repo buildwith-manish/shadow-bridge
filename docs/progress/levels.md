@@ -190,3 +190,4 @@ Steps: 1 Faller support, 2 Runner door, 3 pressure plate, 4 levels 1-5, 5 verify
   Decision (open to correction): traps fire by position, so their "safe timing window" is how early or late the whole finger motion may run (searched, then replayed), tested at 150/300/450/600 ms.
   `.github/workflows/ci.yml` added: unit tests and build on work branches.
 - [x] Step 2: Runner door (`runner: { at, to, warn }` on the last screen), tiny feet as the tell, position-driven, `tests/runner.test.js`. It cannot kill (the right ledge is solid), so it has no timing window.
+- [x] Step 3: Pressure plate (`plate(block, at, rest)`): a mark on the walking line that slides a block up or down. Position-driven, so solver, bot memory and timing windows use the same code as fallers. `tests/plate.test.js`.

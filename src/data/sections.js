@@ -14,6 +14,7 @@ export const block = (x, y, w, h, motion = null) => (motion ? { x, y, w, h, moti
 export const faller = (blockIndex, at, warn = 1.0, rest, crack = true) =>
   ({ kind: 'faller', block: blockIndex, at, warn, ...(rest != null ? { rest } : {}), ...(crack ? {} : { crack: false }) });
 export const runner = (at, to, warn = 0.2) => ({ at, to, warn });
+export const plate = (blockIndex, at, rest) => ({ kind: 'plate', block: blockIndex, at, rest });
 export const drift = (axis, amp, speed, phase = 0) => ({ axis, amp, speed, phase });
 
 /** Fully general bridge screen. Every other section builds on it. */

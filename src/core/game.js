@@ -118,7 +118,12 @@ export function applyTraps(screen, blocks, walkerX) {
     const e = trapElapsed(t, walkerX);
     if (e <= 0) continue;
     const b = blocks[t.block];
-    b.y = Math.min(t.rest, b.y + 0.5 * CONFIG.GRAVITY * e * e);
+    if (t.kind === 'plate') { // slides to its new height, up or down, at a steady speed
+      const d = t.rest - b.y;
+      b.y += Math.sign(d) * Math.min(Math.abs(d), t.speed * e);
+    } else {
+      b.y = Math.min(t.rest, b.y + 0.5 * CONFIG.GRAVITY * e * e);
+    }
   }
   return blocks;
 }

@@ -96,6 +96,14 @@ function drawCheckpointFlag(s, reached) {
   });
 }
 
+/* A pressure plate on the walking line. It sinks and lights up once stepped on. */
+function drawPlate(x, pressed) {
+  const y = CONFIG.BRIDGE_Y;
+  ctx.fillStyle = pressed ? '#2dd4bf' : '#fbbf24';
+  drawRoundedRect(x - 15, y - (pressed ? 2 : 6), 30, pressed ? 4 : 8, 2);
+  ctx.fill();
+}
+
 /* The faller's tell: a broken lower-right corner. */
 function drawCrack(b) {
   const x = b.x + b.w;
@@ -297,6 +305,9 @@ export function drawScene() {
   for (let k = first; k <= lastIdx; k++) {
     drawGround(L.screens[k]);
     drawCheckpointFlag(L.screens[k], g.checkpoint >= k);
+    for (const t of L.screens[k].traps) {
+      if (t.kind === 'plate') drawPlate(t.at, k === g.screen && g.walker.x >= t.at);
+    }
   }
   if (L.exitX != null) {
     const ex = doorX(L, g.screen === L.screens.length - 1 ? g.walker.x : -Infinity);
