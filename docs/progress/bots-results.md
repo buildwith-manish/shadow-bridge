@@ -1,24 +1,23 @@
-# Bot CI results (run 51414015037, commit 4312888)
+# Bot CI results (run 51419839029, commit b2fcc5c)
 
 Bots: strong / medium / weak = the human-like bot with a 30 / 80 / 250 ms reaction delay, through the same `step()` as the game. 60 runs each; levels that fail a bot rule or sit within 1 death of a limit are rerun with 300 runs (3 shards, own seed ranges) and the 300-run numbers replace the 60-run ones. Rules: solvable (solver), no soft-lock (any bot), safe timing window >= 150 ms (>= 300 ms where a hazard first appears), medium-bot median deaths inside the LEVELS.md chapter target. See `tools/level-rules.js`.
 
 | Level | Solvable | Soft-lock | Safe window | Median deaths (strong / medium / weak) | Target | Deaths rule | Clear % (strong / medium / weak) | Worst screen (medium, mean deaths) | Median time (s) | Runs | Result |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 11 Company | ok | ok | s2: 0 ms (need 300) **TIGHT** | 2 / 2 / 2 | 4-6 | **FAIL** | 100% / 100% / 100% | 2 (3.9) | 26.4 | 300 (confirmed) | **FAIL** |
-| 12 Blink | ok | ok | s1: 1900 ms (need 300)<br>s2: 825 ms (need 150)<br>s3: 825 ms (need 150) | 2 / 2 / 2 | 4-6 | **FAIL** | 100% / 100% / 100% | 3 (1.3) | 31.4 | 300 (confirmed) | **FAIL** |
-| 13 Umbrella | ok | ok | s1: unbounded (need 300)<br>s2: unbounded (need 150)<br>s3: unbounded (need 150) | 3 / 3 / 2 | 4-6 | **FAIL** | 100% / 99% / 100% | 4 (3.9) | 40.3 | 300 (confirmed) | **FAIL** |
-| 14 Friendly Fire | ok | ok | s1: 150 ms (need 150)<br>s2: 2150 ms (need 300) | 0 / 0 / 0 | 4-6 | **FAIL** | 100% / 100% / 100% | 1 (0.1) | 17.9 | 300 (confirmed) | **FAIL** |
-| 15 Noon | ok | ok | s1: 1700 ms (need 150)<br>s2: 2875 ms (need 150)<br>s3: 0 ms (need 150) **TIGHT**<br>s4: 0 ms (need 300) **TIGHT** | 6 / 6 / 6 | 4-6 | ok | 99% / 99% / 99% | 4 (4.3) | 38.9 | 300 (confirmed) | **FAIL** |
+| 11 Company | ok | ok | s2: 600 ms (need 300) | 2 / 2 / 2 | 4-6 | **FAIL** | 100% / 100% / 100% | 2 (3.9) | 26.4 | 300 (confirmed) | **FAIL** |
+| 12 Blink | ok | ok | s1: 1900 ms (need 300)<br>s2: 525 ms (need 150)<br>s3: 525 ms (need 150) | 2 / 2 / 2 | 4-6 | **FAIL** | 100% / 100% / 100% | 3 (1.3) | 32.6 | 300 (confirmed) | **FAIL** |
+| 13 Umbrella | ok | ok | s1: unbounded (need 300)<br>s2: unbounded (need 150)<br>s3: unbounded (need 150) | 2.5 / 3 / 2 | 4-6 | **FAIL** | 100% / 99% / 100% | 4 (4) | 40.9 | 300 (confirmed) | **FAIL** |
+| 14 Friendly Fire | ok | ok | s1: 600 ms (need 150)<br>s2: 1800 ms (need 300) | 0 / 0 / 0 | 4-6 | **FAIL** | 100% / 100% / 100% | 2 (0.2) | 18.1 | 300 (confirmed) | **FAIL** |
+| 15 Noon | ok | ok | s1: 1700 ms (need 150)<br>s2: 2875 ms (need 150)<br>s3: 600 ms (need 150)<br>s4: 600 ms (need 300) | 3 / 3 / 3 | 4-6 | **FAIL** | 100% / 100% / 100% | 3 (3.8) | 35.6 | 300 (confirmed) | **FAIL** |
 | 99 Dev Corridor | ok | ok | no timed hazard | 0 / 0 / 0 | n/a | n/a | 100% / 100% / 100% | 2 (0.1) | 17.7 | 60 | PASS |
 
 ## Failures
 
-- level 11: window: screen 2: window 0 ms, needs 300 ms
 - level 11: deaths: medium bot median 2 deaths is below the target 4-6 (too easy)
 - level 12: deaths: medium bot median 2 deaths is below the target 4-6 (too easy)
 - level 13: deaths: medium bot median 3 deaths is below the target 4-6 (too easy)
 - level 14: deaths: medium bot median 0 deaths is below the target 4-6 (too easy)
-- level 15: window: screen 3: window 0 ms, needs 150 ms; screen 4: window 0 ms, needs 300 ms
+- level 15: deaths: medium bot median 3 deaths is below the target 4-6 (too easy)
 
 ## Notes (not failures)
 
@@ -26,11 +25,9 @@ Bots: strong / medium / weak = the human-like bot with a 30 / 80 / 250 ms reacti
 - level 11: medium bot gave up (30 deaths on one screen) in 1 of 300 runs
 - level 11: weak bot gave up (30 deaths on one screen) in 1 of 300 runs
 - level 13: strong bot gave up (30 deaths on one screen) in 1 of 300 runs
-- level 13: medium bot gave up (30 deaths on one screen) in 2 of 300 runs
+- level 13: medium bot gave up (30 deaths on one screen) in 3 of 300 runs
 - level 13: strong bot (30 ms) has MORE median deaths than the weak bot (250 ms): check the bot
-- level 15: strong bot gave up (30 deaths on one screen) in 2 of 300 runs
-- level 15: medium bot gave up (30 deaths on one screen) in 3 of 300 runs
-- level 15: weak bot gave up (30 deaths on one screen) in 3 of 300 runs
+- level 15: medium bot gave up (30 deaths on one screen) in 1 of 300 runs
 
 Status: **FAIL** (1 of 6 levels pass).
 
@@ -50,11 +47,11 @@ Allowed to change: 11, 12, 13, 14, 15
 | 8 | a48ae4631de8d04a | a48ae4631de8d04a | identical |
 | 9 | 112947655a7f3b3c | 112947655a7f3b3c | identical |
 | 10 | 5670d3d1e5a0146c | 5670d3d1e5a0146c | identical |
-| 11 | - | 514ecbe4a85cdc7a | added (allowed) |
-| 12 | - | c049a254fd1f6fca | added (allowed) |
-| 13 | - | 3c0e463b01020de5 | added (allowed) |
-| 14 | - | aa0a0e8db51111a0 | added (allowed) |
-| 15 | - | 137ac0346ef2be7f | added (allowed) |
+| 11 | - | a85ca290ff3c31d8 | added (allowed) |
+| 12 | - | ff01946452c43603 | added (allowed) |
+| 13 | - | d91e4c49bed79be5 | added (allowed) |
+| 14 | - | b15d589962b9d51f | added (allowed) |
+| 15 | - | 345670dd766cfe63 | added (allowed) |
 | 99 | 37bbc364960df4fc | 37bbc364960df4fc | identical |
 
 Every level that was not meant to change has the same layout hash.
