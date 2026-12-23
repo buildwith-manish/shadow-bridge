@@ -91,7 +91,7 @@ test('negative control: a damaged route fails its replay', () => {
 
 test('negative control: an absurd slack is refused by the slack replays', () => {
   const lv = OLD_LEVELS[2]; // light confined to a small frame
-  const r = routesOf(loadRoutes(lv.id))[0];
+  const r = routesOf(JSON.parse(fs.readFileSync(new URL('./fixtures/old-level-3-route.json', import.meta.url), 'utf8')))[0];
   assert.ok(verifySlack(lv, 0, r, 20).ok);
   assert.equal(verifySlack(lv, 0, r, 400).ok, false);
 });
