@@ -1,6 +1,9 @@
 import { CONFIG } from '../config.js';
 import { buildBlockShadowPolygon, isFeetOnAnyShadow, isPointInPolygonWithTolerance } from '../geometry.js';
 import { compileLevel } from './compile.js';
+import { lampStates, lampsAllow, NO_LAMPS } from './lamp.js';
+
+export { lampStates, lampLit, lampReaches, lampShaded, lampsAllow, lampOnAt, clockPeriod } from './lamp.js';
 
 /* =====================================================================
  * HEADLESS GAME SIMULATION
@@ -105,6 +108,15 @@ export function railStep(screen, live, src, wlx, wly, x, off) {
   if (!poly || !isPointInPolygonWithTolerance(x, CONFIG.BRIDGE_Y, poly, CONFIG.SHADOW_TOLERANCE)) return off;
   const end = src.rail.to - src.x;
   return off + Math.sign(end - off) * Math.min(Math.abs(end - off), CONFIG.RAIL_SPEED * CONFIG.DT);
+}
+
+/** One tick of the screen's slid block (a rail OR a slider). A slider moves toward the light's x, so its
+ * centre ends up under the light, at SLIDE_SPEED, kept between its min and max. It ignores the walker's place. */
+export function slideStep(screen, live, src, wlx, wly, x, off) {
+  if (src.rail) return railStep(screen, live, src, wlx, wly, x, off);
+  const want = Math.max(src.slide.min, Math.min(src.slide.max, wlx - src.w / 2));
+  const d = want - (src.x + off);
+  return off + Math.sign(d) * Math.min(Math.abs(d), CONFIG.SLIDE_SPEED * CONFIG.DT);
 }
 
 /* ---------- respawn / checkpoint ---------- */
@@ -212,6 +224,15 @@ function refreshBlocks(g) {
       emit(g, 'trap', { id, kind: s.traps[i].kind, screen: g.screen, index: i });
     }
   }
+  g.blocks.lamps = s.lamps.length ? lampStates(s, g.clock, g.walker.x) : NO_LAMPS;
+  for (let i = 0; i < s.lamps.length; i++) { // a switch lamp going on is a trap that has fired (bots remember it)
+    const l = s.lamps[i];
+    const id = `${g.level.id}:${g.screen}:lamp${i}`;
+    if (l.at != null && !g.fired.has(id) && (g.walker.x - l.at) / CONFIG.WALK_SPEED - l.warn > 0) {
+      g.fired.add(id);
+      emit(g, 'trap', { id, kind: 'lamp', screen: g.screen, index: i });
+    }
+  }
 }
 
 function refreshShadows(g) {
@@ -309,7 +330,9 @@ function updateLight(g, input, dt) {
 export function isSupported(g, x) {
   const s = g.level.screens[g.screen];
   if (x <= s.gap.x0 + CONFIG.EDGE_MARGIN || x >= s.gap.x1 - CONFIG.EDGE_MARGIN) return true;
-  return isFeetOnAnyShadow(x, CONFIG.BRIDGE_Y, g.shadows, CONFIG.SHADOW_TOLERANCE);
+  const own = isFeetOnAnyShadow(x, CONFIG.BRIDGE_Y, g.shadows, CONFIG.SHADOW_TOLERANCE);
+  const lamps = g.blocks.lamps;
+  return lamps && lamps.length ? lampsAllow(lamps, g.blocks, x, own) : own;
 }
 
 /* ---------- probes: "what if" questions for bots and tools ----------
@@ -319,23 +342,27 @@ export function isSupported(g, x) {
 /** Blocks of a screen at a given clock, world coordinates. */
 export function probeBlocks(g, screenIndex, clock, walkerX = -Infinity) {
   const s = g.level.screens[screenIndex];
-  return applyTraps(s, s.blocks.map((b, i) => {
+  const out = applyTraps(s, s.blocks.map((b, i) => {
     const p = blockPosition(b, clock, {});
     const off = g.blocksScreen === screenIndex ? g.blocks[i].off : 0; // where a rail has slid to now
     return { x: p.x + off, y: p.y, w: b.w, h: b.h };
   }), walkerX, clock);
+  out.lamps = s.lamps.length ? lampStates(s, clock, walkerX) : NO_LAMPS;
+  return out;
 }
 
 /** Would a walker at world x be supported, for a light at world (wlx, wly) and these blocks? */
 export function supportedWith(g, screenIndex, blocks, wlx, wly, x) {
   const s = g.level.screens[screenIndex];
   if (x <= s.gap.x0 + CONFIG.EDGE_MARGIN || x >= s.gap.x1 - CONFIG.EDGE_MARGIN) return true;
-  for (let i = 0; i < blocks.length; i++) {
+  let own = false;
+  for (let i = 0; i < blocks.length && !own; i++) {
     if (!castsShadow(blocks[i], wlx, wly)) continue;
     const poly = buildBlockShadowPolygon(wlx, wly, blocks[i], 0);
-    if (poly && isPointInPolygonWithTolerance(x, CONFIG.BRIDGE_Y, poly, CONFIG.SHADOW_TOLERANCE)) return true;
+    if (poly && isPointInPolygonWithTolerance(x, CONFIG.BRIDGE_Y, poly, CONFIG.SHADOW_TOLERANCE)) own = true;
   }
-  return false;
+  const lamps = blocks.lamps;
+  return lamps && lamps.length ? lampsAllow(lamps, blocks, x, own) : own;
 }
 
 /** A game parked at the start of a screen (READY, at its checkpoint). Used as a probe base. */
@@ -355,7 +382,8 @@ export function analyzeBridge(g, stepPx = CONFIG.BRIDGE_SAMPLE_STEP) {
   const segments = [];
   let prev = null;
   for (let x = x0; ; x = Math.min(x1, x + stepPx)) {
-    const ok = isFeetOnAnyShadow(x, CONFIG.BRIDGE_Y, g.shadows, CONFIG.SHADOW_TOLERANCE);
+    const own = isFeetOnAnyShadow(x, CONFIG.BRIDGE_Y, g.shadows, CONFIG.SHADOW_TOLERANCE);
+    const ok = g.blocks.lamps && g.blocks.lamps.length ? lampsAllow(g.blocks.lamps, g.blocks, x, own) : own;
     const list = ok ? segments : gaps;
     if (ok !== prev) list.push({ x0: x, x1: x });
     else list[list.length - 1].x1 = x;
@@ -458,8 +486,8 @@ export function step(g, input = NO_INPUT) {
 function slideRails(g) {
   const s = g.level.screens[g.screen];
   for (let i = 0; i < s.blocks.length; i++) {
-    if (!s.blocks[i].rail) continue;
-    const off = railStep(s, g.blocks[i], s.blocks[i], g.light.x, g.light.y, g.walker.x, g.blocks[i].off);
+    if (!s.blocks[i].rail && !s.blocks[i].slide) continue;
+    const off = slideStep(s, g.blocks[i], s.blocks[i], g.light.x, g.light.y, g.walker.x, g.blocks[i].off);
     if (off === g.blocks[i].off) continue;
     g.blocks[i].off = off;
     const id = `${g.level.id}:${g.screen}:rail${i}`;

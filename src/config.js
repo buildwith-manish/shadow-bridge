@@ -27,5 +27,8 @@ export const CONFIG = {
   VIEW_X0: 110,           // Portrait view crops the world to this x range
   VIEW_X1: 890,
   RAIL_SPEED: 87.5,       // A rail block slides at half walking speed while the walker is on its shadow
-  DOOR_SPEED: 240         // Runner door slide speed (px/sec)
+  DOOR_SPEED: 240,        // Runner door slide speed (px/sec)
+  BLINK_WARN: 0.4,        // A blinking lamp flickers this long before it comes on (s)
+  LAMP_WARN: 0.8,         // A switch lamp flickers this long before it comes on (s), chapter 3 warning time
+  SLIDE_SPEED: 120        // A slider block moves toward the light's x at this speed while the walker walks (px/sec)
 };

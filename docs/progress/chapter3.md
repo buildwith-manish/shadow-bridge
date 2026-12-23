@@ -13,8 +13,8 @@ Rules for this task (from the request): work on main only; build steps contain n
 ## Steps
 | # | Step | Status | Commit |
 |---|---|---|---|
-| 1 | Progress file, BASE_SHA, Changed levels, plan | done | |
-| 2 | Core lamp (src/core/lamp.js, game, compile, validate, slider block) | not done | |
+| 1 | Progress file, BASE_SHA, Changed levels, plan | done | 86445e7 |
+| 2 | Core lamp (src/core/lamp.js, game, compile, validate, slider block) | done | |
 | 3 | Core wind (src/core/wind.js, walker speed, walker table for the solver) | not done | |
 | 4 | Rendering and sound (lamp tell, beam, wind streaks, slider chevrons, muted-phone twins) | not done | |
 | 5 | Tools: solver, bots, windows, verify rules, tests helpers, unit tests | not done | |
@@ -63,8 +63,13 @@ A fixed lamp with fixed shield blocks cannot constrain the player at all: the wa
 - 14 Friendly Fire (3): switch lamp pointing away; sweep lamp turning toward the bridge; helper lamp.
 - 15 Noon (4): blink lamp + Ghost; sweep lamp + Faller; two lamps (one blinking, one switching); follow lamp with shield blocks overhead.
 
+## Step notes
+- Step 2 (files: src/core/lamp.js new; src/core/game.js, compile.js, src/config.js): `lampStates`, `lampsAllow` (the one support rule) used by `isSupported`, `supportedWith`, `analyzeBridge`. `probeBlocks` and live `g.blocks` carry a `.lamps` list, so the solver's `supportedWith(g, i, blocks, ...)` call needs no new argument. `slideStep` serves the rail and the slider. A switch lamp coming on emits a `trap` event of kind `lamp` (id `level:screen:lampN`). `clockPeriod(screen)` gives the common period of blink, sweep and wind. Validator: at most 2 lamps, ranges, one rail or slider per screen, common period at most 24 s. Not run (build step).
+
 ## Known issues to check in the final step
-- (none yet; add here while building, do not fix in build steps)
+- Faller marks are x marks, so under wind (step 3) a Faller's drop is tied to the walker's x, not to real time: a block falls in slow motion during a headwind. Deterministic and fair, looks odd. Look at it on the phone list.
+- `src/core/compile.js` now imports `lamp.js` (no cycle: lamp.js imports only config and geometry).
+- The human bot ignores lamps until step 5.
 
 ## Final step log
 (empty)

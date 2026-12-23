@@ -1,4 +1,5 @@
 import { CONFIG } from '../config.js';
+import { clockPeriod } from './lamp.js';
 
 /* =====================================================================
  * LEVEL COMPILER (pure data -> world coordinates, no DOM)
@@ -30,11 +31,23 @@ export function compileLevel(def) {
         ...(t.kind === 'plate' ? { warn: t.warn != null ? t.warn : 0.1, speed: t.speed || 220 } : {}),
         rest: t.rest != null ? t.rest : CONFIG.BRIDGE_Y - s.blocks[t.block].h - 1
       })),
+      lamps: (s.lamps || []).map((l) => ({
+        x: o + (l.x != null ? l.x : 0), y: l.y,
+        aim: l.aim != null ? l.aim : 90,
+        spread: l.spread != null ? l.spread : 60,
+        at: l.at != null ? o + l.at : null,
+        warn: l.warn != null ? l.warn : CONFIG.LAMP_WARN,
+        blink: l.blink ? { on: l.blink.on, off: l.blink.off, phase: l.blink.phase || 0 } : null,
+        sweep: l.sweep ? { amp: l.sweep.amp, period: l.sweep.period, phase: l.sweep.phase || 0 } : null,
+        follow: l.follow ? { dx: l.follow.dx } : null,
+        helps: !!l.helps
+      })),
       sign: s.sign ? { x: o + s.sign.x, text: s.sign.text } : null,
       boss: s.boss ? { x: o + s.boss.x, y: s.boss.y } : null,
       blocks: s.blocks.map((b, j) => ({
         flicker: !!b.flicker,
         rail: b.rail ? { to: o + b.rail.to } : null,
+        slide: b.slide ? { min: o + b.slide.min, max: o + b.slide.max } : null,
         x: o + b.x, y: b.y, w: b.w, h: b.h,
         cracked: !!b.cracked || (s.traps || []).some((t) => t.block === j && t.kind === 'faller' && t.crack !== false),
         motion: b.motion ? { ...b.motion } : null
@@ -76,8 +89,23 @@ export function validateLevel(def) {
       if (b.y + b.h >= CONFIG.BRIDGE_Y) bad(`${p} block ${j + 1}: touches the ground line`);
       if (b.x < 0 || b.x + b.w > W) bad(`${p} block ${j + 1}: leaves the screen`);
       if (b.rail && !(b.rail.to >= 0 && b.rail.to + b.w <= W && b.rail.to !== b.x && !b.motion)) bad(`${p} block ${j + 1}: bad rail`);
+      if (b.slide && !(b.slide.min >= 0 && b.slide.max + b.w <= W && b.slide.min < b.slide.max && b.x >= b.slide.min && b.x <= b.slide.max && !b.motion && !b.rail)) bad(`${p} block ${j + 1}: bad slider`);
     });
-    if ((s.blocks || []).filter((b) => b.rail).length > 1) bad(`${p}: one rail per screen`);
+    if ((s.blocks || []).filter((b) => b.rail || b.slide).length > 1) bad(`${p}: one rail or slider per screen`);
+    if ((s.lamps || []).length > 2) bad(`${p}: at most two lamps`);
+    (s.lamps || []).forEach((l, j) => {
+      const q = `${p} lamp ${j + 1}`;
+      if (!(l.y >= 10 && l.y <= CONFIG.BRIDGE_Y - 120)) bad(`${q}: bad height`);
+      if (!l.follow && !(l.x >= 0 && l.x <= W)) bad(`${q}: leaves the screen`);
+      if (l.aim != null && !(l.aim >= 0 && l.aim <= 180)) bad(`${q}: aim is 0-180 degrees`);
+      if (l.spread != null && !(l.spread >= 10 && l.spread <= 85)) bad(`${q}: spread is 10-85 degrees`);
+      if (l.at != null && !(l.at > sp && l.at < s.gap.x1)) bad(`${q}: switch mark must be between spawn and the gap end`);
+      if (l.warn != null && !(l.warn > 0)) bad(`${q}: needs a warning time`);
+      if (l.blink && !(l.blink.on > 0 && l.blink.off > 0)) bad(`${q}: blink needs on and off times`);
+      if (l.sweep && !(l.sweep.amp > 0 && l.sweep.period > 0)) bad(`${q}: sweep needs an angle and a period`);
+      if (l.follow && typeof l.follow.dx !== 'number') bad(`${q}: follow needs dx`);
+    });
+    if (clockPeriod(s) > 24) bad(`${p}: the clock-driven parts have no common period of 24 s or less`);
     (s.traps || []).forEach((t, j) => {
       const q = `${p} trap ${j + 1}`;
       const b = s.blocks && s.blocks[t.block];
