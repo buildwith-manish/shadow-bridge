@@ -18,7 +18,7 @@ import { block, faller, level, runner, screen, withExit } from '../src/data/sect
 const [mode = 'track', list = '1,2,3,4,5'] = process.argv.slice(2);
 const ids = list.split(',').map(Number);
 const MAX_CANDIDATES = 1500;
-const BUDGET_MS = 6 * 60 * 1000;
+const BUDGET_MS = 12 * 60 * 1000;
 const say = (title, lines) => console.log(`::notice title=${title}::${lines.join('%0A')}`);
 const n = (v) => Math.round(v);
 
@@ -67,9 +67,9 @@ function families(rng) {
   return {
     L2s2: () => {
       const s = screen('bridge', {
-        gap: [r(230, 270), r(710, 760)], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: r(90, 130, 2) },
-        blocks: [block(r(290, 360), r(190, 240), r(80, 130), 26), block(r(440, 540), r(180, 220), r(100, 160), 26)],
-        traps: [faller(0, r(290, 390, 5), 1.0, r(280, 320))]
+        gap: [r(240, 290), r(660, 740)], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: r(100, 150, 2) },
+        blocks: [block(r(290, 390), r(190, 250), r(80, 180), 26), block(r(420, 540), r(180, 250), r(110, 220), 26)],
+        traps: [faller(0, r(290, 460, 5), 1.0, r(260, 340))]
       });
       return withExit(s, 825);
     },
@@ -80,8 +80,9 @@ function families(rng) {
 }
 
 if (mode === 'design') {
-  const rng = makeRng(20261223);
-  const make = families(rng)[list];
+  const [family, seed = '0'] = list.split(':');
+  const rng = makeRng(20261223 + Number(seed));
+  const make = families(rng)[family];
   const t0 = Date.now();
   const found = [];
   const count = { tried: 0, invalid: 0, still: 0, unsolved: 0, tracker: 0, bot: 0 };
