@@ -363,7 +363,7 @@ jobs:
         run: |
           node tools/verify.js report --dir out --md docs/progress/bots-results.md
           if [ -f idout/identity.md ]; then { echo; cat idout/identity.md; } >> docs/progress/bots-results.md; fi
-      - name: Commit the results table to main (only that file)
+      - name: Commit the results table to the branch that was run (only that file)
         if: always() && hashFiles('docs/progress/bots-results.md') != ''
         run: |
           git config user.name "github-actions"
@@ -371,7 +371,7 @@ jobs:
           git add docs/progress/bots-results.md
           if git diff --cached --quiet; then echo "results unchanged"; else
             git commit -m "Bot CI: results ${{ github.run_id }} [skip ci]"
-            for i in 1 2 3 4; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 5; done
+            for i in 1 2 3 4; do git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && break; sleep 5; done
           fi
       - name: Fail the run if a PASS RULE is broken or a job did not finish
         if: always()
