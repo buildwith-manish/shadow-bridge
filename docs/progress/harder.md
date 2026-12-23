@@ -31,3 +31,10 @@ Targets: 2.0, 2.35, 2.7, 3.1, 3.5, 3.85, 4.15, 4.45, 4.7, 4.95. No rule or thres
 - Means 51388290910 (300 runs per bot), medium, levels 1-10: 2.09 2.71 2.98 3.07 3.33 4.04 3.92 4.19 4.43 3.76. Not rising at 7 and 10.
 - 2.2 give-up (strong bot, seed 202006, 1 of 900 runs on level 2): NOT fixed. Probe `giveup` 51388993712 found it. Widening block 2, moving the far ledge and moving the drop mark changed nothing. Block 2 x 450->440 cleared it (51389948839) but gave slack 10, screen mean 0.17 and level median 1 (audit 51390202862, means 51390228736), so it was reverted. hardened.js, routes and bots-results.md are back to the verified state. Verify 51390177819 ran on the reverted layout: ignore it.
 - probe.yml: audit and means now run the levels in the `levels` input (default 1-5, so pass 1-10 for a full run). New probe mode `giveup`.
+
+## Final check (results re-read; 2.2 give-up retried)
+- Check and Deploy green on 39b9888. Verify 51388286827, means 51388290910, audit 51388295283 still describe src/.
+- 2.2 give-up: seven hand edits tried with `giveup` + PATCH (runs 51391670920 to 51391692494, not a search round). Three gave 0 give-ups in 900: block 2 y 256, block 2 x 446, block 1 w 100.
+- All three rejected on audit and means (51392268221 to 51392381047): level 2 medium median fell to 1 (target 2-4), mean 1.52-1.70, below level 1's 2.09. Slack was 50-60. Layout restored.
+- The give-up stays open (1 strong-bot run in 900). It is not a verify rule failure.
+- probe.yml: in `giveup` mode the `seed` input takes a trial patch (JSON, screen index first).
