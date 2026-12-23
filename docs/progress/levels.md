@@ -189,3 +189,4 @@ Steps: 1 Faller support, 2 Runner door, 3 pressure plate, 4 levels 1-5, 5 verify
 - [x] Step 1: crack tell and crunch in the UI, `trap` event, human bot memory of fired traps, timing windows for trap screens.
   Decision (open to correction): traps fire by position, so their "safe timing window" is how early or late the whole finger motion may run (searched, then replayed), tested at 150/300/450/600 ms.
   `.github/workflows/ci.yml` added: unit tests and build on work branches.
+- [x] Step 2: Runner door (`runner: { at, to, warn }` on the last screen), tiny feet as the tell, position-driven, `tests/runner.test.js`. It cannot kill (the right ledge is solid), so it has no timing window.

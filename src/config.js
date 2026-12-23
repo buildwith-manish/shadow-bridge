@@ -25,5 +25,6 @@ export const CONFIG = {
   SPAWN_MARGIN: 12,       // Walker waits this far before the gap edge
   EDGE_MARGIN: 2,         // Cliff counts as solid this far into the gap
   VIEW_X0: 110,           // Portrait view crops the world to this x range
-  VIEW_X1: 890
+  VIEW_X1: 890,
+  DOOR_SPEED: 240         // Runner door slide speed (px/sec)
 };

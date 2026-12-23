@@ -3,7 +3,7 @@ import { ctx } from './dom.js';
 import { state, bgStars, bgPillars } from './state.js';
 import { view, upright } from './canvas.js';
 import { buildBlockShadowPolygon } from './geometry.js';
-import { blockPosition } from './core/game.js';
+import { blockPosition, doorX } from './core/game.js';
 
 /* =====================================================================
  * CANVAS 2D RENDERER. Reads the simulation, never changes it.
@@ -299,8 +299,11 @@ export function drawScene() {
     drawCheckpointFlag(L.screens[k], g.checkpoint >= k);
   }
   if (L.exitX != null) {
-    const ex = L.exitX;
-    upright(ex, CONFIG.BRIDGE_Y, () => drawExitPortal(ex, CONFIG.BRIDGE_Y));
+    const ex = doorX(L, g.screen === L.screens.length - 1 ? g.walker.x : -Infinity);
+    upright(ex, CONFIG.BRIDGE_Y, () => {
+      drawExitPortal(ex, CONFIG.BRIDGE_Y);
+      if (L.runner) drawDoorFeet(ex, CONFIG.BRIDGE_Y);
+    });
   }
 
   // 7. Light zone frame (camera-relative, like the light)
@@ -347,6 +350,16 @@ export function drawScene() {
   upright(lx, ly, () => drawLightOrb(lx, ly));
 
   ctx.restore();
+}
+
+/* The runner door's tell: two small feet. */
+function drawDoorFeet(ex, ey) {
+  ctx.fillStyle = '#a5f3fc';
+  for (const dx of [-13, 11]) {
+    ctx.beginPath();
+    ctx.ellipse(ex + dx, ey - 2, 8, 4, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
 }
 
 export function drawExitPortal(ex, ey) {

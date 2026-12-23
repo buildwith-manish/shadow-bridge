@@ -22,6 +22,7 @@ export function compileLevel(def) {
       lightStart: { x: s.light.x, y: s.light.y },
       zone: s.zone ? { x: s.zone.x, y: s.zone.y, w: s.zone.w, h: s.zone.h } : null,
       exitX: s.exitX != null ? o + s.exitX : null,
+      runner: s.runner ? { at: o + s.runner.at, to: o + s.runner.to, warn: s.runner.warn != null ? s.runner.warn : 0.2 } : null,
       traps: (s.traps || []).map((t) => ({
         ...t,
         at: o + t.at,
@@ -41,6 +42,7 @@ export function compileLevel(def) {
     hint: def.hint || '',
     screens,
     exitX: last ? last.exitX : null,
+    runner: last ? last.runner : null,
     width: screens.length * W
   };
 }
@@ -80,6 +82,12 @@ export function validateLevel(def) {
     const isLast = i === def.screens.length - 1;
     if (isLast && s.exitX == null) bad(`${p}: last screen needs exitX`);
     if (!isLast && s.exitX != null) bad(`${p}: only the last screen has an exit`);
+    if (s.runner) {
+      const rn = s.runner;
+      if (!isLast || s.exitX == null) bad(`${p}: a runner door needs the last screen's exit`);
+      else if (!(rn.to > s.exitX && rn.to <= CONFIG.VIEW_X1 - 24)) bad(`${p}: runner door must move right and stay in view`);
+      else if (!(rn.at > sp && rn.at < s.exitX)) bad(`${p}: runner mark must be between spawn and the door`);
+    }
     if (s.exitX != null && s.exitX <= s.gap.x1) bad(`${p}: exit must be past the gap`);
     if (s.zone && s.light &&
       (s.light.x < s.zone.x || s.light.x > s.zone.x + s.zone.w ||

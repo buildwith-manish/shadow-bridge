@@ -123,6 +123,14 @@ export function applyTraps(screen, blocks, walkerX) {
   return blocks;
 }
 
+/** Where the door is. It runs away once, as a pure function of the walker's x. */
+export function doorX(level, walkerX) {
+  const r = level.runner;
+  if (!r) return level.exitX;
+  const e = trapElapsed(r, walkerX);
+  return e <= 0 ? level.exitX : Math.min(r.to, level.exitX + CONFIG.DOOR_SPEED * e);
+}
+
 function refreshBlocks(g) {
   const s = g.level.screens[g.screen];
   if (g.blocksScreen !== g.screen) {
@@ -329,8 +337,14 @@ export function step(g, input = NO_INPUT) {
     }
 
     const last = g.level.screens.length - 1;
-    if (g.screen === last && g.level.exitX != null && w.x >= g.level.exitX) {
-      w.x = g.level.exitX;
+    const door = doorX(g.level, w.x);
+    const id = `${g.level.id}:${last}:door`;
+    if (g.level.runner && g.screen === last && !g.fired.has(id) && trapElapsed(g.level.runner, w.x) > 0) {
+      g.fired.add(id);
+      emit(g, 'trap', { id, kind: 'runner', screen: last });
+    }
+    if (g.screen === last && door != null && w.x >= door) {
+      w.x = door;
       g.mode = 'VICTORY';
       emit(g, 'win', { deaths: g.deaths });
       return g;
