@@ -29,13 +29,14 @@ Each level has had its one retune. No more bot tuning without a phone play-test.
 
 # Needs play-test: chapter 2
 
-Death target 3-5 median deaths (medium bot). Numbers from run 51358542259, before the 8.4 retune.
+Death target 3-5 median deaths (medium bot). Numbers from verify run 51366739941 (scope=all, commit 7ad2ccf).
 
-| Level | Median | Retune | Kept? |
+| Level | Median (strong / medium / weak) | Retune tried | Kept? |
 |---|---|---|---|
-| 6 See-Through | 0 | 6.3 blocks narrower | no: tracker falls |
-| 8 Crack and Fade | 0 | 8.4 right block narrower | yes |
-| 9 Honest Ghost | 1 | 9.2 block narrower | no: finger slack 20 |
-| 10 The Mimic | 0 | 10.2 blocks narrower | no: broke the screen |
+| 6 See-Through | 0 / 0 / 0 | 6.3 blocks narrower | no: tracker falls |
+| 7 Late Liar | 3 / 3 / 2 (meets target) | none (7.2 relaid for bot give-ups, not for deaths) | |
+| 8 Crack and Fade | 0 / 0 / 0 | 8.4 right block narrower | yes |
+| 9 Honest Ghost | 1 / 1 / 1 | 9.2 block narrower | no: finger slack 20 |
+| 10 The Mimic | 0 / 0 / 1 | 10.2 blocks narrower | no: broke the screen |
 
-Also check on a phone: level 7 screen 2 (bots sometimes give up), 8.4 (tightest: slack 30, window 150 ms).
+Also check on a phone: 7.2 (new layout), 8.2 (the falling block is not needed to cross), 8.4 (tightest: slack 30, window 150 ms), 10.3 (the wait for the lunge).

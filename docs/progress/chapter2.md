@@ -16,7 +16,7 @@ Resume point: read this first, continue from the first step not marked done.
 | 7 | Level 8 Crack and Fade | done | b49033e |
 | 8 | Level 9 Honest Ghost | done | 406829c |
 | 9 | Level 10 boss: The Mimic (lunge, face, cloak) | done | |
-| 10 | Test and fix in GitHub Actions | in progress | |
+| 10 | Test and fix in GitHub Actions | done (death-target misses left) | |
 
 ## Decisions and changes from LEVELS.md
 - Step 2 (src/core, src/data/sections.js, render, audio, main): ghost is a trap entry (static, `at`, `solid`, `near`); `castsShadow()` in core is the one rule for who casts. A fade at a mark warns 0.9 s (chapter 2). Blocks that are or can turn ghost flicker and get a dashed edge. `flicker` marks a real block that flickers.
@@ -38,13 +38,12 @@ Resume point: read this first, continue from the first step not marked done.
 - Step 10 change from LEVELS.md: screen 8.3's third block is a plain block, not the rail. With the rail, 12 from-scratch searches (rail going either way in 4) found no layout that passes; with a plain block 4 of 4 did. The rail is now only on 8.1, so it is not mixed with traps.
 
 ## Known issues to check in the final step
-- 10a: screens 7.2, 7.3, 8.2, 8.4, 10.3 replaced by layouts from `tools/screen-fix.js` (same rules as before). Routes saved for 6, 7, 9, 10.
-- Resume point: 6.2 (a block is not needed / tracker falls) and 8.3 (still light wins) failed every nudged candidate. Running a from-scratch search (probe.yml, mode `fix`, seeds `d1`..). Then routes for 6 and 8, green Check, verify scope=chapter2, then scope=all.
+- None open. Phone checks are in needs-playtest.md.
 
 ## Step 10 results
 - One death-target retune: 8.4 kept (right block 130 to 110). 6.3 reverted (screen checker: tracker falls). 9.2 reverted (solver slack 20). 10 reverted earlier (broke 10.2). Level 7 meets its target.
 - All 16 screens passed `tools/screen-fix.js`. Solver slack is 30 or more on every screen (30 is on 8.4).
-- Level 7: bots give up in 1 to 4 of 300 runs. One try (wider 7.2 backup block) let a still light win, so it was reverted. Not fixed.
+- Level 7 give-ups: fixed by relaying 7.2 (see below).
 
 ## Step 10, finishing session
 - Run 51363538929 (60fddfc): only unit test 85 failed besides death targets. The fixture in `tests/mimic.test.js` had a gap of 500-502 with the lunge mark at 400, which the validator rejects. Fixture now has a real gap (300-460) bridged by a block; assertions unchanged.
@@ -52,3 +51,6 @@ Resume point: read this first, continue from the first step not marked done.
 - Run 51364961762 (4a7eb23, scope=chapter2): only death targets fail. Audit (51364967087): 7.2 bots give up (1/1/2 of 300); searching with a no-give-up rule.
 - 7.2 relaid (checker seed 3, passes every rule and no bot gives up in 600 runs at 30/80/250 ms): gap 230-760, blocks (340,224,280) and (510,188,80), fade mark 270.
 - Level 7 route regenerated (run 51366546969). Running verify scope=all on the final layouts.
+- Final: verify 51366739941 (scope=all, 7ad2ccf): levels 6-10 solvable, no soft-lock, windows ok, unit tests ok, identity ok, no bot give-ups. Only death targets fail (1-6, 8-10; 1-5 are unchanged from chapter 1).
+- Audit 51366743965: doing nothing wins no screen after any tried wait; 7.2, 7.3, 8.2, 8.3, 8.4, 10.2 have no still-light win. Finger slack is 30 or more on every screen.
+- LEVELS.md differences: level 8 has 4 screens (rail alone first); 8.3 third block is plain, so the rail is never mixed with traps; 10.3 lunges on a 3.0 s timer; 7.2 fades a little before halfway.
