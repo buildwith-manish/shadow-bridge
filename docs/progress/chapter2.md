@@ -14,8 +14,8 @@ Resume point: read this first, continue from the first step not marked done.
 | 5 | Level 6 See-Through | done | 2398d37 |
 | 6 | Level 7 Late Liar | done | fb73f05 |
 | 7 | Level 8 Crack and Fade | done | b49033e |
-| 8 | Level 9 Honest Ghost | done | |
-| 9 | Level 10 boss: The Mimic (lunge, face, cloak) | | |
+| 8 | Level 9 Honest Ghost | done | 406829c |
+| 9 | Level 10 boss: The Mimic (lunge, face, cloak) | done | |
 | 10 | Test and fix in GitHub Actions | | |
 
 ## Decisions and changes from LEVELS.md
@@ -32,5 +32,7 @@ Resume point: read this first, continue from the first step not marked done.
 - Step 7 (src/data/levels.js): 4 screens: the rail alone first (decision 6), then Ghost+Faller, Faller with a Ghost backup and a rail third block, then fade/fall/fade.
 
 - Step 8 (src/data/levels.js): screen 3: the sign lies on an in-world post (decision 16); the right block is the fake. Screen 2 is solid only with the light 150 or more away.
+
+- Step 9 (core, sections, levels, render, audio, flow, bots, helpers, tests/mimic.test.js): Boss: 3 phases = 3 screens. 'Step back and let it lunge' (decision 12): the Mimic leaps 3.0 s after the screen starts; a walker who set off sooner is caught at mid-gap. It shakes and shows its face 0.9 s before. A missing shadow marks it. Reward cloak is cosmetic.
 
 ## Known issues to check in the final step

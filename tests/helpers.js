@@ -1,6 +1,6 @@
 import { CONFIG } from '../src/config.js';
 import { buildBlockShadowPolygon, isPointInPolygonWithTolerance } from '../src/geometry.js';
-import { castsShadow, clampLight, createGame, probeBlocks, railStep, step } from '../src/core/game.js';
+import { castsShadow, clampLight, createGame, lungeClock, probeBlocks, railStep, step } from '../src/core/game.js';
 
 /* Test helpers. Not a bot: a simple greedy "keep the shadow under my feet"
  * controller used to check the engine works. The real solver is phase 2. */
@@ -65,7 +65,7 @@ export function tracker({ goDelay = 0.3 } = {}) {
       const xs = [];
       for (let x = s.gap.x0 + 6; x <= s.gap.x1 - 6; x += 12) xs.push(x);
       const input = { target: bestSpot(g, xs) };
-      if (g.time - readySince > goDelay) input.go = true;
+      if (g.time - readySince > goDelay && (!lungeClock(s) || g.clock > lungeClock(s))) input.go = true;
       return input;
     }
     readySince = null;
@@ -107,6 +107,8 @@ export function staticSolutionExists(levelDef, screenIndex = 0, gridStep = 4, go
   g.checkpoint = screenIndex;
   step(g, { retry: true });
   const s = g.level.screens[screenIndex];
+  // on a Mimic screen nobody crosses before it has leapt, so the still light is tried after that
+  if (lungeClock(s)) goClock = Math.max(goClock, lungeClock(s) + 0.5);
   const perTick = CONFIG.WALK_SPEED * CONFIG.DT;
   const frames = [];
   const ticks = Math.ceil((s.gap.x1 - s.spawnX) / perTick) + 2;

@@ -3,7 +3,9 @@ import { ctx } from './dom.js';
 import { state, bgStars, bgPillars } from './state.js';
 import { view, upright } from './canvas.js';
 import { buildBlockShadowPolygon } from './geometry.js';
-import { applyTraps, blockPosition, castsShadow, doorX } from './core/game.js';
+import { applyTraps, blockPosition, castsShadow, doorX, trapElapsed } from './core/game.js';
+import { bestStars } from './save.js';
+import { ALL_LEVELS } from './data/all.js';
 
 /* =====================================================================
  * CANVAS 2D RENDERER. Reads the simulation, never changes it.
@@ -294,6 +296,7 @@ export function drawScene() {
   const tmp = { x: 0, y: 0 };
   for (let k = first; k <= lastIdx; k++) {
     const s = L.screens[k];
+    if (s.boss) drawMimic(s, k === g.screen ? g.walker.x : -Infinity);
     const rest = applyTraps(s, s.blocks.map((b) => ({ ...b })), -Infinity); // how a waiting screen looks
     for (let i = 0; i < s.blocks.length; i++) {
       const src = s.blocks[i];
@@ -311,11 +314,15 @@ export function drawScene() {
         alpha = 1 - depth * (0.5 + 0.5 * Math.sin(state.globalTime * rate + i * 2) * Math.sin(state.globalTime * 3.3 + i));
       }
       if (src.rail) drawRail(src);
+      const leap = k === g.screen && s.traps.find((t) => t.kind === 'lunge' && t.block === i);
+      const waking = leap && g.clock > leap.clock - 0.9; // the warning: it shakes and shows its face
+      if (waking && g.clock < leap.clock) tmp.x += Math.sin(state.globalTime * 40) * 3;
       ctx.save();
       ctx.globalAlpha = alpha;
       if (!solidNow) ctx.setLineDash([11, 4]); // still visible with reduced motion
       drawBlock({ x: tmp.x, y: tmp.y, w: src.w, h: src.h, baseX: src.x, baseY: src.y, cracked: src.cracked }, src.motion, ly);
       ctx.restore();
+      if (waking) drawFace(tmp.x + src.w / 2, tmp.y + src.h / 2, src.w / 3, true);
     }
     if (s.sign) drawSign(s.sign);
   }
@@ -395,6 +402,30 @@ function drawRail(src) {
   ctx.moveTo(b, y - 12);
   ctx.lineTo(b, y + 12);
   ctx.stroke();
+}
+
+/* Two eyes and a mouth. */
+function drawFace(x, y, r, open) {
+  ctx.fillStyle = '#fda4af';
+  for (const dx of [-r * 0.6, r * 0.6]) {
+    ctx.beginPath();
+    ctx.arc(x + dx, y - r * 0.2, Math.max(2.5, r * 0.12), 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = '#05070e';
+  ctx.beginPath();
+  ctx.ellipse(x, y + r * 0.35, r * 0.5, open ? r * 0.3 : r * 0.05, 0, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+/* The Mimic: a giant block with a face, behind the screen. Its mouth opens before each drop. */
+function drawMimic(s, walkerX) {
+  const { x, y } = s.boss;
+  const open = s.traps.some((t) => t.kind === 'faller' && trapElapsed(t, walkerX) > -t.warn && trapElapsed(t, walkerX) < 0.3);
+  ctx.fillStyle = 'rgba(30, 27, 52, 0.85)';
+  drawRoundedRect(x - 75, y - 45, 150, 90, 14);
+  ctx.fill();
+  drawFace(x, y, 45, open);
 }
 
 /* An in-world sign. It may lie. */
@@ -487,7 +518,9 @@ export function drawCharacter() {
 
   // Cloak / Body
   ctx.translate(0, -bodyBob);
-  ctx.fillStyle = '#38bdf8';
+  // the Mimic's reward: a cracked-stone cloak once level 10 has been cleared
+  const stone = bestStars[ALL_LEVELS.findIndex((l) => l.id === 10)] > 0;
+  ctx.fillStyle = stone ? '#94a3b8' : '#38bdf8';
   ctx.beginPath();
   ctx.moveTo(-9, -6);
   ctx.lineTo(-6, -22);
@@ -495,6 +528,16 @@ export function drawCharacter() {
   ctx.lineTo(8, -6);
   ctx.closePath();
   ctx.fill();
+  if (stone) {
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(-5, -20);
+    ctx.lineTo(0, -15);
+    ctx.lineTo(-3, -11);
+    ctx.lineTo(3, -7);
+    ctx.stroke();
+  }
 
   // Trailing scarf
   const scarfWave = Math.sin(state.globalTime * 7) * 2 + (isMoving ? -4 : 0);

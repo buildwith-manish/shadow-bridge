@@ -81,6 +81,19 @@ export function castsShadow(b, lx, ly) {
   return true;
 }
 
+/* ---------- the Mimic's lunge ---------- */
+
+/** The clock at which a screen's Mimic leaps away (0 = no Mimic). Waiting for it is the "step back". */
+export function lungeClock(screen) {
+  const t = screen.traps.find((x) => x.kind === 'lunge');
+  return t ? t.clock : 0;
+}
+
+/** A walker that set off before the Mimic left is caught when it reaches the Mimic's mark. */
+export function bitten(screen, goClock, x) {
+  return screen.traps.some((t) => t.kind === 'lunge' && goClock < t.clock && x >= t.at);
+}
+
 /* ---------- sliding rail ---------- */
 
 /** New slide offset of a rail block after one tick. It moves only while the walker, over the gap,
@@ -141,13 +154,20 @@ export function trapElapsed(t, walkerX) {
   return (walkerX - t.at) / CONFIG.WALK_SPEED - t.warn;
 }
 
-export function applyTraps(screen, blocks, walkerX) {
+export function applyTraps(screen, blocks, walkerX, clock) {
   for (const t of screen.traps) {
     if (t.kind === 'ghost') { // near: depends on the light. at: changes when passed. Neither: always a ghost.
       const b = blocks[t.block];
       if (t.near != null) b.near = t.near;
       else if (t.at == null) b.ghost = true;
       else b.ghost = trapElapsed(t, walkerX) > 0 ? !t.solid : !!t.solid;
+      continue;
+    }
+    if (t.kind === 'lunge') { // the Mimic: casts nothing, and leaps into the pit on its own timer
+      const b = blocks[t.block];
+      b.ghost = true;
+      const d = clock - t.clock;
+      if (d > 0) { b.y += 0.5 * CONFIG.GRAVITY * d * d; b.gone = true; }
       continue;
     }
     const e = trapElapsed(t, walkerX);
@@ -181,10 +201,13 @@ function refreshBlocks(g) {
     blockPosition(s.blocks[i], g.clock, g.blocks[i]);
     g.blocks[i].x += g.blocks[i].off;
   }
-  applyTraps(s, g.blocks, g.walker.x);
+  for (const b of g.blocks) b.gone = false;
+  applyTraps(s, g.blocks, g.walker.x, g.clock);
   for (let i = 0; i < s.traps.length; i++) {
     const id = `${g.level.id}:${g.screen}:${i}`;
-    if (!g.fired.has(id) && trapElapsed(s.traps[i], g.walker.x) > 0) {
+    const t = s.traps[i];
+    const went = t.kind === 'lunge' ? g.clock > t.clock : trapElapsed(t, g.walker.x) > 0;
+    if (!g.fired.has(id) && went) {
       g.fired.add(id);
       emit(g, 'trap', { id, kind: s.traps[i].kind, screen: g.screen, index: i });
     }
@@ -227,6 +250,7 @@ export function clampLight(g, lx, ly, blocks = g.blocks) {
   const clearance = CONFIG.LIGHT_RADIUS + 4;
   for (let i = 0; i < blocks.length; i++) {
     const b = blocks[i];
+    if (b.gone) continue;
     const bx = b.x - g.cam.x; // block in screen-local coordinates
     const minX = bx - clearance;
     const maxX = bx + b.w + clearance;
@@ -299,7 +323,7 @@ export function probeBlocks(g, screenIndex, clock, walkerX = -Infinity) {
     const p = blockPosition(b, clock, {});
     const off = g.blocksScreen === screenIndex ? g.blocks[i].off : 0; // where a rail has slid to now
     return { x: p.x + off, y: p.y, w: b.w, h: b.h };
-  }), walkerX);
+  }), walkerX, clock);
 }
 
 /** Would a walker at world x be supported, for a light at world (wlx, wly) and these blocks? */
@@ -361,6 +385,7 @@ export function step(g, input = NO_INPUT) {
   }
   if (input.go && g.mode === 'READY') {
     g.mode = 'WALKING';
+    g.goClock = g.clock;
     emit(g, 'go');
   }
 
@@ -404,7 +429,9 @@ export function step(g, input = NO_INPUT) {
       return g;
     }
 
-    if (!isSupported(g, w.x)) {
+    const caught = bitten(g.level.screens[g.screen], g.goClock, w.x);
+    if (caught) emit(g, 'trap', { id: `${g.level.id}:${g.screen}:bite`, kind: 'bite', screen: g.screen });
+    if (caught || !isSupported(g, w.x)) {
       g.mode = 'FALLING';
       g.fallT = 0;
       w.vy = 25;

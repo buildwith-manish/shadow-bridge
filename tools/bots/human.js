@@ -178,7 +178,11 @@ export function createHuman(seed, overrides = {}) {
       if (plan) intent = { x: plan.x, y: plan.y };
       const near = intent && finger && Math.hypot(finger.x - intent.x, finger.y - intent.y) < 20;
       const waited = g.time - readySince;
-      if (near && waited >= thinkT && ((plan && plan.score >= 6) || waited >= patienceT)) goFlag = true;
+      // once a Mimic has caught it, or it has watched one leap, it waits for that block to leave
+      const lurking = levelRef.screens[o.checkpoint].traps.some((t, i) => t.kind === 'lunge' &&
+        (memory.traps.has(`${levelRef.id}:${o.checkpoint}:${i}`) || memory.traps.has(`${levelRef.id}:${o.checkpoint}:bite`)) &&
+        !(o.blocks[t.block] && o.blocks[t.block].gone));
+      if (near && !lurking && waited >= thinkT && ((plan && plan.score >= 6) || waited >= patienceT)) goFlag = true;
       return;
     }
 

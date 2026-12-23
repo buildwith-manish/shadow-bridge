@@ -18,16 +18,19 @@ export const faller = (blockIndex, at, warn = 1.0, rest, crack = true) =>
 /** Ghost trap. No options: never casts a shadow. { at, warn }: fades when passed. { at, solid: true }:
  * ghost until passed, then real. { near }: ghost only while the light is closer than that. */
 export const ghost = (blockIndex, opts = {}) => ({ kind: 'ghost', block: blockIndex, ...opts });
+/** The Mimic's own block: it leaps into the pit at `clock` seconds; set off sooner and it gets you at `at`. */
+export const lunge = (blockIndex, clock, at) => ({ kind: 'lunge', block: blockIndex, clock, at });
 export const runner = (at, to, warn = 0.2) => ({ at, to, warn });
 export const plate = (blockIndex, at, rest) => ({ kind: 'plate', block: blockIndex, at, rest });
 export const drift = (axis, amp, speed, phase = 0) => ({ axis, amp, speed, phase });
 
 /** Fully general bridge screen. Every other section builds on it. */
-function bridge({ id = 'bridge', gap, light, zone = null, blocks, hint = '', spawnX, traps, sign }) {
+function bridge({ id = 'bridge', gap, light, zone = null, blocks, hint = '', spawnX, traps, sign, boss }) {
   const s = { id, gap: { x0: gap[0], x1: gap[1] }, light: { x: light[0], y: light[1] }, zone, blocks, hint };
   if (spawnX != null) s.spawnX = spawnX;
   if (traps) s.traps = traps;
   if (sign) s.sign = sign;
+  if (boss) s.boss = boss;
   return s;
 }
 

@@ -31,6 +31,7 @@ export function compileLevel(def) {
         rest: t.rest != null ? t.rest : CONFIG.BRIDGE_Y - s.blocks[t.block].h - 1
       })),
       sign: s.sign ? { x: o + s.sign.x, text: s.sign.text } : null,
+      boss: s.boss ? { x: o + s.boss.x, y: s.boss.y } : null,
       blocks: s.blocks.map((b, j) => ({
         flicker: !!b.flicker,
         rail: b.rail ? { to: o + b.rail.to } : null,
@@ -80,8 +81,12 @@ export function validateLevel(def) {
     (s.traps || []).forEach((t, j) => {
       const q = `${p} trap ${j + 1}`;
       const b = s.blocks && s.blocks[t.block];
-      if (!['faller', 'plate', 'ghost'].includes(t.kind)) bad(`${q}: unknown kind "${t.kind}"`);
+      if (!['faller', 'plate', 'ghost', 'lunge'].includes(t.kind)) bad(`${q}: unknown kind "${t.kind}"`);
       if (!b) { bad(`${q}: no such block`); return; }
+      if (t.kind === 'lunge') {
+        if (!(t.clock > 0 && t.at > s.gap.x0 && t.at < s.gap.x1)) bad(`${q}: a lunge needs a time and a mark in the gap`);
+        return;
+      }
       if (t.kind === 'ghost') {
         if (t.near != null && !(t.near > 0 && t.at == null)) bad(`${q}: near must be a distance, without a mark`);
         if (t.at != null && !(t.at > sp && t.at < s.gap.x1)) bad(`${q}: mark must be between spawn and the gap end`);

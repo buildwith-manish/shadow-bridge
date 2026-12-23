@@ -1,4 +1,4 @@
-import { screen, withExit, level, block, faller, plate, runner, ghost, rail } from './sections.js';
+import { screen, withExit, level, block, faller, plate, runner, ghost, rail, lunge } from './sections.js';
 
 /* =====================================================================
  * LEVELS (data). Each level is a list of screens built from sections.
@@ -171,6 +171,30 @@ export const LEVELS = [
     withExit(screen('bridge', {
       gap: [270, 700], light: [215, 112], sign: { x: 195, text: 'LEFT ONE IS FAKE' },
       blocks: [block(330, 245, 240, 28), block(600, 200, 150, 26)], traps: [ghost(1)]
+    }), 830)
+  ]),
+
+  level({
+    id: 10, title: 'The Mimic',
+    hint: 'A copy has no shadow.'
+  }, [
+    // phase 1: two blocks drop, one of them a copy
+    screen('bridge', {
+      gap: [260, 690], light: [215, 112], zone: { x: 130, y: 26, w: 700, h: 110 }, boss: { x: 480, y: 70 },
+      blocks: [block(350, 150, 200, 26), block(580, 150, 130, 26)],
+      traps: [faller(0, 270, 0.9, 250, false), faller(1, 270, 0.9, 250, false), ghost(1)]
+    }),
+    // phase 2: three blocks, each cracked, fall after their marks
+    screen('bridge', {
+      gap: [220, 750], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 108 }, boss: { x: 480, y: 70 },
+      blocks: [block(270, 246, 140, 26), block(420, 246, 140, 26), block(570, 246, 140, 26)],
+      traps: [faller(0, 220, 0.9), faller(1, 320, 0.9), faller(2, 430, 0.9)]
+    }),
+    // phase 3: the Mimic hides as a fourth block; wait for it to lunge
+    withExit(screen('bridge', {
+      gap: [230, 720], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 110 },
+      blocks: [block(270, 250, 160, 26), block(455, 232, 70, 26), block(540, 195, 150, 26), block(150, 200, 60, 26)],
+      traps: [lunge(1, 3.0, 420)]
     }), 830)
   ])
 ];

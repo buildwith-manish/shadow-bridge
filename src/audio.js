@@ -80,6 +80,11 @@ export function sfxRail() {
   playTone(180, 0.3, 'square', 0.025, 0, 240);
 }
 
+export function sfxBite() {
+  playTone(220, 0.2, 'sawtooth', 0.08, 0, 70);
+  playTone(130, 0.18, 'square', 0.06, 0.1, 55);
+}
+
 export function sfxCheckpoint() {
   playTone(659.25, 0.18, 'triangle', 0.06, 0);
   playTone(880.0, 0.26, 'sine', 0.06, 0.09);

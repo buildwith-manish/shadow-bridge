@@ -1,5 +1,5 @@
 import { CONFIG } from '../../src/config.js';
-import { clampLight, gameAtScreen, probeBlocks, railStep, supportedWith, step } from '../../src/core/game.js';
+import { bitten, clampLight, lungeClock, gameAtScreen, probeBlocks, railStep, supportedWith, step } from '../../src/core/game.js';
 import { routeController, verifySlack } from './route.js';
 
 /* =====================================================================
@@ -76,6 +76,8 @@ function discOffsets(r) {
 /** Candidate GO clocks. A still screen has one. A screen with moving blocks is sampled over its slowest period. */
 export function goClocks(screen, { step: stp = 0.25, start = 1.0 } = {}) {
   const moving = screen.blocks.filter((b) => b.motion);
+  const leap = lungeClock(screen); // setting off before the Mimic has left is death
+  if (leap) return [leap + 0.5];
   if (!moving.length) return [start];
   const period = Math.min(24, Math.max(...moving.map((b) => (2 * Math.PI) / Math.max(0.05, b.motion.speed))));
   const out = [];
@@ -112,6 +114,7 @@ export function searchScreen(base, screenIndex, goClock, opts = {}) {
 
   const supportedAt = (n, lx, ly) => shifts.every((d) => {
     const m = Math.max(0, n + d);
+    if (bitten(s, goClock, walkerX(m))) return false;
     return supportedWith(g, screenIndex, blocksAt[m], camX + lx, ly, walkerX(m));
   });
   // support of grid cell (i, j) at layer k, each computed once

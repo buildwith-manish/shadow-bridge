@@ -4,7 +4,7 @@ import { loadLevel, syncControlsUI, showVictoryModal } from './flow.js';
 import { keyboardMove, releaseDrag } from './input.js';
 import { step, drainEvents, analyzeBridge } from './core/game.js';
 import { state } from './state.js';
-import { calm, sfxGo, sfxFall, sfxWin, sfxAha, sfxCheckpoint, sfxCrunch, sfxClick, sfxGhost, sfxRail } from './audio.js';
+import { calm, sfxGo, sfxFall, sfxWin, sfxAha, sfxCheckpoint, sfxCrunch, sfxClick, sfxGhost, sfxRail, sfxBite } from './audio.js';
 import { spawnBridgeAhaParticles, spawnVictoryParticles, spawnFootPuff } from './particles.js';
 import { resizeCanvas, view } from './canvas.js';
 import { DEV } from './data/all.js';
@@ -60,6 +60,7 @@ function handleEvent(ev) {
       if (ev.kind === 'faller') sfxCrunch();
       else if (ev.kind === 'plate') sfxClick();
       else if (ev.kind === 'ghost') sfxGhost();
+      else if (ev.kind === 'lunge' || ev.kind === 'bite') sfxBite();
       break;
     case 'win':
       sfxWin();

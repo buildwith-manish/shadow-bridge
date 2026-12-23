@@ -1,4 +1,4 @@
-import { gameAtScreen } from '../../src/core/game.js';
+import { gameAtScreen, lungeClock } from '../../src/core/game.js';
 import { CONFIG } from '../../src/config.js';
 import { searchScreen, SLICE_TICKS } from './solver.js';
 import { replayScreen } from './route.js';
@@ -7,15 +7,17 @@ import { replayScreen } from './route.js';
  * early or late the finger may be. A window of W ms means there is a route that still wins when
  * the whole finger motion runs W/2 early or W/2 late (searched, then replayed through step()). */
 export const TRAP_WINDOWS = [600, 450, 300, 150];
-export const TIMED_TRAPS = ['faller', 'plate', 'ghost'];
+export const TIMED_TRAPS = ['faller', 'plate', 'ghost', 'lunge'];
 /** A ghost with no mark never changes, so it has no timing. */
 export const isTimed = (t) => !(t.kind === 'ghost' && t.at == null);
 
 export function measureTrapWindow(levelDef, screenIndex) {
   const base = gameAtScreen(levelDef, screenIndex);
+  const leap = lungeClock(base.level.screens[screenIndex]);
+  const start = leap ? leap + 0.5 : WINDOW_START;
   for (const widthMs of TRAP_WINDOWS) {
     const shift = Math.round(widthMs / 2000 / CONFIG.DT);
-    const res = searchScreen(base, screenIndex, WINDOW_START, { shift, speedFrac: 0.85 });
+    const res = searchScreen(base, screenIndex, start, { shift, speedFrac: 0.85 });
     if (!res.found) continue;
     const route = { screen: screenIndex, goClock: res.goClock, slice: SLICE_TICKS, path: res.path };
     if ([-shift, 0, shift].every((d) => replayScreen(levelDef, screenIndex, route, { shift: d }).ok)) return { widthMs };
