@@ -19,3 +19,8 @@ Targets: 2.0, 2.35, 2.7, 3.1, 3.5, 3.85, 4.15, 4.45, 4.7, 4.95. No rule or thres
 ## Known issues to check in the final step
 - audit mode only covers levels 6-10; levels 1-5 changed too.
 - Lesson checks by eye: 3.1 (plate moves block only 24), 4.3 (late drop mark 560 -> 520), 6.1 (ghost far left of the gap).
+
+## Step 3, second search round (the one extra round; run 51382836280, seed 1)
+- First results at c8f45ef (verify 51376497271, means 51377077676): medians L1=1 and L8=2 below target; 2.2 window 0 ms; means not rising at L3, L4, L8, L10. Audit 51376501807: no idle win, no give-ups, slack >= 30.
+- Searched and applied: 1.1 1.2 2.2 3.2 3.3 3.4 4.2 6.2 8.2 8.3 10.1 10.2 10.3. All reached their per-screen goals.
+- NOT YET CHECKED: verify, means, audit and deploy on the new layouts. If a level still misses, record it in needs-playtest.md and stop (no third round).
