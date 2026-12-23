@@ -62,6 +62,47 @@ if (mode === 'windows') {
   process.exit(0);
 }
 
+if (mode === 'diag') {
+  // Chapter 3 diagnostic: "13.2:150" = screen 2 of level 13 at a 150 ms finger shift. Prints the route (light every
+  // 0.25 s), then replays it at -shift, 0, +shift and says what is under the walker when it falls.
+  const { searchScreen, SLICE_TICKS } = await import('./bots/solver.js');
+  const { routeController } = await import('./bots/route.js');
+  const { gameAtScreen } = await import('../src/core/game.js');
+  const { lampLit } = await import('../src/core/lamp.js');
+  for (const item of list.split(',')) {
+    const [sc, ms = '150'] = item.split(':');
+    const [lid, sn] = sc.split('.').map(Number);
+    const lv = LEVELS.find((l) => l.id === lid);
+    const i = sn - 1;
+    const shift = Math.round(Number(ms) / 2000 / CONFIG.DT);
+    const base = gameAtScreen(lv, i);
+    const res = searchScreen(base, i, 1.0, { shift, speedFrac: 0.85 });
+    const lines = [`search at ${ms} ms (shift ${shift} ticks): ${res.found ? 'found' : 'NOT found'}`];
+    if (!res.found) { say(`diag ${item}`, lines); continue; }
+    const route = { screen: i, goClock: res.goClock, slice: SLICE_TICKS, path: res.path };
+    lines.push('path every 0.25 s: ' + res.path.filter((_, k) => k % 10 === 0).map((p) => `${n(p[0])},${n(p[1])}`).join(' '));
+    for (const d of [-shift, 0, shift]) {
+      const g = gameAtScreen(lv, i);
+      const ctl = routeController([route], { shift: d });
+      let out = 'ok';
+      for (let t = 0; t < 120 * 30; t++) {
+        step(g, ctl(g));
+        if (g.mode === 'FALLING') {
+          const x = g.walker.x;
+          const sl = g.blocks.map((b, j) => (b.off ? `b${j}off${n(b.off)}` : '')).filter(Boolean).join(',');
+          const lamps = (g.blocks.lamps || []).map((L) => `L${L.i}${L.on ? 'on' : 'off'}${lampLit(L, g.blocks, x) ? ' LIT' : ''}@${n(L.x)}`).join(' ');
+          out = `died tick ${t} walker ${n(x - i * 960)} light ${n(g.light.lx)},${n(g.light.ly)} ${sl} ${lamps}`;
+          break;
+        }
+        if (g.checkpoint > i || g.mode === 'VICTORY') break;
+      }
+      lines.push(`replay shift ${d}: ${out}`);
+    }
+    say(`diag ${item}`, lines);
+  }
+  process.exit(0);
+}
+
 if (mode === 'giveup') {
   // Optional PATCH='{"1.blocks.1.y":242}' tries one hand edit (screen index first) without changing src/.
   const patch = Object.entries(JSON.parse(process.env.PATCH?.startsWith('{') ? process.env.PATCH : '{}'));
