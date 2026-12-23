@@ -67,6 +67,20 @@ export function screenAt(g, x) {
   return Math.max(0, Math.min(g.level.screens.length - 1, i));
 }
 
+/* ---------- ghosts ---------- */
+
+/** Does this block cast a shadow for a light at world (lx, ly)? Ghosts never do. A block with
+ * `near` is a ghost only while the light is closer than that to it. */
+export function castsShadow(b, lx, ly) {
+  if (b.ghost || b.gone) return false;
+  if (b.near) {
+    const dx = Math.max(b.x - lx, 0, lx - b.x - b.w);
+    const dy = Math.max(b.y - ly, 0, ly - b.y - b.h);
+    if (Math.hypot(dx, dy) < b.near) return false;
+  }
+  return true;
+}
+
 /* ---------- respawn / checkpoint ---------- */
 
 function respawn(g) {
@@ -115,6 +129,13 @@ export function trapElapsed(t, walkerX) {
 
 export function applyTraps(screen, blocks, walkerX) {
   for (const t of screen.traps) {
+    if (t.kind === 'ghost') { // near: depends on the light. at: changes when passed. Neither: always a ghost.
+      const b = blocks[t.block];
+      if (t.near != null) b.near = t.near;
+      else if (t.at == null) b.ghost = true;
+      else b.ghost = trapElapsed(t, walkerX) > 0 ? !t.solid : !!t.solid;
+      continue;
+    }
     const e = trapElapsed(t, walkerX);
     if (e <= 0) continue;
     const b = blocks[t.block];
@@ -156,6 +177,7 @@ function refreshBlocks(g) {
 function refreshShadows(g) {
   const out = [];
   for (let i = 0; i < g.blocks.length; i++) {
+    if (!castsShadow(g.blocks[i], g.light.x, g.light.y)) continue;
     const poly = buildBlockShadowPolygon(g.light.x, g.light.y, g.blocks[i], 0);
     if (poly) out.push({ corePoly: poly, block: g.blocks[i] });
   }
@@ -267,6 +289,7 @@ export function supportedWith(g, screenIndex, blocks, wlx, wly, x) {
   const s = g.level.screens[screenIndex];
   if (x <= s.gap.x0 + CONFIG.EDGE_MARGIN || x >= s.gap.x1 - CONFIG.EDGE_MARGIN) return true;
   for (let i = 0; i < blocks.length; i++) {
+    if (!castsShadow(blocks[i], wlx, wly)) continue;
     const poly = buildBlockShadowPolygon(wlx, wly, blocks[i], 0);
     if (poly && isPointInPolygonWithTolerance(x, CONFIG.BRIDGE_Y, poly, CONFIG.SHADOW_TOLERANCE)) return true;
   }

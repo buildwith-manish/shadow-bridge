@@ -70,6 +70,12 @@ export function sfxCrunch() {
   playTone(95, 0.24, 'sawtooth', 0.07, 0.05, 42);
 }
 
+/* A thin, falling shimmer: a block has changed what it is. */
+export function sfxGhost() {
+  playTone(1320, 0.34, 'sine', 0.05, 0, 620);
+  playTone(1980, 0.26, 'sine', 0.03, 0.04, 930);
+}
+
 export function sfxCheckpoint() {
   playTone(659.25, 0.18, 'triangle', 0.06, 0);
   playTone(880.0, 0.26, 'sine', 0.06, 0.09);

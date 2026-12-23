@@ -25,11 +25,14 @@ export function compileLevel(def) {
       runner: s.runner ? { at: o + s.runner.at, to: o + s.runner.to, warn: s.runner.warn != null ? s.runner.warn : 0.2 } : null,
       traps: (s.traps || []).map((t) => ({
         ...t,
-        at: o + t.at,
+        ...(t.at != null ? { at: o + t.at } : {}),
+        ...(t.kind === 'ghost' && t.at != null ? { warn: t.warn != null ? t.warn : 0.9 } : {}),
         ...(t.kind === 'plate' ? { warn: t.warn != null ? t.warn : 0.1, speed: t.speed || 220 } : {}),
         rest: t.rest != null ? t.rest : CONFIG.BRIDGE_Y - s.blocks[t.block].h - 1
       })),
+      sign: s.sign ? { x: o + s.sign.x, text: s.sign.text } : null,
       blocks: s.blocks.map((b, j) => ({
+        flicker: !!b.flicker,
         x: o + b.x, y: b.y, w: b.w, h: b.h,
         cracked: !!b.cracked || (s.traps || []).some((t) => t.block === j && t.kind === 'faller' && t.crack !== false),
         motion: b.motion ? { ...b.motion } : null
@@ -74,8 +77,14 @@ export function validateLevel(def) {
     (s.traps || []).forEach((t, j) => {
       const q = `${p} trap ${j + 1}`;
       const b = s.blocks && s.blocks[t.block];
-      if (t.kind !== 'faller' && t.kind !== 'plate') bad(`${q}: unknown kind "${t.kind}"`);
+      if (!['faller', 'plate', 'ghost'].includes(t.kind)) bad(`${q}: unknown kind "${t.kind}"`);
       if (!b) { bad(`${q}: no such block`); return; }
+      if (t.kind === 'ghost') {
+        if (t.near != null && !(t.near > 0 && t.at == null)) bad(`${q}: near must be a distance, without a mark`);
+        if (t.at != null && !(t.at > sp && t.at < s.gap.x1)) bad(`${q}: mark must be between spawn and the gap end`);
+        if (t.at != null && t.warn != null && !(t.warn > 0)) bad(`${q}: needs a warning time`);
+        return;
+      }
       if (!(t.at > sp && t.at < s.gap.x1)) bad(`${q}: mark must be between spawn and the gap end`);
       if (t.kind === 'plate') {
         if (!(t.rest >= 60 && t.rest + b.h < CONFIG.BRIDGE_Y)) bad(`${q}: a plate needs a target height`);

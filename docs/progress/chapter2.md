@@ -7,8 +7,8 @@ Resume point: read this first, continue from the first step not marked done.
 ## Steps
 | # | Step | Status | Commit |
 |---|---|---|---|
-| 1 | Progress file, BASE_SHA, Changed levels | done | |
-| 2 | Ghost: core, validation, tell, sound | | |
+| 1 | Progress file, BASE_SHA, Changed levels | done | 7d3e223 |
+| 2 | Ghost: core, validation, tell, sound | done | |
 | 3 | Solver, human bot, timing windows, test helpers for ghosts | | |
 | 4 | Sliding rail + its alone screen | | |
 | 5 | Level 6 See-Through | | |
@@ -19,4 +19,6 @@ Resume point: read this first, continue from the first step not marked done.
 | 10 | Test and fix in GitHub Actions | | |
 
 ## Decisions and changes from LEVELS.md
+- Step 2 (src/core, src/data/sections.js, render, audio, main): ghost is a trap entry (static, `at`, `solid`, `near`); `castsShadow()` in core is the one rule for who casts. A fade at a mark warns 0.9 s (chapter 2). Blocks that are or can turn ghost flicker and get a dashed edge. `flicker` marks a real block that flickers.
+
 ## Known issues to check in the final step

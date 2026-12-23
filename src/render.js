@@ -3,7 +3,7 @@ import { ctx } from './dom.js';
 import { state, bgStars, bgPillars } from './state.js';
 import { view, upright } from './canvas.js';
 import { buildBlockShadowPolygon } from './geometry.js';
-import { blockPosition, doorX } from './core/game.js';
+import { applyTraps, blockPosition, castsShadow, doorX } from './core/game.js';
 
 /* =====================================================================
  * CANVAS 2D RENDERER. Reads the simulation, never changes it.
@@ -208,6 +208,7 @@ export function drawScene() {
   // 3. Cast shadows of the active screen (3-pass soft penumbra)
   for (let i = 0; i < g.blocks.length; i++) {
     const b = g.blocks[i];
+    if (!castsShadow(b, lx, ly)) continue; // a ghost: the missing shadow is the clue
     fillPolygon(buildBlockShadowPolygon(lx, ly, b, CONFIG.PENUMBRA_OUTER), 'rgba(4, 6, 13, 0.24)');
     fillPolygon(buildBlockShadowPolygon(lx, ly, b, CONFIG.PENUMBRA_INNER), 'rgba(4, 6, 13, 0.38)');
     fillPolygon(buildBlockShadowPolygon(lx, ly, b, 0), 'rgba(4, 6, 13, 0.78)');
@@ -293,12 +294,29 @@ export function drawScene() {
   const tmp = { x: 0, y: 0 };
   for (let k = first; k <= lastIdx; k++) {
     const s = L.screens[k];
+    const rest = applyTraps(s, s.blocks.map((b) => ({ ...b })), -Infinity); // how a waiting screen looks
     for (let i = 0; i < s.blocks.length; i++) {
       const src = s.blocks[i];
       blockPosition(src, g.clock, tmp);
       if (k === g.screen) { tmp.x = g.blocks[i].x; tmp.y = g.blocks[i].y; } // includes fallen and moved blocks
+      const live = k === g.screen ? g.blocks[i] : rest[i];
+      const traps = s.traps.filter((t) => t.block === i && t.kind === 'ghost');
+      const solidNow = castsShadow({ ...live, x: tmp.x, y: tmp.y }, lx, ly);
+      // the tell: anything that is, or can turn, a ghost flickers faintly; harder during its warning
+      let alpha = 1;
+      if (src.flicker || traps.length) {
+        const warning = k === g.screen && traps.some((t) => t.at != null && g.walker.x > t.at && g.walker.x < t.at + t.warn * CONFIG.WALK_SPEED);
+        const rate = warning ? 26 : 9;
+        const depth = warning ? 0.5 : solidNow && !src.flicker ? 0.14 : 0.3;
+        alpha = 1 - depth * (0.5 + 0.5 * Math.sin(state.globalTime * rate + i * 2) * Math.sin(state.globalTime * 3.3 + i));
+      }
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      if (!solidNow) ctx.setLineDash([11, 4]); // still visible with reduced motion
       drawBlock({ x: tmp.x, y: tmp.y, w: src.w, h: src.h, baseX: src.x, baseY: src.y, cracked: src.cracked }, src.motion, ly);
+      ctx.restore();
     }
+    if (s.sign) drawSign(s.sign);
   }
 
   // 6. Ground, checkpoints, exit
@@ -361,6 +379,23 @@ export function drawScene() {
   upright(lx, ly, () => drawLightOrb(lx, ly));
 
   ctx.restore();
+}
+
+/* An in-world sign. It may lie. */
+function drawSign(sign) {
+  const y = CONFIG.BRIDGE_Y;
+  upright(sign.x, y, () => {
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(sign.x - 2, y - 22, 4, 22);
+    ctx.font = `700 11px ${FONT}`;
+    ctx.textAlign = 'center';
+    const w = ctx.measureText(sign.text).width + 14;
+    ctx.fillStyle = '#1e293b';
+    drawRoundedRect(sign.x - w / 2, y - 42, w, 20, 4);
+    ctx.fill();
+    ctx.fillStyle = '#fde68a';
+    ctx.fillText(sign.text, sign.x, y - 28);
+  });
 }
 
 /* The runner door's tell: two small feet. */

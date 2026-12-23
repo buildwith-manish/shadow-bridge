@@ -13,15 +13,19 @@
 export const block = (x, y, w, h, motion = null) => (motion ? { x, y, w, h, motion } : { x, y, w, h });
 export const faller = (blockIndex, at, warn = 1.0, rest, crack = true) =>
   ({ kind: 'faller', block: blockIndex, at, warn, ...(rest != null ? { rest } : {}), ...(crack ? {} : { crack: false }) });
+/** Ghost trap. No options: never casts a shadow. { at, warn }: fades when passed. { at, solid: true }:
+ * ghost until passed, then real. { near }: ghost only while the light is closer than that. */
+export const ghost = (blockIndex, opts = {}) => ({ kind: 'ghost', block: blockIndex, ...opts });
 export const runner = (at, to, warn = 0.2) => ({ at, to, warn });
 export const plate = (blockIndex, at, rest) => ({ kind: 'plate', block: blockIndex, at, rest });
 export const drift = (axis, amp, speed, phase = 0) => ({ axis, amp, speed, phase });
 
 /** Fully general bridge screen. Every other section builds on it. */
-function bridge({ id = 'bridge', gap, light, zone = null, blocks, hint = '', spawnX, traps }) {
+function bridge({ id = 'bridge', gap, light, zone = null, blocks, hint = '', spawnX, traps, sign }) {
   const s = { id, gap: { x0: gap[0], x1: gap[1] }, light: { x: light[0], y: light[1] }, zone, blocks, hint };
   if (spawnX != null) s.spawnX = spawnX;
   if (traps) s.traps = traps;
+  if (sign) s.sign = sign;
   return s;
 }
 
