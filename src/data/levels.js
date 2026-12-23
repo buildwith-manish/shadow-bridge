@@ -155,6 +155,23 @@ export const LEVELS = [
       blocks: [block(280, 245, 160, 26), block(440, 215, 150, 26), block(590, 195, 140, 26)],
       traps: [ghost(0, { at: 300 }), faller(1, 370, 0.9, 290), ghost(2, { at: 450 })]
     }), 830)
+  ]),
+
+  level({
+    id: 9, title: 'Honest Ghost',
+    hint: 'Do not believe everything you see. Or read.'
+  }, [
+    screen('bridge', {
+      gap: [280, 690], light: [215, 112], blocks: [{ ...block(340, 250, 240, 28), flicker: true }]
+    }),
+    screen('bridge', {
+      gap: [280, 690], light: [480, 150], zone: { x: 130, y: 26, w: 700, h: 150 },
+      blocks: [block(350, 250, 250, 28)], traps: [ghost(0, { near: 150 })]
+    }),
+    withExit(screen('bridge', {
+      gap: [270, 700], light: [215, 112], sign: { x: 195, text: 'LEFT ONE IS FAKE' },
+      blocks: [block(330, 245, 240, 28), block(600, 200, 150, 26)], traps: [ghost(1)]
+    }), 830)
   ])
 ];
 

@@ -13,8 +13,8 @@ Resume point: read this first, continue from the first step not marked done.
 | 4 | Sliding rail + its alone screen | done | 4389f1f |
 | 5 | Level 6 See-Through | done | 2398d37 |
 | 6 | Level 7 Late Liar | done | fb73f05 |
-| 7 | Level 8 Crack and Fade | done | |
-| 8 | Level 9 Honest Ghost | | |
+| 7 | Level 8 Crack and Fade | done | b49033e |
+| 8 | Level 9 Honest Ghost | done | |
 | 9 | Level 10 boss: The Mimic (lunge, face, cloak) | | |
 | 10 | Test and fix in GitHub Actions | | |
 
@@ -30,5 +30,7 @@ Resume point: read this first, continue from the first step not marked done.
 - Step 6 (src/data/levels.js): screen 2 fades one block at a mark; screen 3 swaps which block is solid.
 
 - Step 7 (src/data/levels.js): 4 screens: the rail alone first (decision 6), then Ghost+Faller, Faller with a Ghost backup and a rail third block, then fade/fall/fade.
+
+- Step 8 (src/data/levels.js): screen 3: the sign lies on an in-world post (decision 16); the right block is the fake. Screen 2 is solid only with the light 150 or more away.
 
 ## Known issues to check in the final step
