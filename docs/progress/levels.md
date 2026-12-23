@@ -28,7 +28,8 @@ Each phase ends with: `npm run build`, all tests passing, one commit pushed to m
 - [x] Phase 1 tests: `npm test`, 23 tests, all pass (`tests/core.test.js`).
 - [x] Phase 1 phone-size check: headless Chromium, 390x844 touch, real CDP touch events. Dev corridor (3 screens) beaten, 1 death, no console errors, no page overflow.
 - [x] Phase 1 build passes.
-- [ ] Phase 1 commit + push (see git log)
+- [x] Phase 1 commit + push: `5863816` is on origin/main.
+- [x] Re-verified in a fresh session: `npm ci`, `npm run build` and `npm test` (23/23) pass. A scan found no tokens in the tree, and `.git/config` has a plain remote URL.
 - [ ] WAITING for Manish's OK before phase 2
 
 ## What the repo was at the start
