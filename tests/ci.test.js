@@ -123,7 +123,8 @@ test('evaluate: unsolvable, tight window and missing data are failures, never si
 test('hazardsOf: a moving block is a timed hazard, a trap this tool cannot measure is reported as unknown', () => {
   assert.deepEqual(hazardsOf({ blocks: [{ x: 1, y: 2, w: 3, h: 4 }] }), { kinds: [], unknown: [] });
   assert.deepEqual(hazardsOf({ blocks: [{ x: 1, y: 2, w: 3, h: 4, motion: drift('x', 10, 1, 0) }] }), { kinds: ['drift'], unknown: [] });
-  assert.deepEqual(hazardsOf({ blocks: [], traps: [{ kind: 'faller' }] }).unknown, ['faller']);
+  assert.deepEqual(hazardsOf({ blocks: [], traps: [{ kind: 'portal' }] }).unknown, ['portal']);
+  assert.deepEqual(hazardsOf({ blocks: [], traps: [{ kind: 'faller' }] }), { kinds: ['faller'], unknown: [] });
 });
 
 const moving = withExit(screen('bridge', {
