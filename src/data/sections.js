@@ -24,13 +24,24 @@ export const runner = (at, to, warn = 0.2) => ({ at, to, warn });
 export const plate = (blockIndex, at, rest) => ({ kind: 'plate', block: blockIndex, at, rest });
 export const drift = (axis, amp, speed, phase = 0) => ({ axis, amp, speed, phase });
 
+/* Chapter 3. A second lamp: { aim (deg, 90 = down), spread (deg), at (switch mark, local x), warn, blink: {on, off, phase},
+ * sweep: {amp, period, phase}, follow: {dx}, helps }. A lamp's light erases shadow; `helps` makes its shadow a bridge. */
+export const lamp = (x, y, opts = {}) => ({ x, y, ...opts });
+/** A block that slides toward the light's x while the walker walks, between left edges `min` and `max`. */
+export const slider = (x, y, w, h, min, max) => ({ x, y, w, h, slide: { min, max } });
+/** Wind: gusts repeat every `period` seconds. { from, to, speed }: speed 1.3 = tailwind, 0.75 = headwind. */
+export const gust = (from, to, speed) => ({ from, to, speed });
+export const wind = (period, ...gusts) => ({ period, gusts });
+
 /** Fully general bridge screen. Every other section builds on it. */
-function bridge({ id = 'bridge', gap, light, zone = null, blocks, hint = '', spawnX, traps, sign, boss }) {
+function bridge({ id = 'bridge', gap, light, zone = null, blocks, hint = '', spawnX, traps, sign, boss, lamps, wind: gusts }) {
   const s = { id, gap: { x0: gap[0], x1: gap[1] }, light: { x: light[0], y: light[1] }, zone, blocks, hint };
   if (spawnX != null) s.spawnX = spawnX;
   if (traps) s.traps = traps;
   if (sign) s.sign = sign;
   if (boss) s.boss = boss;
+  if (lamps) s.lamps = lamps;
+  if (gusts) s.wind = gusts;
   return s;
 }
 
@@ -49,7 +60,15 @@ function railAlone({ gap = [260, 700], light = [215, 112], hint = 'Stand on its 
   return bridge({ id: 'railAlone', gap, light, zone: { x: 130, y: 26, w: 700, h: 110 }, blocks: [rail(300, 250, 170, 26, 480)], hint });
 }
 
-export const SECTIONS = { bridge, slab, pair, railAlone };
+/** Wind on its own (level 13, screen 1): a gap too wide for a still light, with two gusts. Nothing else happens. */
+function windAlone({ gap = [220, 740], light = [700, 80], hint = 'Gusts push you faster or slower. Keep the shadow under your feet.' } = {}) {
+  return bridge({
+    id: 'windAlone', gap, light, zone: { x: 130, y: 26, w: 700, h: 110 }, hint,
+    blocks: [block(390, 262, 180, 24)], wind: wind(4, gust(1.0, 2.0, 1.3), gust(2.6, 3.4, 0.75))
+  });
+}
+
+export const SECTIONS = { bridge, slab, pair, railAlone, windAlone };
 
 /** Build a screen from a named section. */
 export function screen(name, params) {

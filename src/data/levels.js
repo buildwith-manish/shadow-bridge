@@ -1,4 +1,4 @@
-import { screen, withExit, level, block, faller, plate, runner, ghost, lunge } from './sections.js';
+import { screen, withExit, level, block, faller, plate, runner, ghost, lunge, lamp, slider, wind, gust } from './sections.js';
 import { HARDENED } from './hardened.js';
 
 /* =====================================================================
@@ -197,6 +197,162 @@ const BASE_LEVELS = [
       blocks: [block(270, 236, 150, 26), block(445, 222, 60, 26), block(550, 179, 170, 26), block(110, 192, 70, 26)],
       traps: [lunge(1, 3.0, 450)]
     }), 830)
+  ]),
+
+  /* =====================================================================
+   * Chapter 3: Two Suns (the second lamp, wind). Layouts are first drafts: geometry was worked by hand
+   * (shadow = light + (corner - light) * (385 - ly) / (corner y - ly)) and is checked in the final step.
+   * ===================================================================== */
+  level({
+    id: 11, title: 'Company',
+    hint: 'A second lamp erases shadow where its light lands.'
+  }, [
+    // 1. the lamp is on and visible; the slab above the bridge keeps its light off it (teaching screen)
+    screen('bridge', {
+      gap: [280, 680], light: [215, 112], zone: { x: 130, y: 26, w: 700, h: 110 },
+      blocks: [block(350, 250, 260, 28)], lamps: [lamp(480, 44, { spread: 75 })],
+      hint: 'The lamp is on. Its light erases shadow, but the slab shades the bridge.'
+    }),
+    // 2. the lamp wakes halfway; the purple slider follows your light and has to shade the far end
+    screen('bridge', {
+      gap: [260, 700], light: [215, 112], zone: { x: 130, y: 26, w: 710, h: 110 },
+      blocks: [block(330, 240, 360, 26), slider(700, 190, 150, 24, 600, 750)],
+      lamps: [lamp(860, 50, { aim: 135, spread: 40, at: 420 })],
+      hint: 'The lamp wakes halfway. The purple block follows your light.'
+    }),
+    // 3. the lamp is on the other side and already on: the slider starts shading, so your light must stay near it
+    withExit(screen('bridge', {
+      gap: [260, 700], light: [420, 100], zone: { x: 130, y: 26, w: 710, h: 110 },
+      blocks: [block(270, 240, 360, 26), slider(150, 190, 120, 24, 105, 260)],
+      lamps: [lamp(135, 50, { aim: 45, spread: 40 })],
+      hint: 'Lamp on the left. The purple block follows your light.'
+    }), 825)
+  ]),
+
+  level({
+    id: 12, title: 'Blink',
+    hint: 'The lamp blinks. A ring shows what is left of the beat.'
+  }, [
+    // 1. cross while it is off
+    screen('bridge', {
+      gap: [280, 680], light: [215, 112], zone: { x: 130, y: 26, w: 700, h: 110 },
+      blocks: [block(350, 250, 260, 28)],
+      lamps: [lamp(860, 120, { aim: 140, spread: 30, blink: { on: 1.2, off: 3.2 } })],
+      hint: 'Wait for the lamp to go dark, then cross.'
+    }),
+    // 2. a wide gap: the light must keep moving while you also keep to the dark beat
+    screen('bridge', {
+      gap: [200, 760], light: [700, 80], zone: { x: 130, y: 26, w: 700, h: 110 },
+      blocks: [block(398, 262, 164, 24)],
+      lamps: [lamp(860, 100, { aim: 135, spread: 35, blink: { on: 1.4, off: 2.8 } })],
+      hint: 'No pausing on the way: time your start, and keep the light moving.'
+    }),
+    // 3. two lamps blink in turn
+    withExit(screen('bridge', {
+      gap: [280, 680], light: [215, 112], zone: { x: 130, y: 26, w: 700, h: 110 },
+      blocks: [block(350, 250, 260, 28)],
+      lamps: [
+        lamp(135, 120, { aim: 50, spread: 12, blink: { on: 1.2, off: 2.8, phase: 0 } }),
+        lamp(850, 120, { aim: 133, spread: 11, blink: { on: 1.2, off: 2.8, phase: 2 } })
+      ],
+      hint: 'Two lamps, one after the other.'
+    }), 825)
+  ]),
+
+  level({
+    id: 13, title: 'Umbrella',
+    hint: 'Wind changes your pace. Gusts are announced.'
+  }, [
+    // 1. wind alone
+    screen('windAlone'),
+    // 2. a Faller lands in front of the lamp and shades the last of the bridge
+    screen('bridge', {
+      gap: [280, 680], light: [215, 112], zone: { x: 130, y: 26, w: 700, h: 110 },
+      blocks: [block(350, 250, 260, 28), block(700, 150, 100, 24)],
+      traps: [faller(1, 300, 0.8, 190)],
+      lamps: [lamp(860, 100, { aim: 140, spread: 30 })],
+      wind: wind(4, gust(1.5, 2.5, 1.25)),
+      hint: 'The cracked block will fall. Watch where.'
+    }),
+    // 3. a Ghost looks like it can shade the lamp; the low block does the work
+    screen('bridge', {
+      gap: [280, 680], light: [215, 112], zone: { x: 130, y: 26, w: 700, h: 110 },
+      blocks: [block(350, 250, 260, 28), block(560, 150, 120, 24), block(700, 190, 100, 24)],
+      traps: [ghost(1)],
+      lamps: [lamp(860, 100, { aim: 140, spread: 30 })],
+      wind: wind(4, gust(0.8, 1.8, 0.75)),
+      hint: 'One block only looks solid.'
+    }),
+    // 4. one block shades the lamp (the purple one follows your light), another carries the bridge
+    withExit(screen('bridge', {
+      gap: [260, 700], light: [215, 112], zone: { x: 130, y: 26, w: 710, h: 110 },
+      blocks: [block(330, 240, 360, 26), slider(700, 190, 150, 24, 600, 750)],
+      lamps: [lamp(860, 50, { aim: 135, spread: 40 })],
+      hint: 'Shade the lamp with the purple block. Bridge with the other.'
+    }), 825)
+  ]),
+
+  level({
+    id: 14, title: 'Friendly Fire',
+    hint: 'Look where the lamp points.'
+  }, [
+    // 1. the lamp comes on and nothing happens: it points away
+    screen('bridge', {
+      gap: [200, 760], light: [700, 80], zone: { x: 130, y: 26, w: 700, h: 110 },
+      blocks: [block(398, 262, 164, 24)],
+      lamps: [lamp(560, 60, { aim: 20, spread: 30, at: 380 })],
+      hint: 'The lamp wakes up. Nothing happens. It points away.'
+    }),
+    // 2. the lamp turns slowly toward the bridge and away again
+    screen('bridge', {
+      gap: [200, 760], light: [700, 80], zone: { x: 130, y: 26, w: 700, h: 110 },
+      blocks: [block(398, 262, 164, 24)],
+      lamps: [lamp(720, 70, { aim: 70, spread: 12, sweep: { amp: 70, period: 6 } })],
+      hint: 'The lamp turns toward the bridge, then away.'
+    }),
+    // 3. this lamp helps: its shadow is a bridge, and the light zone cannot reach the far end alone
+    withExit(screen('bridge', {
+      gap: [260, 700], light: [400, 100], zone: { x: 300, y: 26, w: 200, h: 110 },
+      blocks: [block(300, 250, 180, 26), block(560, 180, 120, 24)],
+      lamps: [lamp(620, 60, { aim: 90, spread: 70, helps: true })],
+      hint: 'The teal lamp helps. Its shadow is a bridge too.'
+    }), 825)
+  ]),
+
+  level({
+    id: 15, title: 'Noon',
+    hint: 'Two suns, one path.'
+  }, [
+    // 1. a blinking lamp and a Ghost
+    screen('bridge', {
+      gap: [280, 680], light: [215, 112], zone: { x: 130, y: 26, w: 700, h: 110 },
+      blocks: [block(350, 250, 260, 28), block(330, 190, 100, 24)],
+      traps: [ghost(1)],
+      lamps: [lamp(860, 120, { aim: 140, spread: 30, blink: { on: 1.5, off: 3.0 } })],
+      hint: 'A blinking lamp, and a block that only looks solid.'
+    }),
+    // 2. a turning lamp and a Faller that carries the end of the bridge
+    screen('bridge', {
+      gap: [270, 700], light: [400, 100], zone: { x: 130, y: 26, w: 700, h: 110 },
+      blocks: [block(300, 250, 160, 26), block(455, 240, 160, 26)],
+      traps: [faller(1, 400, 0.8, 300)],
+      lamps: [lamp(760, 70, { aim: 75, spread: 12, sweep: { amp: 65, period: 6 } })],
+      hint: 'The lamp turns. The second block drops.'
+    }),
+    // 3. two lamps: the slab shades one for good, the purple block has to shade the other
+    screen('bridge', {
+      gap: [260, 700], light: [215, 112], zone: { x: 130, y: 26, w: 710, h: 110 },
+      blocks: [block(330, 240, 360, 26), slider(700, 190, 150, 24, 600, 750)],
+      lamps: [lamp(500, 44, { spread: 60 }), lamp(860, 50, { aim: 135, spread: 40, at: 380 })],
+      hint: 'Two lamps. One is already shaded. Shade the other.'
+    }),
+    // 4. a lamp that hangs over the walker; the purple block has to stay between it and the path
+    withExit(screen('bridge', {
+      gap: [260, 700], light: [215, 112], zone: { x: 130, y: 26, w: 710, h: 110 },
+      blocks: [block(330, 240, 380, 26), slider(250, 180, 190, 24, 200, 700)],
+      lamps: [lamp(0, 60, { aim: 90, spread: 60, follow: { dx: 40 } })],
+      hint: 'The lamp follows you. Keep the purple block over your head: lead it with your light.'
+    }), 825)
   ])
 ];
 
