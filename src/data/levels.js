@@ -1,20 +1,19 @@
-import { screen, withExit, level, block, drift } from './sections.js';
+import { screen, withExit, level, block, drift, faller, plate, runner } from './sections.js';
 
 /* =====================================================================
  * LEVELS (data). Each level is a list of screens built from sections.
- *
- * These are the 5 levels the repo started with, ported to the new screen
- * format. They are the test bed for the bots in phase 2 and are replaced
- * by the real chapter 1 (LEVELS.md) in phase 3.
+ * Chapter 1 of LEVELS.md: "First Steps (Fallers)".
  * ===================================================================== */
 
 export const LEVELS = [
   level({
     id: 1, title: 'First Cast',
-    hint: 'Drag anywhere to move the light and line up the shadow across the gap, then press GO.'
+    hint: 'Drag anywhere to move the light, then press GO.'
   }, [
-    withExit(screen('slab', {
-      gap: [280, 680], light: [215, 112], at: [350, 250, 260, 28]
+    screen('slab', { gap: [280, 680], light: [215, 112], at: [350, 250, 260, 28], hint: 'Cast one shadow across the gap, then press GO.' }),
+    withExit(screen('bridge', {
+      gap: [200, 760], light: [700, 80], zone: { x: 130, y: 26, w: 700, h: 110 },
+      blocks: [block(380, 262, 200, 24)], hint: 'Too wide for a still light. Keep moving it as you walk.'
     }), 825)
   ]),
 
