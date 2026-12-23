@@ -38,3 +38,13 @@ Targets: 2.0, 2.35, 2.7, 3.1, 3.5, 3.85, 4.15, 4.45, 4.7, 4.95. No rule or thres
 - All three rejected on audit and means (51392268221 to 51392381047): level 2 medium median fell to 1 (target 2-4), mean 1.52-1.70, below level 1's 2.09. Slack was 50-60. Layout restored.
 - The give-up stays open (1 strong-bot run in 900). It is not a verify rule failure.
 - probe.yml: in `giveup` mode the `seed` input takes a trial patch (JSON, screen index first).
+
+## Re-read of the three runs and the latest commit (no src change, no rerun)
+- Nothing was running. `git diff 2df13a6 HEAD -- src tests/routes` is empty, so verify 51388286827, means 51388290910 and audit 51388295283 still describe the code on main. Check 51395368127 and Deploy 51395368158 are green on a75aa94.
+- Verify 51388286827: 55 of 56 jobs green (identity, hashes, unit tests and build, solve, windows, bots). The only red job is `report`, and its only failure is level 1 (medium median 1, target 2-4). All timing windows meet their minimum (150 ms, 300 ms where a hazard first appears).
+- Audit 51388295283 (all 30 screens): no idle win, 0 give-ups in 300 runs per bot on every screen, slack 30 or more everywhere (7 screens sit exactly at 30: 1.2, 5.2, 7.1, 8.2, 8.3, 9.1, 9.3).
+- Still-light wins (1.1, 2.1, 3.4, 4.1, 6.1, 6.2, 6.3, 7.1, 8.1, 9.1, 9.2, 9.3, 10.3) were checked against the LEVELS.md lesson text: each is an intro, a plain bridge, a visible-ghost or a flicker screen where no light movement is asked for. The screens whose lesson asks for movement (1.2, 2.2, 3.1 to 3.3, 4.2, 4.3, 5.1 to 5.3, 7.2, 7.3, 8.2 to 8.4, 10.1, 10.2) all report still=false.
+- Medium bot (300 runs), mean / median: L1 2.09/1, L2 2.71/2, L3 2.98/2, L4 3.07/3, L5 3.33/3, L6 4.04/3, L7 3.92/3, L8 4.19/3, L9 4.43/4, L10 3.76/3. Means are not strictly rising (L7 below L6, L10 below L9).
+- Against the mean ladder targets above (2.0 2.35 2.7 3.1 3.5 3.85 4.15 4.45 4.7 4.95): met at L1, L2, L3, L6; below at L4 (3.07), L5, L7, L8, L9, L10.
+- The medians in verify (60 runs) and means (300 runs) differ for L3 (3 vs 2) and L6 (4 vs 3); both samples are inside the target band.
+- Open: level 1 median, means not rising at 7 and 10, 2.2 give-up (1 strong-bot run in 900). No third search round. No rule or threshold touched.

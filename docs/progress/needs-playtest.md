@@ -5,6 +5,7 @@ Numbers: verify 51388286827, means 51388290910, audit 51388295283. The chapter 1
 ## Misses (no third search round)
 - Level 1: medium median 1 (target 2-4), mean 2.09.
 - Mean medium-bot deaths do not rise at level 7 (3.92, level 6 is 4.04) or level 10 (3.76, level 9 is 4.43).
+- Mean medium-bot deaths against the harder.md ladder targets (2.0 2.35 2.7 3.1 3.5 3.85 4.15 4.45 4.7 4.95): below target at level 4 (3.07), 5 (3.33), 7 (3.92), 8 (4.19), 9 (4.43) and 10 (3.76). Met at levels 1, 2, 3 and 6.
 - Screen 2.2: the strong bot gave up in 1 of 900 runs (seed 202006). The one edit that cured it made the screen far too easy (see harder.md).
 - Seven more 2.2 edits were tried; the three that cured the give-up dropped level 2 to median 1, so none was kept (harder.md).
 
