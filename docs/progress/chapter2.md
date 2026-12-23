@@ -8,8 +8,8 @@ Resume point: read this first, continue from the first step not marked done.
 | # | Step | Status | Commit |
 |---|---|---|---|
 | 1 | Progress file, BASE_SHA, Changed levels | done | 7d3e223 |
-| 2 | Ghost: core, validation, tell, sound | done | |
-| 3 | Solver, human bot, timing windows, test helpers for ghosts | | |
+| 2 | Ghost: core, validation, tell, sound | done | 6c139e2 |
+| 3 | Solver, human bot, timing windows, test helpers for ghosts | done | |
 | 4 | Sliding rail + its alone screen | | |
 | 5 | Level 6 See-Through | | |
 | 6 | Level 7 Late Liar | | |
@@ -20,5 +20,7 @@ Resume point: read this first, continue from the first step not marked done.
 
 ## Decisions and changes from LEVELS.md
 - Step 2 (src/core, src/data/sections.js, render, audio, main): ghost is a trap entry (static, `at`, `solid`, `near`); `castsShadow()` in core is the one rule for who casts. A fade at a mark warns 0.9 s (chapter 2). Blocks that are or can turn ghost flicker and get a dashed edge. `flicker` marks a real block that flickers.
+
+- Step 3 (tools/bots/{mind,human,window}.js, tests/helpers.js, tests/ghost.test.js): the solver needs no change (it asks `supportedWith`). The human bot sees which blocks cast a shadow now, and learns the light-shy rule only after watching it. A ghost without a mark has no timing window.
 
 ## Known issues to check in the final step

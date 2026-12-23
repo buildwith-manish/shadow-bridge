@@ -1,4 +1,5 @@
 import { CONFIG } from '../../src/config.js';
+import { castsShadow } from '../../src/core/game.js';
 
 /* =====================================================================
  * WHAT A PLAYER CAN SEE (used by the human-like bot)
@@ -44,7 +45,7 @@ export function margin(spans, x) {
 
 /** Worst margin over a list of ground points for a light at (lx, ly) and these blocks. */
 export function windowScore(lx, ly, blocks, xs) {
-  const spans = blocks.map((b) => groundSpan(lx, ly, b));
+  const spans = blocks.map((b) => (castsShadow(b, lx, ly) ? groundSpan(lx, ly, b) : null)); // ghosts it has noticed
   let worst = MARGIN_CAP;
   for (let i = 0; i < xs.length; i++) {
     const m = margin(spans, xs[i]);

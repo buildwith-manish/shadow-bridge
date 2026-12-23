@@ -1,5 +1,5 @@
 import { CONFIG } from '../../src/config.js';
-import { applyTraps, clampLight } from '../../src/core/game.js';
+import { applyTraps, castsShadow, clampLight } from '../../src/core/game.js';
 import { makeRng } from './rng.js';
 import { windowScore, MARGIN_CAP } from './mind.js';
 
@@ -40,7 +40,7 @@ export function createHuman(seed, overrides = {}) {
     patience: rng.range(1.8, 3.5),     // seconds in READY before it goes anyway
     ...overrides
   };
-  const memory = { falls: [], traps: new Set(), marks: new Map() };   // persists across deaths
+  const memory = { falls: [], traps: new Set(), marks: new Map(), near: new Set() };   // persists across deaths
   const stats = { delays: [], ages: [] };           // for tests: how late its view really was
   const ring = [];
   let life = 0;                // counts respawns, so it can tell a new try started
@@ -60,7 +60,19 @@ export function createHuman(seed, overrides = {}) {
       t: g.time, mode: g.mode, checkpoint: g.checkpoint, screen: g.screen, life,
       wx: g.walker.x, camX: g.cam.x, clock: g.clock,
       lx: g.light.lx, ly: g.light.ly,
-      blocks: g.blocks.map((b) => ({ x: b.x, y: b.y, w: b.w, h: b.h }))
+      // It sees whether a block casts a shadow right now. The rule behind a light-shy ghost is
+      // only known after it has watched one fade.
+      blocks: g.blocks.map((b, i) => {
+        const key = `${g.level.id}:${g.screen}:${i}`;
+        if (b.near && !castsShadow(b, g.light.x, g.light.y)) memory.near.add(key);
+        const known = b.near && memory.near.has(key);
+        return {
+          x: b.x, y: b.y, w: b.w, h: b.h,
+          ...(known ? { near: b.near } : {}),
+          ...(b.gone ? { gone: true } : {}),
+          ...(b.ghost || (b.near && !known && !castsShadow(b, g.light.x, g.light.y)) ? { ghost: true } : {})
+        };
+      })
     });
     if (ring.length > RING) ring.shift();
   }
@@ -93,11 +105,11 @@ export function createHuman(seed, overrides = {}) {
     const same = older && older !== o && older.screen === o.screen && older.life === o.life;
     const span = same ? o.t - older.t : 0;
     return o.blocks.map((b, i) => {
-      if (!span) return { x: b.x - o.camX, y: b.y, w: b.w, h: b.h };
+      if (!span) return { ...b, x: b.x - o.camX };
       const ob = older.blocks[i];
       const vx = (b.x - ob.x) / span;
       const vy = (b.y - ob.y) / span;
-      return { x: b.x - o.camX + vx * T, y: b.y + vy * T, w: b.w, h: b.h };
+      return { ...b, x: b.x - o.camX + vx * T, y: b.y + vy * T };
     });
   }
 
@@ -110,7 +122,7 @@ export function createHuman(seed, overrides = {}) {
   /** Grid search for the light spot with the best worst-case margin over xs (world ground points). */
   function best(g, o, blocks, xs, { around = null, radius = 170, step = 16 } = {}) {
     const fake = { level: g.level, screen: o.screen, cam: { x: o.camX } };
-    const worldBlocks = blocks.map((b) => ({ x: b.x + o.camX, y: b.y, w: b.w, h: b.h }));
+    const worldBlocks = blocks.map((b) => ({ ...b, x: b.x + o.camX }));
     let top = null;
     const x0 = around ? around.x - radius : CONFIG.VIEW_X0 + 20;
     const x1 = around ? around.x + radius : CONFIG.VIEW_X1 - 20;
@@ -177,7 +189,7 @@ export function createHuman(seed, overrides = {}) {
       const xs = WINDOW.map((w) => xNow + CONFIG.WALK_SPEED * w * look);
       const bl = blocksAhead(o, age + 0.15);
       const cur = finger || { x: o.lx, y: o.ly };
-      const here = windowScore(cur.x + o.camX, cur.y, bl.map((b) => ({ x: b.x + o.camX, y: b.y, w: b.w, h: b.h })), xs);
+      const here = windowScore(cur.x + o.camX, cur.y, bl.map((b) => ({ ...b, x: b.x + o.camX })), xs);
       if (here >= KEEP_MARGIN) { intent = { x: cur.x, y: cur.y }; return; }
       const plan = best(g, o, bl, xs, { around: cur });
       if (plan && plan.score > here + 2) intent = { x: plan.x, y: plan.y };

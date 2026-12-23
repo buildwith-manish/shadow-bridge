@@ -1,6 +1,6 @@
 import { CONFIG } from '../src/config.js';
 import { buildBlockShadowPolygon, isPointInPolygonWithTolerance } from '../src/geometry.js';
-import { clampLight, createGame, probeBlocks, step } from '../src/core/game.js';
+import { castsShadow, clampLight, createGame, probeBlocks, step } from '../src/core/game.js';
 
 /* Test helpers. Not a bot: a simple greedy "keep the shadow under my feet"
  * controller used to check the engine works. The real solver is phase 2. */
@@ -14,6 +14,7 @@ function blocksWhen(g, x) {
 function covers(g, blocks, lx, ly, x) {
   const wx = g.cam.x + lx;
   return blocks.some((b) => {
+    if (!castsShadow(b, wx, ly)) return false;
     const p = buildBlockShadowPolygon(wx, ly, b, 0);
     return p && isPointInPolygonWithTolerance(x, CONFIG.BRIDGE_Y, p, CONFIG.SHADOW_TOLERANCE - 3);
   });
@@ -104,6 +105,7 @@ export function staticSolutionExists(levelDef, screenIndex = 0, gridStep = 4, go
     for (let lx = 130; lx <= 870; lx += gridStep) {
       if (!stays(lx, ly, frames[0].blocks)) continue;
       const ok = walk.every((f) => f.blocks.some((b) => {
+        if (!castsShadow(b, g.cam.x + lx, ly)) return false;
         const p = buildBlockShadowPolygon(g.cam.x + lx, ly, b, 0);
         return p && isPointInPolygonWithTolerance(f.x, CONFIG.BRIDGE_Y, p, CONFIG.SHADOW_TOLERANCE);
       }));

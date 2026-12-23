@@ -7,7 +7,9 @@ import { replayScreen } from './route.js';
  * early or late the finger may be. A window of W ms means there is a route that still wins when
  * the whole finger motion runs W/2 early or W/2 late (searched, then replayed through step()). */
 export const TRAP_WINDOWS = [600, 450, 300, 150];
-export const TIMED_TRAPS = ['faller', 'plate'];
+export const TIMED_TRAPS = ['faller', 'plate', 'ghost'];
+/** A ghost with no mark never changes, so it has no timing. */
+export const isTimed = (t) => !(t.kind === 'ghost' && t.at == null);
 
 export function measureTrapWindow(levelDef, screenIndex) {
   const base = gameAtScreen(levelDef, screenIndex);
@@ -53,7 +55,7 @@ export function hazardsOf(screenDef) {
   for (const b of screenDef.blocks || []) if (b.motion) kinds.add('drift');
   if (screenDef.traps && screenDef.traps.length) {
     for (const t of screenDef.traps) {
-      if (t && TIMED_TRAPS.includes(t.kind)) kinds.add(t.kind);
+      if (t && TIMED_TRAPS.includes(t.kind)) { if (isTimed(t)) kinds.add(t.kind); }
       else unknown.push(t && t.kind ? String(t.kind) : 'trap');
     }
   }
@@ -74,13 +76,14 @@ export function measureWindow(levelDef, screenIndex, { slack = WINDOW_SLACK, ste
   const base = gameAtScreen(levelDef, screenIndex);
   const screen = base.level.screens[screenIndex];
   const moving = screen.blocks.some((b) => b.motion);
-  if (screen.traps.length && !moving) {
+  const timedTraps = screen.traps.some(isTimed);
+  if (timedTraps && !moving) {
     const t = measureTrapWindow(levelDef, screenIndex);
     return { timed: true, periodS: 0, samples: 0, feasible: 0, unbounded: false, widthMs: t.widthMs, runs: [] };
   }
   if (!moving) return { timed: false };
   // a screen with both moving blocks and traps is not measured: fail loudly
-  if (screen.traps.length) return { timed: true, periodS: 0, samples: 0, feasible: 0, unbounded: false, widthMs: 0, runs: [] };
+  if (timedTraps) return { timed: true, periodS: 0, samples: 0, feasible: 0, unbounded: false, widthMs: 0, runs: [] };
 
   const period = periodOf(screen);
   const n = Math.round(period / step);
