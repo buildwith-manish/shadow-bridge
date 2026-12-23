@@ -209,9 +209,10 @@ From now on there is one branch, `main`. Chapter 1 was merged before it was gree
 Steps: 1 deploy gate, 2 fix the 4 failing tests, 3 verify chapter 1, 4 death-target retunes, 5 verify all.
 
 - [x] Step 1: `deploy.yml` runs `npm test` and `npm run build` before it publishes. A red test now blocks the deploy.
-- [ ] Step 2 (step 1 is c262092; first new layouts failed 3 tests, being replaced): the greedy tracker and the brute-force static check in `tests/helpers.js` now use block positions at the time the walker gets there (`probeBlocks`). Same tolerance, same assertions. The brute force no longer skips screens with moving blocks. All test loops have a tick limit.
+- [x] Step 2 (step 1 is c262092; green at 3110432, Check run 51310922751, and deployed): the greedy tracker and the brute-force static check in `tests/helpers.js` now use block positions at the time the walker gets there (`probeBlocks`). Same tolerance, same assertions. The brute force no longer skips screens with moving blocks. All test loops have a tick limit.
 - Layout changes (levels 2, 3, 5): L2 screen 2, L3 screen 3, L5 screens 1 and 3 could be crossed with a still light. Replaced with layouts found by `tools/probe.js design` (still-light brute force fails, solver route with 30 units of slack, tracker wins). This also fixes the tracker on level 2. Not counted as the death-target retune.
 - `.github/workflows/routes.yml` regenerates solver routes and commits `tests/routes/`.
 - Second layouts for L2 screen 2 and L5 screens 1 and 3 (the first were invalid data on L5 and unwinnable for the human-like bot on L2). The probe search now checks both.
 - Routes for levels 2 and 5 regenerated (run 51303764061): all screens solved.
 - Level 3 screen 3: applied the searched layout (gap 220-690, three blocks, two fallers). Routes to be regenerated. Not counted as the death-target retune.
+- Step 2 done: all tests and the build pass with regenerated level 3 routes (run 51310715936, all four screens solved).
