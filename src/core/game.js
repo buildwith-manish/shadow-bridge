@@ -2,8 +2,10 @@ import { CONFIG } from '../config.js';
 import { buildBlockShadowPolygon, isFeetOnAnyShadow, isPointInPolygonWithTolerance } from '../geometry.js';
 import { compileLevel } from './compile.js';
 import { lampStates, lampsAllow, NO_LAMPS } from './lamp.js';
+import { windSpeed } from './wind.js';
 
 export { lampStates, lampLit, lampReaches, lampShaded, lampsAllow, lampOnAt, clockPeriod } from './lamp.js';
+export { windSpeed, windTell, walkerPath, slowestSpeed } from './wind.js';
 
 /* =====================================================================
  * HEADLESS GAME SIMULATION
@@ -414,6 +416,7 @@ export function step(g, input = NO_INPUT) {
   if (input.go && g.mode === 'READY') {
     g.mode = 'WALKING';
     g.goClock = g.clock;
+    g.goTick = g.tick; // the tick that started the walk (the walker's first step is this tick)
     emit(g, 'go');
   }
 
@@ -425,8 +428,15 @@ export function step(g, input = NO_INPUT) {
 
   const w = g.walker;
   if (g.mode === 'WALKING') {
-    w.x += CONFIG.WALK_SPEED * dt;
-    w.walkCycle += dt * 13.5;
+    const wind = g.level.screens[g.checkpoint].wind;
+    if (wind) { // a gust scales the walker's speed; the gust itself is a pure function of the clock
+      const m = windSpeed(wind, g.clock);
+      w.x += CONFIG.WALK_SPEED * dt * m;
+      w.walkCycle += dt * 13.5 * m;
+    } else {
+      w.x += CONFIG.WALK_SPEED * dt;
+      w.walkCycle += dt * 13.5;
+    }
     const prevScreen = g.screen;
     g.screen = screenAt(g, w.x);
     if (g.screen !== prevScreen) {

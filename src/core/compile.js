@@ -31,6 +31,7 @@ export function compileLevel(def) {
         ...(t.kind === 'plate' ? { warn: t.warn != null ? t.warn : 0.1, speed: t.speed || 220 } : {}),
         rest: t.rest != null ? t.rest : CONFIG.BRIDGE_Y - s.blocks[t.block].h - 1
       })),
+      wind: s.wind ? { period: s.wind.period, gusts: s.wind.gusts.map((q) => ({ from: q.from, to: q.to, speed: q.speed })) } : null,
       lamps: (s.lamps || []).map((l) => ({
         x: o + (l.x != null ? l.x : 0), y: l.y,
         aim: l.aim != null ? l.aim : 90,
@@ -105,6 +106,18 @@ export function validateLevel(def) {
       if (l.sweep && !(l.sweep.amp > 0 && l.sweep.period > 0)) bad(`${q}: sweep needs an angle and a period`);
       if (l.follow && typeof l.follow.dx !== 'number') bad(`${q}: follow needs dx`);
     });
+    if (s.wind) {
+      const w = s.wind;
+      if (!(w.period > 0) || !Array.isArray(w.gusts) || !w.gusts.length) bad(`${p}: wind needs a period and gusts`);
+      else {
+        const gs = w.gusts.slice().sort((a, b) => a.from - b.from);
+        gs.forEach((q, j) => {
+          if (!(q.from >= 0 && q.to > q.from && q.to <= w.period)) bad(`${p} gust ${j + 1}: must lie inside the period`);
+          if (!(q.speed >= 0.5 && q.speed <= 1.5)) bad(`${p} gust ${j + 1}: speed is 0.5 to 1.5 times walking`);
+          if (j > 0 && q.from < gs[j - 1].to) bad(`${p} gust ${j + 1}: gusts overlap`);
+        });
+      }
+    }
     if (clockPeriod(s) > 24) bad(`${p}: the clock-driven parts have no common period of 24 s or less`);
     (s.traps || []).forEach((t, j) => {
       const q = `${p} trap ${j + 1}`;
