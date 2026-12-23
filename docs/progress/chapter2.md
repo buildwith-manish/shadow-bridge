@@ -35,6 +35,8 @@ Resume point: read this first, continue from the first step not marked done.
 
 - Step 9 (core, sections, levels, render, audio, flow, bots, helpers, tests/mimic.test.js): Boss: 3 phases = 3 screens. 'Step back and let it lunge' (decision 12): the Mimic leaps 3.0 s after the screen starts; a walker who set off sooner is caught at mid-gap. It shakes and shows its face 0.9 s before. A missing shadow marks it. Reward cloak is cosmetic.
 
+- Step 10 change from LEVELS.md: screen 8.3's third block is a plain block, not the rail. With the rail, 12 from-scratch searches (rail going either way in 4) found no layout that passes; with a plain block 4 of 4 did. The rail is now only on 8.1, so it is not mixed with traps.
+
 ## Known issues to check in the final step
 - 10a: screens 7.2, 7.3, 8.2, 8.4, 10.3 replaced by layouts from `tools/screen-fix.js` (same rules as before). Routes saved for 6, 7, 9, 10.
 - Resume point: 6.2 (a block is not needed / tracker falls) and 8.3 (still light wins) failed every nudged candidate. Running a from-scratch search (probe.yml, mode `fix`, seeds `d1`..). Then routes for 6 and 8, green Check, verify scope=chapter2, then scope=all.

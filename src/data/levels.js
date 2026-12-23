@@ -1,4 +1,4 @@
-import { screen, withExit, level, block, faller, plate, runner, ghost, rail, lunge } from './sections.js';
+import { screen, withExit, level, block, faller, plate, runner, ghost, lunge } from './sections.js';
 
 /* =====================================================================
  * LEVELS (data). Each level is a list of screens built from sections.
@@ -146,9 +146,9 @@ export const LEVELS = [
       traps: [faller(0, 405, 0.9, 308), ghost(1)]
     }),
     screen('bridge', {
-      gap: [260, 690], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 120 },
-      blocks: [block(290, 244, 130, 26), block(430, 244, 90, 26), rail(520, 205, 130, 26, 620)],
-      traps: [faller(0, 330, 0.9, 310), ghost(1)]
+      gap: [250, 580], light: [510, 88], zone: { x: 360, y: 26, w: 380, h: 120 },
+      blocks: [block(260, 264, 50, 26), block(430, 246, 170, 26), block(480, 208, 90, 26)],
+      traps: [faller(0, 355, 0.9, 308), ghost(1)]
     }),
     withExit(screen('bridge', {
       gap: [250, 710], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 102 },
