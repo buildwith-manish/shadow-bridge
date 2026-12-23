@@ -19,8 +19,8 @@ Reference (read first, pattern reused): `buildwith-manish/pulse-anchor` -> `CLAU
 | 3 | Strong / medium / weak bots, one level per run (`tools/bot-level.js`) | done | e892fd8 |
 | 4 | Safe timing windows (`tools/windows.js`) | done | e02fd3e |
 | 5 | Solvable check (`tools/solve-check.js`); soft-locks come from the bot runs | done | fbe60c1 |
-| 6 | Pass rules and `tools/verify.js` (resolve, identity, plan, report) | done | recorded in step 7 |
-| 7 | `.github/workflows/verify.yml` | not done | |
+| 6 | Pass rules and `tools/verify.js` (resolve, identity, plan, report) | done | f5fe3a6 |
+| 7 | `.github/workflows/verify.yml` | done | recorded in step 8 |
 | 8 | Run in Actions, fix, rerun until green (the only testing step) | not done | |
 
 ## What is reused from pulse-anchor, and what changed
@@ -52,6 +52,9 @@ Levels 1-5 are the old placeholder levels (no traps). The medium bot dies 0 time
 - Windows: the scan is 350 searches for level 4 (period 8.7 s) and 8.6 s / 0.025 for level 5. Time per search is unknown. If a job is too slow, split by screen. Do NOT coarsen the grid (a coarse grid can miss a short gap inside a run and overstate the window).
 - Windows: the period is the slowest block's period (as in the solver's `goClocks`). Two moving blocks with different speeds would need the common period. Today no screen has two moving blocks.
 - Windows: the first-appearance order is "shipped levels in list order, then dev levels". Level 4 is the first with a moving block, so its screen needs 300 ms, and level 5 needs 150 ms.
+- Workflow: the report job's `needs` contains `flagged`, which is skipped when nothing is flagged. The final step reads `needs.<job>.result` only for hashes / solve / windows / bots, so a skipped `flagged` is fine. Check this on the first run.
+- Workflow: `hashFiles(format('tests/routes/level-{0}.json', matrix.level))` inside a step expression. If Actions rejects it, move the hash into the shell step.
+- Workflow: pushing the results file uses the built-in `GITHUB_TOKEN` with `contents: write` on the report job only. If branch protection blocks it, the table is still in the job summary and the artifacts.
 - Report: the "Level" column title lookup in `verify.js report` is clumsy (reads `title` from bot data). Check the table renders.
 - `plan` uses only bot data. Failing solve / window rules do not trigger reruns (they are not noisy).
 - Solve check: if a route is stale, level 4 takes about 4 minutes to solve on 2 cores (phase 2 note). The job timeout must cover that.
@@ -59,6 +62,7 @@ Levels 1-5 are the old placeholder levels (no traps). The medium bot dies 0 time
 
 ## Log
 
+- Step 7: added `.github/workflows/verify.yml` (manual). Jobs: `hashes` (level ids, layout hashes, code hash) -> `identity` (base vs HEAD), `solve` / `windows` / `bots` (one job per level from the data, each cached by layout hash + code hash + tool hash), `plan` -> `flagged` (3 shards per flagged level, 300 runs), `report` (merges, writes `docs/progress/bots-results.md`, commits only that file with `[skip ci]`, then fails the run if a rule is broken, identity failed or a job did not finish). The `levels` input only limits which BOT runs are forced; solve and windows always use their cache or run.
 - Step 6: added `tools/level-rules.js` (pure: `botChecks`, `needsRerun`, `evaluate`; rules unsolvable / softlock / window / deaths; missing data = failure) and `tools/verify.js` (`resolve`, `identity`, `plan`, `report`; ESM). The level matrix comes from `level-hash.js` output (`ids`) through `jq`, so there is no `matrix` subcommand. Soft-lock evidence is summed over the 60-run and the 300-run set (a soft-lock must not vanish because the rerun used other seeds); the death-target rule uses the merged 300-run numbers.
 - Step 5: added `tools/solve-check.js`: saved route with matching `levelHash` is replayed (each screen, then whole level, 0 deaths); no route or a stale one runs `solveLevel` in the job; unsolved exits 1; writes `solve-N.json`. Routes are never written by CI. Soft-locks are counted by the bot runs (`playBot` idle limit 60 s and time cap) in step 3, and judged in step 6.
 - Step 4: added `tools/bots/window.js` (`hazardsOf`, `measureWindow`: 25 ms grid of GO clocks over one period, `searchScreen` with slack 30, cyclic runs, width = (n-1) x 25 ms) and `tools/windows.js` (per screen: window vs 150 ms, 300 ms on the first screen where a hazard kind appears; writes `windows-N.json`; prints `<-- tight` on failures; a screen with a `traps` field fails as "unmeasured"). `searchScreen` and `solver.js` are NOT edited.

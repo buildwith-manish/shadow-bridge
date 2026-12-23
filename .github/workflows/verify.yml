@@ -1,0 +1,356 @@
+name: Verify
+# Manual run only. One job per level, seeded and headless, through the same src/core step() the players get.
+# Pattern: buildwith-manish/pulse-anchor .github/workflows/verify.yml (see docs/progress/bots.md).
+on:
+  workflow_dispatch:
+    inputs:
+      base_sha:
+        description: Commit before the task started (empty = BASE_SHA from docs/progress/bots.md)
+        type: string
+        required: false
+        default: ''
+      runs:
+        description: Bot runs per level and bot (strong 30 ms, medium 80 ms, weak 250 ms)
+        type: string
+        required: false
+        default: '60'
+      flagged_runs:
+        description: Runs of the rerun for flagged levels, split in 3 shards with their own seed ranges
+        type: string
+        required: false
+        default: '300'
+      levels:
+        description: '"all", or a list like 4,5 (only those bot runs are forced; the others come from the cache, a changed layout outside the list is reported as NOT RUN)'
+        type: string
+        required: false
+        default: all
+      cache_version:
+        description: Part of every cache key. Change it to ignore all cached results.
+        type: string
+        required: false
+        default: v1
+permissions:
+  contents: read
+concurrency:
+  group: verify
+  cancel-in-progress: true
+jobs:
+  hashes:
+    name: hashes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      ids: ${{ steps.h.outputs.ids }}
+      levels: ${{ steps.h.outputs.levels }}
+      code: ${{ steps.h.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/node-ci
+      - name: Layout hash of every level, hash of the engine and bot code
+        id: h
+        run: |
+          node tools/level-hash.js --out out/hashes.json
+          echo "ids=$(jq -c .ids out/hashes.json)" >> "$GITHUB_OUTPUT"
+          echo "levels=$(jq -c .levels out/hashes.json)" >> "$GITHUB_OUTPUT"
+          echo "code=$(jq -r .code out/hashes.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hashes
+          path: out/hashes.json
+
+  identity:
+    name: identity
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/node-ci
+      - name: Resolve base commit and the list of levels allowed to change
+        env:
+          BASE_INPUT: ${{ inputs.base_sha }}
+        run: node tools/verify.js resolve
+      - name: Check out the base tree
+        run: git worktree add --detach "$RUNNER_TEMP/base" "$BASE_SHA"
+      - name: Layout hash of every level, base vs HEAD (a level not in "Changed levels" must be identical)
+        run: |
+          mkdir -p out
+          node tools/verify.js identity --base-root "$RUNNER_TEMP/base" --md out/identity.md
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: identity
+          path: out/identity.md
+          if-no-files-found: ignore
+
+  solve:
+    name: solve L${{ matrix.level }}
+    needs: [hashes]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 40
+      matrix:
+        level: ${{ fromJSON(needs.hashes.outputs.ids) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/node-ci
+      - name: Cache key (layout hash, engine and bot code, saved route, tool)
+        id: key
+        run: |
+          LH=$(echo '${{ needs.hashes.outputs.levels }}' | jq -r '."${{ matrix.level }}"')
+          echo "key=solve-${{ matrix.level }}-$LH-${{ needs.hashes.outputs.code }}-${{ inputs.cache_version }}-${{ hashFiles('tools/solve-check.js') }}-${{ hashFiles(format('tests/routes/level-{0}.json', matrix.level)) }}" >> "$GITHUB_OUTPUT"
+      - name: Restore the cached result of this exact level
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: out/solve-${{ matrix.level }}.json
+          key: ${{ steps.key.outputs.key }}
+      - name: Is the level beatable (replay the saved route, or run the full solver)
+        id: run
+        if: steps.cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        run: node tools/solve-check.js --level ${{ matrix.level }} --out out
+      - name: Save the result in the cache (only a pass)
+        if: steps.run.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: out/solve-${{ matrix.level }}.json
+          key: ${{ steps.key.outputs.key }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: solve-${{ matrix.level }}
+          path: out/solve-${{ matrix.level }}.json
+          if-no-files-found: error
+      - name: Fail the job when the level is unsolvable
+        if: steps.run.outcome == 'failure'
+        run: echo "::error::level ${{ matrix.level }} is not solvable"; exit 1
+
+  windows:
+    name: windows L${{ matrix.level }}
+    needs: [hashes]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 40
+      matrix:
+        level: ${{ fromJSON(needs.hashes.outputs.ids) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/node-ci
+      - name: Cache key (layout hash, engine and bot code, tool)
+        id: key
+        run: |
+          LH=$(echo '${{ needs.hashes.outputs.levels }}' | jq -r '."${{ matrix.level }}"')
+          echo "key=windows-${{ matrix.level }}-$LH-${{ needs.hashes.outputs.code }}-${{ inputs.cache_version }}-${{ hashFiles('tools/windows.js') }}" >> "$GITHUB_OUTPUT"
+      - name: Restore the cached result of this exact level
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: out/windows-${{ matrix.level }}.json
+          key: ${{ steps.key.outputs.key }}
+      - name: Safe timing windows (>= 150 ms, >= 300 ms where a hazard first appears)
+        id: run
+        if: steps.cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        run: node tools/windows.js --level ${{ matrix.level }} --min 150 --first 300 --out out | tee out/windows-${{ matrix.level }}.txt
+      - name: Save the result in the cache (only a pass)
+        if: steps.run.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: out/windows-${{ matrix.level }}.json
+          key: ${{ steps.key.outputs.key }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-${{ matrix.level }}
+          path: |
+            out/windows-${{ matrix.level }}.json
+            out/windows-${{ matrix.level }}.txt
+          if-no-files-found: error
+      - name: Fail the job when a window is too short
+        if: steps.run.outcome == 'failure'
+        run: |
+          echo "::error::level ${{ matrix.level }}: a safe timing window is too short or cannot be measured"
+          grep '<-- tight' out/windows-${{ matrix.level }}.txt || true
+          exit 1
+
+  bots:
+    name: bots L${{ matrix.level }}
+    needs: [hashes]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 40
+      matrix:
+        level: ${{ fromJSON(needs.hashes.outputs.ids) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/node-ci
+      - name: Cache key (layout hash of this level) and mode (all | force | cached)
+        id: key
+        run: |
+          LH=$(echo '${{ needs.hashes.outputs.levels }}' | jq -r '."${{ matrix.level }}"')
+          LIST=" $(echo '${{ inputs.levels }}' | tr ',;' '  ' | xargs) "
+          if [ "$LIST" = "  " ] || [ "$LIST" = " all " ]; then MODE=all
+          elif echo "$LIST" | grep -q " ${{ matrix.level }} "; then MODE=force
+          else MODE=cached; fi
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+          echo "key=bot-${{ matrix.level }}-$LH-${{ inputs.runs }}-${{ needs.hashes.outputs.code }}-${{ inputs.cache_version }}-${{ hashFiles('tools/bot-level.js') }}" >> "$GITHUB_OUTPUT"
+          echo "level ${{ matrix.level }}: mode $MODE, layout $LH"
+      - name: Restore the cached result of this exact layout
+        id: cache
+        if: steps.key.outputs.mode != 'force'
+        uses: actions/cache/restore@v4
+        with:
+          path: out/bot-${{ matrix.level }}.json
+          key: ${{ steps.key.outputs.key }}
+      - name: One level, strong / medium / weak (cache miss or forced)
+        id: run
+        if: steps.key.outputs.mode == 'force' || (steps.key.outputs.mode == 'all' && steps.cache.outputs.cache-hit != 'true')
+        run: node tools/bot-level.js --level ${{ matrix.level }} --runs ${{ inputs.runs }} --out out
+      - name: Save the result in the cache
+        if: steps.run.conclusion == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: out/bot-${{ matrix.level }}.json
+          key: ${{ steps.key.outputs.key }}
+      - name: Subset run and no cached result for this layout (the report says it was NOT RUN)
+        if: steps.key.outputs.mode == 'cached' && steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p out
+          echo '{"level": ${{ matrix.level }}, "stale": true}' > out/stale-${{ matrix.level }}.json
+          echo "::warning::level ${{ matrix.level }}: layout changed (no cached result) but it is not in the levels list"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bot-${{ matrix.level }}
+          path: |
+            out/bot-${{ matrix.level }}.json
+            out/stale-${{ matrix.level }}.json
+          if-no-files-found: error
+
+  plan:
+    name: plan
+    needs: [bots]
+    if: always() && needs.bots.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      count: ${{ steps.plan.outputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/node-ci
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bot-*
+          path: out
+          merge-multiple: true
+      - name: Which levels fail a bot rule or sit within 1 death of a limit (rerun with the flagged runs)
+        id: plan
+        env:
+          FLAGGED_RUNS: ${{ inputs.flagged_runs }}
+        run: node tools/verify.js plan --dir out --out out/plan.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plan
+          path: out/plan.json
+
+  flagged:
+    name: flagged L${{ matrix.level }} s${{ matrix.shard }}
+    needs: [plan]
+    if: always() && needs.plan.result == 'success' && needs.plan.outputs.count != '0' && needs.plan.outputs.count != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 40
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/node-ci
+      - name: One shard of the rerun (own seed range) at 30 / 80 / 250 ms
+        run: node tools/bot-level.js --level ${{ matrix.level }} --runs ${{ matrix.runs }} --seed-base ${{ matrix.seed }} --shard ${{ matrix.shard }} --out out --name flagged
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flagged-${{ matrix.level }}-${{ matrix.shard }}
+          path: out/flagged-${{ matrix.level }}-${{ matrix.shard }}.json
+
+  report:
+    name: report
+    needs: [hashes, identity, solve, windows, bots, plan, flagged]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/node-ci
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: bot-*
+          path: out
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: flagged-*
+          path: out
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: solve-*
+          path: out
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: windows-*
+          path: out
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: hashes
+          path: out
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: identity
+          path: idout
+      - name: Table (60-run numbers, replaced by the merged 300-run numbers), PASS RULES
+        id: report
+        run: |
+          node tools/verify.js report --dir out --md docs/progress/bots-results.md
+          if [ -f idout/identity.md ]; then { echo; cat idout/identity.md; } >> docs/progress/bots-results.md; fi
+      - name: Commit the results table to main (only that file)
+        if: always() && hashFiles('docs/progress/bots-results.md') != ''
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add docs/progress/bots-results.md
+          if git diff --cached --quiet; then echo "results unchanged"; else
+            git commit -m "Bot CI: results ${{ github.run_id }} [skip ci]"
+            for i in 1 2 3 4; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 5; done
+          fi
+      - name: Fail the run if a PASS RULE is broken or a job did not finish
+        if: always()
+        run: |
+          fail=0
+          [ "${{ steps.report.outputs.status }}" = "pass" ] || { echo "::error::PASS RULES broken (or the report did not run): see the table in the job summary and docs/progress/bots-results.md"; fail=1; }
+          [ "${{ needs.identity.result }}" = "success" ] || { echo "::error::identity: a level changed that is not in the Changed levels list (or the job failed)"; fail=1; }
+          for j in hashes solve windows bots; do
+            r=$(echo '${{ toJSON(needs) }}' | jq -r ".$j.result")
+            [ "$r" = "success" ] || { echo "::error::job $j finished with: $r"; fail=1; }
+          done
+          exit $fail
