@@ -1,9 +1,13 @@
 // Diagnostics for level work, run in Actions (.github/workflows/probe.yml). Prints one annotation per level.
 //   node tools/probe.js track 2,3,5    where the greedy tracker of tests/helpers.js falls
 //   node tools/probe.js design L2s2    seeded search for a layout that needs a moving light and is
-//                                      solvable with 30 units of finger slack
+//                                      solvable with 30 units of finger slack, well formed, and won by
+//                                      the human-like bot in at least 18 of 20 seeded attempts
 import { LEVELS } from '../src/data/levels.js';
-import { createGame, drainEvents, step } from '../src/core/game.js';
+import { clampLight, createGame, drainEvents, step } from '../src/core/game.js';
+import { validateLevel } from '../src/core/compile.js';
+import { playBot } from './bots/play.js';
+import { createHuman } from './bots/human.js';
 import { CONFIG } from '../src/config.js';
 import { tracker, staticSolutionExists } from '../tests/helpers.js';
 import { solveScreen } from './bots/solver.js';
@@ -80,15 +84,21 @@ if (mode === 'design') {
   const make = families(rng)[list];
   const t0 = Date.now();
   const found = [];
-  const count = { tried: 0, still: 0, unsolved: 0, tracker: 0 };
+  const count = { tried: 0, invalid: 0, still: 0, unsolved: 0, tracker: 0, bot: 0 };
   for (let i = 0; i < MAX_CANDIDATES && found.length < 4 && Date.now() - t0 < BUDGET_MS; i++) {
     const s = make();
     const def = level({ id: 90, title: 'candidate' }, [s.exitX != null ? s : withExit(s, 825)]);
     count.tried++;
+    const g0 = createGame(def);
+    const c0 = clampLight(g0, g0.light.lx, g0.light.ly);
+    if (validateLevel(def).length || Math.hypot(c0.x - g0.light.lx, c0.y - g0.light.ly) >= 0.01) { count.invalid++; continue; }
     if (staticSolutionExists(def, 0, 8) || staticSolutionExists(def, 0, 4)) { count.still++; continue; }
     const res = solveScreen(def, 0, { slackSteps: [30], quick: true });
     if (!res.solved) { count.unsolved++; continue; }
     if (runGame(def, tracker(), { maxSeconds: 30 }).mode !== 'VICTORY') { count.tracker++; continue; }
+    let wins = 0;
+    for (let k = 1; k <= 20; k++) if (playBot(def, createHuman(90000 + k)).won) wins++;
+    if (wins < 18) { count.bot++; continue; }
     found.push(JSON.stringify(s));
     console.log(`::notice title=${list} candidate ${found.length}::${found[found.length - 1]}`);
   }
