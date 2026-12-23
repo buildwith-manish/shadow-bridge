@@ -34,14 +34,30 @@ if (mode === 'windows') {
   for (const item of list.split(',')) {
     const [lid, sn] = item.split('.').map(Number);
     const lv = LEVELS.find((l) => l.id === lid);
-    lv.screens.forEach((sc, i) => {
-      if (sn && sn !== i + 1) return;
+    for (let i = 0; i < lv.screens.length; i++) {
+      const sc = lv.screens[i];
+      if (sn && sn !== i + 1) continue;
       const t0 = Date.now();
       const m = measureWindow(lv, i);
       const h = hazardsOf(sc).kinds.join('+') || 'none';
       const w = !m.timed ? 'no timed hazard' : m.unbounded ? 'unbounded' : `${m.widthMs} ms (${m.feasible}/${m.samples} GO clocks work, period ${m.periodS} s, runs ${JSON.stringify(m.runs)})`;
-      say(`windows ${lid}.${i + 1}`, [`hazards ${h}`, `window ${w}`, `took ${Math.round((Date.now() - t0) / 1000)} s`]);
-    });
+      const diag = [];
+      if (m.timed && !m.unbounded && m.widthMs === 0) { // why: for each finger shift, did the search fail or the replay?
+        const { searchScreen, SLICE_TICKS } = await import('./bots/solver.js');
+        const { replayScreen } = await import('./bots/route.js');
+        const { gameAtScreen } = await import('../src/core/game.js');
+        const base = gameAtScreen(lv, i);
+        for (const ms of [0, 20, 60, 150, 300]) {
+          const shift = Math.round(ms / 2000 / CONFIG.DT);
+          const res = searchScreen(base, i, 1.0, { shift, speedFrac: 0.85 });
+          if (!res.found) { diag.push(`${ms} ms: search found nothing`); continue; }
+          const route = { screen: i, goClock: res.goClock, slice: SLICE_TICKS, path: res.path };
+          const reps = [-shift, 0, shift].map((d) => { const r = replayScreen(lv, i, route, { shift: d }); return `${d}:${r.ok ? 'ok' : r.reason + '@' + Math.round(r.x || 0)}`; });
+          diag.push(`${ms} ms: route found, replays ${reps.join(' ')}`);
+        }
+      }
+      say(`windows ${lid}.${i + 1}`, [`hazards ${h}`, `window ${w}`, `took ${Math.round((Date.now() - t0) / 1000)} s`, ...diag]);
+    }
   }
   process.exit(0);
 }

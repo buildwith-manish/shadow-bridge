@@ -180,7 +180,11 @@ export function createHuman(seed, overrides = {}) {
         readySince = g.time;
         thinkT = P.think;
         patienceT = P.patience;
-        if (clockPeriod(s) > 0) patienceT += clockPeriod(s) + 1; // a blink or a gust cycle: it may wait one full turn for its chance
+        if (clockPeriod(s) > 0) { // a blink or a gust cycle: it may wait one full turn for its chance
+          patienceT += clockPeriod(s) + 1;
+          // and after a fall it starts a little later each time, so it does not repeat the same wrong start forever
+          thinkT += 0.37 * memory.falls.filter((f) => f.screen === o.checkpoint).length;
+        }
       }
       const T = age + 0.4;
       const still = !moving(o);
@@ -189,8 +193,10 @@ export function createHuman(seed, overrides = {}) {
       for (let x = s.gap.x0 + 4; x <= s.gap.x1 - 4; x += 24) gapXs.push(x);
       const startXs = WINDOW.map((w) => o.wx + CONFIG.WALK_SPEED * w);
       // where each lamp would be when the walker gets to each point, if it set off after T
-      const gapLamps = s.lamps.length ? gapXs.map((x) => lampList(o, s, T + (x - o.wx) / CONFIG.WALK_SPEED, x)) : null;
-      const startLamps = s.lamps.length ? startXs.map((x, i) => lampList(o, s, T + WINDOW[i], x)) : null;
+      // it sets off about now (its finger is already at the spot), not T seconds later: read the lamps from that moment
+      const tGo = age + 0.03;
+      const gapLamps = s.lamps.length ? gapXs.map((x) => lampList(o, s, tGo + (x - o.wx) / CONFIG.WALK_SPEED, x)) : null;
+      const startLamps = s.lamps.length ? startXs.map((x, i) => lampList(o, s, tGo + WINDOW[i], x)) : null;
       let plan = null;
       if (still) {
         plan = best(g, o, bl, gapXs, { lamps: gapLamps });
