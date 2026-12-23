@@ -26,7 +26,7 @@ export const LEVELS = [
     }),
     withExit(screen('bridge', {
       gap: [240, 680], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 126 },
-      blocks: [block(308, 230, 94, 26), block(492, 250, 136, 26)],
+      blocks: [block(300, 230, 110, 26), block(480, 250, 160, 26)],
       traps: [faller(0, 450, 1.0, 320)]
     }), 825)
   ]),
@@ -80,7 +80,7 @@ export const LEVELS = [
   }, [
     screen('bridge', {
       gap: [230, 730], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 94 },
-      blocks: [block(290, 242, 110, 26), block(440, 242, 110, 26), block(590, 242, 110, 26)],
+      blocks: [block(280, 242, 130, 26), block(430, 242, 130, 26), block(580, 242, 130, 26)],
       traps: [faller(0, 225), faller(1, 335), faller(2, 445)]
     }),
     screen('bridge', {

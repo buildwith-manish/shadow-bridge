@@ -220,3 +220,4 @@ Steps: 1 deploy gate, 2 fix the 4 failing tests, 3 verify chapter 1, 4 death-tar
 - Replaced those seven screens with layouts from `tools/probe.js design`, which now also requires the verify timing window (it never looks at deaths). This includes the L3 s3 layout applied in step 2 (its window was 0 ms). Not counted as the death-target retune.
 - [x] Step 3 done: verify run 51315084489 (scope=chapter1): solvable, no soft-lock and every timing window pass; only the death targets fail (medium median L1-L4 0, L5 1; target 2-4).
 - Step 4 retune (the one per level, by hand, no search): narrower blocks on L1 s2, L2 s2, L3 s2, L4 s3, L5 s1.
+- The L2 and L5 retunes dropped finger slack to 0 and 10 (rule: at least 30), so both were reverted. Those levels keep their pre-retune layout.
