@@ -13,7 +13,7 @@ import { clampLight, createGame, gameAtScreen, step } from '../../src/core/game.
  * ===================================================================== */
 
 /** Controller for one route list (one entry per screen). Same input shape as the game's input. */
-export function routeController(routes, { perturb = null } = {}) {
+export function routeController(routes, { perturb = null, shift = 0 } = {}) {
   const byScreen = new Map(routes.map((r) => [r.screen, r]));
   return (g) => {
     const r = byScreen.get(g.checkpoint);
@@ -34,7 +34,7 @@ export function routeController(routes, { perturb = null } = {}) {
       const s = g.level.screens[g.checkpoint];
       const perTick = CONFIG.WALK_SPEED * CONFIG.DT;
       const n = Math.round((g.walker.x - s.spawnX) / perTick); // ticks walked so far
-      const k = Math.min(r.path.length - 1, Math.ceil((n + 1) / r.slice));
+      const k = Math.min(r.path.length - 1, Math.max(0, Math.ceil((n + 1 + shift) / r.slice)));
       const p = r.path[k];
       const o = off(n);
       return { target: { x: p[0] + o[0], y: p[1] + o[1] } };
@@ -44,9 +44,9 @@ export function routeController(routes, { perturb = null } = {}) {
 }
 
 /** Replay one screen from its checkpoint through step(). ok = reached the next checkpoint (or won) with 0 deaths. */
-export function replayScreen(levelDef, screenIndex, route, { maxSeconds = 30, perturb = null } = {}) {
+export function replayScreen(levelDef, screenIndex, route, { maxSeconds = 30, perturb = null, shift = 0 } = {}) {
   const g = gameAtScreen(levelDef, screenIndex);
-  const ctl = routeController([route], { perturb });
+  const ctl = routeController([route], { perturb, shift });
   const last = screenIndex === levelDef.screens.length - 1;
   const maxTicks = Math.round(maxSeconds / CONFIG.DT);
   while (g.tick < maxTicks) {

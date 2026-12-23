@@ -65,6 +65,11 @@ export function sfxWin() {
   playTone(1046.5, 0.50, 'sine', 0.09, 0.28);
 }
 
+export function sfxCrunch() {
+  playTone(150, 0.16, 'square', 0.06, 0, 60);
+  playTone(95, 0.24, 'sawtooth', 0.07, 0.05, 42);
+}
+
 export function sfxCheckpoint() {
   playTone(659.25, 0.18, 'triangle', 0.06, 0);
   playTone(880.0, 0.26, 'sine', 0.06, 0.09);

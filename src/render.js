@@ -96,6 +96,23 @@ function drawCheckpointFlag(s, reached) {
   });
 }
 
+/* The faller's tell: a broken lower-right corner. */
+function drawCrack(b) {
+  const x = b.x + b.w;
+  const y = b.y + b.h;
+  ctx.strokeStyle = 'rgba(203, 213, 225, 0.85)';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(x - 24, y);
+  ctx.lineTo(x - 17, y - 9);
+  ctx.lineTo(x - 20, y - 15);
+  ctx.lineTo(x - 9, y - 19);
+  ctx.lineTo(x, y - 17);
+  ctx.moveTo(x - 17, y - 9);
+  ctx.lineTo(x - 7, y - 6);
+  ctx.stroke();
+}
+
 function drawBlock(b, motion, lightY) {
   const baseX = b.baseX;
   const baseY = b.baseY;
@@ -124,6 +141,7 @@ function drawBlock(b, motion, lightY) {
   ctx.strokeStyle = motion ? 'rgba(56, 189, 248, 0.55)' : 'rgba(148, 163, 184, 0.35)';
   ctx.lineWidth = 1.5;
   ctx.stroke();
+  if (b.cracked) drawCrack(b);
 
   if (lightY < b.y) {
     ctx.strokeStyle = 'rgba(253, 230, 138, 0.65)';
@@ -270,7 +288,8 @@ export function drawScene() {
     for (let i = 0; i < s.blocks.length; i++) {
       const src = s.blocks[i];
       blockPosition(src, g.clock, tmp);
-      drawBlock({ x: tmp.x, y: tmp.y, w: src.w, h: src.h, baseX: src.x, baseY: src.y }, src.motion, ly);
+      if (k === g.screen) { tmp.x = g.blocks[i].x; tmp.y = g.blocks[i].y; } // includes fallen and moved blocks
+      drawBlock({ x: tmp.x, y: tmp.y, w: src.w, h: src.h, baseX: src.x, baseY: src.y, cracked: src.cracked }, src.motion, ly);
     }
   }
 

@@ -1,5 +1,5 @@
 import { CONFIG } from '../../src/config.js';
-import { clampLight } from '../../src/core/game.js';
+import { applyTraps, clampLight } from '../../src/core/game.js';
 import { makeRng } from './rng.js';
 import { windowScore, MARGIN_CAP } from './mind.js';
 
@@ -26,6 +26,7 @@ import { windowScore, MARGIN_CAP } from './mind.js';
 const DECISION_TICKS = 12;          // 0.1 s
 const RING = 64;                    // observations kept (0.53 s)
 const WINDOW = [0.1, 0.2, 0.35, 0.5]; // seconds ahead it checks under the feet
+const MARK_ERROR = 25;              // how roughly it remembers where a trap went off, units
 const KEEP_MARGIN = 10;             // it leaves the light alone while the shadow looks this safe
 
 export function createHuman(seed, overrides = {}) {
@@ -39,7 +40,7 @@ export function createHuman(seed, overrides = {}) {
     patience: rng.range(1.8, 3.5),     // seconds in READY before it goes anyway
     ...overrides
   };
-  const memory = { falls: [], traps: new Set() };   // persists across deaths
+  const memory = { falls: [], traps: new Set(), marks: new Map() };   // persists across deaths
   const stats = { delays: [], ages: [] };           // for tests: how late its view really was
   const ring = [];
   let life = 0;                // counts respawns, so it can tell a new try started
@@ -52,6 +53,7 @@ export function createHuman(seed, overrides = {}) {
   let thinkT = P.think;
   let patienceT = P.patience;
   let mode = 'static';         // READY plan type, informational
+  let levelRef = null;
 
   function observe(g) {
     ring.push({
@@ -70,6 +72,23 @@ export function createHuman(seed, overrides = {}) {
 
   /** Blocks as the bot expects them T seconds after the observation (linear guess from what it saw). */
   function blocksAhead(o, T) {
+    return recall(o, T, guess(o, T));
+  }
+
+  /* A trap it has seen go off before: it expects it again, from a roughly remembered mark. */
+  function recall(o, T, blocks) {
+    const si = o.checkpoint;
+    if (o.screen !== si || !levelRef) return blocks;
+    const traps = levelRef.screens[si].traps
+      .map((t, i) => ({ t, off: memory.marks.get(`${levelRef.id}:${si}:${i}`) }))
+      .filter((m) => m.off !== undefined)
+      .map((m) => ({ ...m.t, at: m.t.at + m.off }));
+    if (!traps.length) return blocks;
+    const wx = o.mode === 'WALKING' ? o.wx + CONFIG.WALK_SPEED * (T + 0.2) : o.wx;
+    return applyTraps({ traps }, blocks, wx);
+  }
+
+  function guess(o, T) {
     const older = seenAt(o.t - 0.1);
     const same = older && older !== o && older.screen === o.screen && older.life === o.life;
     const span = same ? o.t - older.t : 0;
@@ -115,6 +134,7 @@ export function createHuman(seed, overrides = {}) {
   }
 
   function decide(g) {
+    levelRef = g.level;
     if (ring.length < 2) return;
     const delay = rng.range(P.delayLo, P.delayHi);
     const o = seenAt(g.time - delay);
@@ -193,7 +213,10 @@ export function createHuman(seed, overrides = {}) {
     onEvents(evs, g) {
       for (const e of evs) {
         if (e.type === 'fall') memory.falls.push({ screen: e.screen, x: e.x });
-        if (e.type === 'trap' && e.id != null) memory.traps.add(e.id); // phase 4: learned only once it fired
+        if (e.type === 'trap' && e.id != null) { // learned only once it fired
+          memory.traps.add(e.id);
+          if (!memory.marks.has(e.id)) memory.marks.set(e.id, rng.range(-MARK_ERROR, MARK_ERROR));
+        }
         if (e.type === 'respawn' || e.type === 'checkpoint' || e.type === 'retry') {
           life++;
           // the light snaps back to its start spot; the finger goes with it

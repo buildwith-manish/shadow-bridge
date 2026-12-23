@@ -181,3 +181,11 @@ Merged to main (0ecaf4c): unit tests, build, identity and the deploy passed. Fro
 - Phase 0: docs only.
 - Phase 2: added `tools/` (bots, solve, report, ladder rules), `tests/bots.test.js`, `tests/routes/`, `src/data/chapters.js`, `docs/bot-report.md`, `docs/level-changes.md`. `src/core/game.js`: `clampLight` takes an optional blocks list, new exports `probeBlocks`, `supportedWith`, `gameAtScreen`. No level data changed.
 - Phase 1: added `src/core/*`, `src/data/*.js`, tests, camera/checkpoint/retry UI. Dev corridor screen 2 was redesigned once: the first version had a static solution (light at 742,70), so it did not prove drag-while-walking.
+
+## Phase 3, session 2 (branch phase3-levels)
+
+Steps: 1 Faller support, 2 Runner door, 3 pressure plate, 4 levels 1-5, 5 verify.
+
+- [x] Step 1: crack tell and crunch in the UI, `trap` event, human bot memory of fired traps, timing windows for trap screens.
+  Decision (open to correction): traps fire by position, so their "safe timing window" is how early or late the whole finger motion may run (searched, then replayed), tested at 150/300/450/600 ms.
+  `.github/workflows/ci.yml` added: unit tests and build on work branches.

@@ -43,6 +43,7 @@ export function createGame(levelDef) {
     blocksScreen: -1,
     shadows: [],            // [{ corePoly, block }]
     events: [],
+    fired: new Set(),       // traps that have gone off since the last respawn
     stats: { lightPath: 0 }
   };
   respawn(g);
@@ -81,6 +82,7 @@ function respawn(g) {
   g.clock = 0;
   g.fallT = 0;
   g.arriving = false;
+  g.fired.clear();
   g.light.lx = s.lightStart.x;
   g.light.ly = s.lightStart.y;
   g.light.x = g.cam.x + g.light.lx;
@@ -107,12 +109,16 @@ export function blockPosition(src, clock, out = {}) {
 /* Fallers: a block drops `warn` seconds after the walker passes `at`. The walk
  * speed is fixed, so the drop is a pure function of the walker's x: the game,
  * the solver and the bots all get the same answer, and a respawn resets it. */
+export function trapElapsed(t, walkerX) {
+  return (walkerX - t.at) / CONFIG.WALK_SPEED - t.warn;
+}
+
 export function applyTraps(screen, blocks, walkerX) {
   for (const t of screen.traps) {
-    const fall = (walkerX - t.at) / CONFIG.WALK_SPEED - t.warn;
-    if (fall <= 0) continue;
+    const e = trapElapsed(t, walkerX);
+    if (e <= 0) continue;
     const b = blocks[t.block];
-    b.y = Math.min(t.rest, b.y + 0.5 * CONFIG.GRAVITY * fall * fall);
+    b.y = Math.min(t.rest, b.y + 0.5 * CONFIG.GRAVITY * e * e);
   }
   return blocks;
 }
@@ -125,6 +131,13 @@ function refreshBlocks(g) {
   }
   for (let i = 0; i < s.blocks.length; i++) blockPosition(s.blocks[i], g.clock, g.blocks[i]);
   applyTraps(s, g.blocks, g.walker.x);
+  for (let i = 0; i < s.traps.length; i++) {
+    const id = `${g.level.id}:${g.screen}:${i}`;
+    if (!g.fired.has(id) && trapElapsed(s.traps[i], g.walker.x) > 0) {
+      g.fired.add(id);
+      emit(g, 'trap', { id, kind: s.traps[i].kind, screen: g.screen, index: i });
+    }
+  }
 }
 
 function refreshShadows(g) {

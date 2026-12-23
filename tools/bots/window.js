@@ -1,5 +1,25 @@
 import { gameAtScreen } from '../../src/core/game.js';
-import { searchScreen } from './solver.js';
+import { CONFIG } from '../../src/config.js';
+import { searchScreen, SLICE_TICKS } from './solver.js';
+import { replayScreen } from './route.js';
+
+/* Trap screens. Traps fire by position, so the GO clock does not matter; what matters is how
+ * early or late the finger may be. A window of W ms means there is a route that still wins when
+ * the whole finger motion runs W/2 early or W/2 late (searched, then replayed through step()). */
+export const TRAP_WINDOWS = [600, 450, 300, 150];
+export const TIMED_TRAPS = ['faller', 'plate'];
+
+export function measureTrapWindow(levelDef, screenIndex) {
+  const base = gameAtScreen(levelDef, screenIndex);
+  for (const widthMs of TRAP_WINDOWS) {
+    const shift = Math.round(widthMs / 2000 / CONFIG.DT);
+    const res = searchScreen(base, screenIndex, WINDOW_START, { shift, speedFrac: 0.85 });
+    if (!res.found) continue;
+    const route = { screen: screenIndex, goClock: res.goClock, slice: SLICE_TICKS, path: res.path };
+    if ([-shift, 0, shift].every((d) => replayScreen(levelDef, screenIndex, route, { shift: d }).ok)) return { widthMs };
+  }
+  return { widthMs: 0 };
+}
 
 /* =====================================================================
  * SAFE TIMING WINDOW
@@ -32,7 +52,10 @@ export function hazardsOf(screenDef) {
   const unknown = [];
   for (const b of screenDef.blocks || []) if (b.motion) kinds.add('drift');
   if (screenDef.traps && screenDef.traps.length) {
-    for (const t of screenDef.traps) unknown.push(t && t.kind ? String(t.kind) : 'trap');
+    for (const t of screenDef.traps) {
+      if (t && TIMED_TRAPS.includes(t.kind)) kinds.add(t.kind);
+      else unknown.push(t && t.kind ? String(t.kind) : 'trap');
+    }
   }
   return { kinds: [...kinds].sort(), unknown };
 }
@@ -50,7 +73,14 @@ function periodOf(screen) {
 export function measureWindow(levelDef, screenIndex, { slack = WINDOW_SLACK, step = WINDOW_STEP } = {}) {
   const base = gameAtScreen(levelDef, screenIndex);
   const screen = base.level.screens[screenIndex];
-  if (!screen.blocks.some((b) => b.motion)) return { timed: false };
+  const moving = screen.blocks.some((b) => b.motion);
+  if (screen.traps.length && !moving) {
+    const t = measureTrapWindow(levelDef, screenIndex);
+    return { timed: true, periodS: 0, samples: 0, feasible: 0, unbounded: false, widthMs: t.widthMs, runs: [] };
+  }
+  if (!moving) return { timed: false };
+  // a screen with both moving blocks and traps is not measured: fail loudly
+  if (screen.traps.length) return { timed: true, periodS: 0, samples: 0, feasible: 0, unbounded: false, widthMs: 0, runs: [] };
 
   const period = periodOf(screen);
   const n = Math.round(period / step);

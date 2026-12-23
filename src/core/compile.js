@@ -27,8 +27,9 @@ export function compileLevel(def) {
         at: o + t.at,
         rest: t.rest != null ? t.rest : CONFIG.BRIDGE_Y - s.blocks[t.block].h - 1
       })),
-      blocks: s.blocks.map((b) => ({
+      blocks: s.blocks.map((b, j) => ({
         x: o + b.x, y: b.y, w: b.w, h: b.h,
+        cracked: !!b.cracked || (s.traps || []).some((t) => t.block === j && t.kind === 'faller' && t.crack !== false),
         motion: b.motion ? { ...b.motion } : null
       }))
     };

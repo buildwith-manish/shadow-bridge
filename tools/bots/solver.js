@@ -88,7 +88,9 @@ export function goClocks(screen, { step: stp = 0.25, start = 1.0 } = {}) {
  * opts: { r, speedFrac, offsets ('all' | 'still') }
  */
 export function searchScreen(base, screenIndex, goClock, opts = {}) {
-  const { r = 0, speedFrac = 0.85, still = false } = opts;
+  const { r = 0, speedFrac = 0.85, still = false, shift = 0 } = opts;
+  // shift > 0: the route must also hold if the finger runs `shift` ticks early or late
+  const shifts = shift > 0 ? [0, -shift, shift, -Math.round(shift / 2), Math.round(shift / 2)] : [0];
   const g = base;
   const s = g.level.screens[screenIndex];
   const offsets = still ? [[0, 0]] : offsetsFor(speedFrac);
@@ -98,14 +100,17 @@ export function searchScreen(base, screenIndex, goClock, opts = {}) {
   const nTicks = L * SLICE_TICKS;
 
   // blocks at every tick, shared by all cells
-  const blocksAt = new Array(nTicks + 1);
+  const blocksAt = new Array(nTicks + shift + 1);
   const walkerX = (n) => s.spawnX + walkPerTick * n;
   // step() places blocks before it moves the walker, so traps see the previous tick's x
-  for (let n = 0; n <= nTicks; n++) blocksAt[n] = probeBlocks(g, screenIndex, goClock + n * CONFIG.DT, walkerX(Math.max(0, n - 1)));
+  for (let n = 0; n <= nTicks + shift; n++) blocksAt[n] = probeBlocks(g, screenIndex, goClock + n * CONFIG.DT, walkerX(Math.max(0, n - 1)));
   const camX = g.cam.x;
   let nodes = 0;
 
-  const supportedAt = (n, lx, ly) => supportedWith(g, screenIndex, blocksAt[n], camX + lx, ly, walkerX(n));
+  const supportedAt = (n, lx, ly) => shifts.every((d) => {
+    const m = Math.max(0, n + d);
+    return supportedWith(g, screenIndex, blocksAt[m], camX + lx, ly, walkerX(m));
+  });
   // support of grid cell (i, j) at layer k, each computed once
   const memo = new Int8Array(L * NC);
   // a point within r of a cell centre is within 0.71 * GRID of some grid cell: sample that wider disc (stricter, never looser)
