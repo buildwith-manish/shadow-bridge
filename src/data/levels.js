@@ -223,7 +223,7 @@ const BASE_LEVELS = [
     // 3. the lamp is on the other side and already on: the slider starts shading, so your light must stay near it
     withExit(screen('bridge', {
       gap: [260, 700], light: [420, 100], zone: { x: 130, y: 26, w: 710, h: 110 },
-      blocks: [block(270, 240, 360, 26), slider(150, 190, 120, 24, 105, 260)],
+      blocks: [block(270, 240, 360, 26), slider(150, 190, 104, 24, 105, 260)],
       lamps: [lamp(135, 50, { aim: 45, spread: 40 })],
       hint: 'Lamp on the left. The purple block follows your light.'
     }), 825)
@@ -244,7 +244,7 @@ const BASE_LEVELS = [
     screen('bridge', {
       gap: [200, 760], light: [700, 80], zone: { x: 130, y: 26, w: 700, h: 110 },
       blocks: [block(398, 262, 164, 24)],
-      lamps: [lamp(860, 100, { aim: 135, spread: 35, blink: { on: 1.4, off: 2.8 } })],
+      lamps: [lamp(860, 100, { aim: 135, spread: 35, blink: { on: 1.7, off: 2.5 } })],
       hint: 'No pausing on the way: time your start, and keep the light moving.'
     }),
     // 3. two lamps blink in turn
@@ -252,8 +252,8 @@ const BASE_LEVELS = [
       gap: [280, 680], light: [215, 112], zone: { x: 130, y: 26, w: 700, h: 110 },
       blocks: [block(350, 250, 260, 28)],
       lamps: [
-        lamp(135, 120, { aim: 50, spread: 12, blink: { on: 1.2, off: 2.8, phase: 0 } }),
-        lamp(850, 120, { aim: 133, spread: 11, blink: { on: 1.2, off: 2.8, phase: 2 } })
+        lamp(135, 120, { aim: 50, spread: 12, blink: { on: 1.5, off: 2.5, phase: 0 } }),
+        lamp(850, 120, { aim: 133, spread: 11, blink: { on: 1.5, off: 2.5, phase: 2 } })
       ],
       hint: 'Two lamps, one after the other.'
     }), 825)
@@ -271,7 +271,7 @@ const BASE_LEVELS = [
       blocks: [block(350, 250, 260, 28), block(700, 150, 100, 24)],
       traps: [faller(1, 300, 0.8, 190)],
       lamps: [lamp(860, 100, { aim: 140, spread: 30 })],
-      wind: wind(4, gust(1.5, 2.5, 1.25)),
+      wind: wind(4, gust(1.5, 2.5, 1.4)),
       hint: 'The cracked block will fall. Watch where.'
     }),
     // 3. a Ghost looks like it can shade the lamp; the low block does the work
@@ -280,7 +280,7 @@ const BASE_LEVELS = [
       blocks: [block(350, 250, 260, 28), block(560, 150, 120, 24), block(700, 190, 100, 24)],
       traps: [ghost(1)],
       lamps: [lamp(860, 100, { aim: 140, spread: 30 })],
-      wind: wind(4, gust(0.8, 1.8, 0.75)),
+      wind: wind(4, gust(0.8, 1.8, 0.65)),
       hint: 'One block only looks solid.'
     }),
     // 4. one block shades the lamp (the purple one follows your light), another carries the bridge
@@ -307,13 +307,13 @@ const BASE_LEVELS = [
     screen('bridge', {
       gap: [200, 760], light: [700, 80], zone: { x: 130, y: 26, w: 700, h: 110 },
       blocks: [block(398, 262, 164, 24)],
-      lamps: [lamp(720, 70, { aim: 70, spread: 12, sweep: { amp: 70, period: 6 } })],
+      lamps: [lamp(720, 70, { aim: 70, spread: 24, sweep: { amp: 70, period: 6 } })],
       hint: 'The lamp turns toward the bridge, then away.'
     }),
     // 3. this lamp helps: its shadow is a bridge, and the light zone cannot reach the far end alone
     withExit(screen('bridge', {
       gap: [260, 700], light: [400, 100], zone: { x: 300, y: 26, w: 200, h: 110 },
-      blocks: [block(300, 250, 180, 26), block(560, 180, 120, 24)],
+      blocks: [block(300, 250, 164, 26), block(560, 180, 104, 24)],
       lamps: [lamp(620, 60, { aim: 90, spread: 70, helps: true })],
       hint: 'The teal lamp helps. Its shadow is a bridge too.'
     }), 825)
@@ -349,9 +349,9 @@ const BASE_LEVELS = [
     // 4. a lamp that hangs over the walker; the purple block has to stay between it and the path
     withExit(screen('bridge', {
       gap: [260, 700], light: [215, 112], zone: { x: 130, y: 26, w: 710, h: 110 },
-      blocks: [block(330, 240, 380, 26), slider(250, 180, 190, 24, 200, 700)],
+      blocks: [block(270, 240, 190, 26), block(540, 240, 180, 26), slider(380, 180, 240, 24, 150, 640)],
       lamps: [lamp(0, 60, { aim: 90, spread: 60, follow: { dx: 40 } })],
-      hint: 'The lamp follows you. Keep the purple block over your head: lead it with your light.'
+      hint: 'The lamp follows you. The slabs shade it, except in the middle: the purple block must be there.'
     }), 825)
   ])
 ];

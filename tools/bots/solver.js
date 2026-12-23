@@ -248,37 +248,46 @@ function searchRail({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, 
     b.x = x;
     return out;
   };
-  const supported = (n, off, lx, ly) => shifts.every((d) => {
+  // A slider moves toward the light, so a finger that is r off drags it somewhere else. Monotone in the light's x,
+  // so tracking the slider under a light r left and r right bounds every finger error up to r (chapter 3).
+  // A rail (and r = 0) keeps one offset and the exact old arithmetic.
+  const robust = !!src.slide && r > 0;
+  const dxs = robust ? [-r, 0, r] : [0];
+  const nv = dxs.length;
+  const mid = nv >> 1;
+  const supported1 = (n, off, lx, ly) => shifts.every((d) => {
     const m = Math.max(0, n + d);
     return at(m, off, (bl) => supportedWith(g, screenIndex, bl, camX + lx, ly, walkerX(m)));
   });
-  const safe = (n, off, lx, ly) => {
-    if (!supported(n, off, lx, ly)) return false;
+  const safe1 = (n, off, lx, ly) => {
+    if (!supported1(n, off, lx, ly)) return false;
     for (const q of r > 0 ? [r, r / 2] : []) {
-      for (let i = 0; i < 8; i++) if (!supported(n, off, lx + RING[i][0] * q, ly + RING[i][1] * q)) return false;
+      for (let i = 0; i < 8; i++) if (!supported1(n, off, lx + RING[i][0] * q, ly + RING[i][1] * q)) return false;
     }
     return true;
   };
-  const allowed = (n, off, lx, ly) => at(n, off, (bl) => {
+  const safe = (n, offs, lx, ly) => offs.every((off) => safe1(n, off, lx, ly));
+  const allowed = (n, offs, lx, ly) => at(n, offs[mid], (bl) => {
     const c = clampLight(g, lx, ly, bl);
     return Math.abs(c.x - lx) < 0.5 && Math.abs(c.y - ly) < 0.5;
   });
-  // walk one slice from cell p to cell c; returns the offset at its end, or null if the walker falls
-  const edge = (k, p, c, off) => {
+  // walk one slice from cell p to cell c; returns the offsets at its end, or null if the walker falls
+  const edge = (k, p, c, offs) => {
     const px = cellX(p), py = cellY(p), cx = cellX(c), cy = cellY(c);
     for (let j = 1; j <= SLICE_TICKS; j++) {
       const n = (k - 1) * SLICE_TICKS + j;
       const [lx, ly] = chase(px, py, cx, cy, j);
-      if (!safe(n, off, lx, ly)) return null;
-      off = at(n, off, (bl) => slideStep(s, bl[ri], src, camX + lx, ly, walkerX(n), off));
+      if (!safe(n, offs, lx, ly)) return null;
+      offs = offs.map((off, i) => at(n, off, (bl) => slideStep(s, bl[ri], src, camX + lx + dxs[i], ly, walkerX(n), off)));
     }
-    return allowed(k * SLICE_TICKS, off, cx, cy) ? off : null;
+    return allowed(k * SLICE_TICKS, offs, cx, cy) ? offs : null;
   };
   const parent = new Int32Array(L * NC).fill(-1);
-  const slid = new Float64Array(L * NC);
+  const slid = new Float64Array(L * NC * nv);
+  const zero = new Array(nv).fill(0);
   let frontier = [];
   for (let c = 0; c < NC; c++) {
-    if (allowed(0, 0, cellX(c), cellY(c)) && safe(0, 0, cellX(c), cellY(c))) frontier.push(c);
+    if (allowed(0, zero, cellX(c), cellY(c)) && safe(0, zero, cellX(c), cellY(c))) frontier.push(c);
   }
   const reached = new Uint8Array(L * NC);
   for (const c of frontier) reached[c] = 1;
@@ -299,11 +308,12 @@ function searchRail({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, 
           if (pi < 0 || pi >= NX || pj < 0 || pj >= NY) continue;
           const p = pj * NX + pi;
           if (!reached[(k - 1) * NC + p]) continue;
-          const off = edge(k, p, c, slid[(k - 1) * NC + p]);
-          if (off === null) continue;
+          const base0 = ((k - 1) * NC + p) * nv;
+          const offs = edge(k, p, c, Array.from(slid.subarray(base0, base0 + nv)));
+          if (offs === null) continue;
           reached[k * NC + c] = 1;
           parent[k * NC + c] = p;
-          slid[k * NC + c] = off;
+          for (let i = 0; i < nv; i++) slid[(k * NC + c) * nv + i] = offs[i];
           next.push(c);
           break;
         }

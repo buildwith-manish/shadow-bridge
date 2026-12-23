@@ -15,12 +15,19 @@ export function measureTrapWindow(levelDef, screenIndex) {
   const base = gameAtScreen(levelDef, screenIndex);
   const leap = lungeClock(base.level.screens[screenIndex]);
   const start = leap ? leap + 0.5 : WINDOW_START;
+  // Chapter 3 screens (a lamp or a slider on it): look first for a route that also keeps WINDOW_SLACK units of finger
+  // slack, since a route that sits on the edge of what is possible fails the moment the finger is a tick off. The window
+  // is still only counted when the route survives the early and the late replay through step(), so nothing is looser.
+  const sc = base.level.screens[screenIndex];
+  const robust = (sc.lamps && sc.lamps.length) || sc.blocks.some((b) => b.slide);
   for (const widthMs of TRAP_WINDOWS) {
     const shift = Math.round(widthMs / 2000 / CONFIG.DT);
-    const res = searchScreen(base, screenIndex, start, { shift, speedFrac: 0.85 });
-    if (!res.found) continue;
-    const route = { screen: screenIndex, goClock: res.goClock, slice: SLICE_TICKS, path: res.path };
-    if ([-shift, 0, shift].every((d) => replayScreen(levelDef, screenIndex, route, { shift: d }).ok)) return { widthMs };
+    for (const r of robust ? [WINDOW_SLACK, 0] : [0]) {
+      const res = searchScreen(base, screenIndex, start, r ? { shift, speedFrac: 0.85, r } : { shift, speedFrac: 0.85 });
+      if (!res.found) continue;
+      const route = { screen: screenIndex, goClock: res.goClock, slice: SLICE_TICKS, path: res.path };
+      if ([-shift, 0, shift].every((d) => replayScreen(levelDef, screenIndex, route, { shift: d }).ok)) return { widthMs };
+    }
   }
   return { widthMs: 0 };
 }
