@@ -10,7 +10,7 @@ New files only: `src/data/difficulty.js`, `tests/difficulty.test.js`, this file.
 |---|---|---|---|
 | 1 | Read the tables, record findings | done | 6ee954c |
 | 2 | src/data/difficulty.js | done | 6422932 |
-| 3 | FINAL: unit tests, CI green, error table | not done | |
+| 3 | FINAL: unit tests, CI green, error table | done | 9965f02 |
 
 ## Findings
 - `CHAPTERS`: centre levels 3, 8, ..., 48 with bands 2-4, 3-5, 4-6, 5-8, 6-9, 7-10, 8-12, 9-14, 10-16, 12-20.
@@ -22,3 +22,37 @@ New files only: `src/data/difficulty.js`, `tests/difficulty.test.js`, this file.
 - Mean: levels 1-10 are the ladder values. Level 11 and up adds 0.25 per level (the ladder's last step). This is an extrapolation, not data.
 - Invalid ids (not a whole number from 1 up) give null / false.
 - No imports, so chapters.js can import this file in 1b without a cycle.
+
+## Fit error
+Tolerance in the tests: 1e-9. CI ("Check" run on 9965f02) passed, so every error below is within it.
+
+| Level | Table band | Band error (low / high) |
+|---|---|---|
+| 3 | 2-4 | 0 / 0 |
+| 8 | 3-5 | 0 / 0 |
+| 13 | 4-6 | 0 / 0 |
+| 18 | 5-8 | 0 / 0 |
+| 23 | 6-9 | 0 / 0 |
+| 28 | 7-10 | 0 / 0 |
+| 33 | 8-12 | 0 / 0 |
+| 38 | 9-14 | 0 / 0 |
+| 43 | 10-16 | 0 / 0 |
+| 48 | 12-20 | 0 / 0 |
+
+| Level | LADDER value | Mean error |
+|---|---|---|
+| 1 | 2.00 | 0 |
+| 2 | 2.35 | 0 |
+| 3 | 2.70 | 0 |
+| 4 | 3.10 | 0 |
+| 5 | 3.50 | 0 |
+| 6 | 3.85 | 0 |
+| 7 | 4.15 | 0 |
+| 8 | 4.45 | 0 |
+| 9 | 4.70 | 0 |
+| 10 | 4.95 | 0 |
+
+## To decide in 1b
+- Off-centre levels do not get their chapter's band. The difference is up to 1.6 deaths (high edge: 17.6 at level 45 against 16, 18.4 at level 46 against 20). Level 5 gets 2.4-4.4 instead of 2-4. Switching tools/level-rules.js to targetBand would tighten one edge and loosen the other for these levels, which CLAUDE.md's rule on thresholds covers.
+- targetBand answers for any id, including dev levels. level-rules.js exempts dev levels because chapterOf returns null, so 1b must keep that exemption.
+- No upper limit: level 100 gives 23.6-38.5 (mean 27.45), level 200 gives 45.8-74.0 (mean 52.45).
