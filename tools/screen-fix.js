@@ -94,7 +94,8 @@ function design(rng) {
     b.w = pick(40, 220, 10);
     b.y = pick(170, 290, 2);
     b.x = Math.round((s.gap.x0 + (span * (i + rng.range(-0.2, 0.8))) / n) / 10) * 10;
-    if (b.rail) b.rail.to = b.x + pick(60, 200, 10);
+    if (b.rail && seed.startsWith('p')) delete b.rail; // "pN": a plain block instead of the rail
+    if (b.rail) b.rail.to = b.x + pick(60, 200, 10) * (seed.startsWith('b') && rng.range(0, 1) < 0.5 ? -1 : 1); // "bN": either way
   });
   for (const t of s.traps || []) {
     if (t.at != null) t.at = pick(s.gap.x0, s.gap.x1 - 80, 5);
@@ -107,8 +108,8 @@ const say = (title, body) => console.log(`::notice title=${title}::${body}`);
 const first = problem(original);
 if (!first) say(`${key} OK`, 'passes as written');
 else {
-  const fresh = seed.startsWith('d');
-  const rng = makeRng(20261223 + lid * 10 + sn + Number(seed.replace('d', '')) * 1000);
+  const fresh = /^[dbp]/.test(seed);
+  const rng = makeRng(20261223 + lid * 10 + sn + Number(seed.replace(/^[dbp]/, '')) * 1000);
   const t0 = Date.now();
   const why = {};
   let found = null;

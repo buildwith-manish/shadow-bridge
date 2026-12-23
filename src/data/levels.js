@@ -187,7 +187,7 @@ export const LEVELS = [
     // phase 2: three blocks, each cracked, fall after their marks
     screen('bridge', {
       gap: [220, 750], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 108 }, boss: { x: 480, y: 70 },
-      blocks: [block(280, 246, 120, 26), block(430, 246, 120, 26), block(580, 246, 120, 26)],
+      blocks: [block(270, 246, 140, 26), block(420, 246, 140, 26), block(570, 246, 140, 26)],
       traps: [faller(0, 220, 0.9), faller(1, 320, 0.9), faller(2, 430, 0.9)]
     }),
     // phase 3: the Mimic hides as a fourth block; wait for it to lunge
