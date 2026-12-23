@@ -16,7 +16,7 @@ permissions:
   contents: read
 jobs:
   probe:
-    if: inputs.mode != 'fix' && inputs.mode != 'audit' && inputs.mode != 'harden'
+    if: inputs.mode != 'fix' && inputs.mode != 'audit' && inputs.mode != 'harden' && inputs.mode != 'means'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -67,11 +67,24 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        level: [6, 7, 8, 9, 10]
+        level: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/node-ci
       - run: node tools/audit.js ${{ matrix.level }}
+  means:
+    if: inputs.mode == 'means'
+    name: means L${{ matrix.level }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        level: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/node-ci
+      - run: node tools/means.js ${{ matrix.level }}
   harden:
     needs: [list]
     if: inputs.mode == 'harden'
