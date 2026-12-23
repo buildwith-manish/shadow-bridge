@@ -1,5 +1,5 @@
 name: Probe
-# Manual diagnostics for level work (tools/probe.js). Prints annotations only, changes nothing.
+# Manual diagnostics for level work. Prints annotations only, changes nothing.
 on:
   workflow_dispatch:
     inputs:
@@ -9,10 +9,14 @@ on:
       levels:
         type: string
         default: '1,2,3,4,5'
+      seed:
+        type: string
+        default: '0'
 permissions:
   contents: read
 jobs:
   probe:
+    if: inputs.mode != 'fix'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -22,3 +26,35 @@ jobs:
           MODE: ${{ inputs.mode }}
           LEVELS: ${{ inputs.levels }}
         run: node tools/probe.js "$MODE" "$LEVELS"
+  list:
+    if: inputs.mode == 'fix'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      screens: ${{ steps.l.outputs.screens }}
+    steps:
+      - id: l
+        env:
+          LEVELS: ${{ inputs.levels }}
+        run: echo "screens=$(echo "$LEVELS" | jq -Rc 'split(",")')" >> "$GITHUB_OUTPUT"
+  fix:
+    needs: [list]
+    name: fix ${{ matrix.screen }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        screen: ${{ fromJSON(needs.list.outputs.screens) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/node-ci
+      - env:
+          SCREEN: ${{ matrix.screen }}
+          SEED: ${{ inputs.seed }}
+        run: |
+          set -o pipefail
+          node tools/screen-fix.js "$SCREEN" "$SEED" 2>&1 | tee fix.log || {
+            echo "::error title=fix $SCREEN crashed::$(tail -15 fix.log | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            exit 1
+          }
