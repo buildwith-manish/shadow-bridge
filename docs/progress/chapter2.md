@@ -54,3 +54,6 @@ Resume point: read this first, continue from the first step not marked done.
 - Final: verify 51366739941 (scope=all, 7ad2ccf): levels 6-10 solvable, no soft-lock, windows ok, unit tests ok, identity ok, no bot give-ups. Only death targets fail (1-6, 8-10; 1-5 are unchanged from chapter 1).
 - Audit 51366743965: doing nothing wins no screen after any tried wait; 7.2, 7.3, 8.2, 8.3, 8.4, 10.2 have no still-light win. Finger slack is 30 or more on every screen.
 - LEVELS.md differences: level 8 has 4 screens (rail alone first); 8.3 third block is plain, so the rail is never mixed with traps; 10.3 lunges on a 3.0 s timer; 7.2 fades a little before halfway.
+
+## Recheck of step 10 (slack)
+- `tools/audit.js` now prints solver slack and moving-light need for each real screen. Rerunning the audit on the final layouts.

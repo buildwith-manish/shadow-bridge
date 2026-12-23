@@ -23,6 +23,8 @@ lv.screens.forEach((s, i) => {
     if (runGame(def, hold, { maxSeconds: 30 }).mode === 'VICTORY') idle.push(wait);
   }
   const traps = s.traps || [];
+  // finger slack and moving-light need, solved fresh on the real screen of the real level
+  const real = solveScreen(lv, i);
   const needed = s.blocks.map((_, b) => !solvable({ ...s, traps: [...traps, { kind: 'ghost', block: b }] }));
   const tricks = traps.map((t, k) => {
     const without = { ...s, traps: traps.filter((_, j) => j !== k) };
@@ -38,5 +40,5 @@ lv.screens.forEach((s, i) => {
     }
     return `${r}ms stuck ${n}/300 mean ${(deaths / 300).toFixed(2)}`;
   });
-  console.log(`::notice title=${lid}.${i + 1}::still=${!!still(s)} idleWinsAfter=[${idle}] needed=[${needed}] ${tricks.join('; ')} | ${stuck.join('; ')}`);
+  console.log(`::notice title=${lid}.${i + 1}::solved=${real.solved} slack=${real.slack} needsMovement=${real.needsMovement} still=${!!still(s)} idleWinsAfter=[${idle}] needed=[${needed}] ${tricks.join('; ')} | ${stuck.join('; ')}`);
 });
