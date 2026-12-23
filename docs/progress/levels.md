@@ -12,9 +12,28 @@ Rule for the push token: it is used only on the command line for one push at a t
 | 0 | Read LEVELS.md and src/, write this file, list unclear items | DONE |
 | 1 | Drag while walking, scrolling camera, checkpoints, instant retry, headless simulation | DONE (OK given) |
 | 2 | Bots (solver, human-like, lazy), proven on the current 5 levels | DONE, waiting for Manish's OK |
-| 3 | Chapter 1 (levels 1-5), phone playtest by Manish | not started |
+| 3 | Chapter 1 (levels 1-5), phone playtest by Manish | in progress |
 | 4 | Chapters 2-10, one at a time, new features and bosses | not started |
 | 5 | Polish: deaths, sounds, shake, skip option, secrets, death count | not started |
+
+## Decisions taken (Manish's OK applies to all open items)
+
+All six **DECIDE** items above are taken at their proposed default, per Manish's instruction to use the default for every open item:
+1. `checkpoint` flag per screen, default true (decided now, used from ch. 7).
+2. Lazy bots may fail level 1 too (screen 2 needs movement). Not weakened.
+3. Chapters 1-4 keep the literal 0-2/3-6 star rule; chapters 5-10 use <= half the low target for 3 stars, <= the high target for 2 stars.
+4. Skip-ad is a stub hook only, no ad SDK, no new dependency (phase 5).
+5. L11.2: a slider block moves toward the walker's light x and does the shielding; the player's own light cannot shield from a lamp it isn't tied to.
+6. Feature levels (3, 8, 13, 18, 23, 28, 33, 38, 43, 48) each get one extra screen at the start that shows only the new feature alone, before mixing it with the level's traps. These levels are one screen longer than LEVELS.md's screen count.
+
+## CI speedup (before phase 3 build)
+
+- `tools/level-hash.js`: new `--scope` flag (`all` / `chapter4` / `2,3` / `16-18`). Narrows the `ids` the `hashes` job emits, so the `solve` / `windows` / `bots` matrices only cover the levels being worked on. Dev levels are always included. `identity` and `unit` are never scoped: they always check everything.
+- `.github/workflows/verify.yml`: new `scope` input (default `all`), passed to `level-hash.js`. `max-parallel` on `solve`, `windows`, `bots` and `flagged` dropped from 40 to 20.
+- Plan for using it: each phase-4 chapter is run with `scope=chapterN` while that chapter is being built (fast: only ~5-6 levels get a job), and the task's **last** step for that chapter reruns with `scope=all` so every earlier level is reconfirmed unchanged (cheap: unchanged levels are a cache hit) before it is called done.
+- Not done (deferred, not needed yet): per-screen job splitting for `solve`/`windows`. Today's slowest job (level 4's window scan) is ~14 minutes against a 90-minute timeout, so there is no job actually timing out or dominating the critical path. If a chapter-4+ level (more screens, a moving-block boss phase) pushes a `solve` or `windows` job close to its timeout, split that one level's job into one job per screen (`--screen N` on the tool) plus a cheap assemble step, rather than restructuring every job now for a slowness that has not happened.
+- Bot runs were already seed-sharded for flagged reruns (3 shards of 100); that satisfies "bot runs into seed shards" as written.
+- npm is already cached in the `unit` job (`actions/setup-node` with `cache: npm`); the per-level jobs have no npm dependencies to cache (`.github/actions/node-ci` only sets up Node).
 
 Each phase ends with: `npm run build`, all tests passing, one commit pushed to main, and a short "could not verify" list. Then stop and wait for OK.
 

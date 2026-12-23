@@ -24,6 +24,11 @@ on:
         type: string
         required: false
         default: all
+      scope:
+        description: 'Which levels get a solve/windows/bots job at all: "all" (use for the end-of-chapter full check), or "chapter4" / "2,3" (chapter numbers) / "16-18" (level ids). Dev levels are always included. identity and unit always cover everything.'
+        type: string
+        required: false
+        default: all
       cache_version:
         description: Part of every cache key. Change it to ignore all cached results.
         type: string
@@ -46,10 +51,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/node-ci
-      - name: Layout hash of every level, hash of the engine and bot code
+      - name: Layout hash of every level in scope, hash of the engine and bot code
         id: h
         run: |
-          node tools/level-hash.js --out out/hashes.json
+          node tools/level-hash.js --scope "${{ inputs.scope }}" --out out/hashes.json
           echo "ids=$(jq -c .ids out/hashes.json)" >> "$GITHUB_OUTPUT"
           echo "levels=$(jq -c .levels out/hashes.json)" >> "$GITHUB_OUTPUT"
           echo "code=$(jq -r .code out/hashes.json)" >> "$GITHUB_OUTPUT"
@@ -107,7 +112,7 @@ jobs:
     timeout-minutes: 60
     strategy:
       fail-fast: false
-      max-parallel: 40
+      max-parallel: 20
       matrix:
         level: ${{ fromJSON(needs.hashes.outputs.ids) }}
     steps:
@@ -152,7 +157,7 @@ jobs:
     timeout-minutes: 90
     strategy:
       fail-fast: false
-      max-parallel: 40
+      max-parallel: 20
       matrix:
         level: ${{ fromJSON(needs.hashes.outputs.ids) }}
     steps:
@@ -205,7 +210,7 @@ jobs:
     timeout-minutes: 60
     strategy:
       fail-fast: false
-      max-parallel: 40
+      max-parallel: 20
       matrix:
         level: ${{ fromJSON(needs.hashes.outputs.ids) }}
     steps:
@@ -288,7 +293,7 @@ jobs:
     timeout-minutes: 90
     strategy:
       fail-fast: false
-      max-parallel: 40
+      max-parallel: 20
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v4
