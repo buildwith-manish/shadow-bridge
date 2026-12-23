@@ -1,12 +1,20 @@
 // Diagnostics for level work, run in Actions (.github/workflows/probe.yml). Prints one annotation per level.
 //   node tools/probe.js track 2,3,5    where the greedy tracker of tests/helpers.js falls
+//   node tools/probe.js design L2s2    seeded search for a layout that needs a moving light and is
+//                                      solvable with 30 units of finger slack
 import { LEVELS } from '../src/data/levels.js';
 import { createGame, drainEvents, step } from '../src/core/game.js';
 import { CONFIG } from '../src/config.js';
-import { tracker } from '../tests/helpers.js';
+import { tracker, staticSolutionExists } from '../tests/helpers.js';
+import { solveScreen } from './bots/solver.js';
+import { makeRng } from './bots/rng.js';
+import { runGame } from '../src/core/run.js';
+import { block, faller, level, runner, screen, withExit } from '../src/data/sections.js';
 
 const [mode = 'track', list = '1,2,3,4,5'] = process.argv.slice(2);
 const ids = list.split(',').map(Number);
+const MAX_CANDIDATES = 1500;
+const BUDGET_MS = 6 * 60 * 1000;
 const say = (title, lines) => console.log(`::notice title=${title}::${lines.join('%0A')}`);
 const n = (v) => Math.round(v);
 
@@ -32,4 +40,57 @@ if (mode === 'track') {
     out.push(`end mode=${g.mode} checkpoint=${g.checkpoint + 1} deaths=${g.deaths}`);
     say(`track L${lv.id}`, out);
   }
+}
+
+// ---- design search ----
+function families(rng) {
+  const r = (a, b, step = 10) => a + step * Math.floor(rng.range(0, (b - a) / step + 1));
+  const three = (exit, door) => () => {
+    const gap = [r(210, 260), r(720, 760)];
+    const y = r(236, 250, 2);
+    const w = r(90, 140);
+    const x = r(250, 300);
+    const d = r(130, 180);
+    const h = r(84, 114, 2);
+    const m = r(200, 260, 5);
+    const dm = r(110, 160, 5);
+    const traps = [faller(0, m), faller(1, m + dm)];
+    if (door !== 'two') traps.push(faller(2, m + 2 * dm));
+    const p = { gap, light: [240, 100], zone: { x: 130, y: 26, w: 700, h }, blocks: [block(x, y, w, 26), block(x + d, y, w, 26), block(x + 2 * d, y, w, 26)], traps };
+    const s = screen('bridge', p);
+    return exit ? withExit(s, 800, door === 'run' ? runner(720, 860) : null) : s;
+  };
+  return {
+    L2s2: () => {
+      const s = screen('bridge', {
+        gap: [r(230, 270), r(710, 760)], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: r(90, 130, 2) },
+        blocks: [block(r(290, 360), r(190, 240), r(80, 130), 26), block(r(440, 540), r(180, 220), r(100, 160), 26)],
+        traps: [faller(0, r(290, 390, 5), 1.0, r(280, 320))]
+      });
+      return withExit(s, 825);
+    },
+    L3s3: three(false, 'two'),
+    L5s1: three(false, 'three'),
+    L5s3: three(true, 'run')
+  };
+}
+
+if (mode === 'design') {
+  const rng = makeRng(20261223);
+  const make = families(rng)[list];
+  const t0 = Date.now();
+  const found = [];
+  const count = { tried: 0, still: 0, unsolved: 0, tracker: 0 };
+  for (let i = 0; i < MAX_CANDIDATES && found.length < 4 && Date.now() - t0 < BUDGET_MS; i++) {
+    const s = make();
+    const def = level({ id: 90, title: 'candidate' }, [s.exitX != null ? s : withExit(s, 825)]);
+    count.tried++;
+    if (staticSolutionExists(def, 0, 8) || staticSolutionExists(def, 0, 4)) { count.still++; continue; }
+    const res = solveScreen(def, 0, { slackSteps: [30], quick: true });
+    if (!res.solved) { count.unsolved++; continue; }
+    if (runGame(def, tracker(), { maxSeconds: 30 }).mode !== 'VICTORY') { count.tracker++; continue; }
+    found.push(JSON.stringify(s));
+    console.log(`::notice title=${list} candidate ${found.length}::${found[found.length - 1]}`);
+  }
+  say(`${list} summary`, [JSON.stringify(count), `found ${found.length}`]);
 }
