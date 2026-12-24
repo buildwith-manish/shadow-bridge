@@ -146,6 +146,12 @@ function drawBlock(b, motion, lightY) {
     ctx.restore();
   }
 
+  ctx.save();
+  if (b.angle) {
+    ctx.translate(b.x + b.w * 0.5, b.y + b.h * 0.5);
+    ctx.rotate(b.angle);
+    ctx.translate(-(b.x + b.w * 0.5), -(b.y + b.h * 0.5));
+  }
   drawRoundedRect(b.x, b.y, b.w, b.h, 5);
   ctx.fillStyle = motion ? '#22314c' : '#1b2438';
   ctx.fill();
@@ -168,6 +174,7 @@ function drawBlock(b, motion, lightY) {
     ctx.arc(b.x + b.w * 0.5, b.y + b.h * 0.5, 3.5, 0, Math.PI * 2);
     ctx.fill();
   }
+  ctx.restore();
 }
 
 export function drawScene() {
@@ -325,7 +332,7 @@ export function drawScene() {
       ctx.save();
       ctx.globalAlpha = alpha;
       if (!solidNow) ctx.setLineDash([11, 4]); // still visible with reduced motion
-      drawBlock({ x: tmp.x, y: tmp.y, w: src.w, h: src.h, baseX: src.x, baseY: src.y, cracked: src.cracked }, src.motion, ly);
+      drawBlock({ x: tmp.x, y: tmp.y, angle: tmp.angle, w: src.w, h: src.h, baseX: src.x, baseY: src.y, cracked: src.cracked }, src.motion, ly);
       ctx.restore();
       if (src.slide) drawSliderMark(tmp, src, g, k === g.screen);
       if (src.shy || src.looksShy) drawShyEye(tmp.x + src.w / 2, tmp.y + src.h / 2);

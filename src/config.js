@@ -34,5 +34,6 @@ export const CONFIG = {
   WIND_WARN: 0.8,         // Streaks and a pennant show a gust this long before it blows (s)
   SHY_RANGE: 150,         // A shy (or bold) stone reacts when the light's x is closer than this to its centre
   SHY_SPEED: 120,         // How fast it flees (shy) or chases (bold) while the walker walks (px/sec)
-  SHY_BACK_SPEED: 60      // How fast it goes back home once the light has left (px/sec)
+  SHY_BACK_SPEED: 60,     // How fast it goes back home once the light has left (px/sec)
+  SPIN_PERIOD: 6          // A spinning block makes one full turn in this long (s), on the respawn clock
 };

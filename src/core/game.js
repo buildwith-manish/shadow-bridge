@@ -182,6 +182,9 @@ export function blockPosition(src, clock, out = {}) {
     const off = Math.sin(clock * m.speed + (m.phase || 0)) * m.amp;
     if (m.axis === 'x') bx += off; else by += off;
   }
+  // a spinning block's angle is a pure function of the clock; other blocks have none
+  if (src.spin) out.angle = (2 * Math.PI * (clock + src.spin.phase)) / src.spin.period;
+  else if (out.angle !== undefined) out.angle = undefined;
   out.x = bx;
   out.y = by;
   return out;
@@ -301,10 +304,13 @@ export function clampLight(g, lx, ly, blocks = g.blocks) {
     const b = blocks[i];
     if (b.gone) continue;
     const bx = b.x - g.cam.x; // block in screen-local coordinates
-    const minX = bx - clearance;
-    const maxX = bx + b.w + clearance;
-    const minY = b.y - clearance;
-    const maxY = b.y + b.h + clearance;
+    // a spinning block keeps the light out of the whole circle it sweeps, whatever its angle now
+    const spins = b.angle !== undefined;
+    const reach = spins ? Math.hypot(b.w, b.h) / 2 : 0;
+    const minX = (spins ? bx + b.w / 2 - reach : bx) - clearance;
+    const maxX = (spins ? bx + b.w / 2 + reach : bx + b.w) + clearance;
+    const minY = (spins ? b.y + b.h / 2 - reach : b.y) - clearance;
+    const maxY = (spins ? b.y + b.h / 2 + reach : b.y + b.h) + clearance;
     if (lx > minX && lx < maxX && ly > minY && ly < maxY) {
       const m = Math.min(lx - minX, maxX - lx, ly - minY, maxY - ly);
       if (m === ly - minY) ly = minY;
@@ -373,7 +379,7 @@ export function probeBlocks(g, screenIndex, clock, walkerX = -Infinity) {
   const out = applyTraps(s, s.blocks.map((b, i) => {
     const p = blockPosition(b, clock, {});
     const off = g.blocksScreen === screenIndex ? g.blocks[i].off : 0; // where a rail has slid to now
-    return { x: p.x + off, y: p.y, w: b.w, h: b.h };
+    return { x: p.x + off, y: p.y, w: b.w, h: b.h, ...(b.spin ? { angle: p.angle } : {}) };
   }), walkerX, clock);
   out.lamps = s.lamps.length ? lampStates(s, clock, walkerX) : NO_LAMPS;
   return out;

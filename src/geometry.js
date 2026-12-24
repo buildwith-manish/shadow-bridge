@@ -5,17 +5,29 @@ import { CONFIG } from './config.js';
  * ===================================================================== */
 
 /**
+ * The four corners of a block, in order. `angle` (radians, clockwise on screen) turns it about its centre;
+ * x, y, w, h are always the block as it is at angle 0.
+ */
+export function blockCorners(block) {
+  const { x, y, w, h, angle } = block;
+  if (!angle) return [{ x, y }, { x: x + w, y }, { x: x + w, y: y + h }, { x, y: y + h }];
+  const cx = x + w * 0.5;
+  const cy = y + h * 0.5;
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  return [[-w, -h], [w, -h], [w, h], [-w, h]].map(([dx, dy]) => ({
+    x: cx + (dx * cos - dy * sin) * 0.5,
+    y: cy + (dx * sin + dy * cos) * 0.5
+  }));
+}
+
+/**
  * Projects a block's silhouette corners away from the light source out to
  * LIGHT_RANGE and builds its 7-vertex convex shadow polygon (zero sorting,
  * zero allocations overhead, plus distance-widening soft penumbra support).
  */
 export function buildBlockShadowPolygon(lx, ly, block, farSpreadPx = 0) {
-  const corners = [
-    { x: block.x,           y: block.y },
-    { x: block.x + block.w, y: block.y },
-    { x: block.x + block.w, y: block.y + block.h },
-    { x: block.x,           y: block.y + block.h }
-  ];
+  const corners = blockCorners(block);
 
   let minCornerDist = Infinity;
   let maxCornerDist = 0;

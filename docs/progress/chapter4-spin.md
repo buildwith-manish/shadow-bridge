@@ -6,8 +6,8 @@ Changed levels: none
 ## Steps
 | # | Step | Status | Commit |
 |---|---|---|---|
-| 1 | Read the shadow code, decide how big this is, progress file | done | this commit |
-| 2 | Core: rotation, shadow corners, light clamp, compile, validate, draw | todo | |
+| 1 | Read the shadow code, decide how big this is, progress file | done | fc8d9a5 |
+| 2 | Core: rotation, shadow corners, light clamp, compile, validate, draw | done | this commit |
 | 3 | Bots and tools: human bot sees the angle, spin counts as timed | todo | |
 | 4 | FINAL: unit tests, synthetic screen, CI | todo | |
 

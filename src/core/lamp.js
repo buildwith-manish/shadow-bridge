@@ -103,7 +103,7 @@ export function lampsAllow(lamps, blocks, x, own) {
   return false;
 }
 
-/** Greatest common period of the clock-driven parts of a screen (blink, sweep, wind), seconds. 0 = none.
+/** Greatest common period of the clock-driven parts of a screen (blink, sweep, wind, spinning blocks), seconds. 0 = none.
  * Works on raw and compiled screens. Periods are compared in whole milliseconds. */
 export function clockPeriod(s) {
   const ms = [];
@@ -112,6 +112,9 @@ export function clockPeriod(s) {
     if (l.sweep) ms.push(Math.round(l.sweep.period * 1000));
   }
   if (s.wind) ms.push(Math.round(s.wind.period * 1000));
+  for (const b of s.blocks || []) { // a turning rectangle looks the same again after half a turn
+    if (b.spin) ms.push(Math.round((b.spin.period || CONFIG.SPIN_PERIOD) * 500));
+  }
   if (!ms.length) return 0;
   const gcd = (a, b) => (b ? gcd(b, a % b) : a);
   return ms.reduce((a, b) => (a / gcd(a, b)) * b) / 1000;

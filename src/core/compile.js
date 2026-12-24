@@ -73,7 +73,8 @@ export function compileLevel(def) {
         looksShy: !!b.looksShy, // drawn like a shy stone, never moves
         x: o + b.x, y: b.y, w: b.w, h: b.h,
         cracked: !!b.cracked || (s.traps || []).some((t) => t.block === j && t.kind === 'faller' && t.crack !== false),
-        motion: b.motion ? { ...b.motion } : null
+        motion: b.motion ? { ...b.motion } : null,
+        spin: b.spin ? { period: b.spin.period != null ? b.spin.period : CONFIG.SPIN_PERIOD, phase: b.spin.phase || 0 } : null
       }))
     };
   });
@@ -114,6 +115,19 @@ export function validateLevel(def) {
       if (b.rail && !(b.rail.to >= 0 && b.rail.to + b.w <= W && b.rail.to !== b.x && !b.motion)) bad(`${p} block ${j + 1}: bad rail`);
       if (b.slide && !(b.slide.min >= 0 && b.slide.max + b.w <= W && b.slide.min < b.slide.max && b.x >= b.slide.min && b.x <= b.slide.max && !b.motion && !b.rail)) bad(`${p} block ${j + 1}: bad slider`);
       if (b.looksShy && b.shy) bad(`${p} block ${j + 1}: looksShy is for a stone that never moves`);
+      if (b.spin) {
+        const period = b.spin.period != null ? b.spin.period : CONFIG.SPIN_PERIOD;
+        const r = Math.hypot(b.w, b.h) / 2;
+        const cx = b.x + b.w / 2;
+        const cy = b.y + b.h / 2;
+        if (b.motion || b.rail || b.slide || b.shy) bad(`${p} block ${j + 1}: a spinning block has no other motion`);
+        if (!(period > 0)) bad(`${p} block ${j + 1}: spin needs a period`);
+        if (cy + r >= CONFIG.BRIDGE_Y || cx - r < 0 || cx + r > W) bad(`${p} block ${j + 1}: its turning circle leaves the screen`);
+        if ((s.traps || []).some((t) => t.block === j)) bad(`${p} block ${j + 1}: no trap on a spinning block`);
+        const within = (q) => q && Math.abs(q.x - cx) < r + CONFIG.LIGHT_RADIUS && Math.abs(q.y - cy) < r + CONFIG.LIGHT_RADIUS;
+        if (within(s.light)) bad(`${p} block ${j + 1}: the light starts inside its turning circle`);
+        if ((s.lamps || []).some((l) => !l.follow && within(l))) bad(`${p} block ${j + 1}: a lamp is inside its turning circle`);
+      }
       if (b.shy) {
         const q = shyOf(b);
         const inside = (v) => v >= q.min && v <= q.max;
