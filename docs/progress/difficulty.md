@@ -121,3 +121,36 @@ Frozen values: band **34.67-56.27** (exactly 104/3 to 844/15), mean **39.95**.
 - verify.yml was not rerun: the band path for levels 1-50 and the dev exemption did not change (a test compares all 50 bands to the table), and no level data changed.
 - One assertion from part 1b changed on purpose: level 200 now expects the frozen band.
 - Dev level 99 is inside 51-150: a campaign level 99 would be treated as dev. Renumber the dev level first.
+
+---
+
+# Part 1d: mean target derived from the band (levels 1-50)
+
+BASE_SHA: edccf8930e3d5b02a4a7b9f34c200eebab6ef526
+Changed levels: none
+
+## Steps
+| # | Step | Status | Commit |
+|---|---|---|---|
+| 1 | Measure where levels 1-10 sit in their bands | done | (next) |
+| 2 | meanOf derived from bandOf for levels 1-50 | not done | |
+| 3 | FINAL: tests, Check, verify scope=all | not done | |
+
+## Step 1: what levels 1-10 show
+Position = (mean - low) / (high - low).
+
+| Level | Band | Mean | Position | Below ceiling |
+|---|---|---|---|---|
+| 1 | 2-4 | 2.00 | 0.000 | 2.00 |
+| 2 | 2-4 | 2.35 | 0.175 | 1.65 |
+| 3 | 2-4 | 2.70 | 0.350 | 1.30 |
+| 4 | 2-4 | 3.10 | 0.550 | 0.90 |
+| 5 | 2-4 | 3.50 | 0.750 | 0.50 |
+| 6 | 3-5 | 3.85 | 0.425 | 1.15 |
+| 7 | 3-5 | 4.15 | 0.575 | 0.85 |
+| 8 | 3-5 | 4.45 | 0.725 | 0.55 |
+| 9 | 3-5 | 4.70 | 0.850 | 0.30 |
+| 10 | 3-5 | 4.95 | 0.975 | 0.05 |
+
+The two chapters do not share one shape. Common to both: the position climbs through the chapter, falls back
+when the next band starts, and the mean still rises. Chapter ends are at 0.75 and 0.975. Steps are 0.25 to 0.4.
