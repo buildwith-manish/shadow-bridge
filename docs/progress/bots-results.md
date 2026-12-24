@@ -1,4 +1,4 @@
-# Bot CI results (run 51424276408, commit 571de4f)
+# Bot CI results (run 51511167792, commit a3f65ed)
 
 Bots: strong / medium / weak = the human-like bot with a 30 / 80 / 250 ms reaction delay, through the same `step()` as the game. 60 runs each; levels that fail a bot rule or sit within 1 death of a limit are rerun with 300 runs (3 shards, own seed ranges) and the 300-run numbers replace the 60-run ones. Rules: solvable (solver), no soft-lock (any bot), safe timing window >= 150 ms (>= 300 ms where a hazard first appears), medium-bot median deaths inside the LEVELS.md chapter target. See `tools/level-rules.js`.
 
@@ -47,7 +47,7 @@ Status: **FAIL** (11 of 16 levels pass).
 
 ### Level identity (layout hash at BASE_SHA vs HEAD)
 
-Allowed to change: 11, 12, 13, 14, 15
+Allowed to change: none
 
 | Level | Base | HEAD | Result |
 |---|---|---|---|
@@ -61,11 +61,11 @@ Allowed to change: 11, 12, 13, 14, 15
 | 8 | a48ae4631de8d04a | a48ae4631de8d04a | identical |
 | 9 | 112947655a7f3b3c | 112947655a7f3b3c | identical |
 | 10 | 5670d3d1e5a0146c | 5670d3d1e5a0146c | identical |
-| 11 | - | a85ca290ff3c31d8 | added (allowed) |
-| 12 | - | ff01946452c43603 | added (allowed) |
-| 13 | - | d91e4c49bed79be5 | added (allowed) |
-| 14 | - | b15d589962b9d51f | added (allowed) |
-| 15 | - | 345670dd766cfe63 | added (allowed) |
+| 11 | a85ca290ff3c31d8 | a85ca290ff3c31d8 | identical |
+| 12 | ff01946452c43603 | ff01946452c43603 | identical |
+| 13 | d91e4c49bed79be5 | d91e4c49bed79be5 | identical |
+| 14 | b15d589962b9d51f | b15d589962b9d51f | identical |
+| 15 | 345670dd766cfe63 | 345670dd766cfe63 | identical |
 | 99 | 37bbc364960df4fc | 37bbc364960df4fc | identical |
 
 Every level that was not meant to change has the same layout hash.
