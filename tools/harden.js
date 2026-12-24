@@ -1,4 +1,6 @@
 // Run in Actions (probe.yml, mode "harden"): node tools/harden.js 7.2@0.3:1  (screen @ extra mean deaths : seed)
+// 12.1@0.8@level measures the screen inside its real level and counts at most 4 deaths per run, so that the
+// search raises the median, not a tail of a few runs that die many times.
 // Hill-climbs one screen toward a mean death count (medium bot), so that difficulty rises level by level.
 // A candidate is accepted only if it passes the same screen rules as before and keeps the screen's lesson.
 import { LEVELS } from '../src/data/levels.js';
@@ -15,7 +17,7 @@ import { playBot } from './bots/play.js';
 import { makeCiBot, REACTS } from './bots/ci-bots.js';
 
 const [spec, seed = '0'] = process.argv[2].split(':');
-const [key, delta] = spec.split('@');
+const [key, delta, context] = spec.split('@');
 const [lid, sn] = key.split('.').map(Number);
 const lv = LEVELS.find((l) => l.id === lid);
 const original = lv.screens[sn - 1];
@@ -45,12 +47,12 @@ for (const l of LEVELS) {
 const windowNeed = firstAppearance ? 300 : 150;
 
 function deaths(s, runs) {
-  const def = wrap(s);
+  const def = context === 'level' ? inLevel(s) : wrap(s);
   let n = 0;
   for (let k = 0; k < runs; k++) {
     const res = playBot(def, makeCiBot(80, 700000 + lid * 1000 + k));
     if (res.stuck || res.softlock) return Infinity;
-    n += res.deaths;
+    n += context === 'level' ? Math.min(res.deathsByScreen[sn - 1] || 0, 4) : res.deaths;
   }
   return n / runs;
 }
