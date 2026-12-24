@@ -76,6 +76,7 @@ export function compileLevel(def) {
         slide: b.slide ? { min: o + b.slide.min, max: o + b.slide.max } : null,
         shy: b.shy ? compileShy(b, o) : null,
         looksShy: !!b.looksShy, // drawn like a shy stone, never moves
+        mothBody: !!b.mothBody, // drawn as a giant moth (level 25); the block's own shadow is its shadow, like any block
         sneeze: b.sneeze ? { at: o + b.sneeze.at } : null, // drawing only: sneezes when the walker passes `at`
         x: o + b.x, y: b.y, w: b.w, h: b.h,
         cracked: !!b.cracked || (s.traps || []).some((t) => t.block === j && t.kind === 'faller' && t.crack !== false),

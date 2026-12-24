@@ -133,7 +133,7 @@ export function searchScreen(base, screenIndex, goClock, opts = {}) {
   const camX = g.cam.x;
   let nodes = 0;
   if (s.blocks.some((b) => b.rail || b.slide || b.shy) || s.moths.some((m) => m.acts && m.fast == null)) {
-    return searchRail({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, walkerX, camX });
+    return searchRail({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, walkerX, camX, still });
   }
 
   const supportedAt = (n, lx, ly) => shifts.every((d) => {
@@ -267,7 +267,7 @@ export function searchScreen(base, screenIndex, goClock, opts = {}) {
 const MOTH_CALM = MOTH_CALM_S;
 const SHAKE_LAYERS = Math.ceil(Math.ceil(CONFIG.SHAKE_NEEDED / WIGGLE_STEP) / SLICE_TICKS);
 
-function searchRail({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, walkerX, camX }) {
+function searchRail({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, walkerX, camX, still = false }) {
   const s = g.level.screens[screenIndex];
   const movers = s.blocks.flatMap((b, i) => (b.rail || b.slide || b.shy ? [i] : []));
   const nm = movers.length;
@@ -282,7 +282,10 @@ function searchRail({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, 
       moths.push({ m, kL, landClock: goClock + kL * SLICE_TICKS * CONFIG.DT });
       continue;
     }
-    if (goClock >= m.land + MOTH_CALM - 1e-9) continue; // shaken off before GO
+    if (goClock >= m.land + MOTH_CALM - 1e-9) { // shaken off before GO: that is finger movement, so a light that never moves has no route
+      if (still) return { found: false, nodes: 0 };
+      continue;
+    }
     if (goClock >= m.land - 1e-9) return { found: false, nodes: 0 };
     moths.push({ m, kL: Math.ceil((m.land - goClock) / CONFIG.DT / SLICE_TICKS - 1e-9), landClock: m.land });
   }
@@ -443,7 +446,7 @@ function searchRail({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, 
         next.push(c);
       };
       if (!here.length) { free(null); continue; } // every moth on it has gone
-      if (k >= it.kb + 1 + SHAKE_LAYERS) free((k - SHAKE_LAYERS) * SLICE_TICKS); // or the finger shook them off
+      if (!still && k >= it.kb + 1 + SHAKE_LAYERS) free((k - SHAKE_LAYERS) * SLICE_TICKS); // or the finger shook them off (a finger that never moves does not)
       keep.push(it);
     }
     items = keep;

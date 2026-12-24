@@ -51,6 +51,8 @@ export const sneezer = (x, y, w, h, at) => ({ x, y, w, h, sneeze: { at } });
 /* Chapter 5. A moth: { land | at, dir, speed, wobble, flip, leaveAt, stay, fast, size, silent, lure, harmless, perch } (see src/core/moth.js).
  * `land` is a clock time (a moth that may land before GO); `at` is a walker mark (it lands when the walker gets there). */
 export const moth = (opts = {}) => ({ ...opts });
+/** A giant moth hovering: a block (it casts its own shadow, like any block) that is drawn as a moth, and moves like one. */
+export const mothBody = (x, y, w, h, motion = null) => ({ x, y, w, h, mothBody: true, ...(motion ? { motion } : {}) });
 /** A portal: two rings on the ground, local x `a` and `b`, each taking in `r` either side. A shadow in one comes out of the other. */
 export const portal = (a, b, r) => ({ a, b, ...(r != null ? { r } : {}) });
 

@@ -1,4 +1,4 @@
-import { screen, withExit, level, block, faller, plate, runner, ghost, lunge, lamp, slider, wind, gust, stone, boldStone, looksShy, shyDoor, spinner, sneezer, moth, portal } from './sections.js';
+import { screen, withExit, level, block, faller, plate, runner, ghost, lunge, lamp, slider, wind, gust, stone, boldStone, looksShy, shyDoor, spinner, sneezer, moth, mothBody, portal } from './sections.js';
 import { HARDENED } from './hardened.js';
 
 /* =====================================================================
@@ -681,6 +681,52 @@ const BASE_LEVELS = [
       traps: [faller(1, 400, 0.7, 300)],
       moths: [moth({ harmless: 'perch', perch: 1 })],
       hint: 'The moth sits on the block. What is it hiding?'
+    }), 825)
+  ])
+
+  ,
+
+  level({
+    id: 25, title: 'Swarm',
+    hint: 'Many wings. Shake them all at once.'
+  }, [
+    // 1. three small moths land one after another with a gentle wobble; one shake sends them all away
+    screen('bridge', {
+      gap: [280, 680], light: [490, 112], zone: { x: 130, y: 26, w: 700, h: 150 },
+      blocks: [block(350, 250, 260, 28)],
+      moths: [
+        moth({ at: 410, dir: 'up', speed: 40, size: 'small', wobble: { amp: 25, period: 1.6 } }),
+        moth({ at: 460, dir: 'up', speed: 40, size: 'small', wobble: { amp: 25, period: 1.6 } }),
+        moth({ at: 510, dir: 'up', speed: 40, size: 'small', wobble: { amp: 25, period: 1.6 } })
+      ],
+      hint: 'Three small moths, a gentle wobble. One shake clears them all.'
+    }),
+    // 2. alternating pulls: the first pulls left, then right, then left; the second up, then down
+    screen('bridge', {
+      gap: [280, 680], light: [490, 112], zone: { x: 130, y: 26, w: 700, h: 150 },
+      blocks: [block(350, 250, 260, 28)],
+      moths: [
+        moth({ at: 410, dir: 'left', speed: 70, flip: 0.9, size: 'small' }),
+        moth({ at: 500, dir: 'up', speed: 50, flip: 0.7, size: 'small' })
+      ],
+      hint: 'The pulls take turns.'
+    }),
+    // 3. the moths come to a fast drag: they rest in the corner of the light zone until you move quickly (more than about 330 units a second)
+    screen('bridge', {
+      gap: [270, 690], light: [180, 125], zone: { x: 130, y: 26, w: 700, h: 110 },
+      blocks: [block(275, 275, 165, 26), block(425, 190, 165, 26)],
+      moths: [
+        moth({ fast: 330, dir: 'left', speed: 80, size: 'small' }),
+        moth({ fast: 330, dir: 'upleft', speed: 70, size: 'small' })
+      ],
+      hint: 'The moths come when you drag fast. Move slowly.'
+    }),
+    // 4. the giant moth: its body is a block that hovers and casts its own shadow, so walk across it. A small moth lands too.
+    withExit(screen('bridge', {
+      gap: [280, 680], light: [215, 112], zone: { x: 130, y: 26, w: 700, h: 110 },
+      blocks: [mothBody(330, 236, 300, 34, { axis: 'y', amp: 20, speed: 1.1, phase: 0 })],
+      moths: [moth({ at: 440, dir: 'right', speed: 50, size: 'small' })],
+      hint: 'The giant moth casts its own shadow. Walk across it.'
     }), 825)
   ])
 

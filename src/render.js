@@ -7,7 +7,7 @@ import { applyTraps, blockPosition, castsShadow, liveDoorX, trapElapsed } from '
 import { bestStars } from './save.js';
 import { ALL_LEVELS } from './data/all.js';
 import { drawLampBeams, drawLampBodies, drawSliderMark, drawSliderTrack, drawWind } from './render-lamps.js';
-import { drawMoths, mothHidesCrack } from './render-moth.js';
+import { drawMothBody, drawMoths, mothHidesCrack } from './render-moth.js';
 import { drawPortalRings, drawPortalShadows } from './render-portal.js';
 
 /* =====================================================================
@@ -337,6 +337,7 @@ export function drawScene() {
       if (!solidNow) ctx.setLineDash([11, 4]); // still visible with reduced motion
       drawBlock({ x: tmp.x, y: tmp.y, angle: tmp.angle, w: src.w, h: src.h, baseX: src.x, baseY: src.y, cracked: src.cracked && !mothHidesCrack(g, s, i, k) }, src.motion, ly);
       ctx.restore();
+      if (src.mothBody) drawMothBody(tmp.x, tmp.y, src.w, src.h); // level 25: the block is a giant moth
       if (src.slide) drawSliderMark(tmp, src, g, k === g.screen);
       if (src.shy && src.shy.bold) drawBoldEye(tmp.x + src.w / 2, tmp.y + src.h / 2, g.light.x);
       else if (src.shy || src.looksShy) drawShyEye(tmp.x + src.w / 2, tmp.y + src.h / 2);

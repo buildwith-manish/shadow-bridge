@@ -19,8 +19,8 @@ Mechanics: the Moth (steps 2-3), the Portal (step 4). Chapter 5 targets (LEVELS.
 | 4 | Portal mechanic in src/core, art, solver and bot support, unit tests | done | 07e5d32 |
 | 5 | Levels 21 and 22 | done | 34f47c9 |
 | 6 | Level 23 (Portal alone first, then the LEVELS.md screens) | done | e6f8258 |
-| 7 | Level 24 (harmless moths, falling perch) | done | this commit |
-| 8 | Level 25 (Swarm, giant moth's own shadow) | todo | |
+| 7 | Level 24 (harmless moths, falling perch) | done | 6b3dbff |
+| 8 | Level 25 (Swarm, giant moth's own shadow) | done | this commit |
 | 9 | FINAL: verify scope=chapter5 levels=21,22,23,24,25,99, fix, routes.yml, then scope=all max_reruns=25 | todo | |
 
 ## Step 1 log
@@ -76,9 +76,19 @@ Mechanics: the Moth (steps 2-3), the Portal (step 4). Chapter 5 targets (LEVELS.
 - A harmless moth sends no events, takes no part in the solver (`acts` is false), and gives no hazard for the window tool.
 - Not run (build step).
 
+### Step 8 (files: src/data/levels.js level 25; src/data/sections.js `mothBody`; src/core/compile.js `mothBody`; src/render-moth.js `drawMothBody`; src/render.js; tools/bots/solver.js `still`; tests/chapter5.test.js new)
+- **Level 25 "Swarm"**, 4 screens. 25.1 three SMALL moths (`size: 'small'`) land at x 410, 460, 510 pulling up at 40/s with a sideways wobble (25 units/s, period 1.6 s): one shake clears every landed moth (that is the rule of the shake). 25.2 alternating pulls: `flip` turns the pull around every 0.9 s (left / right) and 0.7 s (up / down). 25.3 two small moths with `fast: 330`: they rest in the corner of the light zone, wings folded (visible from the start) until the light has moved 330 units/s or more, net over 0.15 s (a shaky hand does not count); they then fly in (0.7 s warning, sound, "!") and carry the light left / up-left. The solver caps the light at 0.7 x 330 for this screen and the human-like bot learns to keep its hand under 220 units/s after the first one comes. 25.4 the giant moth: a block with `mothBody: true` drawn as a big moth, hovering (y drift, amp 20, speed 1.1); it casts its own shadow like any block, so walk across it; one small moth lands at x 440 pulling right. The giant moth is a block, so the solver, bots and window tool already know it.
+- Level 25's screens 1-3 each carry several moths of one kind: counted as ONE hazard (one shake clears them), noted in tests/chapter5.test.js.
+- Solver: `still` (a light that never moves) cannot shake a moth, so a screen with a moth that lands before GO answers "needs movement". The brute force in tests/bots.test.js ("needs movement matches an independent brute force") has no moth model: see Known issues.
+- tests/chapter5.test.js (NOT run): order and validity of 21-25, screen counts 4, 4, 5, 4, 4, the 0.7 s warnings, hazards per screen, the Portal alone on 23.1 and mixed in on 23.5, level 24's harmless ones, level 25's shapes, levels 1-20 untouched.
+- Not run (build step).
+
 (next steps fill in below)
 
 ## Known issues to check in the final step
 - Everything in steps 2-3 is unrun. First checks: tests/moth.test.js (the shake count tolerance, the two solver tests, the bot test), the carried-item search (speed, and whether it finds routes at all with SHAKE_LAYERS = 20), `measureTrapWindow` on a moth screen (needs routes with `shakes` to replay through `replayScreen` with a shift).
 - A shake takes 0.5 s of wiggling at the very least with the routes (WIGGLE_STEP 8 per tick); a real player's wiggle is at least as fast, the bot's takes 0.7-1.1 s.
 - `reanchorDrag` and the SHAKE ring are not play-tested (no browser run in build steps).
+- tests/bots.test.js has two tests that loop over every level: the saved routes (needs tests/routes/level-21..25.json from routes.yml, written in the final step) and the "needs movement" brute force, which has no moth model (tests/helpers.js `staticSolutionExists`). If the second one disagrees with the solver on a moth screen, extend the helper with the moth's pull (a static finger lets go, it does not shake); do not skip the screens.
+- Check on the pushes of steps 2-8 is expected to be red (missing routes for 21-25; unrun tests). Deploy is not gated on it.
+- Geometry of every new screen is first-draft arithmetic. Expect retuning in the final step (limit: two rounds per level, then record the miss).
