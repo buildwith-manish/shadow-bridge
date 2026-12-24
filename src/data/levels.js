@@ -645,6 +645,45 @@ const BASE_LEVELS = [
     }), 825)
   ])
 
+  ,
+
+  level({
+    id: 24, title: 'Harmless',
+    hint: 'Not every wing means trouble. Check what lands.'
+  }, [
+    // 1. a moth circles the light and never lands (the 5.1 screen: three Fallers in a row)
+    screen('bridge', {
+      gap: [230, 730], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 94 },
+      blocks: [block(280, 242, 130, 26), block(430, 242, 130, 26), block(580, 242, 130, 26)],
+      traps: [faller(0, 225, 0.7), faller(1, 335, 0.7), faller(2, 445, 0.7)],
+      moths: [moth({ harmless: 'circle' })],
+      hint: 'The moth circles your light. It never lands.'
+    }),
+    // 2. a leaf that looks like a moth and does nothing (the 7.2 screen: the first block turns Ghost)
+    screen('bridge', {
+      gap: [230, 760], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 110 },
+      blocks: [block(340, 224, 280, 26), block(510, 188, 80, 26)],
+      traps: [ghost(0, { at: 270, warn: 0.7 })],
+      moths: [moth({ harmless: 'leaf', land: 1.6 })],
+      hint: 'That is a leaf. It has no wings to flap.'
+    }),
+    // 3. a real moth that sounds like nothing: no wing sound, the picture is the only warning
+    screen('bridge', {
+      gap: [280, 680], light: [490, 112], zone: { x: 130, y: 26, w: 700, h: 150 },
+      blocks: [block(350, 250, 260, 28)],
+      moths: [moth({ at: 420, dir: 'up', speed: 70, silent: true })],
+      hint: 'This moth makes no sound. Watch for it.'
+    }),
+    // 4. the moth sits on a block and hides its crack; the block falls (the 15.2 blocks)
+    withExit(screen('bridge', {
+      gap: [270, 700], light: [400, 100], zone: { x: 130, y: 26, w: 700, h: 110 },
+      blocks: [block(300, 250, 160, 26), block(455, 240, 160, 26)],
+      traps: [faller(1, 400, 0.7, 300)],
+      moths: [moth({ harmless: 'perch', perch: 1 })],
+      hint: 'The moth sits on the block. What is it hiding?'
+    }), 825)
+  ])
+
 ];
 
 

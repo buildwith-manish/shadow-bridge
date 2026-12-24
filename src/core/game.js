@@ -404,7 +404,7 @@ function updateMoths(g, input) {
     if (st.landAt == null) continue;
     if (!st.warned && clock + 1e-6 >= st.landAt - CONFIG.MOTH_WARN) warnNow(); // the warning: it is on its way
     if (!mothLanded(st.landAt, clock)) continue;
-    if (mothLeaves(m, st.landAt, clock, wx, walking)) { st.gone = true; emit(g, 'moth-off', { index: i, shaken: false }); continue; }
+    if (mothLeaves(m, st.landAt, clock, wx, walking)) { st.gone = true; st.goneAt = clock; emit(g, 'moth-off', { index: i, shaken: false }); continue; }
     landed++;
   }
   if (!landed) {

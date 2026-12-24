@@ -181,7 +181,13 @@ export function drawMoths(g) {
         drawMothShape(px, py, k, e > 0 ? flapAt(i, 30) : 0.15 + 0.05 * Math.sin(T * 2 + i), 1);
         return;
       }
-      if (st.gone) return;
+      if (st.gone) { // one that was lured away flies to its lamp
+        if (m.lure && st.goneAt != null && clock - st.goneAt < 0.8) {
+          const q = (clock - st.goneAt) / 0.8;
+          drawMothShape(lx + (m.lure.x - lx) * q * q, ly - 16 + (m.lure.y - ly + 16) * q * q, k, flapAt(i, 34), m.lure.x > lx ? 1 : -1);
+        }
+        return;
+      }
       let p = -1; // how far along the warning is (0..1), or -1: not yet in view
       if (st.landAt != null) {
         const t0 = st.landAt - CONFIG.MOTH_WARN;

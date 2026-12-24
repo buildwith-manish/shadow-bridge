@@ -18,8 +18,8 @@ Mechanics: the Moth (steps 2-3), the Portal (step 4). Chapter 5 targets (LEVELS.
 | 3 | Teach the solver and the bots the Moth, unit tests | done | 152ce48 |
 | 4 | Portal mechanic in src/core, art, solver and bot support, unit tests | done | 07e5d32 |
 | 5 | Levels 21 and 22 | done | 34f47c9 |
-| 6 | Level 23 (Portal alone first, then the LEVELS.md screens) | done | this commit |
-| 7 | Level 24 (harmless moths, falling perch) | todo | |
+| 6 | Level 23 (Portal alone first, then the LEVELS.md screens) | done | e6f8258 |
+| 7 | Level 24 (harmless moths, falling perch) | done | this commit |
 | 8 | Level 25 (Swarm, giant moth's own shadow) | todo | |
 | 9 | FINAL: verify scope=chapter5 levels=21,22,23,24,25,99, fix, routes.yml, then scope=all max_reruns=25 | todo | |
 
@@ -69,6 +69,12 @@ Mechanics: the Moth (steps 2-3), the Portal (step 4). Chapter 5 targets (LEVELS.
 - 23.2: the 15.2 blocks with the sweeping lamp taken off; the Faller warns 0.7 s (chapter 5), the moth (`at` 440, up, 60/s) lands after the Faller's mark. 23.3: the 7.2 blocks, the first block turns Ghost at x 270 (0.7 s warning), the moth (`at` 400, right, 60/s) lands later. 23.4: the 12.1 slab with its blinking lamp (1.2 s on, 3.2 s off); the moth (`at` 420, up, 60/s) lands mid-walk.
 - 23.5: a switch lamp at the far wall (aim 60 degrees: away from the bridge, harmless) flickers 0.7 s from x 398 and is on from x 520.5; the moth lands at x 398 (down, 70/s) and `leaveAt` 521 (the lamp's on-mark) lures it away, drawn as a moth leaving for the lamp. Letting go is a valid answer here: it carries the light down for about 50 units and leaves.
 - Not run (build step). A moth plus a moving block is not used (the window tool would sample over the block's period; kept simple).
+
+### Step 7 (files: src/data/levels.js level 24; src/core/game.js `goneAt`; src/render-moth.js lured moth flies to its lamp)
+- Slip from step 6 (written here, not fixed there): the step 6 notes say a lured moth is "drawn leaving for the lamp"; the drawing was only added in this step (`st.goneAt`, 0.8 s flight to `lure`).
+- **Level 24 "Harmless"**, 4 screens, no teaching screen: the difficulty comes from the screens' own traps, not the moths. 24.1 `harmless: 'circle'` (5.1's three Fallers, warning 0.7 s). 24.2 `harmless: 'leaf'` (the 7.2 Ghost screen, warning 0.7 s): a leaf drops onto the light like a moth would and lies there; it is green with a stem and vein and its halves never flap. 24.3 a real moth with `silent: true` (no wing sound; the flying-in picture, the "!" and the arrow are the warning), up at 70/s, lands at x 420. 24.4 the moth `perch`es on the 15.2 block that falls (the Faller's crack is hidden until the walker passes the mark, then the moth flies off for 0.9 s while the crack shows for the 0.8 s warning, now 0.7 s); the moth does nothing to the light.
+- A harmless moth sends no events, takes no part in the solver (`acts` is false), and gives no hazard for the window tool.
+- Not run (build step).
 
 (next steps fill in below)
 
