@@ -67,8 +67,8 @@ Changed levels: none
 ## Steps
 | # | Step | Status | Commit |
 |---|---|---|---|
-| 1 | Band fallback past level 50 (chapters.js, level-rules.js) | done | see step 2 |
-| 2 | harden.js uses meanTarget (LADDER kept) | not done | |
+| 1 | Band fallback past level 50 (chapters.js, level-rules.js) | done | ee2d8bd |
+| 2 | harden.js uses meanTarget (LADDER kept) | done | see step 3 |
 | 3 | FINAL: tests, verify scope=all, delete LADDER | not done | |
 
 Reference result to match: verify 51424276408 (11 of 16 pass; levels 1, 11, 12, 13, 14 fail the deaths rule).

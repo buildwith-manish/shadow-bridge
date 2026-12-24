@@ -2,6 +2,7 @@
 // Hill-climbs one screen toward a mean death count (medium bot), so that difficulty rises level by level.
 // A candidate is accepted only if it passes the same screen rules as before and keeps the screen's lesson.
 import { LEVELS } from '../src/data/levels.js';
+import { meanTarget } from '../src/data/difficulty.js';
 import { validateLevel } from '../src/core/compile.js';
 import { clampLight, createGame } from '../src/core/game.js';
 import { runGame } from '../src/core/run.js';
@@ -126,7 +127,7 @@ const score = (m) => Math.abs(m - goal);
 const rng = makeRng(31000 + lid * 100 + sn + Number(seed) * 7919);
 const RUNS = 200;
 const startDeaths = deaths(original, RUNS);
-const goal = delta != null ? startDeaths + Number(delta) : LADDER[lid - 1] / lv.screens.length;
+const goal = delta != null ? startDeaths + Number(delta) : meanTarget(lid) / lv.screens.length;
 const startProblem = problem(original);
 let best = original;
 let bestDeaths = startDeaths;
