@@ -1,6 +1,6 @@
-# Bot CI results (run 51511167792, commit a3f65ed)
+# Bot CI results (run 51516047426, commit e8de85f)
 
-Bots: strong / medium / weak = the human-like bot with a 30 / 80 / 250 ms reaction delay, through the same `step()` as the game. 60 runs each; levels that fail a bot rule or sit within 1 death of a limit are rerun with 300 runs (3 shards, own seed ranges) and the 300-run numbers replace the 60-run ones. Rules: solvable (solver), no soft-lock (any bot), safe timing window >= 150 ms (>= 300 ms where a hazard first appears), medium-bot median deaths inside the LEVELS.md chapter target. See `tools/level-rules.js`.
+Bots: strong / medium / weak = the human-like bot with a 30 / 80 / 250 ms reaction delay, through the same `step()` as the game. 60 runs each; levels that fail a bot rule or sit within 1 death of a limit are rerun with 300 runs (3 shards, own seed ranges) and the 300-run numbers replace the 60-run ones. Rules: solvable (solver), no soft-lock (any bot), safe timing window >= 150 ms (>= 300 ms where a hazard first appears), medium-bot median deaths inside the LEVELS.md chapter target. See `tools/level-rules.js`. Also: the medium bot's mean deaths must not drop from one level to the next by more than noise (`tools/monotonic-check.js`).
 
 | Level | Solvable | Soft-lock | Safe window | Median deaths (strong / medium / weak) | Target | Deaths rule | Clear % (strong / medium / weak) | Worst screen (medium, mean deaths) | Median time (s) | Runs | Result |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -28,6 +28,9 @@ Bots: strong / medium / weak = the human-like bot with a 30 / 80 / 250 ms reacti
 - level 12: deaths: medium bot median 2 deaths is below the target 4-6 (too easy)
 - level 13: deaths: medium bot median 3 deaths is below the target 4-6 (too easy)
 - level 14: deaths: medium bot median 0 deaths is below the target 4-6 (too easy)
+- level 10: monotonic: medium bot mean 3.76 deaths is easier than level 9 (4.43): drop 0.67, allowed 0.56
+- level 12: monotonic: medium bot mean 2.08 deaths is easier than level 11 (3.95): drop 1.87, allowed 0.59
+- level 14: monotonic: medium bot mean 0.31 deaths is easier than level 13 (4.09): drop 3.78, allowed 0.59
 
 ## Notes (not failures)
 
