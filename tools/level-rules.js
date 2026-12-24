@@ -5,7 +5,7 @@
 //                    Evidence from the 60-run set AND the 300-run rerun both count: a soft-lock is a bug, not noise.
 //   3. window        a timed hazard has a safe timing window under 150 ms (under 300 ms the first time that hazard appears)
 //   4. deaths        the MEDIUM bot's median deaths per run is outside the level's chapter target range in LEVELS.md
-//                    (past the table: difficulty.targetBand; only the levels in dev-levels.js are exempt)
+//                    (levels 51-150: difficulty.targetBand; past 150: frozen at 150; only the levels in dev-levels.js are exempt)
 // Missing data for a rule is a failure too ("MISSING"), never a silent pass.
 import { bandOf } from '../src/data/chapters.js';
 import { DEV_LEVELS } from '../src/data/dev-levels.js';

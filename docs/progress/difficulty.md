@@ -87,3 +87,31 @@ Reference result to match: verify 51424276408 (11 of 16 pass; levels 1, 11, 12, 
 - meanTarget(15) is 6.2, above level 15's table band of 4-6. harden.js aims a mean and the rule judges a median, but the two disagree there. Levels 11-14 and 16-50 are inside their bands.
 - Dev level 99 is exempt by id. A campaign level numbered 99 would collide with it (level-hash.js also treats ids 90 and up as dev). Renumber the dev level before the campaign gets there.
 - tools/report.js still uses chapterOf, so docs/bot-report.md has no target flags past level 50.
+
+---
+
+# Part 1c: three-region rule
+
+BASE_SHA: 932089466797328daca1f4af61a38258fb122beb
+Changed levels: none
+
+**This is a three-region rule, not one formula everywhere. It is a deliberate decision by the project owner, not an oversight to "simplify" later.**
+
+| Levels | Death band (level-rules.js) | Mean target (harden.js) |
+|---|---|---|
+| Dev levels (checked first) | exempt | not used |
+| 1-50 | CHAPTERS table, unchanged | meanTarget, as before |
+| 51-150 | targetBand(level) | meanTarget(level) |
+| 151 and up | targetBand(150), frozen | meanTarget(150), frozen |
+
+Frozen values: band **34.67-56.27** (exactly 104/3 to 844/15), mean **39.95**.
+
+## Steps
+| # | Step | Status | Commit |
+|---|---|---|---|
+| 1 | bandOf and meanOf with the freeze | done | see step 2 |
+| 2 | FINAL: tests | not done | |
+
+## Decisions
+- The freeze lives in chapters.js (bandOf, meanOf). difficulty.js stays the unfrozen fit, so its rising test over levels 1-200 is unchanged.
+- chapterOf still returns null past level 50 (existing tests require it). targetOf goes through bandOf.

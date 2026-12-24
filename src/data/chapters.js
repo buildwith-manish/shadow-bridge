@@ -1,6 +1,6 @@
 /* Chapter table from LEVELS.md ("Difficulty ladder"). Plain data, no logic beyond lookups.
  * deaths: target deaths on a first try, [low, high]. */
-import { targetBand } from './difficulty.js';
+import { meanTarget, targetBand } from './difficulty.js';
 
 export const CHAPTERS = [
   { n: 1, name: 'First Steps', deaths: [2, 4], warning: 1.0 },
@@ -21,9 +21,21 @@ export function chapterOf(levelId) {
   return CHAPTERS[Math.ceil(levelId / 5) - 1];
 }
 
-/** [low, high] target deaths of any level: the chapter table where it has an entry, the formula past it.
- * null only if levelId is not a level number. Dev levels are exempted by the caller (tools/level-rules.js). */
+/* Three regions, on purpose (a decision of the project owner, not something to simplify into one formula):
+ *   levels 1-50    the hand-written CHAPTERS table above, so no verified level's result can move
+ *   levels 51-150  the formula in difficulty.js
+ *   past 150       frozen at the level-150 values */
+export const FREEZE_LEVEL = 150;
+const frozen = (levelId) => Math.min(levelId, FREEZE_LEVEL);
+
+/** [low, high] target deaths, or null if levelId is not a level number.
+ * Dev levels are exempted first, by the caller (tools/level-rules.js). */
 export function bandOf(levelId) {
   const c = chapterOf(levelId);
-  return c ? c.deaths : targetBand(levelId);
+  return c ? c.deaths : targetBand(frozen(levelId));
+}
+
+/** Mean deaths the level search (tools/harden.js) aims for, or null. Frozen past level 150 like the band. */
+export function meanOf(levelId) {
+  return meanTarget(frozen(levelId));
 }
