@@ -18,8 +18,8 @@ Mechanics come from `chapter4-shy.md` (shy / bold stone, `looksShy`, `park`) and
 | 3 | Level 18 (spinning block alone first, then the LEVELS.md screens, sneezing stone) | done | c598bd3 |
 | 4 | Level 19 (bold stone, looksShy, shy door in src/core) | done | 5d6a67a |
 | 5 | Level 20: The Shepherd (3 phases, drawing, crook glow) | done | f41e598 |
-| 6 | Unit tests for anything new | done | this commit |
-| 7 | FINAL: verify scope=chapter4 levels=16,17,18,19,20, fix, routes.yml, then scope=all once | todo | |
+| 6 | Unit tests for anything new | done | 5638ce4 |
+| 7 | FINAL: verify scope=chapter4 levels=16,17,18,19,20, fix, routes.yml, then scope=all once | in progress | see log below |
 
 ## Decisions
 
@@ -64,3 +64,6 @@ Mechanics come from `chapter4-shy.md` (shy / bold stone, `looksShy`, `park`) and
 - The solver keeps one stored state per light cell, so it can MISS a herding route that exists (never invent one). If a screen comes out "unsolvable", check this first.
 - A spin period must share a common period of 24 s or less with any blink or gust on the same screen.
 - A spinning block has no tell beyond visibly turning.
+
+## Final step log
+- Pre-check (the owner's authoring lint, `node tools/lint-level.js --level N`, documented in levels.js as the check to run before any workflow; it validates and runs the quick solver, it is not a test or a bot run): levels 16, 17, 19, 20 passed as written. Level 18 failed on screen 3 ("the solver found no route"): the lamp screen had no light position at which the stone could shield the lamp. A throwaway scan with the game's own `supportedWith` (not committed) showed the stone had to end at left edge 600 or more, and that was only reachable with the stone pulled home 40 further left and the slab 60 wider. 18.3 is now `block(300, 246, 320, 26)` + `stone(520, 176, 200, 22, { min: 420, max: 690 })`; level 18 lints clean. This is the "solver can miss herding routes" issue in reverse: here the screen really was unsolvable.

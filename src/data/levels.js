@@ -427,7 +427,7 @@ const BASE_LEVELS = [
     // 3. a lamp that erases shadow: the shy stone has to be driven between it and the ground
     screen('bridge', {
       gap: [260, 700], light: [215, 112], zone: { x: 130, y: 26, w: 740, h: 110 },
-      blocks: [block(300, 246, 260, 26), stone(560, 176, 200, 22, { min: 420, max: 690 })],
+      blocks: [block(300, 246, 320, 26), stone(520, 176, 200, 22, { min: 420, max: 690 })],
       lamps: [lamp(860, 90, { aim: 140, spread: 35 })],
       hint: 'The lamp erases shadow. Push the stone in front of it.'
     }),
