@@ -69,7 +69,7 @@ Changed levels: none
 |---|---|---|---|
 | 1 | Band fallback past level 50 (chapters.js, level-rules.js) | done | ee2d8bd |
 | 2 | harden.js uses meanTarget (LADDER kept) | done | c374d9d |
-| 3 | FINAL: tests, verify scope=all, delete LADDER | not done | |
+| 3 | FINAL: tests, verify scope=all, delete LADDER | done | a3f65ed (tests), 1423ce1 (LADDER deleted) |
 
 Reference result to match: verify 51424276408 (11 of 16 pass; levels 1, 11, 12, 13, 14 fail the deaths rule).
 
@@ -77,3 +77,13 @@ Reference result to match: verify 51424276408 (11 of 16 pass; levels 1, 11, 12, 
 - Levels 1-50 keep their table bands, so no existing threshold moves. The formula is used only from level 51. This settles the first "To decide in 1b" point.
 - `chapterOf` is unchanged (existing tests require null past 50). The new `bandOf` adds the fallback.
 - Only ids in dev-levels.js are exempt.
+
+## Step 3 results (no fixing rounds needed)
+- Verify 51511167792 (scope=all, levels=all, base = BASE_SHA, commit a3f65ed): the table, failures and notes are identical to reference run 51424276408 (11 of 16 pass; 1, 11-14 fail the deaths rule). All layout hashes identical. The only red job is `report`, as before.
+- Check passed (npm test and build) on a3f65ed and again on 1423ce1.
+- Probe 51511170996 (harden 15.1): harden.js runs past level 10; goal 1.55 = meanTarget(15) / 4. Its candidate screen was not applied.
+
+## Still open
+- meanTarget(15) is 6.2, above level 15's table band of 4-6. harden.js aims a mean and the rule judges a median, but the two disagree there. Levels 11-14 and 16-50 are inside their bands.
+- Dev level 99 is exempt by id. A campaign level numbered 99 would collide with it (level-hash.js also treats ids 90 and up as dev). Renumber the dev level before the campaign gets there.
+- tools/report.js still uses chapterOf, so docs/bot-report.md has no target flags past level 50.
