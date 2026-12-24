@@ -182,18 +182,23 @@ export function drawMoths(g) {
         return;
       }
       if (st.gone) return;
-      if (st.landAt == null) { // a moth that comes to a fast drag: it rests in the corner of the light zone, wings folded
+      let p = -1; // how far along the warning is (0..1), or -1: not yet in view
+      if (st.landAt != null) {
+        const t0 = st.landAt - CONFIG.MOTH_WARN;
+        if (clock >= t0) p = Math.min(1, (clock - t0) / CONFIG.MOTH_WARN);
+      } else if (m.at != null && g.mode === 'WALKING') { // position-triggered: its warning runs while the walker covers MOTH_WARN of walking
+        const reach = CONFIG.WALK_SPEED * CONFIG.MOTH_WARN;
+        p = Math.min(1, (g.walker.x - (m.at - reach)) / reach);
+      }
+      if (p < 0) { // not here yet: it rests in the corner of the light zone, wings folded (a moth that comes to a fast drag, or on a mark)
         const z = s.zone || { x: 130, y: 26 };
         drawMothShape(g.cam.x + z.x + 40 + 34 * i, z.y + 30, k, 0.1 + 0.05 * Math.sin(T * 1.5 + i), 1, '#bfb293');
         return;
       }
-      const t0 = st.landAt - CONFIG.MOTH_WARN;
-      if (clock < t0) return; // not yet in view
-      const [vx, vy] = mothVelocity(m, Math.max(0, clock - st.landAt));
-      const landed = mothLanded(st.landAt, clock);
+      const landed = st.landAt != null && mothLanded(st.landAt, clock);
+      const [vx, vy] = mothVelocity(m, st.landAt != null ? Math.max(0, clock - st.landAt) : 0);
       const off = i * 13;
       if (!landed) { // the warning: the moth flies in and a "!" shows over the light, with the way it will pull
-        const p = Math.min(1, (clock - t0) / CONFIG.MOTH_WARN);
         const e = p * p * (3 - 2 * p);
         const sx = lx + (i % 2 ? 200 : -200);
         const sy = ly - 130 - 30 * i;

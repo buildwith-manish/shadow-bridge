@@ -16,8 +16,8 @@ Mechanics: the Moth (steps 2-3), the Portal (step 4). Chapter 5 targets (LEVELS.
 | 1 | Check and Deploy green on main, progress file, BASE_SHA, Changed levels (also in bots.md) | done | cf63a77 |
 | 2 | Moth mechanic in src/core (lands, pulls the light, shake off), art, sound, visible warning | done | a0e7572 |
 | 3 | Teach the solver and the bots the Moth, unit tests | done | 152ce48 |
-| 4 | Portal mechanic in src/core, art, solver and bot support, unit tests | done | this commit |
-| 5 | Levels 21 and 22 | todo | |
+| 4 | Portal mechanic in src/core, art, solver and bot support, unit tests | done | 07e5d32 |
+| 5 | Levels 21 and 22 | done | this commit |
 | 6 | Level 23 (Portal alone first, then the LEVELS.md screens) | todo | |
 | 7 | Level 24 (harmless moths, falling perch) | todo | |
 | 8 | Level 25 (Swarm, giant moth's own shadow) | todo | |
@@ -56,6 +56,13 @@ Mechanics: the Moth (steps 2-3), the Portal (step 4). Chapter 5 targets (LEVELS.
 - **Art**: two violet rings standing on the ground with a bracket on the ground (how far each ring reaches), a dotted arc between them, the letters A and B, and a copy of the shadow that falls in one ring drawn inside the other (clipped to the ring's column of ground). Sound: a soft swirl when the walker steps into a ring ('portal' event, once per life).
 - Validation: both rings, r 20-90, no overlap (distance >= 2r + 20), both inside the portrait view, at least one over the gap.
 - Not run (build step).
+
+### Step 5 (files: src/data/levels.js levels 21 and 22; src/data/sections.js `moth`, `portal`, `bridge` takes `moths` / `portal`; plus a mechanic extension in src/core/moth.js, game.js, tools/bots/solver.js, human.js, src/render-moth.js, tests/moth.test.js)
+- **Mechanic extension decided while authoring (not a bug fix of step 2/3): position-triggered landing `at`.** A moth with a clock landing (`land`) lands at a time that depends on when the player pressed GO, so a bot (and a player) who is slow to press GO meets it somewhere else on the screen, and the solver has to guess GO clocks. A moth with `at` lands when the walker reaches that x (like a Faller: by position), is seen MOTH_WARN (0.7 s) of walking before, and the solver models it at a fixed layer whatever the GO clock. The mark is moved a hair under a whole number of 3-tick slices at compile time. It must be at least 0.7 s of walking after the spawn point (validated) so the warning is on screen first. `land` stays for 21.1 (lands before GO) and for 'lands during READY' cases. Levels use `at` for every moth that lands mid-walk.
+- **Bots learn which choice killed them**: the human-like bot remembers, per screen, what it did with the moth when it last died ('shake' or 'letgo') and does the other thing next time (otherwise a screen that needs letting go, 22.1 and 22.2's first half, could never be learned by it).
+- **Level 21 "Visitor"** (4 screens): 21.1 slab, a moth lands before GO (clock 1.0 s, seen from 0.3 s), pulls up: shake it off in READY. 21.2 a high narrow block, light close above it (the shadow shrinks as the light rises; window about 50 wide at the start), the moth lands at x 430 and pulls up (70/s). 21.3 the `pair` screen of level 6-ish geometry, it pulls down (70/s), the light sinks past the high block. 21.4 slab, it pulls up-right (70/s), toward the corner. 0.7 s warning everywhere (MOTH_WARN).
+- **Level 22 "Use the Moth"** (4 screens): 22.1 a thin block (40 wide) high up with the light close above it: the shadow moves about 3.9 x the light's speed the opposite way, so a moth that carries the light left at 45/s moves the shadow right at walking speed: let go (shaking it off, or holding the light still, loses the shadow). 22.2 the same with a pull of 80/s: the shadow runs ahead of the walker, shake it off after a while and steer by hand. 22.3 the screen of 17.2 (a shy stone) with a moth that carries the light right, toward the stone, so the stone is pushed on. 22.4 the slab with two moths: up (at x 420), then left (at x 540).
+- All of this geometry is first-draft arithmetic and NOT checked by any run (build step). Expect the final step to retune positions, `at` marks and pull speeds.
 
 (next steps fill in below)
 

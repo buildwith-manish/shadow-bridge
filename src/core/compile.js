@@ -66,7 +66,7 @@ export function compileLevel(def) {
         follow: l.follow ? { dx: l.follow.dx } : null,
         helps: !!l.helps
       })),
-      moths: (s.moths || []).map((m, j) => compileMoth(m, j, o)),
+      moths: (s.moths || []).map((m, j) => compileMoth(m, j, o, o + (s.spawnX != null ? s.spawnX : s.gap.x0 - CONFIG.SPAWN_MARGIN))),
       portals: s.portal ? [{ a: o + s.portal.a, b: o + s.portal.b, r: s.portal.r != null ? s.portal.r : CONFIG.PORTAL_R }] : [],
       sign: s.sign ? { x: o + s.sign.x, text: s.sign.text } : null,
       boss: s.boss ? { x: o + s.boss.x, y: s.boss.y, kind: s.boss.kind || 'mimic' } : null,

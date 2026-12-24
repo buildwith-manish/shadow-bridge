@@ -82,7 +82,7 @@ export function goClocks(screen, { step: stp = 0.25, start = 1.0 } = {}) {
   const leap = lungeClock(screen); // setting off before the Mimic has left is death
   if (leap) return [leap + 0.5];
   const clocked = clockPeriod(screen); // blinking or swinging lamps, wind: they repeat on the respawn clock
-  const acts = (screen.moths || []).filter((m) => m.acts && m.fast == null);
+  const acts = (screen.moths || []).filter((m) => m.acts && m.fast == null && m.at == null); // a moth with `at` does not care when GO is
   if (!moving.length && !clocked && !acts.length) return [start];
   const period = !moving.length && !clocked ? 0 : Math.min(24, Math.max(clocked, ...moving.map((b) => (2 * Math.PI) / Math.max(0.05, b.motion.speed))));
   const out = [];
@@ -277,9 +277,14 @@ function searchRail({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, 
   const moths = [];
   for (const m of s.moths) {
     if (!m.acts || m.fast != null) continue; // a `fast` moth never comes if the route drags slowly (solveScreen limits the speed)
+    if (m.at != null) { // lands when the walker reaches its mark: the same tick whatever the GO clock
+      const kL = Math.round((m.at + 0.1 - s.spawnX) / (CONFIG.WALK_SPEED * CONFIG.DT * SLICE_TICKS));
+      moths.push({ m, kL, landClock: goClock + kL * SLICE_TICKS * CONFIG.DT });
+      continue;
+    }
     if (goClock >= m.land + MOTH_CALM - 1e-9) continue; // shaken off before GO
     if (goClock >= m.land - 1e-9) return { found: false, nodes: 0 };
-    moths.push({ m, kL: Math.ceil((m.land - goClock) / CONFIG.DT / SLICE_TICKS - 1e-9) });
+    moths.push({ m, kL: Math.ceil((m.land - goClock) / CONFIG.DT / SLICE_TICKS - 1e-9), landClock: m.land });
   }
   moths.sort((a, b) => a.kL - b.kL);
 
@@ -335,8 +340,8 @@ function searchRail({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, 
     const out = [];
     for (const q of moths) {
       if (q.kL < kb || n <= q.kL * SLICE_TICKS) continue; // not landed yet (it lands on the tick after its layer boundary)
-      if (mothLeaves(q.m, q.m.land, clock, walkerX(Math.max(0, n - 1)), true)) continue;
-      out.push(q.m);
+      if (mothLeaves(q.m, q.landClock, clock, walkerX(Math.max(0, n - 1)), true)) continue;
+      out.push(q);
     }
     return out;
   };
@@ -351,8 +356,8 @@ function searchRail({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, 
     for (let j = 1; j <= SLICE_TICKS; j++) {
       const n = (k - 1) * SLICE_TICKS + j;
       let vx = 0, vy = 0;
-      for (const m of present(n, it.kb)) {
-        const v = mothVelocity(m, goClock + n * CONFIG.DT - m.land);
+      for (const q of present(n, it.kb)) {
+        const v = mothVelocity(q.m, goClock + n * CONFIG.DT - q.landClock);
         vx += v[0]; vy += v[1];
       }
       const c = clampLight(g, x + vx * CONFIG.DT, y + vy * CONFIG.DT, blocksAt[n]);

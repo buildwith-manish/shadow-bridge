@@ -392,12 +392,17 @@ function updateMoths(g, input) {
     const m = s.moths[i];
     const st = live[i];
     if (!m.acts || st.gone) continue;
-    if (st.landAt == null && m.fast != null && walking && g.lightSpeed >= m.fast) st.landAt = clock + CONFIG.MOTH_WARN; // called by a fast drag
-    if (st.landAt == null) continue;
-    if (!st.warned && clock + 1e-6 >= st.landAt - CONFIG.MOTH_WARN) { // the warning: it is on its way
+    const warnNow = () => {
       st.warned = true;
       emit(g, 'trap', { id: `${g.level.id}:${g.checkpoint}:moth${i}`, kind: 'moth', screen: g.checkpoint, index: i, silent: m.silent, fast: m.fast != null });
+    };
+    if (st.landAt == null && m.fast != null && walking && g.lightSpeed >= m.fast) st.landAt = clock + CONFIG.MOTH_WARN; // called by a fast drag
+    if (st.landAt == null && m.at != null && walking) { // lands when the walker reaches its mark, is seen MOTH_WARN of walking earlier
+      if (!st.warned && wx >= m.at - CONFIG.WALK_SPEED * CONFIG.MOTH_WARN - 1e-6) warnNow();
+      if (wx >= m.at) st.landAt = clock - CONFIG.DT; // so the pull starts on this very tick, `t` = one tick
     }
+    if (st.landAt == null) continue;
+    if (!st.warned && clock + 1e-6 >= st.landAt - CONFIG.MOTH_WARN) warnNow(); // the warning: it is on its way
     if (!mothLanded(st.landAt, clock)) continue;
     if (mothLeaves(m, st.landAt, clock, wx, walking)) { st.gone = true; emit(g, 'moth-off', { index: i, shaken: false }); continue; }
     landed++;

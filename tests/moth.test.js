@@ -206,3 +206,30 @@ test('human-like bot: it learns the moth, and beats a screen with one in most tr
   for (let seed = 1; seed <= 6; seed++) if (playBot(def, createHuman(seed)).won) won++;
   assert.ok(won >= 4, `won ${won} of 6`);
 });
+
+test('a moth with `at` lands when the walker reaches its mark, whatever time GO was pressed', () => {
+  const def = lvl({ moths: [{ at: 440, dir: 'right', speed: 60 }] });
+  const m = screenOf(def).moths[0];
+  assert.equal(m.land, null);
+  assert.ok(m.at > 438 && m.at < 442, 'moved a hair under a whole number of 3-tick slices');
+  assert.equal(validateLevel(def).length, 0);
+  assert.match(validateLevel(lvl({ moths: [{ at: 300, dir: 'right' }] })).join(' '), /at is at least/);
+  assert.match(validateLevel(lvl({ moths: [{ at: 440, land: 2, dir: 'right' }] })).join(' '), /not both/);
+  const landTick = (goAfter) => {
+    const g = createGame(def);
+    run(g, goAfter, { target: { x: 215, y: 112 } });
+    step(g, { go: true, target: { x: 215, y: 112 } });
+    const t0 = g.tick;
+    let warned = -1;
+    while (!g.carry && g.tick - t0 < 600) {
+      step(g, { target: { x: 215, y: 112 } });
+      if (warned < 0 && drainEvents(g).some((e) => e.kind === 'moth')) warned = g.walker.x;
+    }
+    return { ticks: g.tick - t0, x: g.walker.x, warned };
+  };
+  const a = landTick(10);
+  const b = landTick(300);
+  assert.equal(a.ticks, b.ticks, 'same number of ticks after GO');
+  assert.equal(a.ticks % 3, 1, 'the first carried tick is the one after a layer boundary');
+  assert.ok(Math.abs(a.warned - (m.at - CONFIG.WALK_SPEED * CONFIG.MOTH_WARN)) < 3, `seen ${CONFIG.MOTH_WARN} s of walking before it lands`);
+});

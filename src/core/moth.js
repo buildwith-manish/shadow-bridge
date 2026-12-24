@@ -11,6 +11,8 @@ import { CONFIG } from '../config.js';
  *
  * Moth data (raw, screen-local):
  *   land      seconds on the respawn clock at which it lands (at least MOTH_WARN + 0.3, so the warning is seen)
+ *   at        OR: a local x. It lands when the walker reaches it (so it does not depend on when GO was pressed) and is seen flying in
+ *             MOTH_WARN earlier (the walker's x at that moment must still be right of the spawn point)
  *   dir       'up' | 'down' | 'left' | 'right' | 'upleft' | ... or [dx, dy]   which way it pulls
  *   speed     units/s (default MOTH_PULL)
  *   wobble    { amp, period }   a sideways wobble on top of the pull (units/s, seconds)
@@ -46,11 +48,16 @@ export function dirOf(d) {
 
 /** A moth's settings in world x, defaults filled in. `o` is the screen's origin. The landing clock is rounded to whole
  * 0.025 s (3 ticks), so a GO clock on that grid always lands it on a solver layer boundary. */
-export function compileMoth(m, i, o) {
+export function compileMoth(m, i, o, spawn = 0) {
   const v = dirOf(m.dir) || [0, -1];
+  // `at`: it lands when the walker reaches this x (and is seen MOTH_WARN earlier), whatever time GO was pressed. The mark is moved a
+  // hair under a whole number of 3-tick slices of walking, so it always lands on a layer boundary of the solver.
+  const per = CONFIG.WALK_SPEED * CONFIG.DT * 3;
+  const at = m.at != null ? spawn + per * Math.max(1, Math.round((o + m.at - spawn) / per)) - 0.1 : null;
   return {
     i,
-    land: Math.round((m.land != null ? m.land : 1.0) * 40) / 40,
+    land: m.at != null ? null : Math.round((m.land != null ? m.land : 1.0) * 40) / 40,
+    at,
     dir: { x: v[0], y: v[1] },
     speed: m.speed != null ? m.speed : CONFIG.MOTH_PULL,
     wobble: m.wobble ? { amp: m.wobble.amp, period: m.wobble.period } : null,
@@ -77,7 +84,9 @@ export function validateMoth(m, s, sp) {
   if (m.harmless == null && m.dir == null) errs.push('a moth that lands needs a dir');
   const fast = m.fast != null;
   if (fast && !(m.fast >= 150)) errs.push('fast needs a speed of at least 150');
-  if (!fast && (m.harmless == null || m.harmless === 'leaf') && !(m.land >= CONFIG.MOTH_WARN + 0.3)) errs.push(`land is at least ${CONFIG.MOTH_WARN + 0.3} s, so the warning is on screen first`);
+  if (m.at != null && m.land != null) errs.push('land or at, not both');
+  if (m.at != null && !(m.at >= sp + CONFIG.WALK_SPEED * CONFIG.MOTH_WARN + 3 && m.at < s.gap.x1 - 20)) errs.push('at is at least 0.7 s of walking after the spawn point (so it is seen first) and inside the gap');
+  if (!fast && m.at == null && (m.harmless == null || m.harmless === 'leaf') && !(m.land >= CONFIG.MOTH_WARN + 0.3)) errs.push(`land is at least ${CONFIG.MOTH_WARN + 0.3} s, so the warning is on screen first`);
   if (m.speed != null && !(m.speed > 0 && m.speed <= 160)) errs.push('speed is 0-160');
   if (m.wobble && !(m.wobble.amp > 0 && m.wobble.period > 0)) errs.push('wobble needs amp and period');
   if (m.flip != null && !(m.flip > 0)) errs.push('flip needs seconds');

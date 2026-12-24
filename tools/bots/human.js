@@ -32,7 +32,7 @@ const KEEP_MARGIN = 10;             // it leaves the light alone while the shado
 /** A moth is flying in (its warning has begun, it has not landed): the bot sees it, as a player sees the moth and the "!". */
 function mothIncoming(g) {
   const s = g.level.screens[g.checkpoint];
-  return g.moths.some((st, i) => s.moths[i].acts && !st.gone && st.landAt != null && g.clock >= st.landAt - CONFIG.MOTH_WARN - 1e-6 && g.clock - st.landAt <= 1e-6);
+  return g.moths.some((st, i) => s.moths[i].acts && !st.gone && st.warned && (st.landAt == null || g.clock - st.landAt <= 1e-6));
 }
 
 /** How long the bot wiggles, and how far each way (units). The finger moves at its own hand speed, so a wiggle takes a little time. */
@@ -51,7 +51,7 @@ export function createHuman(seed, overrides = {}) {
     patience: rng.range(1.8, 3.5),     // seconds in READY before it goes anyway
     ...overrides
   };
-  const memory = { falls: [], traps: new Set(), marks: new Map(), near: new Set() };   // persists across deaths
+  const memory = { falls: [], traps: new Set(), marks: new Map(), near: new Set(), mothFail: new Map() }; // mothFail: screen -> what it did with the moth when it last died ('shake' | 'letgo')   // persists across deaths
   const stats = { delays: [], ages: [] };           // for tests: how late its view really was
   const ring = [];
   let life = 0;                // counts respawns, so it can tell a new try started
@@ -66,6 +66,8 @@ export function createHuman(seed, overrides = {}) {
   let mode = 'static';         // READY plan type, informational
   let levelRef = null;
   let shaking = false;         // a moth sits on the light and it has decided to shake it off
+  let heldLife = false;        // a moth sat on the light during this life
+  let lastAction = 'letgo';
   let calm = false;            // a moth once came to a fast drag: from now on it moves slowly
 
   const slideOf = (g, i) => g.level.screens[g.screen].blocks[i].slide;
@@ -207,7 +209,9 @@ export function createHuman(seed, overrides = {}) {
         const sc = windowScore(lx0 + o.camX, ly0, bl0.map((b) => ({ ...b, x: b.x + o.camX })), [xNow0 + sp0 * t], null, s.portals);
         worst = Math.min(worst, sc);
       }
-      shaking = worst < 4; // it trusts the moth only when the shadow still looks safe where the moth takes it
+      // it trusts the moth only when the shadow still looks safe where the moth takes it; after a death it does the other thing
+      const failed = memory.mothFail.get(o.checkpoint);
+      shaking = failed === 'letgo' ? true : failed === 'shake' ? false : worst < 4;
       if (!shaking) intent = { x: o.lx, y: o.ly };
       return;
     }
@@ -282,7 +286,11 @@ export function createHuman(seed, overrides = {}) {
       if (!finger) { finger = { x: g.light.lx, y: g.light.ly }; intent = { ...finger }; }
       if (g.tick % DECISION_TICKS === 0) decide(g);
       if (!g.mothHeld) shaking = false; // it sees the moth fly off at once, so it stops wiggling at once
-      else intent = { x: g.light.lx, y: g.light.ly }; // a carried light ignores the finger: the finger rides along
+      else { // a carried light ignores the finger: the finger rides along
+        intent = { x: g.light.lx, y: g.light.ly };
+        heldLife = true;
+        lastAction = shaking ? 'shake' : 'letgo';
+      }
       // the hand: smooth shaky drift, slow movement
       const dt = CONFIG.DT;
       const steady = nearMemory(ring[ring.length - 1], 60) ? 0.75 : 1;
@@ -304,7 +312,10 @@ export function createHuman(seed, overrides = {}) {
     },
     onEvents(evs, g) {
       for (const e of evs) {
-        if (e.type === 'fall') memory.falls.push({ screen: e.screen, x: e.x });
+        if (e.type === 'fall') {
+          memory.falls.push({ screen: e.screen, x: e.x });
+          if (heldLife) memory.mothFail.set(e.screen, lastAction);
+        }
         if (e.type === 'trap' && e.kind === 'moth' && e.fast) calm = true; // a moth came to a fast drag: it learns to move slowly
         if (e.type === 'trap' && e.id != null) { // learned only once it fired
           memory.traps.add(e.id);
@@ -318,6 +329,7 @@ export function createHuman(seed, overrides = {}) {
           noise = { x: 0, y: 0 };
           goFlag = false;
           shaking = false;
+          heldLife = false;
         }
       }
     },

@@ -1,4 +1,4 @@
-import { screen, withExit, level, block, faller, plate, runner, ghost, lunge, lamp, slider, wind, gust, stone, boldStone, looksShy, shyDoor, spinner, sneezer } from './sections.js';
+import { screen, withExit, level, block, faller, plate, runner, ghost, lunge, lamp, slider, wind, gust, stone, boldStone, looksShy, shyDoor, spinner, sneezer, moth, portal } from './sections.js';
 import { HARDENED } from './hardened.js';
 
 /* =====================================================================
@@ -520,6 +520,82 @@ const BASE_LEVELS = [
       hint: 'Drive the three stones round him. Their shadows close the cage and make your way out.'
     }), 825)
   ])
+  ,
+
+  /* =====================================================================
+   * Chapter 5: The Moth (levels 21-25). First drafts: geometry was worked by hand (a shadow lands at
+   * light + (corner - light) * (385 - ly) / (corner y - ly); a moth carries the light at its speed, 90 by default,
+   * and the finger cannot steer a carried light) and is checked in the final step.
+   * ===================================================================== */
+
+  level({
+    id: 21, title: 'Visitor',
+    hint: 'A moth lands on the light and carries it. Wiggle your finger to shake it off.'
+  }, [
+    // 1. the moth lands before GO (clock 1.0 s, seen from 0.3 s): shake it off, then cross
+    screen('bridge', {
+      gap: [280, 680], light: [215, 112], zone: { x: 130, y: 26, w: 700, h: 110 },
+      blocks: [block(350, 250, 260, 28)],
+      moths: [moth({ land: 1.0, dir: 'up' })],
+      hint: 'A moth lands on the light. Wiggle your finger back and forth to shake it off.'
+    }),
+    // 2. it lands halfway (when you reach x 430) and pulls upward: the high, narrow block's shadow shrinks as the light rises
+    screen('bridge', {
+      gap: [290, 670], light: [475, 140], zone: { x: 130, y: 26, w: 740, h: 170 },
+      blocks: [block(400, 215, 150, 24)],
+      moths: [moth({ at: 430, dir: 'up', speed: 70 })],
+      hint: 'It lands halfway and pulls the light up.'
+    }),
+    // 3. it pulls downward: the light sinks past the high block and its shadow disappears
+    screen('bridge', {
+      gap: [270, 690], light: [180, 125], zone: { x: 130, y: 26, w: 700, h: 110 },
+      blocks: [block(275, 275, 165, 26), block(425, 190, 165, 26)],
+      moths: [moth({ at: 420, dir: 'down', speed: 70 })],
+      hint: 'This one pulls the light down.'
+    }),
+    // 4. toward a corner: up and to the right
+    withExit(screen('bridge', {
+      gap: [280, 680], light: [490, 112], zone: { x: 130, y: 26, w: 700, h: 150 },
+      blocks: [block(350, 250, 260, 28)],
+      moths: [moth({ at: 420, dir: 'upright', speed: 70 })],
+      hint: 'And this one drags it toward a corner.'
+    }), 825)
+  ]),
+
+  level({
+    id: 22, title: 'Use the Moth',
+    hint: 'A moth is not always your enemy.'
+  }, [
+    // 1. the high narrow block's shadow is wide and fast: carried left at 45 units/s, the light moves the shadow right at walking speed. Let go.
+    screen('bridge', {
+      gap: [290, 670], light: [530, 100], zone: { x: 130, y: 26, w: 740, h: 110 },
+      blocks: [block(470, 150, 40, 20)],
+      moths: [moth({ at: 410, dir: 'left', speed: 45 })],
+      hint: 'The moth carries the shadow along with you. Let go.'
+    }),
+    // 2. the same, but it pulls too hard: the shadow runs ahead of you. Shake it off at the right place and move the light yourself
+    screen('bridge', {
+      gap: [290, 670], light: [530, 100], zone: { x: 130, y: 26, w: 740, h: 110 },
+      blocks: [block(470, 150, 40, 20)],
+      moths: [moth({ at: 410, dir: 'left', speed: 80 })],
+      hint: 'It pulls too hard. Let it carry you for a while, then shake it off.'
+    }),
+    // 3. a shy stone (the 17.2 screen): the moth carries the light toward it, so the stone is pushed along for you
+    screen('bridge', {
+      gap: [240, 720], light: [215, 100], zone: { x: 130, y: 26, w: 740, h: 110 },
+      blocks: [stone(330, 248, 220, 26, { max: 500 })],
+      moths: [moth({ at: 380, dir: 'right', speed: 60 })],
+      hint: 'The moth carries the light toward the stone. The stone backs away.'
+    }),
+    // 4. two visits in one gap: one pulls up, the second, further on, pulls left
+    withExit(screen('bridge', {
+      gap: [280, 680], light: [490, 112], zone: { x: 130, y: 26, w: 700, h: 150 },
+      blocks: [block(350, 250, 260, 28)],
+      moths: [moth({ at: 420, dir: 'up', speed: 60 }), moth({ at: 540, dir: 'left', speed: 60 })],
+      hint: 'Two visits in one gap.'
+    }), 825)
+  ])
+
 ];
 
 

@@ -48,8 +48,14 @@ export const spinner = (x, y, w, h, spin = {}) => ({ x, y, w, h, spin: { ...spin
  * (drawing only: a squint, a puff and the word ACHOO). Level 18, last screen. */
 export const sneezer = (x, y, w, h, at) => ({ x, y, w, h, sneeze: { at } });
 
+/* Chapter 5. A moth: { land | at, dir, speed, wobble, flip, leaveAt, stay, fast, size, silent, lure, harmless, perch } (see src/core/moth.js).
+ * `land` is a clock time (a moth that may land before GO); `at` is a walker mark (it lands when the walker gets there). */
+export const moth = (opts = {}) => ({ ...opts });
+/** A portal: two rings on the ground, local x `a` and `b`, each taking in `r` either side. A shadow in one comes out of the other. */
+export const portal = (a, b, r) => ({ a, b, ...(r != null ? { r } : {}) });
+
 /** Fully general bridge screen. Every other section builds on it. */
-function bridge({ id = 'bridge', gap, light, zone = null, blocks, hint = '', spawnX, traps, sign, boss, lamps, wind: gusts, shyDoor: door }) {
+function bridge({ id = 'bridge', gap, light, zone = null, blocks, hint = '', spawnX, traps, sign, boss, lamps, wind: gusts, shyDoor: door, moths, portal }) {
   const s = { id, gap: { x0: gap[0], x1: gap[1] }, light: { x: light[0], y: light[1] }, zone, blocks, hint };
   if (spawnX != null) s.spawnX = spawnX;
   if (traps) s.traps = traps;
@@ -58,6 +64,8 @@ function bridge({ id = 'bridge', gap, light, zone = null, blocks, hint = '', spa
   if (lamps) s.lamps = lamps;
   if (gusts) s.wind = gusts;
   if (door) s.shyDoor = door;
+  if (moths) s.moths = moths;
+  if (portal) s.portal = portal;
   return s;
 }
 
