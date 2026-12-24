@@ -105,6 +105,12 @@ export function sfxMothOff() {
   playTone(520, 0.14, 'triangle', 0.05, 0, 900);
 }
 
+/* The walker steps into a portal ring: a soft two-note swirl. */
+export function sfxPortal() {
+  playTone(420, 0.3, 'sine', 0.04, 0, 840);
+  playTone(630, 0.3, 'triangle', 0.025, 0.06, 315);
+}
+
 export function sfxBite() {
   playTone(220, 0.2, 'sawtooth', 0.08, 0, 70);
   playTone(130, 0.18, 'square', 0.06, 0.1, 55);

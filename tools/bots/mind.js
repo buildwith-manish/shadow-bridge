@@ -43,12 +43,25 @@ export function margin(spans, x) {
   return Math.min(best, MARGIN_CAP);
 }
 
-/** Worst margin over a list of ground points for a light at (lx, ly) and these blocks. */
-export function windowScore(lx, ly, blocks, xs, lamps = null) {
+/** Portals (chapter 5): standing in one ring, the shadow of the same spot in the other ring holds you up. A person sees the
+ * bracket on the ground and the copy of the shadow there; it counts only as far from the ring's edge as the shadow is deep. */
+function marginPortal(spans, x, portals) {
+  let m = margin(spans, x);
+  for (const p of portals) {
+    for (const [from, to] of [[p.b, p.a], [p.a, p.b]]) {
+      const d = Math.abs(x - from);
+      if (d <= p.r) m = Math.max(m, Math.min(margin(spans, to + (x - from)), p.r - d));
+    }
+  }
+  return m;
+}
+
+/** Worst margin over a list of ground points for a light at (lx, ly) and these blocks. `portals`: the screen's rings, if any. */
+export function windowScore(lx, ly, blocks, xs, lamps = null, portals = null) {
   const spans = blocks.map((b) => (castsShadow(b, lx, ly) ? groundSpan(lx, ly, b) : null)); // ghosts it has noticed
   let worst = MARGIN_CAP;
   for (let i = 0; i < xs.length; i++) {
-    let m = margin(spans, xs[i]);
+    let m = portals && portals.length ? marginPortal(spans, xs[i], portals) : margin(spans, xs[i]);
     // a second lamp: lit ground is plain to see (an orange strip), so it counts as no shadow at all;
     // a helper lamp's shadow is a bridge. `lamps[i]` is what the bot expects at the moment it reaches xs[i].
     if (lamps && lamps[i] && lamps[i].length) {

@@ -67,6 +67,7 @@ export function compileLevel(def) {
         helps: !!l.helps
       })),
       moths: (s.moths || []).map((m, j) => compileMoth(m, j, o)),
+      portals: s.portal ? [{ a: o + s.portal.a, b: o + s.portal.b, r: s.portal.r != null ? s.portal.r : CONFIG.PORTAL_R }] : [],
       sign: s.sign ? { x: o + s.sign.x, text: s.sign.text } : null,
       boss: s.boss ? { x: o + s.boss.x, y: s.boss.y, kind: s.boss.kind || 'mimic' } : null,
       blocks: s.blocks.map((b, j) => ({
@@ -151,6 +152,17 @@ export function validateLevel(def) {
     if ((s.blocks || []).filter((b) => b.rail || b.slide).length > 1) bad(`${p}: one rail or slider per screen`);
     if ((s.lamps || []).length > 2) bad(`${p}: at most two lamps`);
     if ((s.moths || []).length > 4) bad(`${p}: at most four moths`);
+    if (s.portal) { // chapter 5: a shadow that enters one ring comes out of the other
+      const q = s.portal;
+      const r = q.r != null ? q.r : CONFIG.PORTAL_R;
+      if (!(Number.isFinite(q.a) && Number.isFinite(q.b))) bad(`${p} portal: needs a and b (the two rings, local x)`);
+      else {
+        if (!(r >= 20 && r <= 90)) bad(`${p} portal: r is 20-90`);
+        if (Math.abs(q.a - q.b) < 2 * r + 20) bad(`${p} portal: the two rings overlap or touch`);
+        for (const x of [q.a, q.b]) if (x - r < CONFIG.VIEW_X0 + 10 || x + r > CONFIG.VIEW_X1 - 10) bad(`${p} portal: a ring leaves the portrait view`);
+        if (!(Math.max(q.a, q.b) + r > s.gap.x0 && Math.min(q.a, q.b) - r < s.gap.x1)) bad(`${p} portal: the rings are not over the gap`);
+      }
+    }
     (s.moths || []).forEach((m, j) => validateMoth(m, s, sp).forEach((e) => bad(`${p} moth ${j + 1}: ${e}`)));
     (s.lamps || []).forEach((l, j) => {
       const q = `${p} lamp ${j + 1}`;

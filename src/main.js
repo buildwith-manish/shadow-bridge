@@ -4,7 +4,7 @@ import { loadLevel, syncControlsUI, showVictoryModal } from './flow.js';
 import { keyboardMove, releaseDrag, reanchorDrag } from './input.js';
 import { step, drainEvents, analyzeBridge, windTell } from './core/game.js';
 import { state } from './state.js';
-import { calm, sfxGo, sfxFall, sfxWin, sfxAha, sfxCheckpoint, sfxCrunch, sfxClick, sfxGhost, sfxRail, sfxBite, sfxLampOn, sfxLampWarn, sfxWind, sfxMoth, sfxMothOff } from './audio.js';
+import { calm, sfxGo, sfxFall, sfxWin, sfxAha, sfxCheckpoint, sfxCrunch, sfxClick, sfxGhost, sfxRail, sfxBite, sfxLampOn, sfxLampWarn, sfxWind, sfxMoth, sfxMothOff, sfxPortal } from './audio.js';
 import { spawnBridgeAhaParticles, spawnVictoryParticles, spawnFootPuff } from './particles.js';
 import { resizeCanvas, view } from './canvas.js';
 import { DEV } from './data/all.js';
@@ -66,6 +66,9 @@ function handleEvent(ev) {
       else if (ev.kind === 'lunge' || ev.kind === 'bite') sfxBite();
       else if (ev.kind === 'lamp') sfxLampOn();
       else if (ev.kind === 'moth' && !ev.silent) sfxMoth(); // the wing sound; the moth flying in is the visible twin
+      break;
+    case 'portal':
+      sfxPortal();
       break;
     case 'moth-off':
       sfxMothOff();

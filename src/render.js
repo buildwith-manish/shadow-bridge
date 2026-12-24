@@ -8,6 +8,7 @@ import { bestStars } from './save.js';
 import { ALL_LEVELS } from './data/all.js';
 import { drawLampBeams, drawLampBodies, drawSliderMark, drawSliderTrack, drawWind } from './render-lamps.js';
 import { drawMoths, mothHidesCrack } from './render-moth.js';
+import { drawPortalRings, drawPortalShadows } from './render-portal.js';
 
 /* =====================================================================
  * CANVAS 2D RENDERER. Reads the simulation, never changes it.
@@ -225,6 +226,7 @@ export function drawScene() {
     fillPolygon(buildBlockShadowPolygon(lx, ly, b, 0), 'rgba(4, 6, 13, 0.78)');
   }
 
+  drawPortalShadows(g);
   drawLampBeams(g, first, lastIdx);
 
   // 4. Gap guides, walkable treads, "aha" sweep (active screen only)
@@ -344,6 +346,7 @@ export function drawScene() {
     if (s.sign) drawSign(s.sign);
   }
   drawLampBodies(g, first, lastIdx);
+  drawPortalRings(g, first, lastIdx);
 
   // 6. Ground, checkpoints, exit
   for (let k = first; k <= lastIdx; k++) {

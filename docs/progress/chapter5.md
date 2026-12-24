@@ -15,8 +15,8 @@ Mechanics: the Moth (steps 2-3), the Portal (step 4). Chapter 5 targets (LEVELS.
 |---|---|---|---|
 | 1 | Check and Deploy green on main, progress file, BASE_SHA, Changed levels (also in bots.md) | done | cf63a77 |
 | 2 | Moth mechanic in src/core (lands, pulls the light, shake off), art, sound, visible warning | done | a0e7572 |
-| 3 | Teach the solver and the bots the Moth, unit tests | done | this commit |
-| 4 | Portal mechanic in src/core, art, solver and bot support, unit tests | todo | |
+| 3 | Teach the solver and the bots the Moth, unit tests | done | 152ce48 |
+| 4 | Portal mechanic in src/core, art, solver and bot support, unit tests | done | this commit |
 | 5 | Levels 21 and 22 | todo | |
 | 6 | Level 23 (Portal alone first, then the LEVELS.md screens) | todo | |
 | 7 | Level 24 (harmless moths, falling perch) | todo | |
@@ -49,6 +49,13 @@ Mechanics: the Moth (steps 2-3), the Portal (step 4). Chapter 5 targets (LEVELS.
 - **Windows** (`tools/bots/window.js`): `hazardsOf` lists 'moth' (a harmless one is no hazard, so no window is asked for it). A screen with a moth is measured like a Faller screen (finger early and late, 600 / 450 / 300 / 150 ms, from the soonest GO clock the solver models); a moth with a clock-driven part is sampled over GO clocks. A moving block together with a moth is sampled over the block's period (a moth alone does not make "moving + trap" fail loudly).
 - **Human-like bot**: sees a moth flying in (it holds GO until it has landed and been dealt with, up to patience + 2 s), sees which way it pulls and whether it sits on the light (delayed like everything it sees). READY: it shakes it off. Walking: it predicts the carried light 0.1 to 0.6 s ahead and lets go only if the shadow still looks safe there (score >= 4), otherwise it shakes (finger wiggles +-20 units every 8 ticks at its own hand speed). The finger rides along with a carried light. It stops wiggling as soon as the moth is gone. After a `fast` moth has come, it keeps its hand under 220 units/s for good.
 - **Tests** (tests/moth.test.js, NOT run, build step): data and validation, pull (wobble, flip), warning and carrying, silent warning, the shake detector (wiggle yes, straight drag / jitter / nothing no, keys), lure and stay, harmless moths, fast moth, respawn, hazardsOf, go clocks, solver route + replay (landing mid-walk and before GO), human-like bot wins most tries.
+
+### Step 4 (files: src/config.js PORTAL_R; src/core/compile.js `portals`; src/core/game.js `portalFold`, `isSupported`, `supportedWith`, `analyzeBridge`, 'portal' event; src/render-portal.js new; src/render.js; src/audio.js; src/main.js; tools/bots/mind.js; tools/bots/human.js; tests/portal.test.js new)
+- **Portal rule**: a screen may have one `portal: { a, b, r }` (local x of the two rings, r defaults to 40). Standing at ground x inside one ring (|x - ring| <= r), you are supported if x is under a shadow OR the same offset inside the OTHER ring is under a shadow. It works both ways. Only shadows are carried: lamps and blocks stay where they are, an erasing lamp still erases at the real x. One rule `portalFold(screen, x)` is used by the walk (`isSupported`), the solver and the probes (`supportedWith`) and the UI guide (`analyzeBridge`), so the game, solver and bots cannot disagree.
+- **Solver**: nothing to add, it already calls `supportedWith`. **Bots**: the human-like bot's eye (`windowScore`, `marginPortal`) counts a point in a ring as covered when the other ring's matching point is, but only as deeply as it is inside the ring (r - distance to the ring centre), so it keeps off the edge of a ring like a person would.
+- **Art**: two violet rings standing on the ground with a bracket on the ground (how far each ring reaches), a dotted arc between them, the letters A and B, and a copy of the shadow that falls in one ring drawn inside the other (clipped to the ring's column of ground). Sound: a soft swirl when the walker steps into a ring ('portal' event, once per life).
+- Validation: both rings, r 20-90, no overlap (distance >= 2r + 20), both inside the portrait view, at least one over the gap.
+- Not run (build step).
 
 (next steps fill in below)
 

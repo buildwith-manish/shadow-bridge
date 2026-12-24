@@ -151,6 +151,7 @@ export function createHuman(seed, overrides = {}) {
   /** Grid search for the light spot with the best worst-case margin over xs (world ground points). */
   function best(g, o, blocks, xs, { around = null, radius = 170, step = 16, lamps = null } = {}) {
     const fake = { level: g.level, screen: o.screen, cam: { x: o.camX } };
+    const portals = g.level.screens[o.screen].portals;
     const worldBlocks = blocks.map((b) => ({ ...b, x: b.x + o.camX }));
     let top = null;
     const hasSlider = worldBlocks.some((b) => b.slide);
@@ -169,7 +170,7 @@ export function createHuman(seed, overrides = {}) {
         if (Math.abs(c.x - x) > 0.5 || Math.abs(c.y - y) > 0.5) continue;
         // a slider block drifts toward the light: expect it about half a second closer to where this light would pull it
         const wb = hasSlider ? worldBlocks.map((b) => (b.slide ? slid(b, c.x + o.camX) : b)) : worldBlocks;
-        let sc = windowScore(c.x + o.camX, c.y, wb, xs, lamps);
+        let sc = windowScore(c.x + o.camX, c.y, wb, xs, lamps, portals);
         if (around) sc -= 0.012 * Math.hypot(c.x - around.x, c.y - around.y);
         if (!top || sc > top.score) top = { x: c.x, y: c.y, score: sc };
       }
@@ -265,7 +266,7 @@ export function createHuman(seed, overrides = {}) {
       const lampsW = s.lamps.length ? xs.map((x, i) => lampList(o, s, age + WINDOW[i] * look, x)) : null;
       const bl = blocksAhead(o, age + 0.15);
       const cur = finger || { x: o.lx, y: o.ly };
-      const here = windowScore(cur.x + o.camX, cur.y, bl.map((b) => ({ ...b, x: b.x + o.camX })), xs, lampsW);
+      const here = windowScore(cur.x + o.camX, cur.y, bl.map((b) => ({ ...b, x: b.x + o.camX })), xs, lampsW, s.portals);
       if (here >= KEEP_MARGIN) { intent = { x: cur.x, y: cur.y }; return; }
       const plan = best(g, o, bl, xs, { around: cur, lamps: lampsW });
       if (plan && plan.score > here + 2) intent = { x: plan.x, y: plan.y };

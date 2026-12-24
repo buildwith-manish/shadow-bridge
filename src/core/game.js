@@ -85,6 +85,19 @@ export function screenAt(g, x) {
   return Math.max(0, Math.min(g.level.screens.length - 1, i));
 }
 
+/* ---------- portals (chapter 5) ---------- */
+
+/** Where a walker at ground x may find its support through a portal: standing in one ring, the shadow of the same spot in the other.
+ * Returns a list of x (0, 1 or 2 of them). Shadows are the only thing a portal carries; lamps and blocks stay where they are. */
+export function portalFold(screen, x) {
+  const out = [];
+  for (const p of screen.portals) {
+    if (Math.abs(x - p.b) <= p.r) out.push(p.a + (x - p.b));
+    if (Math.abs(x - p.a) <= p.r) out.push(p.b + (x - p.a));
+  }
+  return out;
+}
+
 /* ---------- ghosts ---------- */
 
 /** Does this block cast a shadow for a light at world (lx, ly)? Ghosts never do. A block with
@@ -476,7 +489,9 @@ function updateLight(g, input, dt) {
 export function isSupported(g, x) {
   const s = g.level.screens[g.screen];
   if (x <= s.gap.x0 + CONFIG.EDGE_MARGIN || x >= s.gap.x1 - CONFIG.EDGE_MARGIN) return true;
-  const own = isFeetOnAnyShadow(x, CONFIG.BRIDGE_Y, g.shadows, CONFIG.SHADOW_TOLERANCE);
+  const probe = (px) => isFeetOnAnyShadow(px, CONFIG.BRIDGE_Y, g.shadows, CONFIG.SHADOW_TOLERANCE);
+  let own = probe(x);
+  if (!own && s.portals.length) own = portalFold(s, x).some(probe);
   const lamps = g.blocks.lamps;
   return lamps && lamps.length ? lampsAllow(lamps, g.blocks, x, own) : own;
 }
@@ -501,12 +516,16 @@ export function probeBlocks(g, screenIndex, clock, walkerX = -Infinity) {
 export function supportedWith(g, screenIndex, blocks, wlx, wly, x) {
   const s = g.level.screens[screenIndex];
   if (x <= s.gap.x0 + CONFIG.EDGE_MARGIN || x >= s.gap.x1 - CONFIG.EDGE_MARGIN) return true;
-  let own = false;
-  for (let i = 0; i < blocks.length && !own; i++) {
-    if (!castsShadow(blocks[i], wlx, wly)) continue;
-    const poly = buildBlockShadowPolygon(wlx, wly, blocks[i], 0);
-    if (poly && isPointInPolygonWithTolerance(x, CONFIG.BRIDGE_Y, poly, CONFIG.SHADOW_TOLERANCE)) own = true;
-  }
+  const ownAt = (px) => {
+    for (let i = 0; i < blocks.length; i++) {
+      if (!castsShadow(blocks[i], wlx, wly)) continue;
+      const poly = buildBlockShadowPolygon(wlx, wly, blocks[i], 0);
+      if (poly && isPointInPolygonWithTolerance(px, CONFIG.BRIDGE_Y, poly, CONFIG.SHADOW_TOLERANCE)) return true;
+    }
+    return false;
+  };
+  let own = ownAt(x);
+  if (!own && s.portals.length) own = portalFold(s, x).some(ownAt);
   const lamps = blocks.lamps;
   return lamps && lamps.length ? lampsAllow(lamps, blocks, x, own) : own;
 }
@@ -528,7 +547,8 @@ export function analyzeBridge(g, stepPx = CONFIG.BRIDGE_SAMPLE_STEP) {
   const segments = [];
   let prev = null;
   for (let x = x0; ; x = Math.min(x1, x + stepPx)) {
-    const own = isFeetOnAnyShadow(x, CONFIG.BRIDGE_Y, g.shadows, CONFIG.SHADOW_TOLERANCE);
+    const probe = (px) => isFeetOnAnyShadow(px, CONFIG.BRIDGE_Y, g.shadows, CONFIG.SHADOW_TOLERANCE);
+    const own = probe(x) || (s.portals.length > 0 && portalFold(s, x).some(probe));
     const ok = g.blocks.lamps && g.blocks.lamps.length ? lampsAllow(g.blocks.lamps, g.blocks, x, own) : own;
     const list = ok ? segments : gaps;
     if (ok !== prev) list.push({ x0: x, x1: x });
@@ -613,6 +633,10 @@ export function step(g, input = NO_INPUT) {
       return g;
     }
 
+    for (const p of g.level.screens[g.screen].portals) { // the walker steps into a ring (sound and sparkle only)
+      const id = `${g.level.id}:${g.screen}:portal`;
+      if (!g.fired.has(id) && (Math.abs(w.x - p.a) <= p.r || Math.abs(w.x - p.b) <= p.r)) { g.fired.add(id); emit(g, 'portal', { id, screen: g.screen }); }
+    }
     const caught = bitten(g.level.screens[g.screen], g.goClock, w.x);
     if (caught) emit(g, 'trap', { id: `${g.level.id}:${g.screen}:bite`, kind: 'bite', screen: g.screen });
     if (caught || !isSupported(g, w.x)) {

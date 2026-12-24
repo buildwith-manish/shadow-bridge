@@ -45,5 +45,6 @@ export const CONFIG = {
   SHAKE_MIN_STEP: 3,      // ... a finger step smaller than this per tick is hand jitter and counts for nothing
   SHAKE_CAP: 20,          // ... one tick counts at most this much
   SHAKE_WINDOW: 15,       // ... and only within this many ticks of the last turn-around (a straight drag never shakes)
-  SHAKE_KEY: 48           // ... with the arrow keys, every change of direction counts this much
+  SHAKE_KEY: 48,          // ... with the arrow keys, every change of direction counts this much
+  PORTAL_R: 40            // A portal ring takes in the ground this far either side of its centre (units)
 };
