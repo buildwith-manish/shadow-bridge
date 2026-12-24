@@ -100,7 +100,7 @@ test('spin data is checked', () => {
   const bad = [
     lvl([spinner({}, { period: 0 })]),
     lvl([spinner({ motion: { axis: 'x', amp: 20, speed: 1 } })]),
-    lvl([spinner({ y: 290 })]), // the turning circle reaches the ground
+    lvl([spinner({ y: 300 })]), // the turning circle reaches the ground
     lvl([spinner()], { light: { x: 480, y: 160 } }), // light starts inside the circle
     lvl([spinner()], { traps: [{ kind: 'faller', block: 0, at: 400, warn: 1 }] })
   ];
