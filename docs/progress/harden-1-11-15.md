@@ -29,3 +29,4 @@ Goal: clear the death rule on 1, 11-14 and the three dips. No rule, threshold or
 - Round 2 (run 51538421279, seed 1): level 14 applied. Other layout hashes unchanged.
 - Round 2 (run 51538421279, seed 1): level 15 applied. Other layout hashes unchanged.
 - Means per screen (run 51547459714): only L12 misses the median (0). 12.3 override removed (0.04 deaths in level). tools/harden.js gained @level mode (in-level, capped at 4 deaths per run) for 12.1-12.3.
+- Level 12 in-level searches (runs 51549099855 seed 2, 51549102665 seed 3): best 12.1-12.3 applied.
