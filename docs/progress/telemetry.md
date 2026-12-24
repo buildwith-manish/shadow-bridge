@@ -11,7 +11,7 @@ Changed levels: none
 |---|---|---|
 | 1 | Progress file, decision | done |
 | 2 | src/telemetry.js and wiring in src/main.js | done |
-| 3 | FINAL: tests, npm test and build | not done |
+| 3 | FINAL: tests, npm test and build | done |
 
 ## Choices made while building
 - Storage keys: shadowBridgeTelemetryId (random UUID) and shadowBridgeTelemetry (events, open attempt). At most 5000 events; the oldest go first.
@@ -20,3 +20,8 @@ Changed levels: none
 - A level abandoned by the 5 minute rule and then continued can also log level_complete later.
 - screen is 1-based. Seconds are game time on the screen (stops while the tab is hidden), deaths included.
 - The export button is added to the header by script: share sheet, else clipboard, else a file download.
+
+## Step notes
+- npm test: 142 of 142 pass. npm run build passes (rerun on fc8ccc0).
+- Temporary browser smoke workflow passed on fc8ccc0 (run 51520070650) and was then removed.
+- tools/compare-real.js is left for part 2.
