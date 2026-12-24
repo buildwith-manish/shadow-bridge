@@ -18,7 +18,7 @@ import { playBot } from './bots/play.js';
 import { makeCiBot, REACTS } from './bots/ci-bots.js';
 
 const [spec, seed = '0'] = process.argv[2].split(':');
-const [key, delta, context] = spec.split('@');
+const [key, delta, context, tailSpec] = spec.split('@');
 const [lid, sn] = key.split('.').map(Number);
 const lv = LEVELS.find((l) => l.id === lid);
 const original = lv.screens[sn - 1];
@@ -47,7 +47,7 @@ for (const l of LEVELS) {
 }
 const windowNeed = firstAppearance ? 300 : 150;
 
-const TAIL = 1.8;
+const TAIL = Number(tailSpec || 1.8); // 12.3@1.5@level@4 allows an uncapped mean of 4
 const upTo = (s) => {
   const x = inLevel(s);
   const screens = x.screens.slice(0, sn);
@@ -63,7 +63,7 @@ function deaths(s, runs) {
     const res = playBot(def, makeCiBot(80, 700000 + lid * 1000 + k));
     if (res.stuck || res.softlock) return Infinity;
     const here = res.deathsByScreen[sn - 1] || 0;
-    n += context === 'level' ? Math.min(here, 4) : res.deaths;
+    n += context === 'level' ? Math.min(here, Math.max(4, TAIL + 2)) : res.deaths;
     raw += here;
   }
   tail = context === 'level' ? Math.max(0, raw / runs - TAIL) : 0;
