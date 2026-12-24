@@ -96,6 +96,15 @@ export function sfxWind() {
   playTone(360, 0.6, 'sine', 0.025, 0.05, 700);
 }
 
+/* The moth's wing sound: a quick flutter (the audio twin of the moth flying in), and a rising blip when it is shaken off. */
+export function sfxMoth() {
+  for (let i = 0; i < 8; i++) playTone(i % 2 ? 700 : 590, 0.05, 'triangle', 0.03, i * 0.05);
+}
+
+export function sfxMothOff() {
+  playTone(520, 0.14, 'triangle', 0.05, 0, 900);
+}
+
 export function sfxBite() {
   playTone(220, 0.2, 'sawtooth', 0.08, 0, 70);
   playTone(130, 0.18, 'square', 0.06, 0.1, 55);

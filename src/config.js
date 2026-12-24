@@ -38,5 +38,12 @@ export const CONFIG = {
   SPIN_PERIOD: 6,         // A spinning block makes one full turn in this long (s), on the respawn clock
   SHY_DOOR_RANGE: 150,    // A shy door backs away when the light's x is closer than this to it
   SHY_DOOR_SPEED: 150,    // ... at this speed (under the walk speed 175, so the walker always catches up)
-  SHY_DOOR_BACK: 60       // ... and goes home this fast once the light has left
+  SHY_DOOR_BACK: 60,      // ... and goes home this fast once the light has left
+  MOTH_WARN: 0.7,         // A moth is seen flying in this long before it lands on the light (s), chapter 5 warning time
+  MOTH_PULL: 90,          // A landed moth carries the light this fast (units/s); the finger cannot steer a carried light
+  SHAKE_NEEDED: 480,      // Wiggle the finger: this much back-and-forth travel (units) and every landed moth flies off
+  SHAKE_MIN_STEP: 3,      // ... a finger step smaller than this per tick is hand jitter and counts for nothing
+  SHAKE_CAP: 20,          // ... one tick counts at most this much
+  SHAKE_WINDOW: 15,       // ... and only within this many ticks of the last turn-around (a straight drag never shakes)
+  SHAKE_KEY: 48           // ... with the arrow keys, every change of direction counts this much
 };

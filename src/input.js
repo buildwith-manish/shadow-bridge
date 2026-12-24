@@ -41,6 +41,7 @@ canvas.addEventListener('pointerdown', (e) => {
   state.pointer.offX = g.light.lx - pt.x;
   state.pointer.offY = g.light.ly - pt.y;
   state.pointer.target = { x: g.light.lx, y: g.light.ly };
+  state.pointer.pt = pt;
   canvas.classList.add('dragging');
   try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
 });
@@ -52,6 +53,7 @@ canvas.addEventListener('pointermove', (e) => {
   const tx = pt.x + state.pointer.offX;
   const ty = pt.y + state.pointer.offY;
   state.pointer.target = { x: tx, y: ty };
+  state.pointer.pt = pt;
   const g = state.game;
   if (Math.hypot(tx - g.light.lx, ty - g.light.ly) > 4) state.hasMovedLightOnce = true;
 });
@@ -63,6 +65,17 @@ function finishDrag(e) {
 }
 canvas.addEventListener('pointerup', finishDrag);
 canvas.addEventListener('pointercancel', finishDrag);
+
+/** A moth left (shaken off or lured away): the light stays where the moth took it, and the grab offset is redone from
+ * the finger's place, so the light does not fly back to the finger. */
+export function reanchorDrag() {
+  const p = state.pointer;
+  const g = state.game;
+  if (!p.active || !p.pt) return;
+  p.offX = g.light.lx - p.pt.x;
+  p.offY = g.light.ly - p.pt.y;
+  p.target = { x: g.light.lx, y: g.light.ly };
+}
 
 /** Called by the main loop when a respawn or checkpoint resets the light. */
 export function releaseDrag() { endDrag(); }

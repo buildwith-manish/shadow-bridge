@@ -1,6 +1,7 @@
 import { CONFIG } from '../config.js';
 import { clockPeriod } from './lamp.js';
 import { shyDoorOf } from './door.js';
+import { compileMoth, validateMoth } from './moth.js';
 
 /* =====================================================================
  * LEVEL COMPILER (pure data -> world coordinates, no DOM)
@@ -65,6 +66,7 @@ export function compileLevel(def) {
         follow: l.follow ? { dx: l.follow.dx } : null,
         helps: !!l.helps
       })),
+      moths: (s.moths || []).map((m, j) => compileMoth(m, j, o)),
       sign: s.sign ? { x: o + s.sign.x, text: s.sign.text } : null,
       boss: s.boss ? { x: o + s.boss.x, y: s.boss.y, kind: s.boss.kind || 'mimic' } : null,
       blocks: s.blocks.map((b, j) => ({
@@ -148,6 +150,8 @@ export function validateLevel(def) {
     });
     if ((s.blocks || []).filter((b) => b.rail || b.slide).length > 1) bad(`${p}: one rail or slider per screen`);
     if ((s.lamps || []).length > 2) bad(`${p}: at most two lamps`);
+    if ((s.moths || []).length > 4) bad(`${p}: at most four moths`);
+    (s.moths || []).forEach((m, j) => validateMoth(m, s, sp).forEach((e) => bad(`${p} moth ${j + 1}: ${e}`)));
     (s.lamps || []).forEach((l, j) => {
       const q = `${p} lamp ${j + 1}`;
       if (!(l.y >= 10 && l.y <= CONFIG.BRIDGE_Y - 120)) bad(`${q}: bad height`);

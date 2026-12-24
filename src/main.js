@@ -1,10 +1,10 @@
 import './style.css';
 import { CONFIG } from './config.js';
 import { loadLevel, syncControlsUI, showVictoryModal } from './flow.js';
-import { keyboardMove, releaseDrag } from './input.js';
+import { keyboardMove, releaseDrag, reanchorDrag } from './input.js';
 import { step, drainEvents, analyzeBridge, windTell } from './core/game.js';
 import { state } from './state.js';
-import { calm, sfxGo, sfxFall, sfxWin, sfxAha, sfxCheckpoint, sfxCrunch, sfxClick, sfxGhost, sfxRail, sfxBite, sfxLampOn, sfxLampWarn, sfxWind } from './audio.js';
+import { calm, sfxGo, sfxFall, sfxWin, sfxAha, sfxCheckpoint, sfxCrunch, sfxClick, sfxGhost, sfxRail, sfxBite, sfxLampOn, sfxLampWarn, sfxWind, sfxMoth, sfxMothOff } from './audio.js';
 import { spawnBridgeAhaParticles, spawnVictoryParticles, spawnFootPuff } from './particles.js';
 import { resizeCanvas, view } from './canvas.js';
 import { DEV } from './data/all.js';
@@ -65,6 +65,11 @@ function handleEvent(ev) {
       else if (ev.kind === 'ghost') sfxGhost();
       else if (ev.kind === 'lunge' || ev.kind === 'bite') sfxBite();
       else if (ev.kind === 'lamp') sfxLampOn();
+      else if (ev.kind === 'moth' && !ev.silent) sfxMoth(); // the wing sound; the moth flying in is the visible twin
+      break;
+    case 'moth-off':
+      sfxMothOff();
+      reanchorDrag(); // the finger keeps its place: the light does not jump back to it
       break;
     case 'win':
       sfxWin();

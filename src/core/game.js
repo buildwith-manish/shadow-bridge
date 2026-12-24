@@ -4,10 +4,12 @@ import { compileLevel } from './compile.js';
 import { lampStates, lampsAllow, NO_LAMPS } from './lamp.js';
 import { windSpeed } from './wind.js';
 import { shyDoorStep } from './door.js';
+import { mothLanded, mothLeaves, mothVelocity } from './moth.js';
 
 export { lampStates, lampLit, lampShadows, lampReaches, lampShaded, lampsAllow, lampOnAt, clockPeriod } from './lamp.js';
 export { windSpeed, windTell, walkerPath, slowestSpeed } from './wind.js';
 export { shyDoorStep } from './door.js';
+export { mothVelocity, mothLanded, mothLeaves } from './moth.js';
 
 /* =====================================================================
  * HEADLESS GAME SIMULATION
@@ -41,6 +43,13 @@ export function createGame(levelDef) {
     deathsByScreen: level.screens.map(() => 0),
     clock: 0,               // seconds since the last respawn (drives block motion)
     doorOff: 0,             // how far a shy door has backed away from its home (0 on every other screen)
+    moths: [],              // state of the checkpoint screen's moths: { landAt, gone, warned } (landAt null = a fast moth not called yet)
+    mothEp: 0,              // moth visits that have ended since the last respawn (a shake or a leave); the route controller counts them
+    mothHeld: false,        // a moth sat on the light on the last tick
+    carry: null,            // { x, y } units/s the landed moths carry the light with this tick, or null
+    shake: { n: 0, dir: null, rev: null, kdir: null }, // the wiggle detector
+    pointer: null,          // last finger target (screen-local), for the wiggle detector
+    lightSpeed: 0,          // units/s the light moved on the last tick
     fallT: 0,
     arriving: false,        // walking to the next checkpoint: light is returning
     walker: { x: 0, y: CONFIG.BRIDGE_Y, vy: 0, rot: 0, walkCycle: 0 },
@@ -168,6 +177,12 @@ function respawn(g) {
   g.fired.clear();
   g.blocksScreen = -1; // fresh blocks: rails slide back
   g.doorOff = 0;       // a shy door is back at its home
+  g.moths = s.moths.map((m) => ({ landAt: m.acts && m.fast == null ? m.land : null, gone: false, warned: false }));
+  g.mothEp = 0;
+  g.mothHeld = false;
+  g.carry = null;
+  g.shake = { n: 0, dir: null, rev: null, kdir: null };
+  g.lightSpeed = 0;
   g.light.lx = s.lightStart.x;
   g.light.ly = s.lightStart.y;
   g.light.x = g.cam.x + g.light.lx;
@@ -334,6 +349,84 @@ export function clampLight(g, lx, ly, blocks = g.blocks) {
   return { x: lx, y: ly };
 }
 
+/* ---------- the moth ---------- */
+
+/** One tick of the moths of the checkpoint screen. Sets g.carry (the pull on the light) or clears it. Runs before the
+ * light moves. Pure given the game state and the input: the same wiggle gives the same shake in the game and in the bots. */
+function updateMoths(g, input) {
+  const t = input.target;
+  const mv = input.move;
+  let dx = 0;
+  let dy = 0;
+  if (t && Number.isFinite(t.x) && Number.isFinite(t.y)) {
+    if (g.pointer) { dx = t.x - g.pointer.x; dy = t.y - g.pointer.y; }
+    g.pointer = { x: t.x, y: t.y };
+  } else g.pointer = null;
+  g.carry = null;
+  const s = g.level.screens[g.checkpoint];
+  const live = g.moths;
+  if (!live.length || g.arriving || (g.mode !== 'READY' && g.mode !== 'WALKING')) {
+    g.shake.n = 0; g.shake.dir = null; g.shake.rev = null; g.shake.kdir = null;
+    return;
+  }
+  const clock = g.clock;
+  const walking = g.mode === 'WALKING';
+  const wx = g.walker.x;
+  let landed = 0;
+  for (let i = 0; i < live.length; i++) {
+    const m = s.moths[i];
+    const st = live[i];
+    if (!m.acts || st.gone) continue;
+    if (st.landAt == null && m.fast != null && walking && g.lightSpeed >= m.fast) st.landAt = clock + CONFIG.MOTH_WARN; // called by a fast drag
+    if (st.landAt == null) continue;
+    if (!st.warned && clock + 1e-6 >= st.landAt - CONFIG.MOTH_WARN) { // the warning: it is on its way
+      st.warned = true;
+      emit(g, 'trap', { id: `${g.level.id}:${g.checkpoint}:moth${i}`, kind: 'moth', screen: g.checkpoint, index: i, silent: m.silent });
+    }
+    if (!mothLanded(st.landAt, clock)) continue;
+    if (mothLeaves(m, st.landAt, clock, wx, walking)) { st.gone = true; emit(g, 'moth-off', { index: i, shaken: false }); continue; }
+    landed++;
+  }
+  if (!landed) {
+    if (g.mothHeld) { g.mothHeld = false; g.mothEp++; }
+    g.shake.n = 0; g.shake.dir = null; g.shake.rev = null; g.shake.kdir = null;
+    return;
+  }
+  g.mothHeld = true;
+  // the wiggle: back-and-forth finger travel. A step counts only shortly after a turn-around, so a straight drag never shakes.
+  const sh = g.shake;
+  const sz = Math.hypot(dx, dy);
+  if (sz >= CONFIG.SHAKE_MIN_STEP) {
+    if (sh.dir && dx * sh.dir.x + dy * sh.dir.y < 0) sh.rev = g.tick;
+    sh.dir = { x: dx, y: dy };
+    if (sh.rev != null && g.tick - sh.rev <= CONFIG.SHAKE_WINDOW) sh.n += Math.min(sz, CONFIG.SHAKE_CAP);
+  }
+  if (mv && (mv.x || mv.y)) { // arrow keys: every change of direction is a shake
+    if (sh.kdir && mv.x * sh.kdir.x + mv.y * sh.kdir.y < 0) sh.n += CONFIG.SHAKE_KEY;
+    sh.kdir = { x: mv.x, y: mv.y };
+  }
+  if (sh.n >= CONFIG.SHAKE_NEEDED) { // off they fly, and the light is free again this very tick
+    for (let i = 0; i < live.length; i++) {
+      if (live[i].gone || !mothLanded(live[i].landAt, clock) || !s.moths[i].acts) continue;
+      live[i].gone = true;
+      emit(g, 'moth-off', { index: i, shaken: true });
+    }
+    g.mothHeld = false;
+    g.mothEp++;
+    sh.n = 0; sh.dir = null; sh.rev = null; sh.kdir = null;
+    return;
+  }
+  let cx = 0;
+  let cy = 0;
+  for (let i = 0; i < live.length; i++) {
+    if (live[i].gone || !s.moths[i].acts || !mothLanded(live[i].landAt, clock)) continue;
+    const v = mothVelocity(s.moths[i], clock - live[i].landAt);
+    cx += v[0];
+    cy += v[1];
+  }
+  g.carry = { x: cx, y: cy };
+}
+
 function updateLight(g, input, dt) {
   const L = g.light;
   let nx = L.lx;
@@ -349,7 +442,10 @@ function updateLight(g, input, dt) {
   } else {
     const t = input.target;
     const mv = input.move;
-    if (t && Number.isFinite(t.x) && Number.isFinite(t.y)) {
+    if (g.carry) { // a moth sits on the light: it goes where the moth goes, whatever the finger does
+      nx += g.carry.x * dt;
+      ny += g.carry.y * dt;
+    } else if (t && Number.isFinite(t.x) && Number.isFinite(t.y)) {
       const dx = t.x - nx;
       const dy = t.y - ny;
       const d = Math.hypot(dx, dy);
@@ -362,6 +458,7 @@ function updateLight(g, input, dt) {
       ny += (mv.y / n) * sp;
     }
     const c = clampLight(g, nx, ny);
+    g.lightSpeed = Math.hypot(c.x - L.lx, c.y - L.ly) / dt;
     g.stats.lightPath += Math.hypot(c.x - L.lx, c.y - L.ly);
     L.lx = c.x;
     L.ly = c.y;
@@ -466,6 +563,7 @@ export function step(g, input = NO_INPUT) {
   g.clock += dt;
   updateCamera(g, dt);
   refreshBlocks(g);
+  updateMoths(g, input);
   updateLight(g, input, dt);
   refreshShadows(g);
 

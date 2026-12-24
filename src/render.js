@@ -7,6 +7,7 @@ import { applyTraps, blockPosition, castsShadow, liveDoorX, trapElapsed } from '
 import { bestStars } from './save.js';
 import { ALL_LEVELS } from './data/all.js';
 import { drawLampBeams, drawLampBodies, drawSliderMark, drawSliderTrack, drawWind } from './render-lamps.js';
+import { drawMoths, mothHidesCrack } from './render-moth.js';
 
 /* =====================================================================
  * CANVAS 2D RENDERER. Reads the simulation, never changes it.
@@ -332,7 +333,7 @@ export function drawScene() {
       ctx.save();
       ctx.globalAlpha = alpha;
       if (!solidNow) ctx.setLineDash([11, 4]); // still visible with reduced motion
-      drawBlock({ x: tmp.x, y: tmp.y, angle: tmp.angle, w: src.w, h: src.h, baseX: src.x, baseY: src.y, cracked: src.cracked }, src.motion, ly);
+      drawBlock({ x: tmp.x, y: tmp.y, angle: tmp.angle, w: src.w, h: src.h, baseX: src.x, baseY: src.y, cracked: src.cracked && !mothHidesCrack(g, s, i, k) }, src.motion, ly);
       ctx.restore();
       if (src.slide) drawSliderMark(tmp, src, g, k === g.screen);
       if (src.shy && src.shy.bold) drawBoldEye(tmp.x + src.w / 2, tmp.y + src.h / 2, g.light.x);
@@ -405,6 +406,7 @@ export function drawScene() {
   // 9. Character and light orb
   upright(g.walker.x, g.walker.y, drawCharacter);
   upright(lx, ly, () => drawLightOrb(lx, ly));
+  drawMoths(g);
 
   ctx.restore();
 }
