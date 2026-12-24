@@ -9,11 +9,12 @@ Goal: clear the death rule on 1, 11-14 and the three dips. No rule, threshold or
 ## Steps
 | # | Step | Status |
 |---|---|---|
-| 1 | Notes read, baseline means | in progress |
-| 2 | tools/harden.js, one level at a time, hashes checked | not done |
+| 1 | Notes read, baseline means | done (e86a28a) |
+| 2 | tools/harden.js, one level at a time, hashes checked | in progress |
 | 3 | FINAL: verify, at most 2 fix rounds | not done |
 
 ## Notes
 - Lint: levels 1-15 passed lint-level in Actions (run 51518333552); no layout has changed since.
 - Watch for regressions: give-ups on 2, 11, 13, 15 and strong-above-weak medians on 5, 9, 13, 15.
 - 9 to 10 is a dip between two levels this task may not change.
+- Round 1 (run 51528939202, seed 0): level 1 applied. Other layout hashes unchanged.
