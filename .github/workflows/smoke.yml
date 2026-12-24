@@ -1,0 +1,62 @@
+name: Smoke (temporary)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci && npm run build && npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: |
+          cat > smoke.mjs <<'JS'
+          import { chromium } from 'playwright';
+          import { preview } from 'vite';
+          const server = await preview({ preview: { port: 4173 } });
+          const url = server.resolvedUrls.local[0];
+          const browser = await chromium.launch();
+          const out = [];
+          let failed = false;
+          const check = (ok, what) => { out.push((ok ? 'ok ' : 'FAIL ') + what); if (!ok) failed = true; };
+          try {
+            const ctx = await browser.newContext({ viewport: { width: 360, height: 740 }, permissions: ['clipboard-read', 'clipboard-write'] });
+            const page = await ctx.newPage();
+            const errors = [];
+            const requests = [];
+            page.on('pageerror', (e) => errors.push(e.message));
+            page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+            page.on('request', (r) => { if (!r.url().startsWith(url) && !r.url().startsWith('blob:') && !r.url().startsWith('data:')) requests.push(r.url()); });
+            await page.goto(url);
+            await page.click('#goBtn');
+            await page.waitForFunction(() => document.getElementById('deathCountLabel').textContent !== '0', null, { timeout: 30000 });
+            await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+            const data = await page.evaluate(() => JSON.parse(localStorage.getItem('shadowBridgeTelemetry')));
+            check(data.events.map((e) => e.type).join() === 'session_start,screen_death', 'events: ' + data.events.map((e) => e.type).join());
+            await page.click('#exportDataBtn');
+            await page.waitForTimeout(300);
+            const text = await page.evaluate(() => navigator.clipboard.readText().catch(() => ''));
+            check(text.includes('"screen_death"'), 'export reaches the clipboard');
+            const o = await page.evaluate(() => {
+              const bar = document.querySelector('.top-bar');
+              const b = document.getElementById('exportDataBtn').getBoundingClientRect();
+              return { over: bar.scrollWidth - bar.clientWidth, right: Math.round(b.right), width: b.width };
+            });
+            check(o.over <= 0 && o.right <= 360 && o.width > 0, 'header at 360 px: ' + JSON.stringify(o));
+            await page.reload();
+            const after = await page.evaluate(() => JSON.parse(localStorage.getItem('shadowBridgeTelemetry')).events.map((e) => e.type));
+            check(after.slice(-2).join() === 'level_abandoned,session_start', 'after reload: ' + after.join());
+            check(!errors.length, 'page errors: ' + (errors.join('; ') || 'none'));
+            check(!requests.length, 'outside requests: ' + (requests.join(' ') || 'none'));
+          } catch (e) {
+            check(false, String(e.message).split('\n')[0]);
+          }
+          console.log(`::notice title=smoke::${out.join('%0A')}`);
+          await browser.close();
+          process.exit(failed ? 1 : 0);
+          JS
+          node smoke.mjs
