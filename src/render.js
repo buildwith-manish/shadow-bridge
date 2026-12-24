@@ -3,7 +3,7 @@ import { ctx } from './dom.js';
 import { state, bgStars, bgPillars } from './state.js';
 import { view, upright } from './canvas.js';
 import { buildBlockShadowPolygon } from './geometry.js';
-import { applyTraps, blockPosition, castsShadow, doorX, trapElapsed } from './core/game.js';
+import { applyTraps, blockPosition, castsShadow, liveDoorX, trapElapsed } from './core/game.js';
 import { bestStars } from './save.js';
 import { ALL_LEVELS } from './data/all.js';
 import { drawLampBeams, drawLampBodies, drawSliderMark, drawSliderTrack, drawWind } from './render-lamps.js';
@@ -335,7 +335,8 @@ export function drawScene() {
       drawBlock({ x: tmp.x, y: tmp.y, angle: tmp.angle, w: src.w, h: src.h, baseX: src.x, baseY: src.y, cracked: src.cracked }, src.motion, ly);
       ctx.restore();
       if (src.slide) drawSliderMark(tmp, src, g, k === g.screen);
-      if (src.shy || src.looksShy) drawShyEye(tmp.x + src.w / 2, tmp.y + src.h / 2);
+      if (src.shy && src.shy.bold) drawBoldEye(tmp.x + src.w / 2, tmp.y + src.h / 2, g.light.x);
+      else if (src.shy || src.looksShy) drawShyEye(tmp.x + src.w / 2, tmp.y + src.h / 2);
       if (src.sneeze) drawSneeze(src, tmp, k === g.screen ? (g.walker.x - src.sneeze.at) / CONFIG.WALK_SPEED : -1);
       if (waking) drawFace(tmp.x + src.w / 2, tmp.y + src.h / 2, src.w / 3, true);
     }
@@ -352,9 +353,10 @@ export function drawScene() {
     }
   }
   if (L.exitX != null) {
-    const ex = doorX(L, g.screen === L.screens.length - 1 ? g.walker.x : -Infinity);
+    const ex = liveDoorX(g, g.screen === L.screens.length - 1 ? g.walker.x : -Infinity);
     upright(ex, CONFIG.BRIDGE_Y, () => {
       drawExitPortal(ex, CONFIG.BRIDGE_Y);
+      if (L.shyDoor) drawShyEye(ex, CONFIG.BRIDGE_Y - 24); // the door is shy too: same closed eye as the stones
       if (L.runner) drawDoorFeet(ex, CONFIG.BRIDGE_Y);
     });
   }
@@ -436,6 +438,29 @@ function drawShyEye(x, y) {
     ctx.moveTo(x + dx, top);
     ctx.lineTo(x + dx * 1.3, top + 4);
   }
+  ctx.stroke();
+  ctx.restore();
+}
+
+/* The tell of a bold stone (it chases the light): one wide open eye whose pupil looks at the light. A shy stone has a
+ * closed eye, so the two can be told apart, and the stone that only LOOKS shy has the closed one on purpose. */
+function drawBoldEye(x, y, lightX) {
+  ctx.save();
+  ctx.fillStyle = '#e2e8f0';
+  ctx.beginPath();
+  ctx.ellipse(x, y, 9, 6, 0, 0, Math.PI * 2);
+  ctx.fill();
+  const look = Math.max(-1, Math.min(1, (lightX - x) / 120));
+  ctx.fillStyle = '#0f172a';
+  ctx.beginPath();
+  ctx.arc(x + look * 4, y, 3.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(226, 232, 240, 0.9)';
+  ctx.lineWidth = 1.8;
+  ctx.lineCap = 'round';
+  ctx.beginPath(); // a straight brow
+  ctx.moveTo(x - 9, y - 9);
+  ctx.lineTo(x + 9, y - 9);
   ctx.stroke();
   ctx.restore();
 }

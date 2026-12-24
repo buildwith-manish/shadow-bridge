@@ -15,8 +15,8 @@ Mechanics come from `chapter4-shy.md` (shy / bold stone, `looksShy`, `park`) and
 |---|---|---|---|
 | 1 | Progress file, BASE_SHA, Changed levels | done | 297069a |
 | 2 | Levels 16 and 17 (Shy stones, rail-end park for 17.1) | todo | |
-| 3 | Level 18 (spinning block alone first, then the LEVELS.md screens, sneezing stone) | done | this commit |
-| 4 | Level 19 (bold stone, looksShy, shy door in src/core) | todo | |
+| 3 | Level 18 (spinning block alone first, then the LEVELS.md screens, sneezing stone) | done | c598bd3 |
+| 4 | Level 19 (bold stone, looksShy, shy door in src/core) | done | this commit |
 | 5 | Level 20: The Shepherd (3 phases, drawing, crook glow) | todo | |
 | 6 | Unit tests for anything new | todo | |
 | 7 | FINAL: verify scope=chapter4 levels=16,17,18,19,20, fix, routes.yml, then scope=all once | todo | |
@@ -33,6 +33,13 @@ Mechanics come from `chapter4-shy.md` (shy / bold stone, `looksShy`, `park`) and
 - Sneezing stone: a block with `sneeze: { at }`. It casts a shadow like any block and has no other behaviour. Drawing only: it squints half a second before the walker's x reaches its mark... (a nose twitch before, a puff and ACHOO after). Nothing reaches the simulation. The validator rejects a trap or another motion on it. No sound (the word is the visual; there is nothing to miss on a muted phone).
 - Spin periods: 8 s alone, 12 s on screen 2. Screen 2 has only a Faller (position driven) beside the spin, so the common period is the spin's own. No blink or gust is on any level 18 screen.
 - Why the spinner is on screen 2 only: LEVELS.md says "show it alone first, then mix it with this level's traps". One mix on the screen with a Faller keeps the solver and window search affordable (spin + Faller is measured with a 150 ms finger shift over the whole period). Say so in the report.
+- Geometry is first-draft arithmetic, unchecked (build step).
+
+### Step 4 (files: src/core/door.js new; src/core/game.js, compile.js; src/config.js; src/render.js; src/data/sections.js `boldStone`, `looksShy`, `shyDoor`; src/data/levels.js level 19)
+- **Shy door design** (answers the open question in chapter4-shy.md). A screen field `shyDoor: { range, speed, back, min, max }` on the LAST screen (needs `exitX`; not together with a runner). It is a stone for the door: the door backs away from the light's x while the walker walks (range 150, speed 150, home-drift 60, limits `min` past the gap and `max` 866), stays put while the walker waits, and goes back to `exitX` when the light leaves. `shyDoorStep(sd, lightX, off)` is a pure function in `src/core/door.js`; `g.doorOff` is the state (reset at every respawn); `liveDoorX(g)` is what `step()` and the renderer ask for the door. The runner door and the plain door run the old arithmetic unchanged (`doorX`). The door's speed is 150, under the walk speed (175), and the validator requires that, so the walker always catches up even before the door is cornered.
+- **What it can and cannot do**: the ledge after the gap is solid, so a shy door never costs a life. It costs time (the walker has to walk to where it fled) and it makes the light matter at the last moment. That is the same kind of obstacle as the existing runner door. 19.4's bridge needs the light on the right (x 662 to 700), within the door's fear, so the door always flees there; the lesson is to lead the light away afterwards. The deaths on level 19 come from screens 1 to 3.
+- Tells: every shy thing draws the closed eye, including the door (an eye on the door). A BOLD stone now has its own tell, an open eye whose pupil looks at the light (answers the open question). The stone that only `looksShy` keeps the closed eye on purpose (19.1 lies, 19.2 and 19.3 do not).
+- 19.1: the 1.1 slab with a closed eye (it never moves; the light has to come within 150 of it, which would scare a real shy stone). 19.2: one bold stone wide enough that its shadow, centred under the light, covers the gap. 19.3: a bold and a shy stone side by side at different heights; light between them drags the bold one and herds the shy one the same way. 19.4: slab shifted right so the light must stand near the door.
 - Geometry is first-draft arithmetic, unchecked (build step).
 
 ## Known issues to check in the final step

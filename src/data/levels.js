@@ -1,4 +1,4 @@
-import { screen, withExit, level, block, faller, plate, runner, ghost, lunge, lamp, slider, wind, gust, stone, spinner, sneezer } from './sections.js';
+import { screen, withExit, level, block, faller, plate, runner, ghost, lunge, lamp, slider, wind, gust, stone, boldStone, looksShy, shyDoor, spinner, sneezer } from './sections.js';
 import { HARDENED } from './hardened.js';
 
 /* =====================================================================
@@ -447,8 +447,40 @@ const BASE_LEVELS = [
       blocks: [block(350, 250, 260, 28), sneezer(700, 330, 70, 36, 540)],
       hint: 'The stone on the ledge has a cold. It is harmless.'
     }), 825)
+  ]),
+
+  level({
+    id: 19, title: 'Bold One',
+    hint: 'An open eye is a bold stone. A closed eye is not always a shy one.'
+  }, [
+    // 1. the closed eye lies: this stone stands still, and the light has to come close to it
+    screen('bridge', {
+      gap: [280, 680], light: [215, 112],
+      blocks: [looksShy(350, 250, 260, 28)],
+      hint: 'It looks shy. Is it?'
+    }),
+    // 2. the open eye is honest: this stone follows the light, and its shadow ends up right under it
+    screen('bridge', {
+      gap: [260, 700], light: [215, 112], zone: { x: 130, y: 26, w: 700, h: 110 },
+      blocks: [boldStone(200, 250, 240, 26)],
+      hint: 'The open eye: this stone follows the light.'
+    }),
+    // 3. one bold stone (open eye) and one shy stone (closed eye) side by side
+    screen('bridge', {
+      gap: [250, 710], light: [215, 100], zone: { x: 130, y: 26, w: 740, h: 110 },
+      blocks: [boldStone(250, 262, 150, 24), stone(420, 236, 150, 24)],
+      hint: 'One follows the light, one runs from it. Lead them together.'
+    }),
+    // 4. the door is shy too: keep the light far from it, or it runs away from you
+    withExit(screen('bridge', {
+      gap: [280, 680], light: [215, 112],
+      blocks: [block(430, 250, 260, 28)],
+      shyDoor: shyDoor({ min: 730, max: 866 }),
+      hint: 'The door is shy. The bridge needs the light on the right, near the door. Lead it away afterwards.'
+    }), 780)
   ])
 ];
+
 
 
 

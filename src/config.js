@@ -35,5 +35,8 @@ export const CONFIG = {
   SHY_RANGE: 150,         // A shy (or bold) stone reacts when the light's x is closer than this to its centre
   SHY_SPEED: 120,         // How fast it flees (shy) or chases (bold) while the walker walks (px/sec)
   SHY_BACK_SPEED: 60,     // How fast it goes back home once the light has left (px/sec)
-  SPIN_PERIOD: 6          // A spinning block makes one full turn in this long (s), on the respawn clock
+  SPIN_PERIOD: 6,         // A spinning block makes one full turn in this long (s), on the respawn clock
+  SHY_DOOR_RANGE: 150,    // A shy door backs away when the light's x is closer than this to it
+  SHY_DOOR_SPEED: 150,    // ... at this speed (under the walk speed 175, so the walker always catches up)
+  SHY_DOOR_BACK: 60       // ... and goes home this fast once the light has left
 };

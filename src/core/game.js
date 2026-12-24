@@ -3,9 +3,11 @@ import { buildBlockShadowPolygon, isFeetOnAnyShadow, isPointInPolygonWithToleran
 import { compileLevel } from './compile.js';
 import { lampStates, lampsAllow, NO_LAMPS } from './lamp.js';
 import { windSpeed } from './wind.js';
+import { shyDoorStep } from './door.js';
 
 export { lampStates, lampLit, lampShadows, lampReaches, lampShaded, lampsAllow, lampOnAt, clockPeriod } from './lamp.js';
 export { windSpeed, windTell, walkerPath, slowestSpeed } from './wind.js';
+export { shyDoorStep } from './door.js';
 
 /* =====================================================================
  * HEADLESS GAME SIMULATION
@@ -38,6 +40,7 @@ export function createGame(levelDef) {
     deaths: 0,
     deathsByScreen: level.screens.map(() => 0),
     clock: 0,               // seconds since the last respawn (drives block motion)
+    doorOff: 0,             // how far a shy door has backed away from its home (0 on every other screen)
     fallT: 0,
     arriving: false,        // walking to the next checkpoint: light is returning
     walker: { x: 0, y: CONFIG.BRIDGE_Y, vy: 0, rot: 0, walkCycle: 0 },
@@ -164,6 +167,7 @@ function respawn(g) {
   g.arriving = false;
   g.fired.clear();
   g.blocksScreen = -1; // fresh blocks: rails slide back
+  g.doorOff = 0;       // a shy door is back at its home
   g.light.lx = s.lightStart.x;
   g.light.ly = s.lightStart.y;
   g.light.x = g.cam.x + g.light.lx;
@@ -224,6 +228,13 @@ export function applyTraps(screen, blocks, walkerX, clock) {
     }
   }
   return blocks;
+}
+
+/** Where the door is right now. A shy door is at its home plus the offset it has backed away (the game's state);
+ * every other door is the runner (or plain) door, a pure function of the walker's x. */
+export function liveDoorX(g, walkerX = g.walker.x) {
+  const sd = g.level.shyDoor;
+  return sd ? sd.home + g.doorOff : doorX(g.level, walkerX);
 }
 
 /** Where the door is. It runs away once, as a pure function of the walker's x. */
@@ -478,7 +489,8 @@ export function step(g, input = NO_INPUT) {
     }
 
     const last = g.level.screens.length - 1;
-    const door = doorX(g.level, w.x);
+    if (g.level.shyDoor) g.doorOff = shyDoorStep(g.level.shyDoor, g.light.x, g.doorOff); // moves only while walking
+    const door = liveDoorX(g, w.x);
     const id = `${g.level.id}:${last}:door`;
     if (g.level.runner && g.screen === last && !g.fired.has(id) && trapElapsed(g.level.runner, w.x) > 0) {
       g.fired.add(id);

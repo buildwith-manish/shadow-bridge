@@ -36,6 +36,12 @@ export const wind = (period, ...gusts) => ({ period, gusts });
 /* Chapter 4. A shy stone backs away from the light's x while the walker walks, and goes home when the light has left.
  * opts: { range, speed, back, home, min, max (left-edge limits), park: 'min' | 'max' (it stays once it reaches that end) }. */
 export const stone = (x, y, w, h, opts = {}) => ({ x, y, w, h, shy: { ...opts } });
+/** A bold stone: the opposite of shy. It comes toward the light's x (within range) and stops under the light. */
+export const boldStone = (x, y, w, h, opts = {}) => ({ x, y, w, h, shy: { ...opts, bold: true } });
+/** The closed eye of a shy stone on an ordinary block: it never moves. Level 19, screen 1. */
+export const looksShy = (x, y, w, h) => ({ x, y, w, h, looksShy: true });
+/** A shy door (last screen only): it backs away from the light's x while you walk. { range, speed, back, min, max }, local x. */
+export const shyDoor = (opts = {}) => ({ ...opts });
 /** A block that turns about its centre, one full turn per `period` seconds (default SPIN_PERIOD), clockwise. */
 export const spinner = (x, y, w, h, spin = {}) => ({ x, y, w, h, spin: { ...spin } });
 /** A stone that casts a shadow like any block and does nothing else, except sneeze when the walker passes `at`
@@ -43,7 +49,7 @@ export const spinner = (x, y, w, h, spin = {}) => ({ x, y, w, h, spin: { ...spin
 export const sneezer = (x, y, w, h, at) => ({ x, y, w, h, sneeze: { at } });
 
 /** Fully general bridge screen. Every other section builds on it. */
-function bridge({ id = 'bridge', gap, light, zone = null, blocks, hint = '', spawnX, traps, sign, boss, lamps, wind: gusts }) {
+function bridge({ id = 'bridge', gap, light, zone = null, blocks, hint = '', spawnX, traps, sign, boss, lamps, wind: gusts, shyDoor: door }) {
   const s = { id, gap: { x0: gap[0], x1: gap[1] }, light: { x: light[0], y: light[1] }, zone, blocks, hint };
   if (spawnX != null) s.spawnX = spawnX;
   if (traps) s.traps = traps;
@@ -51,6 +57,7 @@ function bridge({ id = 'bridge', gap, light, zone = null, blocks, hint = '', spa
   if (boss) s.boss = boss;
   if (lamps) s.lamps = lamps;
   if (gusts) s.wind = gusts;
+  if (door) s.shyDoor = door;
   return s;
 }
 

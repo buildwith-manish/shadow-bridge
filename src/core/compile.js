@@ -1,5 +1,6 @@
 import { CONFIG } from '../config.js';
 import { clockPeriod } from './lamp.js';
+import { shyDoorOf } from './door.js';
 
 /* =====================================================================
  * LEVEL COMPILER (pure data -> world coordinates, no DOM)
@@ -43,6 +44,7 @@ export function compileLevel(def) {
       lightStart: { x: s.light.x, y: s.light.y },
       zone: s.zone ? { x: s.zone.x, y: s.zone.y, w: s.zone.w, h: s.zone.h } : null,
       exitX: s.exitX != null ? o + s.exitX : null,
+      shyDoor: s.shyDoor && s.exitX != null ? (() => { const d = shyDoorOf(s); return { ...d, home: o + s.exitX, min: o + d.min, max: o + d.max }; })() : null,
       runner: s.runner ? { at: o + s.runner.at, to: o + s.runner.to, warn: s.runner.warn != null ? s.runner.warn : 0.2 } : null,
       traps: (s.traps || []).map((t) => ({
         ...t,
@@ -87,6 +89,7 @@ export function compileLevel(def) {
     screens,
     exitX: last ? last.exitX : null,
     runner: last ? last.runner : null,
+    shyDoor: last ? last.shyDoor : null,
     width: screens.length * W
   };
 }
@@ -203,6 +206,17 @@ export function validateLevel(def) {
       else if (!(rn.at > sp && rn.at < s.exitX)) bad(`${p}: runner mark must be between spawn and the door`);
     }
     if (s.exitX != null && s.exitX <= s.gap.x1) bad(`${p}: exit must be past the gap`);
+    if (s.shyDoor) {
+      const d = s.shyDoor;
+      const q = shyDoorOf(s);
+      if (!isLast || s.exitX == null) bad(`${p}: a shy door needs the last screen's exit`);
+      else if (s.runner) bad(`${p}: a door is shy or a runner, not both`);
+      else {
+        if (!(q.range > 0 && q.speed > 0 && q.back > 0 && q.back <= q.speed && q.speed < CONFIG.WALK_SPEED)) bad(`${p}: shy door needs a range, a speed under the walk speed and a slower way back`);
+        if (!(q.min > s.gap.x1 && q.min < q.max && q.max <= CONFIG.VIEW_X1 - 24 && s.exitX >= q.min && s.exitX <= q.max)) bad(`${p}: shy door limits must lie past the gap, in view, around its home`);
+      }
+      if (d.range != null && !(d.range > 0)) bad(`${p}: shy door range`);
+    }
     if (s.zone && s.light &&
       (s.light.x < s.zone.x || s.light.x > s.zone.x + s.zone.w ||
        s.light.y < s.zone.y || s.light.y > s.zone.y + s.zone.h)) bad(`${p}: light starts outside its zone`);
