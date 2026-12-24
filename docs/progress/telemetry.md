@@ -10,7 +10,7 @@ Changed levels: none
 | # | Step | Status |
 |---|---|---|
 | 1 | Progress file, decision | done |
-| 2 | src/telemetry.js and wiring in src/main.js | not done |
+| 2 | src/telemetry.js and wiring in src/main.js | done |
 | 3 | FINAL: tests, npm test and build | not done |
 
 ## Choices made while building

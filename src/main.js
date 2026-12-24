@@ -9,6 +9,7 @@ import { spawnBridgeAhaParticles, spawnVictoryParticles, spawnFootPuff } from '.
 import { resizeCanvas, view } from './canvas.js';
 import { DEV } from './data/all.js';
 import { drawScene } from './render.js';
+import { startTelemetry } from './telemetry.js';
 
 /* =====================================================================
  * MAIN LOOP: real time in, fixed simulation steps out.
@@ -18,6 +19,7 @@ const MAX_STEPS_PER_FRAME = 16;
 let lastTime = performance.now();
 let acc = 0;
 let wasConnected = false;
+const telemetry = startTelemetry();
 
 function buildInput() {
   const input = {
@@ -33,6 +35,7 @@ function buildInput() {
 
 function handleEvent(ev) {
   const g = state.game;
+  telemetry.handle(ev, g);
   switch (ev.type) {
     case 'go':
       sfxGo();
@@ -76,6 +79,7 @@ function frame(now) {
   const real = Math.min(0.1, (now - lastTime) * 0.001);
   lastTime = now;
   const g = state.game;
+  telemetry.watch(g);
 
   acc += real;
   let n = 0;
