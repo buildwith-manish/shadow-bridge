@@ -10,8 +10,8 @@ Goal: clear the death rule on 1, 11-14 and the three dips. No rule, threshold or
 | # | Step | Status |
 |---|---|---|
 | 1 | Notes read, baseline means | done (e86a28a) |
-| 2 | tools/harden.js, one level at a time, hashes checked | in progress |
-| 3 | FINAL: verify, at most 2 fix rounds | not done |
+| 2 | tools/harden.js, one level at a time, hashes checked | done |
+| 3 | FINAL: verify, at most 2 fix rounds | in progress |
 
 ## Notes
 - Lint: levels 1-15 passed lint-level in Actions (run 51518333552); no layout has changed since.
@@ -36,3 +36,4 @@ Goal: clear the death rule on 1, 11-14 and the three dips. No rule, threshold or
 - 12.3 from tail-4 search (run 51563847308, 3.42 capped) applied; 12.2 back to its round-1 layout (run 51528939202) to shorten the death streaks.
 - Level 12 (run 51569498268): mean 8.72, median 4, 12.3 carries the median. 12.1 override removed to lower the mean.
 - 12.2 searched again with 12.1 original in front (runs 51570927371/30873/34711, seeds 10-12): 51570927371 applied (1.12 capped).
+- Step 2 done (run 51575708198): means 11-15 = 5.38, 5.48, 5.27, 5.06, 5.74; medians 4, 4, 4, 5, 4; L1 2.39 (median 2).
