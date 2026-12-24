@@ -7,7 +7,7 @@ Changed levels: none
 | # | Step | Status | Commit |
 |---|---|---|---|
 | 1 | tools/monotonic-check.js | done | d010150 |
-| 2 | Wire into verify.js report | done | see step 3 |
+| 2 | Wire into verify.js report | done | 6e76bfa |
 | 3 | FINAL: tests, verify scope=all | not done | |
 
 ## Decisions (made before looking at any result of the new check)
