@@ -150,7 +150,7 @@ test('levels 16-20 exist, are well formed, and are listed once, in order', () =>
   assert.deepEqual(ids.slice(15, 20), [16, 17, 18, 19, 20]);
   assert.equal(new Set(ids).size, ids.length);
   for (const id of [16, 17, 18, 19, 20]) assert.deepEqual(validateLevel(lv(id)), [], `level ${id}`);
-  assert.deepEqual([16, 17, 18, 19, 20].map((id) => lv(id).screens.length), [3, 3, 5, 4, 3]);
+  assert.deepEqual([16, 17, 18, 19, 20].map((id) => lv(id).screens.length), [3, 3, 6, 4, 3]);
 });
 
 test('levels 16 and 17: shy stones, and the rail-end park on 17.1', () => {
@@ -161,16 +161,18 @@ test('levels 16 and 17: shy stones, and the rail-end park on 17.1', () => {
   assert.ok(lv(16).screens.every((s) => shyBlocks(s).every((b) => !b.shy.park)), 'level 16 has no park');
 });
 
-test('level 18 opens on the spinning block alone, mixes it in, and ends on the harmless stone', () => {
-  const [first, second, , third, last] = lv(18).screens;
+test('level 18 opens on the spinning block alone, mixes it with a Faller, then the stones, and ends on the harmless stone', () => {
+  const [first, second, third, fourth, fifth, last] = lv(18).screens;
   assert.equal(first.id, 'spinAlone');
   assert.equal(first.blocks.length, 1);
   assert.ok(first.blocks[0].spin);
   assert.ok(!first.traps && !first.lamps && !first.wind, 'nothing else happens on the first screen');
-  assert.ok(second.blocks.some((b) => b.spin) && second.blocks.some((b) => b.shy) && second.traps.some((t) => t.kind === 'faller'), 'the mix');
-  assert.ok(lv(18).screens[2].lamps.length === 1 && shyBlocks(lv(18).screens[2]).length === 1, '18.3: a shy stone and a lamp');
-  assert.equal(shyBlocks(third).length, 3, '18.4: three stones');
-  assert.equal(new Set(shyBlocks(third).map((b) => b.shy.range)).size, 3, 'with different fears, so they spread instead of stacking');
+  assert.ok(second.blocks.some((b) => b.spin) && second.traps.some((t) => t.kind === 'faller'), '18.2: the spinning block mixed with a Faller');
+  assert.equal(shyBlocks(second).length, 0, '18.2 has no stone (spin + stone + Faller is too costly for the timing-window search)');
+  assert.ok(shyBlocks(third).length === 1 && third.traps.some((t) => t.kind === 'faller'), '18.3: a shy stone and a Faller');
+  assert.ok(fourth.lamps.length === 1 && shyBlocks(fourth).length === 1, '18.4: a shy stone and a lamp');
+  assert.equal(shyBlocks(fifth).length, 3, '18.5: three stones');
+  assert.equal(new Set(shyBlocks(fifth).map((b) => b.shy.range)).size, 3, 'with different fears, so they spread instead of stacking');
   assert.ok(last.blocks.some((b) => b.sneeze) && !last.traps, 'the last screen is the relief screen');
 });
 

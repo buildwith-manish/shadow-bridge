@@ -417,21 +417,29 @@ const BASE_LEVELS = [
   }, [
     // 1. NEW: the spinning block alone. Nothing else happens.
     screen('spinAlone'),
-    // 2. a shy stone and a Faller, and a small spinning block in the corner to remind you it is still turning
+    // 2. the mix: a turning block carries the middle of the bridge, a cracked block drops at the end (spin + Faller, no stone:
+    //    the timing-window search of the final step stays affordable)
     screen('bridge', {
       gap: [260, 700], light: [215, 112], zone: { x: 130, y: 26, w: 730, h: 110 },
-      blocks: [stone(250, 262, 200, 26), block(520, 222, 170, 24), spinner(700, 150, 100, 20, { period: 4 })],
-      traps: [faller(1, 400, 0.8, 300)],
-      hint: 'The stone backs away, the cracked block drops, the little one keeps turning.'
+      blocks: [block(300, 246, 170, 26), spinner(480, 232, 150, 22, { period: 6 }), block(620, 206, 130, 24)],
+      traps: [faller(2, 400, 0.8, 300)],
+      hint: 'The middle block keeps turning. The last one will drop.'
     }),
-    // 3. a lamp that erases shadow: the shy stone has to be driven between it and the ground
+    // 3. a shy stone and a Faller
     screen('bridge', {
-      gap: [260, 700], light: [215, 112], zone: { x: 130, y: 26, w: 740, h: 110 },
-      blocks: [block(300, 246, 320, 26), stone(520, 176, 200, 22, { min: 420, max: 690 })],
-      lamps: [lamp(860, 90, { aim: 140, spread: 35 })],
-      hint: 'The lamp erases shadow. Push the stone in front of it.'
+      gap: [260, 700], light: [215, 112], zone: { x: 130, y: 26, w: 730, h: 110 },
+      blocks: [stone(250, 262, 200, 26), block(520, 222, 170, 24)],
+      traps: [faller(1, 400, 0.8, 300)],
+      hint: 'The stone backs away, the cracked block drops.'
     }),
-    // 4. three stones with different fears: pull the light down and they spread
+    // 4. a lamp that erases shadow: a shy stone has to stay between it and the path (the shape of 13.4, with a stone for the purple block)
+    screen('bridge', {
+      gap: [260, 700], light: [215, 112], zone: { x: 130, y: 26, w: 710, h: 110 },
+      blocks: [block(330, 240, 360, 26), stone(700, 190, 150, 24, { min: 600, max: 750 })],
+      lamps: [lamp(860, 50, { aim: 135, spread: 40 })],
+      hint: 'The lamp erases shadow. The stone shades it, if you keep the light away.'
+    }),
+    // 5. three stones with different fears: pull the light down and they spread
     screen('bridge', {
       gap: [220, 740], light: [480, 60], zone: { x: 130, y: 26, w: 740, h: 150 },
       blocks: [
@@ -441,7 +449,7 @@ const BASE_LEVELS = [
       ],
       hint: 'Three stones, three kinds of shy. Pull the light down and they spread.'
     }),
-    // 5. relief: a plain bridge, and a stone on the ledge with a cold (harmless)
+    // 6. relief: a plain bridge, and a stone on the ledge with a cold (harmless)
     withExit(screen('bridge', {
       gap: [280, 680], light: [215, 112],
       blocks: [block(350, 250, 260, 28), sneezer(700, 330, 70, 36, 540)],

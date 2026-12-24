@@ -14,7 +14,7 @@ Mechanics come from `chapter4-shy.md` (shy / bold stone, `looksShy`, `park`) and
 | # | Step | Status | Commit |
 |---|---|---|---|
 | 1 | Progress file, BASE_SHA, Changed levels | done | 297069a |
-| 2 | Levels 16 and 17 (Shy stones, rail-end park for 17.1) | todo | |
+| 2 | Levels 16 and 17 (Shy stones, rail-end park for 17.1) | done | 3f9690c (the row said todo by mistake; the commit and its decisions above were always there) |
 | 3 | Level 18 (spinning block alone first, then the LEVELS.md screens, sneezing stone) | done | c598bd3 |
 | 4 | Level 19 (bold stone, looksShy, shy door in src/core) | done | 5d6a67a |
 | 5 | Level 20: The Shepherd (3 phases, drawing, crook glow) | done | f41e598 |
@@ -73,3 +73,9 @@ Mechanics come from `chapter4-shy.md` (shy / bold stone, `looksShy`, `park`) and
   - `unit`: "human-like bot beats every level the solver proved" failed at level 18 (0/20). Looked at again after the next run (see below).
   - `windows L20`: screen 3 had a 0 ms window (the sent third stone plus herding three stones could not survive a finger 75 ms early or late). That stone was my own addition, not in LEVELS.md; removed. Phase 3 is now the three stones only; attacks are phase 1 (two stones) and phase 2 (the lamp).
   - `windows L18` ran for more than 20 minutes (screen 2: spin period 12 s with a Faller and a shy stone means 240 GO clocks, each searched with a 150 ms finger shift). Cancelled the run. Spin period on 18.2 is now 4 s (half turn 2 s, 80 clocks); it is a small block in the corner, so the period changes the look, not the solution.
+
+### Final step, session 2 (read verify 51613196370, Check 51613199365, Deploy 51613199414, bot results of 51610634907)
+- Check and Deploy failed only on the unit job: no saved routes for 18 and 20 (16, 17, 19 were saved by Routes run on 6cf81a2, commit cad1eac), the "needs movement" test reading a missing route file, and "human-like bot beats every level the solver proved" at 18 (0/20). All three trace to level 18 and the two missing route files.
+- Bots (probe `means` on cad1eac, medium bot mean deaths per screen): 16: s1 0.06, **s2 24.5**, s3 0.01 (median 30, too hard; the screen has no static route, the solver's route starts with the light on the right of the stone to herd it left, which no bot finds); 17: 0.00 / 0.01 / 0.04 (median 0, too easy, the stone and block overlap so much that nothing needs the light); 18: bots die only on the lamp screen (1700 deaths at x=500, the stone could only be herded by a route the bots cannot find); 20: s1 1.4, s2 0.05, s3 0.03 (weak bot 20 on s1).
+- Level 18 restructured (needed anyway, because `windows L18` ran for more than 17 minutes on the spin + shy stone + Faller screen, 80 GO clocks, each a herding search with a 150 ms finger shift): 18 now has SIX screens: spin alone, spin + Faller (no stone), shy stone + Faller, shy stone + lamp (the 13.4 layout with a stone in place of the purple block, bots beat that shape), three stones, sneezing stone. This is one more screen than "spin alone + the four of LEVELS.md": the spinner mix got its own screen. tests/chapter4.test.js was changed for the new shape (screen counts 3,3,6,4,3 and the 18 shape test). Nothing weakened, the assertions are the same kind.
+- Tuning of death counts: with `probe.yml` mode `harden` (the repo's own tool: hill-climbs one screen toward a target mean of the medium bot, accepts a candidate only if it keeps every screen rule: solvable with slack 30, window, tracker wins, bots do not give up). Results go in `src/data/hardened.js`, as for levels 1 and 11-15. No threshold, rule or SHADOW_TOLERANCE change.
