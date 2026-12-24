@@ -478,8 +478,43 @@ const BASE_LEVELS = [
       shyDoor: shyDoor({ min: 730, max: 866 }),
       hint: 'The door is shy. The bridge needs the light on the right, near the door. Lead it away afterwards.'
     }), 780)
+  ]),
+
+  /* Level 20, the boss. Three phases, one screen each, a checkpoint after each. No combat: light and shadow only. Every attack is
+   * shown before it lands: the Shepherd's crook glows (and a dashed line points at the stone) for the 0.8 s before a stone is
+   * sent, and a lamp he lights flickers ON SOON for 0.8 s first. */
+  level({
+    id: 20, title: 'The Shepherd',
+    hint: 'His crook glows before he sends a stone. Herd them with the light.'
+  }, [
+    // phase 1: he sends two shy stones, one after the other (Faller marks); push each one into place with the light
+    screen('bridge', {
+      gap: [210, 720], light: [215, 100], zone: { x: 130, y: 26, w: 740, h: 110 }, boss: { x: 480, y: 80, kind: 'shepherd' },
+      blocks: [stone(250, 212, 170, 26), stone(450, 212, 170, 26)],
+      traps: [faller(0, 260, 0.8, 280), faller(1, 380, 0.8, 280)],
+      hint: 'The crook glows, then a stone drops. Push it into place with the light.'
+    }),
+    // phase 2: he lights a second lamp (switch lamp); herd a stone in front of it to shield the bridge
+    screen('bridge', {
+      gap: [260, 700], light: [215, 112], zone: { x: 130, y: 26, w: 740, h: 110 }, boss: { x: 800, y: 150, kind: 'shepherd' },
+      blocks: [block(330, 244, 250, 26), stone(520, 170, 220, 22, { min: 420, max: 640 })],
+      lamps: [lamp(772, 96, { aim: 150, spread: 35, at: 330 })],
+      hint: 'He lights a lamp. Herd a stone in front of it.'
+    }),
+    // phase 3: three stones with different fears go round him; their shadows are the bridge out. One more stone is sent.
+    withExit(screen('bridge', {
+      gap: [220, 740], light: [480, 60], zone: { x: 130, y: 26, w: 740, h: 150 }, boss: { x: 480, y: 110, kind: 'shepherd' },
+      blocks: [
+        stone(330, 268, 120, 24, { range: 100 }),
+        stone(470, 232, 130, 24, { range: 180 }),
+        stone(600, 150, 130, 24, { range: 260 })
+      ],
+      traps: [faller(2, 300, 0.8, 196)],
+      hint: 'Drive the three stones round him. Their shadows close the cage and make your way out.'
+    }), 825)
   ])
 ];
+
 
 
 

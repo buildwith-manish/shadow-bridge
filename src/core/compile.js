@@ -66,7 +66,7 @@ export function compileLevel(def) {
         helps: !!l.helps
       })),
       sign: s.sign ? { x: o + s.sign.x, text: s.sign.text } : null,
-      boss: s.boss ? { x: o + s.boss.x, y: s.boss.y } : null,
+      boss: s.boss ? { x: o + s.boss.x, y: s.boss.y, kind: s.boss.kind || 'mimic' } : null,
       blocks: s.blocks.map((b, j) => ({
         flicker: !!b.flicker,
         rail: b.rail ? { to: o + b.rail.to } : null,
@@ -205,6 +205,7 @@ export function validateLevel(def) {
       else if (!(rn.to > s.exitX && rn.to <= CONFIG.VIEW_X1 - 24)) bad(`${p}: runner door must move right and stay in view`);
       else if (!(rn.at > sp && rn.at < s.exitX)) bad(`${p}: runner mark must be between spawn and the door`);
     }
+    if (s.boss && s.boss.kind != null && !['mimic', 'shepherd'].includes(s.boss.kind)) bad(`${p}: unknown boss kind "${s.boss.kind}"`);
     if (s.exitX != null && s.exitX <= s.gap.x1) bad(`${p}: exit must be past the gap`);
     if (s.shyDoor) {
       const d = s.shyDoor;

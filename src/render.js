@@ -306,7 +306,7 @@ export function drawScene() {
   const tmp = { x: 0, y: 0 };
   for (let k = first; k <= lastIdx; k++) {
     const s = L.screens[k];
-    if (s.boss) drawMimic(s, k === g.screen ? g.walker.x : -Infinity);
+    if (s.boss) (s.boss.kind === 'shepherd' ? drawShepherd : drawMimic)(s, k === g.screen ? g.walker.x : -Infinity);
     const rest = applyTraps(s, s.blocks.map((b) => ({ ...b })), -Infinity); // how a waiting screen looks
     for (let i = 0; i < s.blocks.length; i++) {
       const src = s.blocks[i];
@@ -526,6 +526,94 @@ function drawMimic(s, walkerX) {
   drawFace(x, y, 45, open);
 }
 
+/* The Shepherd (level 20): a hooded figure with a staff. He never attacks without a sign: for `warn` seconds before each stone he
+ * sends (a Faller on the screen) or lamp he lights (a switch lamp), the crook glows (a halo, rays, and a dashed line to what
+ * is about to happen). The glow is the tell; nothing else depends on colour or sound. */
+function drawShepherd(s, walkerX) {
+  const { x, y } = s.boss;
+  const targets = [];
+  for (const t of s.traps) {
+    if (t.kind !== 'faller') continue;
+    const e = trapElapsed(t, walkerX);
+    if (e > -t.warn && e < 0.25) targets.push(s.blocks[t.block]);
+  }
+  const lampWarn = s.lamps.some((l) => l.at != null && walkerX > l.at && (walkerX - l.at) / CONFIG.WALK_SPEED < l.warn + 0.25);
+  const glow = targets.length > 0 || lampWarn;
+  const cx = x + 64; // the crook
+  const cy = y - 46;
+  ctx.save();
+  // staff
+  ctx.strokeStyle = '#8b6b3e';
+  ctx.lineWidth = 5;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(cx, y + 62);
+  ctx.lineTo(cx, cy);
+  ctx.arc(cx - 13, cy, 13, 0, -Math.PI * 0.95, true); // the curl of the crook
+  ctx.stroke();
+  // robe and hood
+  ctx.fillStyle = 'rgba(31, 59, 54, 0.92)';
+  ctx.beginPath();
+  ctx.moveTo(x - 30, y + 62);
+  ctx.quadraticCurveTo(x - 36, y - 6, x - 16, y - 34);
+  ctx.lineTo(x + 16, y - 34);
+  ctx.quadraticCurveTo(x + 36, y - 6, x + 30, y + 62);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = 'rgba(43, 79, 71, 0.95)';
+  ctx.beginPath();
+  ctx.arc(x, y - 36, 24, Math.PI, 0);
+  ctx.quadraticCurveTo(x + 24, y - 6, x, y - 8);
+  ctx.quadraticCurveTo(x - 24, y - 6, x - 24, y - 36);
+  ctx.fill();
+  ctx.fillStyle = '#05070e'; // the face in the hood
+  ctx.beginPath();
+  ctx.ellipse(x, y - 28, 14, 16, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = glow ? '#a7f3d0' : '#fde68a'; // two small eyes, bright when he is about to act
+  for (const dx of [-5.5, 5.5]) {
+    ctx.beginPath();
+    ctx.arc(x + dx, y - 31, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.strokeStyle = 'rgba(226, 232, 240, 0.7)'; // a beard
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(x - 7, y - 20);
+  ctx.quadraticCurveTo(x, y - 8, x + 7, y - 20);
+  ctx.stroke();
+  if (glow) {
+    const pulse = 0.65 + 0.35 * Math.sin(state.globalTime * 18);
+    const halo = ctx.createRadialGradient(cx - 13, cy - 6, 2, cx - 13, cy - 6, 42);
+    halo.addColorStop(0, `rgba(167, 243, 208, ${(0.95 * pulse).toFixed(3)})`);
+    halo.addColorStop(0.5, `rgba(52, 211, 153, ${(0.4 * pulse).toFixed(3)})`);
+    halo.addColorStop(1, 'rgba(52, 211, 153, 0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(cx - 13, cy - 6, 42, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#d1fae5';
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 5; i++) { // rays, so the tell is a shape and not only a colour
+      const a = -Math.PI * 0.95 + i * 0.5;
+      ctx.beginPath();
+      ctx.moveTo(cx - 13 + Math.cos(a) * 20, cy - 6 + Math.sin(a) * 20);
+      ctx.lineTo(cx - 13 + Math.cos(a) * 30, cy - 6 + Math.sin(a) * 30);
+      ctx.stroke();
+    }
+    ctx.setLineDash([6, 5]); // where the next stone is
+    ctx.strokeStyle = 'rgba(209, 250, 229, 0.85)';
+    ctx.lineWidth = 2;
+    for (const b of targets) {
+      ctx.beginPath();
+      ctx.moveTo(cx - 13, cy - 6);
+      ctx.lineTo(b.x + b.w / 2, b.y);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
 /* An in-world sign. It may lie. */
 function drawSign(sign) {
   const y = CONFIG.BRIDGE_Y;
@@ -717,12 +805,23 @@ export function drawLightOrb(lx, ly) {
   ctx.stroke();
 
   // Solid luminous orb core
-  ctx.fillStyle = '#fbbf24';
+  // the Shepherd's reward: a green lantern once level 20 has been cleared
+  const green = bestStars[ALL_LEVELS.findIndex((l) => l.id === 20)] > 0;
+  if (green) {
+    const tint = ctx.createRadialGradient(lx, ly, 4, lx, ly, 46);
+    tint.addColorStop(0, 'rgba(110, 231, 183, 0.55)');
+    tint.addColorStop(1, 'rgba(16, 185, 129, 0)');
+    ctx.fillStyle = tint;
+    ctx.beginPath();
+    ctx.arc(lx, ly, 46, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = green ? '#34d399' : '#fbbf24';
   ctx.beginPath();
   ctx.arc(lx, ly, CONFIG.LIGHT_RADIUS, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = '#fffbeb';
+  ctx.fillStyle = green ? '#ecfdf5' : '#fffbeb';
   ctx.beginPath();
   ctx.arc(lx, ly, CONFIG.LIGHT_RADIUS * 0.58, 0, Math.PI * 2);
   ctx.fill();

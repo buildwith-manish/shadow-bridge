@@ -160,6 +160,7 @@ export function showVictoryModal() {
     ? `Beat level ${lvl.id} with ${deathWord}. Total: ${totalStars()} / ${LEVELS.length * 3} ★`
     : `Beat level ${lvl.id} with ${deathWord}.` + (earned < 3 ? ' 3★ needs 2 or fewer.' : ' Perfect!');
   if (lvl.id === 10) modalDetail.textContent += ' Reward: the cracked-stone cloak.';
+  if (lvl.id === 20) modalDetail.textContent += ' Reward: a green lantern.';
   modalNextBtn.textContent = isLast ? 'Play Again ↻' : `Level ${LEVELS[idx + 1].id} →`;
   victoryModal.classList.add('visible');
 }

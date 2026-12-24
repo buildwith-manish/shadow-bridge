@@ -16,8 +16,8 @@ Mechanics come from `chapter4-shy.md` (shy / bold stone, `looksShy`, `park`) and
 | 1 | Progress file, BASE_SHA, Changed levels | done | 297069a |
 | 2 | Levels 16 and 17 (Shy stones, rail-end park for 17.1) | todo | |
 | 3 | Level 18 (spinning block alone first, then the LEVELS.md screens, sneezing stone) | done | c598bd3 |
-| 4 | Level 19 (bold stone, looksShy, shy door in src/core) | done | this commit |
-| 5 | Level 20: The Shepherd (3 phases, drawing, crook glow) | todo | |
+| 4 | Level 19 (bold stone, looksShy, shy door in src/core) | done | 5d6a67a |
+| 5 | Level 20: The Shepherd (3 phases, drawing, crook glow) | done | this commit |
 | 6 | Unit tests for anything new | todo | |
 | 7 | FINAL: verify scope=chapter4 levels=16,17,18,19,20, fix, routes.yml, then scope=all once | todo | |
 
@@ -41,6 +41,16 @@ Mechanics come from `chapter4-shy.md` (shy / bold stone, `looksShy`, `park`) and
 - Tells: every shy thing draws the closed eye, including the door (an eye on the door). A BOLD stone now has its own tell, an open eye whose pupil looks at the light (answers the open question). The stone that only `looksShy` keeps the closed eye on purpose (19.1 lies, 19.2 and 19.3 do not).
 - 19.1: the 1.1 slab with a closed eye (it never moves; the light has to come within 150 of it, which would scare a real shy stone). 19.2: one bold stone wide enough that its shadow, centred under the light, covers the gap. 19.3: a bold and a shy stone side by side at different heights; light between them drags the bold one and herds the shy one the same way. 19.4: slab shifted right so the light must stand near the door.
 - Geometry is first-draft arithmetic, unchecked (build step).
+
+### Step 5 (files: src/render.js `drawShepherd`, green lantern; src/core/compile.js boss `kind`; src/flow.js reward text; src/data/levels.js level 20)
+- A screen's `boss` is `{ x, y, kind }`; `kind` is `'mimic'` (default, level 10 unchanged) or `'shepherd'`. Compile carries the kind and the validator rejects any other.
+- No new engine rule: the Shepherd uses what exists. "He sends a stone" = a shy stone that hangs high and drops by a Faller trap on a position mark (warn 0.8 s, the chapter value). "He lights a lamp" = a switch lamp (`at`, 0.8 s flicker, the ON SOON tell from chapter 3). Phase 3's last stone is a Faller too.
+- **Crook glow (the warning for every attack)**: for the 0.8 s (plus 0.25 s after) of each Faller's warning, the crook shows a pulsing halo, five rays (a shape, not only a colour), the Shepherd's eyes turn mint, and a dashed line runs from the crook to the stone about to drop. The same glow shows when his lamp is about to come on. No sound: the glow is itself visual, so there is no twin to make. The drawing is a hooded robe, beard, staff with a curled crook.
+- Phase 1: two shy stones hang high and drop at x marks 260 and 380. Phase 2: a slab and a shy stone near the Shepherd's lamp. Phase 3: three stones with fear ranges 100, 180, 260 (so they spread instead of stacking) and a Faller on the third.
+- Reward: a green lantern. The level 20 victory text says so and the light orb draws green once level 20 has a star (same pattern as the level 10 cloak).
+- Attack list, all shown first: phase 1: stone 1 and stone 2 drop (crook glow + line); phase 2: the lamp lights (ON SOON flicker + crook glow); phase 3: stone 3 drops (crook glow + line). The shy stones themselves never "attack": they only back away.
+- Geometry is first-draft arithmetic, unchecked (build step).
+- Slip in this step: the first commit of step 5 went out without the level data and the notes (my script stopped on a wrong search string). Amended and re-pushed straight away, before anything ran.
 
 ## Known issues to check in the final step
 (Known issues carried in from the mechanic files, to keep in mind while authoring:)
