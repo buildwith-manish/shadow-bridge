@@ -19,7 +19,7 @@ Mechanics come from `chapter4-shy.md` (shy / bold stone, `looksShy`, `park`) and
 | 4 | Level 19 (bold stone, looksShy, shy door in src/core) | done | 5d6a67a |
 | 5 | Level 20: The Shepherd (3 phases, drawing, crook glow) | done | f41e598 |
 | 6 | Unit tests for anything new | done | 5638ce4 |
-| 7 | FINAL: verify scope=chapter4 levels=16,17,18,19,20, fix, routes.yml, then scope=all once | in progress | see log below |
+| 7 | FINAL: verify scope=chapter4 levels=16,17,18,19,20, fix, routes.yml, then scope=all once | done | see log below; last code change 9b8bb52, final verify runs 51652868295 (chapter4) and 51655494203 (all) |
 
 ## Decisions
 
@@ -101,3 +101,20 @@ Mechanics come from `chapter4-shy.md` (shy / bold stone, `looksShy`, `park`) and
 - Verify 51652868295 (scope=chapter4, levels=16,17,18,19,20,99, commit dbb0cea, route for 18 saved by Routes 51652402817 after the 18.3 harden): **all jobs green, 6 of 6 levels PASS**, unit job green (18.3 brute force test fixed), identity green. Level 20 at 300 runs: medians 4 / 6 / 8 (strong / medium / weak), target 5-8, no monotonic dip.
 - Verify 51653828560 (scope=all, levels=all) and 51654674069 (scope=all, levels=16..20,99; a second all-scope run, started because the first one's red was a verify-capacity artefact): both FAIL only on level 10 (the known 9 to 10 dip, left alone) and on level 20, which was judged on its 60-run sample (median 4.5, mean 6.00, against level 19's 60-run mean 8.28). Cause: `tools/verify.js plan` reruns at most 10 flagged levels with 300 runs; in an all-scope run levels 1, 2, 7, 8, 9, 10, 12, 13, 16 and others from the cache fill the 10 slots, so 17-20 stay on 60 runs (19 too: mean 8.28 there against 7.49 at 300 runs). The 300-run numbers for level 20 are 7.35 mean / median 6 (probe means 51648373203) and the chapter verify's 300-run rerun passes.
 - Not touched: any threshold, rule, test, SHADOW_TOLERANCE. Added: verify.yml input `max_reruns` (default 10, the old behaviour; `MAX_RERUNS` read by `verify.js plan`). A larger value only reruns more levels with more runs. Used for one more scope=all run.
+- **Retune of 18.3** (the one retune allowed): the `fix` variant made 18.3 too hard (level 18 mean 9.27, median 8; it also had "bots give up" at its start), harden brought it back to standalone 1.53; level 18 is mean 6.70 / median 6 (probe means 51652404965), between 17 (6.80) and 19 (7.49). Routes for 18 saved by Routes 51652402817 (dbb0cea).
+- **Verify 51655494203 (scope=all, levels=all, max_reruns=25, commit 9b8bb52): 21 of 21 levels PASS.** The only entry under Failures is level 10 monotonic (the known 9 to 10 dip, left alone as asked). Check 51655495416 and Deploy 51655495447 on the same commit are green. Levels 1-15 have the same layout hashes as BASE_SHA; 16-20 are "added (allowed)".
+
+### Results, levels 16-20 (medium bot; medians strong / medium / weak, from Verify 51655494203; mean from probe means at 300 runs)
+| Level | Medians (30 / 80 / 250 ms) | Target | Medium mean | Runs | Result |
+|---|---|---|---|---|---|
+| 16 Don't Look | 4 / 6 / 3 | 5-8 | 6.89 | 300 | PASS |
+| 17 Herding | 5 / 5 / 6 | 5-8 | 6.80 | 300 | PASS |
+| 18 Nervous Bridge | 6 / 6 / 7 | 5-8 | 6.70 | 300 | PASS |
+| 19 Bold One | 5 / 7 / 6 | 5-8 | 7.49 | 60 (verify), 300 (probe) | PASS |
+| 20 The Shepherd | 4 / 6 / 8 | 5-8 | 7.35 | 300 | PASS |
+
+### Misses and caveats
+- Levels 17 (medium median 5) and 20 (weak median 8) sit on a limit; 16's strong bot has more deaths than the weak (a note, not a failure).
+- Chapter targets say 2 traps per screen and 0.8 s warning: every Faller and lamp in 16-20 has warn 0.8; no screen has more than two traps (checked by tests/chapter4.test.js).
+- The 18 spinning block's period was cut to 4 s and later 6 s (hardened) so the window search stays affordable; the spinner appears alone on 18.1 and with a Faller on 18.2.
+- Verify-capacity note: `tools/verify.js plan` reruns at most 10 flagged levels (default unchanged); a scope=all run needed `max_reruns=25` to give 17-20 their 300-run reruns. Two earlier all-scope runs (51653828560, 51654674069) failed only because of that cap plus level 10.
