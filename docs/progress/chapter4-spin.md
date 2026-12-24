@@ -8,8 +8,8 @@ Changed levels: none
 |---|---|---|---|
 | 1 | Read the shadow code, decide how big this is, progress file | done | fc8d9a5 |
 | 2 | Core: rotation, shadow corners, light clamp, compile, validate, draw | done | d6d5b07 |
-| 3 | Bots and tools: human bot sees the angle, spin counts as timed | done | this commit |
-| 4 | FINAL: unit tests, synthetic screen, CI | running | |
+| 3 | Bots and tools: human bot sees the angle, spin counts as timed | done | b03af59 |
+| 4 | FINAL: unit tests, synthetic screen, CI | done (verify 51594676634) | 9a881ba, fix 5509755 |
 
 ## Step notes
 
@@ -33,3 +33,9 @@ Changed levels: none
 ## Known issues to check in the final step
 - A spin period that shares no common period of 24 s or less with a blink or gust on the same screen is rejected (for example 3 s with 4.4 s). Part C has to pick periods that fit.
 - The eye-less spinning block has no tell of its own beyond visibly turning.
+
+## Step 4 result
+- Verify 51594676634 (commit bad0c34): 16 of 16 levels pass. The unit job (npm test, includes tests/spin.test.js, and npm run build) and the identity job passed. The run is marked failed only for the accepted 9 to 10 dip.
+- One fix round: verify 51587910393 (9a881ba) failed the test "spin data is checked" on its ground-check data; fixed in 5509755.
+- levels.js, chapters.js and level data were not touched. No level uses a spinning block yet, so how the bots play one on a real level is unmeasured (Part C).
+- The two known issues above are not fixed here. They are constraints for Part C.
