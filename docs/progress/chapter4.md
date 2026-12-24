@@ -17,8 +17,8 @@ Mechanics come from `chapter4-shy.md` (shy / bold stone, `looksShy`, `park`) and
 | 2 | Levels 16 and 17 (Shy stones, rail-end park for 17.1) | todo | |
 | 3 | Level 18 (spinning block alone first, then the LEVELS.md screens, sneezing stone) | done | c598bd3 |
 | 4 | Level 19 (bold stone, looksShy, shy door in src/core) | done | 5d6a67a |
-| 5 | Level 20: The Shepherd (3 phases, drawing, crook glow) | done | this commit |
-| 6 | Unit tests for anything new | todo | |
+| 5 | Level 20: The Shepherd (3 phases, drawing, crook glow) | done | f41e598 |
+| 6 | Unit tests for anything new | done | this commit |
 | 7 | FINAL: verify scope=chapter4 levels=16,17,18,19,20, fix, routes.yml, then scope=all once | todo | |
 
 ## Decisions
@@ -51,6 +51,12 @@ Mechanics come from `chapter4-shy.md` (shy / bold stone, `looksShy`, `park`) and
 - Attack list, all shown first: phase 1: stone 1 and stone 2 drop (crook glow + line); phase 2: the lamp lights (ON SOON flicker + crook glow); phase 3: stone 3 drops (crook glow + line). The shy stones themselves never "attack": they only back away.
 - Geometry is first-draft arithmetic, unchecked (build step).
 - Slip in this step: the first commit of step 5 went out without the level data and the notes (my script stopped on a wrong search string). Amended and re-pushed straight away, before anything ran.
+
+### Step 6 (file: tests/chapter4.test.js, new; NOT run, build step)
+- Shy door: the step function (flee, edge, no jitter, limits, home drift, waits at the edge), the game (still while waiting, moves while walking, retry resets, the walker still wins), the human-like bot beats a door screen, bad door data is rejected, other levels have no door state.
+- Sneezing stone: plain data, never moves, cannot carry a trap or other motion. Boss kind: default Mimic, Shepherd accepted, others rejected, level 10 data untouched.
+- Data of levels 16-20: ids and order, screen counts (3, 3, 5, 4, 3), every level valid, the park on 17.1, 18's shape (spin alone first, the mix, three different fears, the relief screen), 19's four screens, 20's three phases with a full 0.8 s warning on every Faller and lamp, and at most two traps per screen.
+- The mechanic test files (shy, spin) were not changed. Nothing was weakened.
 
 ## Known issues to check in the final step
 (Known issues carried in from the mechanic files, to keep in mind while authoring:)
