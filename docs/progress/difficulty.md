@@ -110,8 +110,14 @@ Frozen values: band **34.67-56.27** (exactly 104/3 to 844/15), mean **39.95**.
 | # | Step | Status | Commit |
 |---|---|---|---|
 | 1 | bandOf and meanOf with the freeze | done | ac7f894 |
-| 2 | FINAL: tests | not done | |
+| 2 | FINAL: tests | done | 1c070d6 |
 
 ## Decisions
 - The freeze lives in chapters.js (bandOf, meanOf). difficulty.js stays the unfrozen fit, so its rising test over levels 1-200 is unchanged.
 - chapterOf still returns null past level 50 (existing tests require it). targetOf goes through bandOf.
+
+## Result
+- Check passed (npm test and build) on 1c070d6.
+- verify.yml was not rerun: the band path for levels 1-50 and the dev exemption did not change (a test compares all 50 bands to the table), and no level data changed.
+- One assertion from part 1b changed on purpose: level 200 now expects the frozen band.
+- Dev level 99 is inside 51-150: a campaign level 99 would be treated as dev. Renumber the dev level first.
