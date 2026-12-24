@@ -25,3 +25,10 @@ Changed levels: none
 - npm test: 142 of 142 pass. npm run build passes (rerun on fc8ccc0).
 - Temporary browser smoke workflow passed on fc8ccc0 (run 51520070650) and was then removed.
 - tools/compare-real.js is left for part 2.
+
+## Part 2: bot-divergence report
+BASE_SHA: bb883b06cb03cc46d88f13ca9c4f41ec83f58a18
+- Run: node tools/compare-real.js exports.jsonl (one export per line). Writes docs/progress/real-vs-bot.md.
+- means.js has no per-screen or time numbers, so the tool runs the medium bot itself (playtest.js profile, seeds, 900 runs).
+- The flag compares the real mean with the bot's mean +/- 2 CI per screen; medians are shown beside it.
+- No report is committed yet: there are no real logs. npm test 147 of 147 and npm run build pass.
