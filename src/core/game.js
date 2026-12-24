@@ -112,10 +112,36 @@ export function railStep(screen, live, src, wlx, wly, x, off) {
   return off + Math.sign(end - off) * Math.min(Math.abs(end - off), CONFIG.RAIL_SPEED * CONFIG.DT);
 }
 
+/* ---------- shy and bold stones ---------- */
+
+/** New offset of a shy (or bold) stone after one tick. A pure function of where the stone is now and where
+ * the light's x is now: no history. Inside `range` a shy stone backs away from the light and a bold one comes
+ * toward it; outside, both head home. `src` is the compiled block. */
+export function shyStep(src, wlx, off) {
+  const s = src.shy;
+  const x = src.x + off; // left edge now
+  if (s.park && Math.abs(x - s[s.park]) < 1e-6) return off; // parked at its end for good
+  const d = wlx - (x + src.w / 2); // > 0: the light is to the right
+  const dist = Math.abs(d);
+  let nx;
+  if (dist < s.range) {
+    const dir = s.bold ? Math.sign(d) : d > 0 ? -1 : 1;
+    const room = s.bold ? dist : s.range - dist; // never past the light, never past the edge of its fear
+    nx = x + dir * Math.min(room, s.speed * CONFIG.DT);
+  } else {
+    const home = s.home - x;
+    let go = Math.min(Math.abs(home), s.back * CONFIG.DT);
+    if (!s.bold && home * d > 0) go = Math.min(go, dist - s.range); // home is past the light: wait at the edge
+    nx = x + Math.sign(home) * go;
+  }
+  return Math.max(s.min, Math.min(s.max, nx)) - src.x;
+}
+
 /** One tick of the screen's slid block (a rail OR a slider). A slider moves toward the light's x, so its
  * centre ends up under the light, at SLIDE_SPEED, kept between its min and max. It ignores the walker's place. */
 export function slideStep(screen, live, src, wlx, wly, x, off) {
   if (src.rail) return railStep(screen, live, src, wlx, wly, x, off);
+  if (src.shy) return shyStep(src, wlx, off);
   const want = Math.max(src.slide.min, Math.min(src.slide.max, wlx - src.w / 2));
   const d = want - (src.x + off);
   return off + Math.sign(d) * Math.min(Math.abs(d), CONFIG.SLIDE_SPEED * CONFIG.DT);
@@ -496,14 +522,16 @@ export function step(g, input = NO_INPUT) {
 function slideRails(g) {
   const s = g.level.screens[g.screen];
   for (let i = 0; i < s.blocks.length; i++) {
-    if (!s.blocks[i].rail && !s.blocks[i].slide) continue;
+    const src = s.blocks[i];
+    if (!src.rail && !src.slide && !src.shy) continue;
     const off = slideStep(s, g.blocks[i], s.blocks[i], g.light.x, g.light.y, g.walker.x, g.blocks[i].off);
     if (off === g.blocks[i].off) continue;
     g.blocks[i].off = off;
-    const id = `${g.level.id}:${g.screen}:rail${i}`;
+    const kind = src.shy ? 'shy' : 'rail';
+    const id = `${g.level.id}:${g.screen}:${kind}${i}`;
     if (!g.fired.has(id)) {
       g.fired.add(id);
-      emit(g, 'rail', { id, screen: g.screen, index: i });
+      emit(g, kind, { id, screen: g.screen, index: i });
     }
   }
 }

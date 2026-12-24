@@ -6,8 +6,8 @@ Changed levels: none
 ## Steps
 | # | Step | Status | Commit |
 |---|---|---|---|
-| 1 | Read solver and block motion, confirm the framing, progress file | done | this commit |
-| 2 | Core: shy / bold stone, compile, validate, eye tell | todo | |
+| 1 | Read solver and block motion, confirm the framing, progress file | done | f7d44bc |
+| 2 | Core: shy / bold stone, compile, validate, eye tell | done | this commit |
 | 3 | Solver and test helpers | todo | |
 | 4 | FINAL: tests, CI | todo | |
 
@@ -35,3 +35,4 @@ Changed levels: none
 - Should a Bold stone have its own tell? It draws the same closed eye as a Shy one for now.
 
 ## Known issues to check in the final step
+- Two stones can pass through each other (no stone-to-stone collision).

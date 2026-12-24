@@ -31,5 +31,8 @@ export const CONFIG = {
   BLINK_WARN: 0.4,        // A blinking lamp flickers this long before it comes on (s)
   LAMP_WARN: 0.8,         // A switch lamp flickers this long before it comes on (s), chapter 3 warning time
   SLIDE_SPEED: 120,       // A slider block moves toward the light's x at this speed while the walker walks (px/sec)
-  WIND_WARN: 0.8          // Streaks and a pennant show a gust this long before it blows (s)
+  WIND_WARN: 0.8,         // Streaks and a pennant show a gust this long before it blows (s)
+  SHY_RANGE: 150,         // A shy (or bold) stone reacts when the light's x is closer than this to its centre
+  SHY_SPEED: 120,         // How fast it flees (shy) or chases (bold) while the walker walks (px/sec)
+  SHY_BACK_SPEED: 60      // How fast it goes back home once the light has left (px/sec)
 };
