@@ -109,7 +109,7 @@ Frozen values: band **34.67-56.27** (exactly 104/3 to 844/15), mean **39.95**.
 ## Steps
 | # | Step | Status | Commit |
 |---|---|---|---|
-| 1 | bandOf and meanOf with the freeze | done | see step 2 |
+| 1 | bandOf and meanOf with the freeze | done | ac7f894 |
 | 2 | FINAL: tests | not done | |
 
 ## Decisions

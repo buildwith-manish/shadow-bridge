@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CHAPTERS, chapterOf } from '../src/data/chapters.js';
+import { CHAPTERS, bandOf, chapterOf, meanOf } from '../src/data/chapters.js';
 import { DEV_LEVELS } from '../src/data/dev-levels.js';
 import { botChecks, targetOf } from '../tools/level-rules.js';
 import { isBoss, meanTarget, targetBand } from '../src/data/difficulty.js';
@@ -48,9 +48,20 @@ test('ids that are not levels give null or false', () => {
   }
 });
 
-test('death rule: table bands up to level 50, formula bands after it, only dev levels exempt', () => {
+test('death rule: table up to level 50, formula to 150, frozen after, only dev levels exempt', () => {
   for (let id = 1; id <= 50; id++) assert.deepEqual(targetOf(id), chapterOf(id).deaths);
-  for (const id of [51, 100, 200]) assert.deepEqual(targetOf(id), targetBand(id));
+  for (const id of [51, 100, 150]) {
+    assert.deepEqual(targetOf(id), targetBand(id));
+    assert.equal(meanOf(id), meanTarget(id));
+  }
+  for (const id of [151, 200, 1000]) {
+    assert.deepEqual(targetOf(id), targetBand(150));
+    assert.equal(meanOf(id), meanTarget(150));
+  }
+  near(bandOf(151)[0], 104 / 3, 'frozen low');
+  near(bandOf(151)[1], 844 / 15, 'frozen high');
+  near(meanOf(151), 39.95, 'frozen mean');
+  for (const id of [0, 2.5, undefined]) assert.equal(bandOf(id), null);
   for (const d of DEV_LEVELS) assert.equal(targetOf(d.id), null);
   const [lo] = targetBand(51);
   const data = (median) => ({ medianDeaths: { 80: median }, softAny: {} });
