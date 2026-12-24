@@ -62,6 +62,7 @@ export function hazardsOf(screenDef) {
   const kinds = new Set();
   const unknown = [];
   for (const b of screenDef.blocks || []) if (b.motion) kinds.add('drift');
+  for (const b of screenDef.blocks || []) if (b.spin) kinds.add('spin');
   for (const l of screenDef.lamps || []) { // chapter 3: lamps and wind
     if (l.blink) kinds.add('lamp-blink');
     if (l.sweep) kinds.add('lamp-sweep');

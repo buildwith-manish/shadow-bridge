@@ -80,6 +80,7 @@ export function createHuman(seed, overrides = {}) {
           x: b.x, y: b.y, w: b.w, h: b.h,
           ...(known ? { near: b.near } : {}),
           ...(b.gone ? { gone: true } : {}),
+          ...(b.angle !== undefined ? { angle: b.angle } : {}),
           ...(slideOf(g, i) ? { slide: slideOf(g, i) } : {}),
           ...(b.ghost || (b.near && !known && !castsShadow(b, g.light.x, g.light.y)) ? { ghost: true } : {})
         };
@@ -120,14 +121,16 @@ export function createHuman(seed, overrides = {}) {
       const ob = older.blocks[i];
       const vx = (b.x - ob.x) / span;
       const vy = (b.y - ob.y) / span;
-      return { ...b, x: b.x - o.camX + vx * T, y: b.y + vy * T };
+      const turn = b.angle !== undefined && ob.angle !== undefined ? { angle: b.angle + ((b.angle - ob.angle) / span) * T } : {};
+      return { ...b, x: b.x - o.camX + vx * T, y: b.y + vy * T, ...turn };
     });
   }
 
   function moving(o) {
     const older = seenAt(o.t - 0.1);
     if (!older || older === o || older.screen !== o.screen || older.life !== o.life) return false;
-    return o.blocks.some((b, i) => Math.abs(b.x - older.blocks[i].x) + Math.abs(b.y - older.blocks[i].y) > 0.05);
+    return o.blocks.some((b, i) => Math.abs(b.x - older.blocks[i].x) + Math.abs(b.y - older.blocks[i].y) > 0.05 ||
+      Math.abs((b.angle || 0) - (older.blocks[i].angle || 0)) > 0.001);
   }
 
   /** Grid search for the light spot with the best worst-case margin over xs (world ground points). */

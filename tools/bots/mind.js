@@ -1,5 +1,6 @@
 import { CONFIG } from '../../src/config.js';
 import { castsShadow, lampLit, lampShadows } from '../../src/core/game.js';
+import { blockCorners } from '../../src/geometry.js';
 
 /* =====================================================================
  * WHAT A PLAYER CAN SEE (used by the human-like bot)
@@ -15,10 +16,9 @@ const G = CONFIG.BRIDGE_Y;
 
 /** [a, b] ground span of a block's shadow for a light at (lx, ly), or null (light not above the block). */
 export function groundSpan(lx, ly, b) {
-  if (ly >= b.y - 1) return null;
-  const t0 = (G - ly) / (b.y - ly);
-  const t1 = (G - ly) / (b.y + b.h - ly);
-  const xs = [lx + (b.x - lx) * t0, lx + (b.x + b.w - lx) * t0, lx + (b.x - lx) * t1, lx + (b.x + b.w - lx) * t1];
+  const corners = blockCorners(b); // a spinning block: the corners where they are now
+  if (corners.some((c) => ly >= c.y - 1)) return null;
+  const xs = corners.map((c) => lx + ((c.x - lx) * (G - ly)) / (c.y - ly));
   let a = Math.min(...xs);
   let c = Math.max(...xs);
   const dy = G - ly;
