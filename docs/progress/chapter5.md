@@ -20,8 +20,8 @@ Mechanics: the Moth (steps 2-3), the Portal (step 4). Chapter 5 targets (LEVELS.
 | 5 | Levels 21 and 22 | done | 34f47c9 |
 | 6 | Level 23 (Portal alone first, then the LEVELS.md screens) | done | e6f8258 |
 | 7 | Level 24 (harmless moths, falling perch) | done | 6b3dbff |
-| 8 | Level 25 (Swarm, giant moth's own shadow) | done | this commit |
-| 9 | FINAL: verify scope=chapter5 levels=21,22,23,24,25,99, fix, routes.yml, then scope=all max_reruns=25 | todo | |
+| 8 | Level 25 (Swarm, giant moth's own shadow) | done | ba74483 |
+| 9 | FINAL: verify scope=21-25 levels=21,22,23,24,25,99, fix, routes.yml, then scope=all max_reruns=25 | in progress, see the log below | |
 
 ## Step 1 log
 - Check 51656288943 and Deploy game 51656288995 are green on main at 147710e (the commit before this task). That commit is BASE_SHA.
@@ -92,3 +92,12 @@ Mechanics: the Moth (steps 2-3), the Portal (step 4). Chapter 5 targets (LEVELS.
 - tests/bots.test.js has two tests that loop over every level: the saved routes (needs tests/routes/level-21..25.json from routes.yml, written in the final step) and the "needs movement" brute force, which has no moth model (tests/helpers.js `staticSolutionExists`). If the second one disagrees with the solver on a moth screen, extend the helper with the moth's pull (a static finger lets go, it does not shake); do not skip the screens.
 - Check on the pushes of steps 2-8 is expected to be red (missing routes for 21-25; unrun tests). Deploy is not gated on it.
 - Geometry of every new screen is first-draft arithmetic. Expect retuning in the final step (limit: two rounds per level, then record the miss).
+
+
+## Step 9 log (the only testing step; all runs are in GitHub Actions)
+
+### Round 0: Verify 51660634820 (scope=21-25, levels=21,22,23,24,25,99, commit ba74483), Routes 51660637318 started with it
+- **The solver proves every screen of levels 21-24 solvable on the first try** (levels 21: slack 40 / 30 / 60 / 30, 22: 10 / 10 / 0 / 40, 23: 60 / 40 / 20 / 50 / 50, 24: 60 / 60 / 40 / 60). The carried-item search, the shake route and the Portal rule work as designed.
+- Medium bot (60 runs), mean deaths and per screen: 21: 3.77 (0 / 2.05 / 0.17 / 1.55), 22: 24.25 (0.9 / 5.8 / 17.5 / 0.03), 23: 33.5 (0.03 / 3.5 / 30 / 0 / 0), 24: 1.93 (0.02 / 1.58 / 0.32 / 0.02), 25: 0.68 (0.33 / 0.02 / 0.22 / 0.12). Targets: median 6-9, mean about 7.8 to 8.6. So 21, 24, 25 were far too easy, 22.3 and 23.3 were too hard for the bot (the solver says they can be solved: the bots' moth decision was the problem).
+- Windows failed on 21.1, 21.4, 22.3, 24.3 (a 0 ms moth window). Cause: the finger-shift search of `measureTrapWindow` moves the walker against a light with its own clock, which a carried light cannot follow. **Tool change, nothing loosened**: on a moth screen `measureTrapWindow` now also tries a route found without a shift (slack 30 / 20 / 10 / 0) and counts a width only if that route replays with 0 deaths with the finger 0, W/2 early and W/2 late (the same replay test as before). Thresholds (150 ms, 300 ms at the first appearance) unchanged.
+- Level changes after round 0 (tuning round 1 for every level): 21: pulls 100/s (was 70), 21.2 lands at x 410, 21.3 light zone 230 high (the carried light was stopped by the zone before it could sink, 0.17 deaths). 22.3: pull 40/s and `leaveAt` 500 (was 60/s, stays); 22.4: moths right 90/s and up-right 80/s. 23.3: the moth stays only 1.0 s and pulls 50/s. 24: all four screens changed to harder known screens (20.3 stones, 20.1 stones with Fallers, the 21.2 block with a silent moth at 100/s, the 18.3 stone with a perched moth). 25: tight geometry and stronger pulls (21.2 high block with three moths, slab with 90/s and 70/s flips, pair with 90/s and 80/s fast moths, giant moth with a 90/s moth).

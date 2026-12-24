@@ -21,8 +21,21 @@ export function measureTrapWindow(levelDef, screenIndex) {
   // is still only counted when the route survives the early and the late replay through step(), so nothing is looser.
   const sc = base.level.screens[screenIndex];
   const robust = (sc.lamps && sc.lamps.length) || sc.blocks.some((b) => b.slide);
+  // A moth lands by the walker's position, but the search's finger-shift test moves the walker and the blocks against a light that
+  // keeps its own time, which a carried light cannot follow. So on a moth screen a route is also tried the other way round: found
+  // without a shift (with some slack, which also covers a finger that is off), then replayed with the finger early and late.
+  const mothRoutes = [];
+  if (mothy) {
+    for (const r of [WINDOW_SLACK, 20, 10, 0]) {
+      const res = searchScreen(base, screenIndex, start, { r, speedFrac: 0.85 });
+      if (res.found) mothRoutes.push({ screen: screenIndex, goClock: res.goClock, slice: SLICE_TICKS, path: res.path, ...(res.shakes ? { shakes: res.shakes } : {}) });
+    }
+  }
   for (const widthMs of TRAP_WINDOWS) {
     const shift = Math.round(widthMs / 2000 / CONFIG.DT);
+    for (const route of mothRoutes) {
+      if ([-shift, 0, shift].every((d) => replayScreen(levelDef, screenIndex, route, { shift: d }).ok)) return { widthMs };
+    }
     for (const r of robust ? [WINDOW_SLACK, 0] : [0]) {
       const res = searchScreen(base, screenIndex, start, r ? { shift, speedFrac: 0.85, r } : { shift, speedFrac: 0.85 });
       if (!res.found) continue;
