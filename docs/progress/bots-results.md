@@ -1,4 +1,4 @@
-# Bot CI results (run 51581977045, commit 1096ce6)
+# Bot CI results (run 51587910393, commit 9a881ba)
 
 Bots: strong / medium / weak = the human-like bot with a 30 / 80 / 250 ms reaction delay, through the same `step()` as the game. 60 runs each; levels that fail a bot rule or sit within 1 death of a limit are rerun with 300 runs (3 shards, own seed ranges) and the 300-run numbers replace the 60-run ones. Rules: solvable (solver), no soft-lock (any bot), safe timing window >= 150 ms (>= 300 ms where a hazard first appears), medium-bot median deaths inside the LEVELS.md chapter target. See `tools/level-rules.js`. Also: the medium bot's mean deaths must not drop from one level to the next by more than noise (`tools/monotonic-check.js`).
 
@@ -16,13 +16,15 @@ Bots: strong / medium / weak = the human-like bot with a 30 / 80 / 250 ms reacti
 | 10 The Mimic | ok | ok | s1: 300 ms (need 150)<br>s2: 600 ms (need 150)<br>s3: 300 ms (need 300) | 3 / 3 / 3 | 3-5 | ok | 100% / 100% / 100% | 2 (1.9) | 29 | 300 (confirmed) | PASS |
 | 11 Company | ok | ok | s2: 600 ms (need 300) | 4 / 4 / 3 | 4-6 | ok | 100% / 100% / 100% | 2 (4) | 29.8 | 300 (confirmed) | PASS |
 | 12 Blink | ok | ok | s1: 1900 ms (need 300)<br>s2: 400 ms (need 150)<br>s3: 550 ms (need 150) | 4 / 4 / 4 | 4-6 | ok | 100% / 100% / 100% | 3 (3.6) | 34.8 | 300 (confirmed) | PASS |
-| 13 Umbrella | ok | ok | s1: 650 ms (need 300)<br>s2: unbounded (need 150)<br>s3: unbounded (need 150) | 4 / 4 / 3 | 4-6 | ok | 100% / 99% / 100% | 4 (4.2) | 46.2 | 300 (confirmed) | PASS |
+| 13 Umbrella | ok | ok | MISSING | 4 / 4 / 3 | 4-6 | ok | 100% / 99% / 100% | 4 (4.2) | 46.2 | 300 (confirmed) | **FAIL** |
 | 14 Friendly Fire | ok | ok | s1: 300 ms (need 150)<br>s2: 900 ms (need 300) | 5 / 5 / 4 | 4-6 | ok | 100% / 100% / 100% | 2 (2.2) | 33.3 | 60 | PASS |
-| 15 Noon | ok | ok | s1: 1225 ms (need 150)<br>s2: 1725 ms (need 150)<br>s3: 600 ms (need 150)<br>s4: 600 ms (need 300) | 4.5 / 5 / 5 | 4-6 | ok | 100% / 100% / 100% | 3 (4.3) | 40.7 | 60 | PASS |
+| 15 Noon | ok | ok | MISSING | 4.5 / 5 / 5 | 4-6 | ok | 100% / 100% / 100% | 3 (4.3) | 40.7 | 60 | **FAIL** |
 | 99 Dev Corridor | ok | ok | no timed hazard | 0 / 0 / 0 | n/a | n/a | 100% / 100% / 100% | 2 (0.1) | 17.7 | 60 | PASS |
 
 ## Failures
 
+- level 13: window: no window result
+- level 15: window: no window result
 - level 10: monotonic: medium bot mean 3.76 deaths is easier than level 9 (4.43): drop 0.67, allowed 0.56
 
 ## Notes (not failures)
@@ -39,11 +41,11 @@ Bots: strong / medium / weak = the human-like bot with a 30 / 80 / 250 ms reacti
 - level 13: strong bot (30 ms) has MORE median deaths than the weak bot (250 ms): check the bot
 - level 14: strong bot (30 ms) has MORE median deaths than the weak bot (250 ms): check the bot
 
-Status: **FAIL** (16 of 16 levels pass).
+Status: **FAIL** (14 of 16 levels pass).
 
 ### Level identity (layout hash at BASE_SHA vs HEAD)
 
-Allowed to change: 1, 11, 12, 13, 14, 15
+Allowed to change: none
 
 | Level | Base | HEAD | Result |
 |---|---|---|---|
