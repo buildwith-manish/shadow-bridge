@@ -8,7 +8,7 @@ Changed levels: none
 |---|---|---|
 | 1 | tools/ci/check-verified.js | done |
 | 2 | Step in ci.yml | done |
-| 3 | FINAL: tests, npm test and build in Actions | not done |
+| 3 | FINAL: tests, npm test and build in Actions | tests written; runs in Actions when pushed |
 
 ## Decisions
 - Only the first table of bots-results.md (header "| Level | Solvable |") counts. The level identity table below it lists every level, run or not.
