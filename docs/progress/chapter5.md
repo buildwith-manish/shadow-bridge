@@ -14,8 +14,8 @@ Mechanics: the Moth (steps 2-3), the Portal (step 4). Chapter 5 targets (LEVELS.
 | # | Step | Status | Commit |
 |---|---|---|---|
 | 1 | Check and Deploy green on main, progress file, BASE_SHA, Changed levels (also in bots.md) | done | cf63a77 |
-| 2 | Moth mechanic in src/core (lands, pulls the light, shake off), art, sound, visible warning | done | this commit |
-| 3 | Teach the solver and the bots the Moth, unit tests | todo | |
+| 2 | Moth mechanic in src/core (lands, pulls the light, shake off), art, sound, visible warning | done | a0e7572 |
+| 3 | Teach the solver and the bots the Moth, unit tests | done | this commit |
 | 4 | Portal mechanic in src/core, art, solver and bot support, unit tests | todo | |
 | 5 | Levels 21 and 22 | todo | |
 | 6 | Level 23 (Portal alone first, then the LEVELS.md screens) | todo | |
@@ -40,7 +40,19 @@ Mechanics: the Moth (steps 2-3), the Portal (step 4). Chapter 5 targets (LEVELS.
 - **Art**: `drawMothShape` (small / normal / giant), leaf (green, stem and vein, never flaps), perched moth (sits on the block's top-right and hides its crack; `mothHidesCrack` turns the crack tell off until the Faller starts, then the moth flies off for 0.9 s while the 0.8 s warning shows the crack), the circling harmless moth, a folded moth resting in the zone corner for `fast` moths (so the hazard is on screen before it can act). A ring around the light fills while you shake, with the word SHAKE!.
 - Geometry of levels: none yet (this step is the mechanic only). Not run (build step).
 
+### Step 3 (files: tools/bots/solver.js `searchRail`, `goClocks`; tools/bots/route.js; tools/bots/routes-io.js; tools/probe.js; tools/bots/window.js; tools/bots/human.js; src/core/game.js light trail; tests/moth.test.js new)
+- **Solver**: every screen with a moth that lands goes through `searchRail` (it already carries per-node state for moving blocks; with no moving block it carries none). A moth landing after GO turns every free light cell of its landing layer into a *carried item* (exact light position, per-tick `present` moths, the game's own pull and `clampLight`, support checked at every tick, slack ring included). An item becomes a free node again by a **shake** (route wiggles for SHAKE_LAYERS = 20 layers = SHAKE_NEEDED / WIGGLE_STEP ticks, released at the nearest cell) or by itself (every moth on it left: `leaveAt` / `stay`). Never releasing is "let go". The search can miss a route, never invent one: every route is replayed through `step()`.
+- **GO clocks of a moth screen**: a clock on the 0.25 s grid (a multiple of 0.025 s, so the landing falls on a layer boundary) where each moth lands at least 0.1 s after GO, or landed at least 2 s before GO (the route's controller shakes it off in READY). A clock in between has no route (`found: false`), never a silent pass. At most 8 clocks are tried, evenly spread.
+- **`fast` moths**: the solver caps the light's speed at 0.7 x the threshold (so the route never calls the moth) instead of modelling it.
+- **Routes** carry `shakes: [tickOrNull, ...]`, one entry per moth visit after GO, the tick (after GO) at which the wiggle starts (null = it leaves by itself). `routeController` wiggles (pointer +-8 per tick, around the last pointer) when a moth sits on the light and the tick has come; in READY it wiggles whenever a moth sits on the light. Visits that ended before GO are not counted (`readyEp`). routes-io saves and loads `shakes`; probe.js and window.js carry it.
+- **Light speed**: `g.lightSpeed` is the net distance over the last 18 ticks (0.15 s), so a shaky hand does not call a fast moth.
+- **Windows** (`tools/bots/window.js`): `hazardsOf` lists 'moth' (a harmless one is no hazard, so no window is asked for it). A screen with a moth is measured like a Faller screen (finger early and late, 600 / 450 / 300 / 150 ms, from the soonest GO clock the solver models); a moth with a clock-driven part is sampled over GO clocks. A moving block together with a moth is sampled over the block's period (a moth alone does not make "moving + trap" fail loudly).
+- **Human-like bot**: sees a moth flying in (it holds GO until it has landed and been dealt with, up to patience + 2 s), sees which way it pulls and whether it sits on the light (delayed like everything it sees). READY: it shakes it off. Walking: it predicts the carried light 0.1 to 0.6 s ahead and lets go only if the shadow still looks safe there (score >= 4), otherwise it shakes (finger wiggles +-20 units every 8 ticks at its own hand speed). The finger rides along with a carried light. It stops wiggling as soon as the moth is gone. After a `fast` moth has come, it keeps its hand under 220 units/s for good.
+- **Tests** (tests/moth.test.js, NOT run, build step): data and validation, pull (wobble, flip), warning and carrying, silent warning, the shake detector (wiggle yes, straight drag / jitter / nothing no, keys), lure and stay, harmless moths, fast moth, respawn, hazardsOf, go clocks, solver route + replay (landing mid-walk and before GO), human-like bot wins most tries.
+
 (next steps fill in below)
 
 ## Known issues to check in the final step
-(filled in per step)
+- Everything in steps 2-3 is unrun. First checks: tests/moth.test.js (the shake count tolerance, the two solver tests, the bot test), the carried-item search (speed, and whether it finds routes at all with SHAKE_LAYERS = 20), `measureTrapWindow` on a moth screen (needs routes with `shakes` to replay through `replayScreen` with a shift).
+- A shake takes 0.5 s of wiggling at the very least with the routes (WIGGLE_STEP 8 per tick); a real player's wiggle is at least as fast, the bot's takes 0.7-1.1 s.
+- `reanchorDrag` and the SHAKE ring are not play-tested (no browser run in build steps).

@@ -1,5 +1,18 @@
 import { CONFIG } from '../../src/config.js';
-import { clampLight, createGame, gameAtScreen, step } from '../../src/core/game.js';
+import { clampLight, createGame, gameAtScreen, mothLanded, step } from '../../src/core/game.js';
+
+/** The shake a route performs: the pointer alternates by this much every tick, so every tick is a turn-around worth this much
+ * (CONFIG.SHAKE_NEEDED / WIGGLE_STEP ticks shake every landed moth off). The solver uses the same number. */
+export const WIGGLE_STEP = 8;
+const wiggle = (g) => {
+  const b = g.pointer || { x: g.light.lx, y: g.light.ly };
+  return { target: { x: b.x + (g.tick % 2 ? WIGGLE_STEP : -WIGGLE_STEP), y: b.y } };
+};
+/** A moth that is on the light, or lands on it on this very tick. */
+const mothSitting = (g) => {
+  const s = g.level.screens[g.checkpoint];
+  return g.moths.some((st, i) => s.moths[i].acts && !st.gone && st.landAt != null && mothLanded(st.landAt, g.clock + CONFIG.DT));
+};
 
 /* =====================================================================
  * ROUTES
@@ -15,6 +28,7 @@ import { clampLight, createGame, gameAtScreen, step } from '../../src/core/game.
 /** Controller for one route list (one entry per screen). Same input shape as the game's input. */
 export function routeController(routes, { perturb = null, shift = 0 } = {}) {
   const byScreen = new Map(routes.map((r) => [r.screen, r]));
+  let readyEp = 0; // moth visits that ended before GO (the route's `shakes` list starts after them)
   return (g) => {
     const r = byScreen.get(g.checkpoint);
     if (!r) return {};
@@ -23,6 +37,8 @@ export function routeController(routes, { perturb = null, shift = 0 } = {}) {
     const o0 = off(0);
     const start = [r.path[0][0] + o0[0], r.path[0][1] + o0[1]];
     if (g.mode === 'READY') {
+      readyEp = g.mothEp;
+      if (mothSitting(g)) return wiggle(g); // a moth landed before GO: shake it off first
       const inp = { target: { x: start[0], y: start[1] } };
       // the light can only get as far as the game lets it (zone, view edge)
       const reach = clampLight(g, start[0], start[1]);
@@ -37,6 +53,8 @@ export function routeController(routes, { perturb = null, shift = 0 } = {}) {
       const n = s.wind ? g.tick - g.goTick + 1 : Math.round((g.walker.x - s.spawnX) / perTick);
       const k = Math.min(r.path.length - 1, Math.max(0, Math.ceil((n + 1 + shift) / r.slice)));
       const p = r.path[k];
+      const at = r.shakes ? r.shakes[g.mothEp - readyEp] : null; // the wiggle of this moth visit, if the route shakes it off
+      if (at != null && n + 1 >= at && mothSitting(g)) return wiggle(g);
       const o = off(n);
       return { target: { x: p[0] + o[0], y: p[1] + o[1] } };
     }

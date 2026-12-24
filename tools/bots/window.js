@@ -1,6 +1,6 @@
 import { clockPeriod, gameAtScreen, lungeClock } from '../../src/core/game.js';
 import { CONFIG } from '../../src/config.js';
-import { searchScreen, SLICE_TICKS } from './solver.js';
+import { goClocks, searchScreen, SLICE_TICKS } from './solver.js';
 import { replayScreen } from './route.js';
 
 /* Trap screens. Traps fire by position, so the GO clock does not matter; what matters is how
@@ -14,7 +14,8 @@ export const isTimed = (t) => !(t.kind === 'ghost' && t.at == null);
 export function measureTrapWindow(levelDef, screenIndex) {
   const base = gameAtScreen(levelDef, screenIndex);
   const leap = lungeClock(base.level.screens[screenIndex]);
-  const start = leap ? leap + 0.5 : WINDOW_START;
+  const mothy = base.level.screens[screenIndex].moths.some((m) => m.acts && m.fast == null);
+  const start = leap ? leap + 0.5 : mothy ? goClocks(base.level.screens[screenIndex])[0] : WINDOW_START; // a moth screen: the soonest GO clock the solver can model
   // Chapter 3 screens (a lamp or a slider on it): look first for a route that also keeps WINDOW_SLACK units of finger
   // slack, since a route that sits on the edge of what is possible fails the moment the finger is a tick off. The window
   // is still only counted when the route survives the early and the late replay through step(), so nothing is looser.
@@ -25,7 +26,7 @@ export function measureTrapWindow(levelDef, screenIndex) {
     for (const r of robust ? [WINDOW_SLACK, 0] : [0]) {
       const res = searchScreen(base, screenIndex, start, r ? { shift, speedFrac: 0.85, r } : { shift, speedFrac: 0.85 });
       if (!res.found) continue;
-      const route = { screen: screenIndex, goClock: res.goClock, slice: SLICE_TICKS, path: res.path };
+      const route = { screen: screenIndex, goClock: res.goClock, slice: SLICE_TICKS, path: res.path, ...(res.shakes ? { shakes: res.shakes } : {}) };
       if ([-shift, 0, shift].every((d) => replayScreen(levelDef, screenIndex, route, { shift: d }).ok)) return { widthMs };
     }
   }
@@ -63,6 +64,7 @@ export function hazardsOf(screenDef) {
   const unknown = [];
   for (const b of screenDef.blocks || []) if (b.motion) kinds.add('drift');
   for (const b of screenDef.blocks || []) if (b.spin) kinds.add('spin');
+  for (const m of screenDef.moths || []) if (!m.harmless) kinds.add('moth'); // chapter 5: a moth that lands (a harmless one is no hazard)
   for (const l of screenDef.lamps || []) { // chapter 3: lamps and wind
     if (l.blink) kinds.add('lamp-blink');
     if (l.sweep) kinds.add('lamp-sweep');
@@ -94,7 +96,9 @@ export function measureWindow(levelDef, screenIndex, { slack = WINDOW_SLACK, ste
   const screen = base.level.screens[screenIndex];
   const moving = screen.blocks.some((b) => b.motion);
   // position-driven timing: a trap, a switch lamp, a lamp that follows the walker (finger early or late)
-  const timedTraps = screen.traps.some(isTimed) || screen.lamps.some((l) => l.at != null || l.follow);
+  const mothy = screen.moths.some((m) => m.acts); // a moth lands on its own clock: the GO clock is the player's timing decision, like a blink
+  const timedOther = screen.traps.some(isTimed) || screen.lamps.some((l) => l.at != null || l.follow);
+  const timedTraps = timedOther || mothy;
   const clocked = clockPeriod(screen) > 0; // blink, sweep, wind: the GO clock is the player's timing decision
   if (timedTraps && !moving && !clocked) {
     const t = measureTrapWindow(levelDef, screenIndex);
@@ -102,11 +106,11 @@ export function measureWindow(levelDef, screenIndex, { slack = WINDOW_SLACK, ste
   }
   if (!moving && !clocked) return { timed: false };
   // moving blocks together with traps or lamps are not measured: fail loudly
-  if (moving && (timedTraps || clocked)) return { timed: true, periodS: 0, samples: 0, feasible: 0, unbounded: false, widthMs: 0, runs: [] };
+  if (moving && (timedOther || clocked)) return { timed: true, periodS: 0, samples: 0, feasible: 0, unbounded: false, widthMs: 0, runs: [] };
 
   // clock-driven: every GO clock of one common period. With position traps on the screen the route must also
   // survive a finger 150 ms early or late (9 ticks, the same size as the smallest trap window).
-  const shift = timedTraps ? Math.round(0.15 / 2 / CONFIG.DT) : 0;
+  const shift = timedOther ? Math.round(0.15 / 2 / CONFIG.DT) : 0;
   const period = clocked ? Math.min(MAX_PERIOD, clockPeriod(screen)) : periodOf(screen);
   const n = Math.round(period / step);
   const ok = new Array(n);

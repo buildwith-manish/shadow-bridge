@@ -1,6 +1,6 @@
 import { CONFIG } from '../../src/config.js';
-import { bitten, clampLight, clockPeriod, lungeClock, gameAtScreen, probeBlocks, slideStep, slowestSpeed, supportedWith, walkerPath, step } from '../../src/core/game.js';
-import { routeController, verifySlack } from './route.js';
+import { bitten, clampLight, clockPeriod, lungeClock, gameAtScreen, mothLeaves, mothVelocity, probeBlocks, slideStep, slowestSpeed, supportedWith, walkerPath, step } from '../../src/core/game.js';
+import { routeController, verifySlack, WIGGLE_STEP } from './route.js';
 
 /* =====================================================================
  * SOLVER BOT
@@ -26,6 +26,7 @@ import { routeController, verifySlack } from './route.js';
  * ===================================================================== */
 
 export const SLICE_TICKS = 3;                 // 1/40 s per layer
+export const MOTH_CALM_S = 2.0;                // a moth that landed this long before GO has been shaken off by the route
 export const GRID = 10;                       // light cell size, units
 const X0 = CONFIG.VIEW_X0 + 20;
 const X1 = CONFIG.VIEW_X1 - 20;
@@ -73,17 +74,34 @@ function discOffsets(r) {
   return out;
 }
 
-/** Candidate GO clocks. A still screen has one. A screen with moving blocks is sampled over its slowest period. */
+/** Candidate GO clocks. A still screen has one. A screen with moving blocks is sampled over its slowest period.
+ * A screen with moths keeps only the clocks the solver can model: a moth either lands after GO (the walk is under way
+ * when it comes) or landed at least MOTH_CALM before GO (the route shakes it off first); a clock in between has no route. */
 export function goClocks(screen, { step: stp = 0.25, start = 1.0 } = {}) {
   const moving = screen.blocks.filter((b) => b.motion);
   const leap = lungeClock(screen); // setting off before the Mimic has left is death
   if (leap) return [leap + 0.5];
   const clocked = clockPeriod(screen); // blinking or swinging lamps, wind: they repeat on the respawn clock
-  if (!moving.length && !clocked) return [start];
-  const period = Math.min(24, Math.max(clocked, ...moving.map((b) => (2 * Math.PI) / Math.max(0.05, b.motion.speed))));
+  const acts = (screen.moths || []).filter((m) => m.acts && m.fast == null);
+  if (!moving.length && !clocked && !acts.length) return [start];
+  const period = !moving.length && !clocked ? 0 : Math.min(24, Math.max(clocked, ...moving.map((b) => (2 * Math.PI) / Math.max(0.05, b.motion.speed))));
   const out = [];
-  for (let t = start; t < start + period; t += stp) out.push(Math.round(t * 120) / 120);
-  return out;
+  if (!acts.length) {
+    for (let t = start; t < start + period; t += stp) out.push(Math.round(t * 120) / 120);
+    return out;
+  }
+  const lastLand = Math.max(...acts.map((m) => m.land));
+  const okMoths = (t) => acts.every((m) => t <= m.land - 0.1 || t >= m.land + MOTH_CALM_S);
+  // everything on a 0.25 s grid (a multiple of 0.025 s): the moth's landing falls on a layer boundary. Clock-driven parts repeat on their own.
+  for (let t = start; t <= lastLand + MOTH_CALM_S + 1.5 + 1e-9; t += stp) {
+    const tt = Math.round(t * 120) / 120;
+    if (okMoths(tt)) out.push(tt);
+  }
+  if (!out.length) out.push(Math.round((lastLand + MOTH_CALM_S) * 120) / 120);
+  out.sort((a, b) => a - b);
+  // the search is the expensive part: at most 8 of them, evenly spread (the first, which is the soonest, always stays)
+  if (out.length <= 8) return out;
+  return Array.from({ length: 8 }, (_, i) => out[Math.floor((i * (out.length - 1)) / 7)]);
 }
 
 /**
@@ -96,7 +114,10 @@ export function searchScreen(base, screenIndex, goClock, opts = {}) {
   const shifts = shift > 0 ? [0, -shift, shift, -Math.round(shift / 2), Math.round(shift / 2)] : [0];
   const g = base;
   const s = g.level.screens[screenIndex];
-  const offsets = still ? [[0, 0]] : offsetsFor(speedFrac);
+  // a `fast` moth comes when the light is dragged faster than its threshold: a route has to stay well under it
+  const fastMoths = s.moths.filter((m) => m.acts && m.fast != null);
+  const sf = fastMoths.length ? Math.min(speedFrac, (0.7 * Math.min(...fastMoths.map((m) => m.fast))) / CONFIG.LIGHT_SPEED) : speedFrac;
+  const offsets = still ? [[0, 0]] : offsetsFor(sf);
   const walkPerTick = CONFIG.WALK_SPEED * CONFIG.DT;
   const nEnd = Math.ceil((s.gap.x1 - s.spawnX) / (walkPerTick * slowestSpeed(s))) + 2; // wind: the slowest gust sets the length
   const L = Math.ceil(nEnd / SLICE_TICKS) + 1;
@@ -111,7 +132,7 @@ export function searchScreen(base, screenIndex, goClock, opts = {}) {
   for (let n = 0; n <= nTicks + shift; n++) blocksAt[n] = probeBlocks(g, screenIndex, goClock + n * CONFIG.DT, walkerX(Math.max(0, n - 1)));
   const camX = g.cam.x;
   let nodes = 0;
-  if (s.blocks.some((b) => b.rail || b.slide || b.shy)) {
+  if (s.blocks.some((b) => b.rail || b.slide || b.shy) || s.moths.some((m) => m.acts && m.fast == null)) {
     return searchRail({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, walkerX, camX });
   }
 
@@ -234,12 +255,34 @@ export function searchScreen(base, screenIndex, goClock, opts = {}) {
 
 /* A rail screen has more state: how far each moving block (a rail, a slider, shy or bold stones) has moved,
  * which depends on where the light has been. Each reached node carries the offsets of the path that reached it
- * (the nearest parent that works). That can miss a route, never invent one: every route is replayed through step(). */
+ * (the nearest parent that works). That can miss a route, never invent one: every route is replayed through step().
+ *
+ * MOTHS (chapter 5) are handled here too. A moth that lands after GO turns every free light cell of its landing layer into
+ * a CARRIED item: from then on the light is not a free choice, it goes where the moth takes it (exactly the game's
+ * arithmetic: the pull of the moths present at that tick, then clampLight). A carried item becomes a free node again
+ *   - by SHAKING: the route wiggles the finger for SHAKE_LAYERS layers, the light is carried until the shake completes, or
+ *   - by itself: every moth that was on it has left (`leaveAt` / `stay`).
+ * Letting go is simply an item that is never released. A moth that landed before GO is taken as shaken off before GO
+ * (the route controller does that, it needs MOTH_CALM seconds); a GO clock inside that window has no route. */
+const MOTH_CALM = MOTH_CALM_S;
+const SHAKE_LAYERS = Math.ceil(Math.ceil(CONFIG.SHAKE_NEEDED / WIGGLE_STEP) / SLICE_TICKS);
+
 function searchRail({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, walkerX, camX }) {
   const s = g.level.screens[screenIndex];
   const movers = s.blocks.flatMap((b, i) => (b.rail || b.slide || b.shy ? [i] : []));
   const nm = movers.length;
   let nodes = 0;
+
+  // moths that land after GO, with their landing layer (a GO clock on the 0.025 s grid lands them exactly on a layer boundary)
+  const moths = [];
+  for (const m of s.moths) {
+    if (!m.acts || m.fast != null) continue; // a `fast` moth never comes if the route drags slowly (solveScreen limits the speed)
+    if (goClock >= m.land + MOTH_CALM - 1e-9) continue; // shaken off before GO
+    if (goClock >= m.land - 1e-9) return { found: false, nodes: 0 };
+    moths.push({ m, kL: Math.ceil((m.land - goClock) / CONFIG.DT / SLICE_TICKS - 1e-9) });
+  }
+  moths.sort((a, b) => a.kL - b.kL);
+
   // run fn with every moving block shifted by its offset (off[m] belongs to block movers[m])
   const at = (n, off, fn) => {
     const bl = blocksAt[n];
@@ -273,6 +316,7 @@ function searchRail({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, 
     const c = clampLight(g, lx, ly, bl);
     return Math.abs(c.x - lx) < 0.5 && Math.abs(c.y - ly) < 0.5;
   });
+  const slide = (n, offs, lx, ly) => (nm ? offs.map((off, v) => at(n, off, (bl) => movers.map((i, m) => slideStep(s, bl[i], s.blocks[i], camX + lx + dxs[v], ly, walkerX(n), off[m])))) : offs);
   // walk one slice from cell p to cell c; returns the offsets at its end, or null if the walker falls
   const edge = (k, p, c, offs) => {
     const px = cellX(p), py = cellY(p), cx = cellX(c), cy = cellY(c);
@@ -280,14 +324,50 @@ function searchRail({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, 
       const n = (k - 1) * SLICE_TICKS + j;
       const [lx, ly] = chase(px, py, cx, cy, j);
       if (!safe(n, offs, lx, ly)) return null;
-      offs = offs.map((off, v) => at(n, off, (bl) => movers.map((i, m) => slideStep(s, bl[i], s.blocks[i], camX + lx + dxs[v], ly, walkerX(n), off[m]))));
+      offs = slide(n, offs, lx, ly);
     }
     return allowed(k * SLICE_TICKS, offs, cx, cy) ? offs : null;
   };
+
+  // ----- moths: the moths present on a carried item at tick n, and the pull they exert
+  const present = (n, kb) => {
+    const clock = goClock + n * CONFIG.DT;
+    const out = [];
+    for (const q of moths) {
+      if (q.kL < kb || n <= q.kL * SLICE_TICKS) continue; // not landed yet (it lands on the tick after its layer boundary)
+      if (mothLeaves(q.m, q.m.land, clock, walkerX(Math.max(0, n - 1)), true)) continue;
+      out.push(q.m);
+    }
+    return out;
+  };
+  const cellOf = (x, y) => {
+    const ci = Math.max(0, Math.min(NX - 1, Math.round((x - X0) / GRID)));
+    const cj = Math.max(0, Math.min(NY - 1, Math.round((y - Y0) / GRID)));
+    return cj * NX + ci;
+  };
+  // one layer of carrying: three ticks, the light goes where the moths take it. Returns the next item or null (the walker falls).
+  const carry = (k, it) => {
+    let { x, y, offs } = it;
+    for (let j = 1; j <= SLICE_TICKS; j++) {
+      const n = (k - 1) * SLICE_TICKS + j;
+      let vx = 0, vy = 0;
+      for (const m of present(n, it.kb)) {
+        const v = mothVelocity(m, goClock + n * CONFIG.DT - m.land);
+        vx += v[0]; vy += v[1];
+      }
+      const c = clampLight(g, x + vx * CONFIG.DT, y + vy * CONFIG.DT, blocksAt[n]);
+      x = c.x; y = c.y;
+      if (!safe(n, offs, x, y)) return null;
+      offs = slide(n, offs, x, y);
+    }
+    return { x, y, offs, parent: it, k, kb: it.kb, bornC: -1 };
+  };
+
   const parent = new Int32Array(L * NC).fill(-1);
   const width = nv * nm; // offsets stored per node: one row of nm for each finger variant
-  const slid = new Float64Array(L * NC * width);
+  const slid = new Float64Array(L * NC * Math.max(1, width));
   const zero = dxs.map(() => new Array(nm).fill(0));
+  const rel = new Map(); // free node (k * NC + c) that is the end of a carry -> { item, shakeAt }
   let frontier = [];
   for (let c = 0; c < NC; c++) {
     if (allowed(0, zero, cellX(c), cellY(c)) && safe(0, zero, cellX(c), cellY(c))) frontier.push(c);
@@ -295,7 +375,21 @@ function searchRail({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, 
   const reached = new Uint8Array(L * NC);
   for (const c of frontier) reached[c] = 1;
   const pull = offsets.slice().sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1]));
-  for (let k = 1; k < L && frontier.length; k++) {
+  const offsOf = (k, c) => {
+    const base0 = (k * NC + c) * width;
+    return dxs.map((_, v) => Array.from(slid.subarray(base0 + v * nm, base0 + (v + 1) * nm)));
+  };
+  const lands = (k) => moths.some((q) => q.kL === k);
+  let items = [];
+  const convert = (k) => { // a moth lands after this layer: every free node becomes a carried item
+    for (const c of frontier) {
+      items.push({ x: cellX(c), y: cellY(c), offs: offsOf(k, c), parent: null, k, kb: k, bornC: c });
+    }
+    frontier = [];
+  };
+  if (lands(0)) convert(0);
+  let lastItems = items;
+  for (let k = 1; k < L && (frontier.length || items.length); k++) {
     const tried = new Uint8Array(NC);
     const next = [];
     for (const f of frontier) {
@@ -311,8 +405,7 @@ function searchRail({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, 
           if (pi < 0 || pi >= NX || pj < 0 || pj >= NY) continue;
           const p = pj * NX + pi;
           if (!reached[(k - 1) * NC + p]) continue;
-          const base0 = ((k - 1) * NC + p) * width;
-          const offs = edge(k, p, c, dxs.map((_, v) => Array.from(slid.subarray(base0 + v * nm, base0 + (v + 1) * nm))));
+          const offs = edge(k, p, c, offsOf(k - 1, p));
           if (offs === null) continue;
           reached[k * NC + c] = 1;
           parent[k * NC + c] = p;
@@ -322,16 +415,55 @@ function searchRail({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, 
         }
       }
     }
+    // carried items move on; some end here
+    const moved = [];
+    for (const it of items) {
+      nodes++;
+      const nx = carry(k, it);
+      if (nx) moved.push(nx);
+    }
+    items = moved;
+    const keep = [];
+    for (const it of items) {
+      const n = k * SLICE_TICKS;
+      const here = present(n, it.kb);
+      const free = (shakeAt) => { // the item ends here: a free node at the nearest cell
+        const c = cellOf(it.x, it.y);
+        if (reached[k * NC + c]) return;
+        if (!allowed(n, it.offs, cellX(c), cellY(c)) || !safe(n, it.offs, cellX(c), cellY(c))) return;
+        reached[k * NC + c] = 1;
+        parent[k * NC + c] = -1;
+        rel.set(k * NC + c, { item: it, shakeAt });
+        for (let v = 0; v < nv; v++) slid.set(it.offs[v], (k * NC + c) * width + v * nm);
+        next.push(c);
+      };
+      if (!here.length) { free(null); continue; } // every moth on it has gone
+      if (k >= it.kb + 1 + SHAKE_LAYERS) free((k - SHAKE_LAYERS) * SLICE_TICKS); // or the finger shook them off
+      keep.push(it);
+    }
+    items = keep;
     frontier = next;
+    if (lands(k)) convert(k);
+    lastItems = items;
   }
-  if (!frontier.length) return { found: false, nodes };
+  if (!frontier.length && !lastItems.length) return { found: false, nodes };
   const path = new Array(L);
-  let c = frontier[0];
-  for (let k = L - 1; k >= 0; k--) {
-    path[k] = [cellX(c), cellY(c)];
-    c = parent[k * NC + c];
+  const shakes = [];
+  let k = L - 1;
+  let cur = frontier.length ? { c: frontier[0] } : { item: lastItems[0] };
+  while (k >= 0) {
+    if (cur.item) {
+      const it = cur.item;
+      path[k] = [Math.round(cellX(cellOf(it.x, it.y))), cellY(cellOf(it.x, it.y))];
+      if (it.parent) { cur = { item: it.parent }; k--; } else cur = { c: it.bornC };
+    } else {
+      const c = cur.c;
+      path[k] = [cellX(c), cellY(c)];
+      const rr = rel.get(k * NC + c);
+      if (rr) { shakes.unshift(rr.shakeAt); cur = { item: rr.item }; } else { cur = { c: parent[k * NC + c] }; k--; }
+    }
   }
-  return { found: true, goClock, path, nodes };
+  return { found: true, goClock, path, nodes, ...(moths.length ? { shakes } : {}) };
 }
 
 /** Prove one screen. Returns the verified best route (largest slack), or { solved:false }. */
@@ -360,7 +492,7 @@ export function solveScreen(levelDef, screenIndex, { slackSteps = SLACK_STEPS, q
         out.nodes += res.nodes;
         out.tries++;
         if (!res.found) { if (speedFrac === 0.85) break; else continue; }
-        const route = { screen: screenIndex, goClock: t, slice: SLICE_TICKS, path: res.path };
+        const route = { screen: screenIndex, goClock: t, slice: SLICE_TICKS, path: res.path, ...(res.shakes ? { shakes: res.shakes } : {}) };
         const rep = verifySlack(levelDef, screenIndex, route, r);
         if (rep.ok) { verified = { route, speedFrac, replay: rep }; break; }
       }

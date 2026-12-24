@@ -29,6 +29,17 @@ const WINDOW = [0.1, 0.2, 0.35, 0.5]; // seconds ahead it checks under the feet
 const MARK_ERROR = 25;              // how roughly it remembers where a trap went off, units
 const KEEP_MARGIN = 10;             // it leaves the light alone while the shadow looks this safe
 
+/** A moth is flying in (its warning has begun, it has not landed): the bot sees it, as a player sees the moth and the "!". */
+function mothIncoming(g) {
+  const s = g.level.screens[g.checkpoint];
+  return g.moths.some((st, i) => s.moths[i].acts && !st.gone && st.landAt != null && g.clock >= st.landAt - CONFIG.MOTH_WARN - 1e-6 && g.clock - st.landAt <= 1e-6);
+}
+
+/** How long the bot wiggles, and how far each way (units). The finger moves at its own hand speed, so a wiggle takes a little time. */
+const SHAKE_SWING = 20;
+const SHAKE_PERIOD_TICKS = 8;
+const CALM_SPEED = 220; // once a moth has come to a fast drag it keeps its finger under this (units/s)
+
 export function createHuman(seed, overrides = {}) {
   const rng = makeRng(seed);
   const P = {
@@ -54,6 +65,8 @@ export function createHuman(seed, overrides = {}) {
   let patienceT = P.patience;
   let mode = 'static';         // READY plan type, informational
   let levelRef = null;
+  let shaking = false;         // a moth sits on the light and it has decided to shake it off
+  let calm = false;            // a moth once came to a fast drag: from now on it moves slowly
 
   const slideOf = (g, i) => g.level.screens[g.screen].blocks[i].slide;
 
@@ -70,6 +83,8 @@ export function createHuman(seed, overrides = {}) {
       wx: g.walker.x, camX: g.cam.x, clock: g.clock,
       mult: windSpeed(g.level.screens[g.checkpoint].wind, g.clock), // it feels a gust (1 when there is no wind)
       lx: g.light.lx, ly: g.light.ly,
+      // It sees a moth sitting on the light, and which way it pulls (the arrow), and one flying in.
+      held: g.mothHeld, carry: g.carry ? { x: g.carry.x, y: g.carry.y } : null, incoming: mothIncoming(g),
       // It sees whether a block casts a shadow right now. The rule behind a light-shy ghost is
       // only known after it has watched one fade.
       blocks: g.blocks.map((b, i) => {
@@ -177,6 +192,24 @@ export function createHuman(seed, overrides = {}) {
     stats.ages.push(age);
     const s = g.level.screens[o.mode === 'WALKING' || o.mode === 'READY' ? o.checkpoint : o.screen] || g.level.screens[g.screen];
 
+    if (o.mode === 'READY' && o.held) { shaking = true; return; } // a moth sits on the light: shake it off before going
+    if (o.mode === 'WALKING' && o.held) { // it sits on the light mid-walk: let go if the carried light is where it needs it, else shake
+      const sp0 = CONFIG.WALK_SPEED * o.mult;
+      const xNow0 = o.wx + sp0 * age;
+      if (xNow0 > s.gap.x1 + 10) { shaking = false; return; } // across: nothing to save
+      const v = o.carry || { x: 0, y: 0 };
+      let worst = 99;
+      for (const t of [0.1, 0.25, 0.4, 0.6]) {
+        const bl0 = blocksAhead(o, age + t);
+        const lx0 = Math.max(CONFIG.VIEW_X0 + 20, Math.min(CONFIG.VIEW_X1 - 20, o.lx + v.x * (age + t)));
+        const ly0 = Math.max(26, Math.min(CONFIG.BRIDGE_Y - 58, o.ly + v.y * (age + t)));
+        const sc = windowScore(lx0 + o.camX, ly0, bl0.map((b) => ({ ...b, x: b.x + o.camX })), [xNow0 + sp0 * t], null, s.portals);
+        worst = Math.min(worst, sc);
+      }
+      shaking = worst < 4; // it trusts the moth only when the shadow still looks safe where the moth takes it
+      if (!shaking) intent = { x: o.lx, y: o.ly };
+      return;
+    }
     if (o.mode === 'READY') {
       if (seenLife !== o.life) {
         seenLife = o.life;
@@ -218,7 +251,7 @@ export function createHuman(seed, overrides = {}) {
       const lurking = levelRef.screens[o.checkpoint].traps.some((t, i) => t.kind === 'lunge' &&
         (memory.traps.has(`${levelRef.id}:${o.checkpoint}:${i}`) || memory.traps.has(`${levelRef.id}:${o.checkpoint}:bite`)) &&
         !(o.blocks[t.block] && o.blocks[t.block].gone));
-      const hold = clocked && !clear && waited < patienceT;
+      const hold = (clocked && !clear && waited < patienceT) || (o.incoming && waited < patienceT + 2);
       if (near && !lurking && !hold && waited >= thinkT && ((plan && plan.score >= 6) || waited >= patienceT)) goFlag = true;
       return;
     }
@@ -247,6 +280,8 @@ export function createHuman(seed, overrides = {}) {
       observe(g);
       if (!finger) { finger = { x: g.light.lx, y: g.light.ly }; intent = { ...finger }; }
       if (g.tick % DECISION_TICKS === 0) decide(g);
+      if (!g.mothHeld) shaking = false; // it sees the moth fly off at once, so it stops wiggling at once
+      else intent = { x: g.light.lx, y: g.light.ly }; // a carried light ignores the finger: the finger rides along
       // the hand: smooth shaky drift, slow movement
       const dt = CONFIG.DT;
       const steady = nearMemory(ring[ring.length - 1], 60) ? 0.75 : 1;
@@ -254,12 +289,13 @@ export function createHuman(seed, overrides = {}) {
       const sd = P.noise * steady * Math.sqrt(1 - k * k);
       noise.x = noise.x * k + sd * rng.gauss();
       noise.y = noise.y * k + sd * rng.gauss();
-      const tx = intent.x + noise.x;
+      const swing = shaking ? (Math.floor(g.tick / SHAKE_PERIOD_TICKS) % 2 ? SHAKE_SWING : -SHAKE_SWING) : 0;
+      const tx = intent.x + noise.x + swing;
       const ty = intent.y + noise.y;
       const dx = tx - finger.x;
       const dy = ty - finger.y;
       const d = Math.hypot(dx, dy);
-      const m = P.handSpeed * dt;
+      const m = (calm ? Math.min(P.handSpeed, CALM_SPEED) : P.handSpeed) * dt;
       if (d > m) { finger.x += (dx / d) * m; finger.y += (dy / d) * m; } else { finger.x = tx; finger.y = ty; }
       const input = { target: { x: finger.x, y: finger.y } };
       if (goFlag) { input.go = true; goFlag = false; }
@@ -268,6 +304,7 @@ export function createHuman(seed, overrides = {}) {
     onEvents(evs, g) {
       for (const e of evs) {
         if (e.type === 'fall') memory.falls.push({ screen: e.screen, x: e.x });
+        if (e.type === 'trap' && e.kind === 'moth' && e.fast) calm = true; // a moth came to a fast drag: it learns to move slowly
         if (e.type === 'trap' && e.id != null) { // learned only once it fired
           memory.traps.add(e.id);
           if (!memory.marks.has(e.id)) memory.marks.set(e.id, rng.range(-MARK_ERROR, MARK_ERROR));
@@ -279,6 +316,7 @@ export function createHuman(seed, overrides = {}) {
           intent = { ...finger };
           noise = { x: 0, y: 0 };
           goFlag = false;
+          shaking = false;
         }
       }
     },

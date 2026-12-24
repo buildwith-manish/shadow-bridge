@@ -49,7 +49,8 @@ export function createGame(levelDef) {
     carry: null,            // { x, y } units/s the landed moths carry the light with this tick, or null
     shake: { n: 0, dir: null, rev: null, kdir: null }, // the wiggle detector
     pointer: null,          // last finger target (screen-local), for the wiggle detector
-    lightSpeed: 0,          // units/s the light moved on the last tick
+    lightSpeed: 0,          // units/s the light moved over the last 0.15 s (net, so hand jitter does not count)
+    trail: [],              // the light's last 19 positions, for lightSpeed
     fallT: 0,
     arriving: false,        // walking to the next checkpoint: light is returning
     walker: { x: 0, y: CONFIG.BRIDGE_Y, vy: 0, rot: 0, walkCycle: 0 },
@@ -183,6 +184,7 @@ function respawn(g) {
   g.carry = null;
   g.shake = { n: 0, dir: null, rev: null, kdir: null };
   g.lightSpeed = 0;
+  g.trail = [];
   g.light.lx = s.lightStart.x;
   g.light.ly = s.lightStart.y;
   g.light.x = g.cam.x + g.light.lx;
@@ -381,7 +383,7 @@ function updateMoths(g, input) {
     if (st.landAt == null) continue;
     if (!st.warned && clock + 1e-6 >= st.landAt - CONFIG.MOTH_WARN) { // the warning: it is on its way
       st.warned = true;
-      emit(g, 'trap', { id: `${g.level.id}:${g.checkpoint}:moth${i}`, kind: 'moth', screen: g.checkpoint, index: i, silent: m.silent });
+      emit(g, 'trap', { id: `${g.level.id}:${g.checkpoint}:moth${i}`, kind: 'moth', screen: g.checkpoint, index: i, silent: m.silent, fast: m.fast != null });
     }
     if (!mothLanded(st.landAt, clock)) continue;
     if (mothLeaves(m, st.landAt, clock, wx, walking)) { st.gone = true; emit(g, 'moth-off', { index: i, shaken: false }); continue; }
@@ -458,7 +460,9 @@ function updateLight(g, input, dt) {
       ny += (mv.y / n) * sp;
     }
     const c = clampLight(g, nx, ny);
-    g.lightSpeed = Math.hypot(c.x - L.lx, c.y - L.ly) / dt;
+    g.trail.push({ x: c.x, y: c.y });
+    if (g.trail.length > 19) g.trail.shift();
+    g.lightSpeed = g.trail.length > 18 ? Math.hypot(c.x - g.trail[0].x, c.y - g.trail[0].y) / (18 * dt) : 0;
     g.stats.lightPath += Math.hypot(c.x - L.lx, c.y - L.ly);
     L.lx = c.x;
     L.ly = c.y;

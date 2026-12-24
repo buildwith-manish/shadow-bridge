@@ -51,7 +51,7 @@ if (mode === 'windows') {
           const shift = Math.round(ms / 2000 / CONFIG.DT);
           const res = searchScreen(base, i, 1.0, { shift, speedFrac: 0.85 });
           if (!res.found) { diag.push(`${ms} ms: search found nothing`); continue; }
-          const route = { screen: i, goClock: res.goClock, slice: SLICE_TICKS, path: res.path };
+          const route = { screen: i, goClock: res.goClock, slice: SLICE_TICKS, path: res.path, ...(res.shakes ? { shakes: res.shakes } : {}) };
           const reps = [-shift, 0, shift].map((d) => { const r = replayScreen(lv, i, route, { shift: d }); return `${d}:${r.ok ? 'ok' : r.reason + '@' + Math.round(r.x || 0)}`; });
           diag.push(`${ms} ms: route found, replays ${reps.join(' ')}`);
         }
@@ -79,7 +79,7 @@ if (mode === 'diag') {
     const res = searchScreen(base, i, 1.0, { shift, speedFrac: 0.85 });
     const lines = [`search at ${ms} ms (shift ${shift} ticks): ${res.found ? 'found' : 'NOT found'}`];
     if (!res.found) { say(`diag ${item}`, lines); continue; }
-    const route = { screen: i, goClock: res.goClock, slice: SLICE_TICKS, path: res.path };
+    const route = { screen: i, goClock: res.goClock, slice: SLICE_TICKS, path: res.path, ...(res.shakes ? { shakes: res.shakes } : {}) };
     lines.push('path every 0.25 s: ' + res.path.filter((_, k) => k % 10 === 0).map((p) => `${n(p[0])},${n(p[1])}`).join(' '));
     for (const d of [-shift, 0, shift]) {
       const g = gameAtScreen(lv, i);
