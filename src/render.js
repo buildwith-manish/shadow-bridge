@@ -336,6 +336,7 @@ export function drawScene() {
       ctx.restore();
       if (src.slide) drawSliderMark(tmp, src, g, k === g.screen);
       if (src.shy || src.looksShy) drawShyEye(tmp.x + src.w / 2, tmp.y + src.h / 2);
+      if (src.sneeze) drawSneeze(src, tmp, k === g.screen ? (g.walker.x - src.sneeze.at) / CONFIG.WALK_SPEED : -1);
       if (waking) drawFace(tmp.x + src.w / 2, tmp.y + src.h / 2, src.w / 3, true);
     }
     if (s.sign) drawSign(s.sign);
@@ -436,6 +437,43 @@ function drawShyEye(x, y) {
     ctx.lineTo(x + dx * 1.3, top + 4);
   }
   ctx.stroke();
+  ctx.restore();
+}
+
+/* The sneezing stone (level 18, last screen): harmless. Drawing only, nothing about it reaches the simulation.
+ * `t` = seconds since the walker passed its mark (negative: not yet). A squint and a wobble, then a puff and ACHOO. */
+function drawSneeze(src, pos, t) {
+  const cx = pos.x + src.w / 2;
+  const cy = pos.y + src.h / 2;
+  const sneezing = t >= 0 && t < 1.2;
+  const warn = t >= -0.5 && t < 0; // the nose twitches first
+  ctx.save();
+  ctx.strokeStyle = 'rgba(226, 232, 240, 0.9)';
+  ctx.fillStyle = 'rgba(226, 232, 240, 0.9)';
+  ctx.lineWidth = 1.8;
+  ctx.lineCap = 'round';
+  const squint = sneezing && t < 0.5 || warn ? 1 : 0;
+  for (const dx of [-7, 7]) { // two eyes: open dots, or squeezed shut
+    if (squint) { ctx.beginPath(); ctx.moveTo(cx + dx - 3, cy - 3 - 2); ctx.lineTo(cx + dx + 3, cy - 3); ctx.lineTo(cx + dx - 3, cy - 3 + 2); ctx.stroke(); }
+    else { ctx.beginPath(); ctx.arc(cx + dx, cy - 3, 2, 0, Math.PI * 2); ctx.fill(); }
+  }
+  ctx.beginPath(); // a small mouth
+  ctx.ellipse(cx, cy + 5, sneezing && t >= 0.5 ? 5 : 2.5, sneezing && t >= 0.5 ? 4 : 1, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  if (sneezing && t >= 0.5) { // puff and the word
+    const p = (t - 0.5) / 0.7;
+    ctx.globalAlpha = Math.max(0, 1 - p);
+    for (let i = 0; i < 6; i++) {
+      const a = -0.9 + i * 0.36;
+      ctx.beginPath();
+      ctx.arc(cx + Math.cos(a) * (14 + p * 38) - src.w * 0.1, cy + Math.sin(a) * (10 + p * 22) - 8 * p, 2.5 - p, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.font = `800 ${(13 + p * 3).toFixed(1)}px ${FONT}`;
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#fde68a';
+    ctx.fillText('ACHOO!', cx, pos.y - 8 - p * 14);
+  }
   ctx.restore();
 }
 

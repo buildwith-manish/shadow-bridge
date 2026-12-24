@@ -1,4 +1,4 @@
-import { screen, withExit, level, block, faller, plate, runner, ghost, lunge, lamp, slider, wind, gust, stone } from './sections.js';
+import { screen, withExit, level, block, faller, plate, runner, ghost, lunge, lamp, slider, wind, gust, stone, spinner, sneezer } from './sections.js';
 import { HARDENED } from './hardened.js';
 
 /* =====================================================================
@@ -409,8 +409,47 @@ const BASE_LEVELS = [
       blocks: [block(330, 226, 230, 26), stone(400, 254, 130, 24)],
       hint: 'A shy stone hides behind a fixed block. Draw it out.'
     }), 825)
+  ]),
+
+  level({
+    id: 18, title: 'Nervous Bridge',
+    hint: 'Turning blocks change their shadow all the time.'
+  }, [
+    // 1. NEW: the spinning block alone. Nothing else happens.
+    screen('spinAlone'),
+    // 2. a shy stone and a Faller, and a small spinning block in the corner to remind you it is still turning
+    screen('bridge', {
+      gap: [260, 700], light: [215, 112], zone: { x: 130, y: 26, w: 730, h: 110 },
+      blocks: [stone(250, 262, 200, 26), block(520, 222, 170, 24), spinner(700, 150, 100, 20, { period: 12 })],
+      traps: [faller(1, 400, 0.8, 300)],
+      hint: 'The stone backs away, the cracked block drops, the little one keeps turning.'
+    }),
+    // 3. a lamp that erases shadow: the shy stone has to be driven between it and the ground
+    screen('bridge', {
+      gap: [260, 700], light: [215, 112], zone: { x: 130, y: 26, w: 740, h: 110 },
+      blocks: [block(300, 246, 260, 26), stone(560, 176, 200, 22, { min: 420, max: 690 })],
+      lamps: [lamp(860, 90, { aim: 140, spread: 35 })],
+      hint: 'The lamp erases shadow. Push the stone in front of it.'
+    }),
+    // 4. three stones with different fears: pull the light down and they spread
+    screen('bridge', {
+      gap: [220, 740], light: [480, 60], zone: { x: 130, y: 26, w: 740, h: 150 },
+      blocks: [
+        stone(385, 268, 110, 24, { range: 90 }),
+        stone(455, 232, 130, 24, { range: 190 }),
+        stone(525, 196, 130, 24, { range: 260 })
+      ],
+      hint: 'Three stones, three kinds of shy. Pull the light down and they spread.'
+    }),
+    // 5. relief: a plain bridge, and a stone on the ledge with a cold (harmless)
+    withExit(screen('bridge', {
+      gap: [280, 680], light: [215, 112],
+      blocks: [block(350, 250, 260, 28), sneezer(700, 330, 70, 36, 540)],
+      hint: 'The stone on the ledge has a cold. It is harmless.'
+    }), 825)
   ])
 ];
+
 
 
 export const LEVELS = BASE_LEVELS.map((l) => ({

@@ -71,6 +71,7 @@ export function compileLevel(def) {
         slide: b.slide ? { min: o + b.slide.min, max: o + b.slide.max } : null,
         shy: b.shy ? compileShy(b, o) : null,
         looksShy: !!b.looksShy, // drawn like a shy stone, never moves
+        sneeze: b.sneeze ? { at: o + b.sneeze.at } : null, // drawing only: sneezes when the walker passes `at`
         x: o + b.x, y: b.y, w: b.w, h: b.h,
         cracked: !!b.cracked || (s.traps || []).some((t) => t.block === j && t.kind === 'faller' && t.crack !== false),
         motion: b.motion ? { ...b.motion } : null,
@@ -115,6 +116,11 @@ export function validateLevel(def) {
       if (b.rail && !(b.rail.to >= 0 && b.rail.to + b.w <= W && b.rail.to !== b.x && !b.motion)) bad(`${p} block ${j + 1}: bad rail`);
       if (b.slide && !(b.slide.min >= 0 && b.slide.max + b.w <= W && b.slide.min < b.slide.max && b.x >= b.slide.min && b.x <= b.slide.max && !b.motion && !b.rail)) bad(`${p} block ${j + 1}: bad slider`);
       if (b.looksShy && b.shy) bad(`${p} block ${j + 1}: looksShy is for a stone that never moves`);
+      if (b.sneeze) {
+        if (!(b.sneeze.at > sp && b.sneeze.at < W)) bad(`${p} block ${j + 1}: the sneeze mark must be past the spawn point`);
+        if (b.motion || b.rail || b.slide || b.shy || b.spin || b.looksShy) bad(`${p} block ${j + 1}: a sneezing stone has no other motion`);
+        if ((s.traps || []).some((t) => t.block === j)) bad(`${p} block ${j + 1}: no trap on a sneezing stone`);
+      }
       if (b.spin) {
         const period = b.spin.period != null ? b.spin.period : CONFIG.SPIN_PERIOD;
         const r = Math.hypot(b.w, b.h) / 2;

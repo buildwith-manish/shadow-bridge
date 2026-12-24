@@ -36,6 +36,11 @@ export const wind = (period, ...gusts) => ({ period, gusts });
 /* Chapter 4. A shy stone backs away from the light's x while the walker walks, and goes home when the light has left.
  * opts: { range, speed, back, home, min, max (left-edge limits), park: 'min' | 'max' (it stays once it reaches that end) }. */
 export const stone = (x, y, w, h, opts = {}) => ({ x, y, w, h, shy: { ...opts } });
+/** A block that turns about its centre, one full turn per `period` seconds (default SPIN_PERIOD), clockwise. */
+export const spinner = (x, y, w, h, spin = {}) => ({ x, y, w, h, spin: { ...spin } });
+/** A stone that casts a shadow like any block and does nothing else, except sneeze when the walker passes `at`
+ * (drawing only: a squint, a puff and the word ACHOO). Level 18, last screen. */
+export const sneezer = (x, y, w, h, at) => ({ x, y, w, h, sneeze: { at } });
 
 /** Fully general bridge screen. Every other section builds on it. */
 function bridge({ id = 'bridge', gap, light, zone = null, blocks, hint = '', spawnX, traps, sign, boss, lamps, wind: gusts }) {
@@ -72,7 +77,16 @@ function windAlone({ gap = [220, 740], light = [700, 80], hint = 'Gusts push you
   });
 }
 
-export const SECTIONS = { bridge, slab, pair, railAlone, windAlone };
+/** The spinning block on its own (level 18, screen 1): a gap, one bar that turns, nothing else happens. Its shadow grows
+ * and shrinks as it turns, so the light has to follow it, and the start is the player's timing. */
+function spinAlone({ gap = [280, 680], light = [215, 112], hint = 'The block turns. Its shadow grows and shrinks. Keep it under your feet.' } = {}) {
+  return bridge({
+    id: 'spinAlone', gap, light, zone: { x: 130, y: 26, w: 700, h: 90 }, hint,
+    blocks: [spinner(370, 238, 220, 24, { period: 8 })]
+  });
+}
+
+export const SECTIONS = { bridge, slab, pair, railAlone, windAlone, spinAlone };
 
 /** Build a screen from a named section. */
 export function screen(name, params) {
