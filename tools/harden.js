@@ -93,6 +93,8 @@ function problem(s) {
   if (runGame(def, holdStill(), { maxSeconds: 30 }).mode === 'VICTORY' && !idleBefore) return 'doing nothing wins';
   const res = solveScreen(inLevel(s), sn - 1, { slackSteps: [0, 10, 20, 30], quick: false });
   if (!res.solved || res.slack < 30) return 'slack';
+  // the unit test compares the solver's "needs movement" with a 4 px brute force: a candidate must not split them
+  if (!lunge && res.needsMovement !== !still(s)) return 'solver and brute force disagree about moving';
   if (needed.some((i) => !needs(s, i))) return 'a block stopped mattering';
   for (let k = 0; k < 300; k++) {
     for (const r of REACTS) if (playBot(def, makeCiBot(r, 500000 + lid * 1000 + k)).stuck) return 'bots give up';
