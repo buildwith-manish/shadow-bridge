@@ -104,4 +104,6 @@ All numbers are bot numbers (verify 51581977045). Check on a phone:
 - Uneven levels: 12.1 (original layout, no bot deaths) and 12.2 are easy next to 12.3, which carries level 12. On 11, screen 1 has almost no deaths and screen 2 has about 4.
 - Long death streaks: 11.2 and 13.4 (bots gave up in a few of 300 runs on levels 11 and 13).
 - Level 11: the fast bot dies more than the slow one (median 4 vs 3). Does screen 11.2 punish acting early?
+  - **Decision (project owner, 2026-12-24): accept, do not retune 11.2.** Why: the strong bot already had a higher MEAN than the weak bot on level 11 before hardening touched it (3.90 vs 3.25, run 51526639965), so hardening did not create the bias. It moved the medians (strong / medium / weak 2 / 2 / 2 to 4 / 4 / 3), which made the existing gap show up as one whole death. A one-death median gap on bot-only data is not grounds for more automated search, in line with this file's rule "No more bot tuning without a phone play-test".
+  - **Question for Manish's phone check: does level 11 feel harder when you react fast?**
 - Levels 1 and 11-15: does the difficulty feel like it rises, and does each death feel readable?

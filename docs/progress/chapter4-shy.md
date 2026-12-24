@@ -9,7 +9,7 @@ Changed levels: none
 | 1 | Read solver and block motion, confirm the framing, progress file | done | f7d44bc |
 | 2 | Core: shy / bold stone, compile, validate, eye tell | done | 4cb3014 |
 | 3 | Solver and test helpers | done | this commit |
-| 4 | FINAL: tests, CI | todo | |
+| 4 | FINAL: tests, CI | done (verify 51581977045) | 1096ce6 (tested) |
 
 ## Step notes
 
@@ -41,3 +41,8 @@ Changed levels: none
 
 ## Known issues to check in the final step
 - Two stones can pass through each other (no stone-to-stone collision).
+
+## Step 4 result
+- Confirmed by verify 51581977045 (commit 1096ce6, scope=all, levels=all). This was the harden task's final verify, shared with it, not a Shy-stone-only run.
+- 16 of 16 levels pass and the unit job (npm test, includes tests/shy.test.js, and npm run build) passed. The run is marked failed only for the accepted 9 to 10 dip.
+- No level uses a Shy stone yet, so how the bots play one is still unmeasured (Part C).

@@ -11,7 +11,7 @@ Goal: clear the death rule on 1, 11-14 and the three dips. No rule, threshold or
 |---|---|---|
 | 1 | Notes read, baseline means | done (e86a28a) |
 | 2 | tools/harden.js, one level at a time, hashes checked | done |
-| 3 | FINAL: verify, at most 2 fix rounds | run; one item open (level 11 strong-above-weak), no fix round used |
+| 3 | FINAL: verify, at most 2 fix rounds | done (closed on verify 51581977045), no fix round used |
 
 ## Notes
 - Lint: levels 1-15 passed lint-level in Actions (run 51518333552), before hardening. The changed levels were re-solved by the Routes run 51576447131 (commit 5f305d1) and by verify.
@@ -47,3 +47,7 @@ Goal: clear the death rule on 1, 11-14 and the three dips. No rule, threshold or
 - Strong-above-weak medians: 5, 9, 13 as before (15 is gone), plus 11 and 14.
   - 14 (5/5/4 at 60 runs) is 4/5/4 at 300 runs (run 51585311137): no inversion.
   - OPEN: 11 is 4/4/3 at 300 runs (run 51585311137). Mean deaths 5.08 strong, 4.69 weak. The strong bot already had the higher mean before hardening (3.90 vs 3.25, run 51526639965) with equal medians. Not retuned.
+
+## Closed
+- Project owner accepted the level 11 strong-above-weak median inversion (reasoning in needs-playtest.md). This settles the OPEN item above.
+- Closing result: verify 51581977045, 16 of 16 levels pass, unit job passed. The run itself is marked failed only for the accepted 9 to 10 dip. Task complete.
