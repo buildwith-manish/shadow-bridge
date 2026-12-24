@@ -4,6 +4,9 @@ import { HARDENED } from './hardened.js';
 /* =====================================================================
  * LEVELS (data). Each level is a list of screens built from sections.
  * Chapter 1 of LEVELS.md: "First Steps (Fallers)". Chapter 2: "Liars (Ghosts)".
+ *
+ * After writing or editing a screen, run this before any GitHub Actions workflow:
+ *   node tools/lint-level.js --level <id>
  * ===================================================================== */
 
 const BASE_LEVELS = [

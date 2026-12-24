@@ -7,7 +7,7 @@ Changed levels: none
 | # | Step | Status |
 |---|---|---|
 | 1 | tools/lint-level.js | done |
-| 2 | Usage note at the top of src/data/levels.js | not done |
+| 2 | Usage note at the top of src/data/levels.js | done |
 | 3 | Project skill .claude/skills/shadow-bridge-level-lint | not done |
 | 4 | FINAL: tests, npm test and build in Actions | not done |
 
