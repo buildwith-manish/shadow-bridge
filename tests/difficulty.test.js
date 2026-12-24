@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CHAPTERS } from '../src/data/chapters.js';
+import { CHAPTERS, chapterOf } from '../src/data/chapters.js';
+import { DEV_LEVELS } from '../src/data/dev-levels.js';
+import { botChecks, targetOf } from '../tools/level-rules.js';
 import { isBoss, meanTarget, targetBand } from '../src/data/difficulty.js';
 
 const TOL = 1e-9;
@@ -44,4 +46,14 @@ test('ids that are not levels give null or false', () => {
     assert.equal(meanTarget(id), null);
     assert.equal(isBoss(id), false);
   }
+});
+
+test('death rule: table bands up to level 50, formula bands after it, only dev levels exempt', () => {
+  for (let id = 1; id <= 50; id++) assert.deepEqual(targetOf(id), chapterOf(id).deaths);
+  for (const id of [51, 100, 200]) assert.deepEqual(targetOf(id), targetBand(id));
+  for (const d of DEV_LEVELS) assert.equal(targetOf(d.id), null);
+  const [lo] = targetBand(51);
+  const data = (median) => ({ medianDeaths: { 80: median }, softAny: {} });
+  assert.equal(botChecks(51, data(lo - 1)).deaths.status, 'FAIL');
+  assert.equal(botChecks(51, data(lo + 1)).deaths.status, 'pass');
 });
