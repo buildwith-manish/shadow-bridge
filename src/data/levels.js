@@ -420,7 +420,7 @@ const BASE_LEVELS = [
     // 2. a shy stone and a Faller, and a small spinning block in the corner to remind you it is still turning
     screen('bridge', {
       gap: [260, 700], light: [215, 112], zone: { x: 130, y: 26, w: 730, h: 110 },
-      blocks: [stone(250, 262, 200, 26), block(520, 222, 170, 24), spinner(700, 150, 100, 20, { period: 12 })],
+      blocks: [stone(250, 262, 200, 26), block(520, 222, 170, 24), spinner(700, 150, 100, 20, { period: 4 })],
       traps: [faller(1, 400, 0.8, 300)],
       hint: 'The stone backs away, the cracked block drops, the little one keeps turning.'
     }),
@@ -501,15 +501,14 @@ const BASE_LEVELS = [
       lamps: [lamp(772, 96, { aim: 150, spread: 35, at: 330 })],
       hint: 'He lights a lamp. Herd a stone in front of it.'
     }),
-    // phase 3: three stones with different fears go round him; their shadows are the bridge out. One more stone is sent.
+    // phase 3: three stones with different fears go round him; their shadows are the bridge out. No stone is sent here.
     withExit(screen('bridge', {
       gap: [220, 740], light: [480, 60], zone: { x: 130, y: 26, w: 740, h: 150 }, boss: { x: 480, y: 110, kind: 'shepherd' },
       blocks: [
         stone(330, 268, 120, 24, { range: 100 }),
         stone(470, 232, 130, 24, { range: 180 }),
-        stone(600, 150, 130, 24, { range: 260 })
+        stone(600, 196, 130, 24, { range: 260 })
       ],
-      traps: [faller(2, 300, 0.8, 196)],
       hint: 'Drive the three stones round him. Their shadows close the cage and make your way out.'
     }), 825)
   ])

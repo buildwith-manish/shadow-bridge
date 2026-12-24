@@ -86,7 +86,7 @@ function windAlone({ gap = [220, 740], light = [700, 80], hint = 'Gusts push you
 
 /** The spinning block on its own (level 18, screen 1): a gap, one bar that turns, nothing else happens. Its shadow grows
  * and shrinks as it turns, so the light has to follow it, and the start is the player's timing. */
-function spinAlone({ gap = [280, 680], light = [215, 112], hint = 'The block turns. Its shadow grows and shrinks. Keep it under your feet.' } = {}) {
+function spinAlone({ gap = [280, 680], light = [215, 100], hint = 'The block turns. Its shadow grows and shrinks. Keep it under your feet.' } = {}) {
   return bridge({
     id: 'spinAlone', gap, light, zone: { x: 130, y: 26, w: 700, h: 90 }, hint,
     blocks: [spinner(370, 238, 220, 24, { period: 8 })]

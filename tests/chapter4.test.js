@@ -202,7 +202,7 @@ test('level 20: three phases, the Shepherd on each, and every attack has a full 
       assert.ok(l.at != null && l.warn >= warn, 'a lamp he lights flickers first');
     }
   }
-  assert.ok(attacks >= 4);
+  assert.ok(attacks >= 3, 'two stones are sent in phase 1 and one lamp is lit in phase 2');
   assert.ok(L.screens[1].lamps.length === 1 && shyBlocks(L.screens[1]).length === 1, 'phase 2: a lamp and a stone to put in front of it');
   assert.equal(shyBlocks(L.screens[2]).length, 3, 'phase 3: three stones');
   assert.ok(L.screens[2].exitX != null);

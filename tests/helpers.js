@@ -24,16 +24,47 @@ function covers(g, blocks, lx, ly, x) {
   return blocks.lamps && blocks.lamps.length ? lampsAllow(blocks.lamps, blocks, x, own) : own;
 }
 
+/** Chapter 4: where a shy (or bold) stone will be after `dt` seconds of walking if the light stays at world x `wlx`.
+ * Closed form of repeated shyStep calls for a light that does not move (the tracker decides again every tick, so
+ * this only has to be a good guess): flee or chase at SHY_SPEED, otherwise go home at the slower speed, never into
+ * the fear range of a shy stone's light, kept between min and max, a parked stone stays. Returns the new offset. */
+function shyAfter(src, wlx, off, dt) {
+  const s = src.shy;
+  const x0 = src.x + off;
+  if (s.park && Math.abs(x0 - s[s.park]) < 1e-6) return off;
+  const reach = (from, to, v) => from + Math.sign(to - from) * Math.min(Math.abs(to - from), v * dt);
+  const c0 = x0 + src.w / 2;
+  const d = wlx - c0;
+  let c;
+  if (Math.abs(d) < s.range) {
+    c = reach(c0, s.bold ? wlx : d > 0 ? wlx - s.range : wlx + s.range, s.speed);
+  } else {
+    let goal = s.home + src.w / 2;
+    if (!s.bold && (goal - c0) * d > 0) goal = d > 0 ? Math.min(goal, wlx - s.range) : Math.max(goal, wlx + s.range);
+    c = reach(c0, goal, s.back);
+  }
+  return Math.max(s.min, Math.min(s.max, c - src.w / 2)) - src.x;
+}
+
 /** Chapter 3: where the slider will be when the walker gets to x if the light stays at c (it moves toward the
- * light at SLIDE_SPEED while the walker walks). Other screens: the blocks as they are. */
+ * light at SLIDE_SPEED while the walker walks). Chapter 4: the same for shy and bold stones. Other screens: the
+ * blocks as they are. */
 function withSlider(g, s, blocks, c, x) {
-  const i = s.blocks.findIndex((b) => b.slide);
-  if (i < 0) return blocks;
-  const src = s.blocks[i];
-  const want = Math.max(src.slide.min, Math.min(src.slide.max, g.cam.x + c.x - src.w / 2));
-  const d = want - blocks[i].x;
+  if (!s.blocks.some((b) => b.slide || b.shy)) return blocks;
   const dt = Math.max(0, x - g.walker.x) / CONFIG.WALK_SPEED;
-  const out = blocks.map((b, j) => (j === i ? { ...b, x: b.x + Math.sign(d) * Math.min(Math.abs(d), CONFIG.SLIDE_SPEED * dt) } : b));
+  const out = blocks.map((b, j) => {
+    const src = s.blocks[j];
+    if (src.slide) {
+      const want = Math.max(src.slide.min, Math.min(src.slide.max, g.cam.x + c.x - src.w / 2));
+      const d = want - b.x;
+      return { ...b, x: b.x + Math.sign(d) * Math.min(Math.abs(d), CONFIG.SLIDE_SPEED * dt) };
+    }
+    if (src.shy) {
+      const off0 = g.blocksScreen === g.screen && g.blocks[j] ? g.blocks[j].off : 0; // probeBlocks already adds the live offset
+      return { ...b, x: b.x - off0 + src.x + shyAfter(src, g.cam.x + c.x, off0, dt) - src.x };
+    }
+    return b;
+  });
   out.lamps = blocks.lamps;
   return out;
 }
@@ -59,7 +90,7 @@ const AHEAD = [0, 12, 24, 36, 48, 60, 80, 100, 125, 150];
 function bestSpot(g, xs, { travel = false } = {}) {
   const L = g.light;
   const scr = g.level.screens[g.screen];
-  const slides = scr.blocks.some((b) => b.slide);
+  const slides = scr.blocks.some((b) => b.slide || b.shy);
   const frames = xs.map((x) => ({ x, blocks: blocksWhen(g, x) }));
   const soon = new Map();
   const onTheWay = (c, d) => [1 / 3, 2 / 3].every((f) => {
