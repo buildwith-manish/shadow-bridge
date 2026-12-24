@@ -26,3 +26,4 @@ Goal: clear the death rule on 1, 11-14 and the three dips. No rule, threshold or
 - Means after round 1 (run 51536708103, medium bot mean/median): L1 2.39/2, L11 6.29/5, L12 2.97/0, L13 4.40/3, L14 4.52/4, L15 4.96/4. L11 eased to 11.3 search step 5 (avoids an 11 to 12 dip). Round 2 (seed 1) searches levels 12-15.
 - Round 2 (run 51538421279, seed 1): level 12 applied. Other layout hashes unchanged.
 - Round 2 (run 51538421279, seed 1): level 13 applied. Other layout hashes unchanged.
+- Round 2 (run 51538421279, seed 1): level 14 applied. Other layout hashes unchanged.
