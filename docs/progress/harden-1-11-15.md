@@ -20,3 +20,4 @@ Goal: clear the death rule on 1, 11-14 and the three dips. No rule, threshold or
 - Round 1 (run 51528939202, seed 0): level 1 applied. Other layout hashes unchanged.
 - Round 1 (run 51528939202, seed 0): level 11 applied. Other layout hashes unchanged.
 - Round 1 (run 51528939202, seed 0): level 12 applied. Other layout hashes unchanged.
+- Round 1 (run 51528939202, seed 0): level 13 applied. Other layout hashes unchanged.
