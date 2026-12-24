@@ -9,6 +9,26 @@ import { clockPeriod } from './lamp.js';
  * world x = screen index * SCREEN_W + local x.
  * ===================================================================== */
 
+/** A shy stone's settings, screen-local, with the defaults filled in. min, max and home are left edges. */
+function shyOf(b) {
+  const s = b.shy;
+  return {
+    range: s.range != null ? s.range : CONFIG.SHY_RANGE,
+    speed: s.speed != null ? s.speed : CONFIG.SHY_SPEED,
+    back: s.back != null ? s.back : CONFIG.SHY_BACK_SPEED,
+    home: s.home != null ? s.home : b.x,
+    min: s.min != null ? s.min : CONFIG.VIEW_X0,
+    max: s.max != null ? s.max : CONFIG.VIEW_X1 - b.w,
+    bold: !!s.bold,
+    park: s.park || null
+  };
+}
+
+function compileShy(b, o) {
+  const s = shyOf(b);
+  return { ...s, home: o + s.home, min: o + s.min, max: o + s.max };
+}
+
 export function compileLevel(def) {
   const W = CONFIG.SCREEN_W;
   const screens = def.screens.map((s, i) => {
@@ -49,6 +69,8 @@ export function compileLevel(def) {
         flicker: !!b.flicker,
         rail: b.rail ? { to: o + b.rail.to } : null,
         slide: b.slide ? { min: o + b.slide.min, max: o + b.slide.max } : null,
+        shy: b.shy ? compileShy(b, o) : null,
+        looksShy: !!b.looksShy, // drawn like a shy stone, never moves
         x: o + b.x, y: b.y, w: b.w, h: b.h,
         cracked: !!b.cracked || (s.traps || []).some((t) => t.block === j && t.kind === 'faller' && t.crack !== false),
         motion: b.motion ? { ...b.motion } : null
@@ -91,6 +113,15 @@ export function validateLevel(def) {
       if (b.x < 0 || b.x + b.w > W) bad(`${p} block ${j + 1}: leaves the screen`);
       if (b.rail && !(b.rail.to >= 0 && b.rail.to + b.w <= W && b.rail.to !== b.x && !b.motion)) bad(`${p} block ${j + 1}: bad rail`);
       if (b.slide && !(b.slide.min >= 0 && b.slide.max + b.w <= W && b.slide.min < b.slide.max && b.x >= b.slide.min && b.x <= b.slide.max && !b.motion && !b.rail)) bad(`${p} block ${j + 1}: bad slider`);
+      if (b.looksShy && b.shy) bad(`${p} block ${j + 1}: looksShy is for a stone that never moves`);
+      if (b.shy) {
+        const q = shyOf(b);
+        const inside = (v) => v >= q.min && v <= q.max;
+        if (b.motion || b.rail || b.slide) bad(`${p} block ${j + 1}: a shy stone has no other motion`);
+        if (!(q.range > 0 && q.speed > 0 && q.back > 0 && q.back <= q.speed)) bad(`${p} block ${j + 1}: shy needs a range, a speed and a slower way back`);
+        if (!(q.min >= 0 && q.min < q.max && q.max + b.w <= W && inside(b.x) && inside(q.home))) bad(`${p} block ${j + 1}: bad shy limits`);
+        if (q.park && q.park !== 'min' && q.park !== 'max') bad(`${p} block ${j + 1}: park is 'min' or 'max'`);
+      }
     });
     if ((s.blocks || []).filter((b) => b.rail || b.slide).length > 1) bad(`${p}: one rail or slider per screen`);
     if ((s.lamps || []).length > 2) bad(`${p}: at most two lamps`);

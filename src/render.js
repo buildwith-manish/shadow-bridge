@@ -318,6 +318,7 @@ export function drawScene() {
       }
       if (src.rail) drawRail(src);
       if (src.slide) drawSliderTrack(src);
+      if (src.shy && src.shy.park) drawRail({ ...src, rail: { to: src.shy[src.shy.park] } }); // the end where it stays
       const leap = k === g.screen && s.traps.find((t) => t.kind === 'lunge' && t.block === i);
       const waking = leap && g.clock > leap.clock - 0.9; // the warning: it shakes and shows its face
       if (waking && g.clock < leap.clock) tmp.x += Math.sin(state.globalTime * 40) * 3;
@@ -327,6 +328,7 @@ export function drawScene() {
       drawBlock({ x: tmp.x, y: tmp.y, w: src.w, h: src.h, baseX: src.x, baseY: src.y, cracked: src.cracked }, src.motion, ly);
       ctx.restore();
       if (src.slide) drawSliderMark(tmp, src, g, k === g.screen);
+      if (src.shy || src.looksShy) drawShyEye(tmp.x + src.w / 2, tmp.y + src.h / 2);
       if (waking) drawFace(tmp.x + src.w / 2, tmp.y + src.h / 2, src.w / 3, true);
     }
     if (s.sign) drawSign(s.sign);
@@ -410,6 +412,24 @@ function drawRail(src) {
   ctx.moveTo(b, y - 12);
   ctx.lineTo(b, y + 12);
   ctx.stroke();
+}
+
+/* The tell of a shy stone (and of the one that only looks shy): a tiny closed eye. */
+function drawShyEye(x, y) {
+  ctx.save();
+  ctx.strokeStyle = 'rgba(226, 232, 240, 0.9)';
+  ctx.lineWidth = 1.8;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x - 8, y - 2);
+  ctx.quadraticCurveTo(x, y + 6, x + 8, y - 2);
+  for (const dx of [-5, 0, 5]) {
+    const top = dx ? y + 1 : y + 2;
+    ctx.moveTo(x + dx, top);
+    ctx.lineTo(x + dx * 1.3, top + 4);
+  }
+  ctx.stroke();
+  ctx.restore();
 }
 
 /* Two eyes and a mouth. */
