@@ -95,3 +95,13 @@ Death target 3-5 median deaths (medium bot). Numbers from verify run 51366739941
 Also check on a phone: 7.2 (new layout), 8.2 (the falling block is not needed to cross), 8.4 (tightest: slack 30, window 150 ms), 10.3 (the wait for the lunge).
 
 Level 10 length: bots finish in about 21 s; LEVELS.md asks for 1-2 minutes on a successful run. Time yourself.
+
+# Needs play-test: hardened levels 1 and 11-15
+
+All numbers are bot numbers (verify 51581977045). Check on a phone:
+
+- Screens the search could barely make harder: 11.1, 13.2 and 15.1 / 15.2. 13.2 has almost no bot deaths.
+- Uneven levels: 12.1 (original layout, no bot deaths) and 12.2 are easy next to 12.3, which carries level 12. On 11, screen 1 has almost no deaths and screen 2 has about 4.
+- Long death streaks: 11.2 and 13.4 (bots gave up in a few of 300 runs on levels 11 and 13).
+- Level 11: the fast bot dies more than the slow one (median 4 vs 3). Does screen 11.2 punish acting early?
+- Levels 1 and 11-15: does the difficulty feel like it rises, and does each death feel readable?
