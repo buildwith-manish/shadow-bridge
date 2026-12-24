@@ -33,3 +33,4 @@ Goal: clear the death rule on 1, 11-14 and the three dips. No rule, threshold or
 - Level 12 after in-level search (run 51554405957): mean 7.41, median 3; 12.1/12.2 have long death streaks. @level mode now penalizes an uncapped screen mean above 1.8.
 - Level 12 tail-penalty search (runs 51556262981/66685/69939, seeds 4-6): 12.1 and 12.3 from 51556266685 applied; 12.2 found nothing better.
 - Level 12 after tail-penalty search (run 51562087278): mean 7.70, median 4; 12.3 is healthy (2.14, 96%). Next: raise 12.3 (tail limit 4), then ease 12.2.
+- 12.3 from tail-4 search (run 51563847308, 3.42 capped) applied; 12.2 back to its round-1 layout (run 51528939202) to shorten the death streaks.
