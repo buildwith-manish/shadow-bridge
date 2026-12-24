@@ -68,3 +68,18 @@ test('death rule: table up to level 50, formula to 150, frozen after, only dev l
   assert.equal(botChecks(51, data(lo - 1)).deaths.status, 'FAIL');
   assert.equal(botChecks(51, data(lo + 1)).deaths.status, 'pass');
 });
+
+test('meanOf keeps the ladder values for levels 1-10', () => {
+  LADDER.forEach((want, i) => near(meanOf(i + 1), want, `level ${i + 1}`));
+});
+
+test('meanOf stays inside the band and under its ceiling for levels 11-50', () => {
+  for (let id = 11; id <= 50; id++) {
+    const [lo, hi] = bandOf(id);
+    assert.ok(meanOf(id) > lo && meanOf(id) < hi, `level ${id}: ${meanOf(id)} in ${lo}-${hi}`);
+  }
+});
+
+test('meanOf rises from each level to the next across 1-50', () => {
+  for (let id = 2; id <= 50; id++) assert.ok(meanOf(id) > meanOf(id - 1), `level ${id} does not rise`);
+});

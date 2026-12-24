@@ -133,7 +133,7 @@ Changed levels: none
 | # | Step | Status | Commit |
 |---|---|---|---|
 | 1 | Measure where levels 1-10 sit in their bands | done | dc9179e |
-| 2 | meanOf derived from bandOf for levels 1-50 | done | (next) |
+| 2 | meanOf derived from bandOf for levels 1-50 | done | 2b8cc9f |
 | 3 | FINAL: tests, Check, verify scope=all | not done | |
 
 ## Step 1: what levels 1-10 show
