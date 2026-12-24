@@ -29,6 +29,11 @@ on:
         type: string
         required: false
         default: all
+      max_reruns:
+        description: Most flagged levels the plan reruns with the flagged runs (10 = the old fixed cap; raise it when many levels are flagged at once, e.g. scope=all)
+        type: string
+        required: false
+        default: '10'
       cache_version:
         description: Part of every cache key. Change it to ignore all cached results.
         type: string
@@ -285,6 +290,7 @@ jobs:
         id: plan
         env:
           FLAGGED_RUNS: ${{ inputs.flagged_runs }}
+          MAX_RERUNS: ${{ inputs.max_reruns }}
         run: node tools/verify.js plan --dir out --out out/plan.json
       - uses: actions/upload-artifact@v4
         with:

@@ -182,7 +182,7 @@ function plan() {
   const dir = arg('--dir', 'out');
   const outF = arg('--out', 'plan.json');
   const total = Number(arg('--runs', process.env.FLAGGED_RUNS || 300));
-  const max = Number(arg('--max', 10));
+  const max = Number(arg('--max', process.env.MAX_RERUNS || 10));
   const found = readAll(dir);
   const data = mergedBotData(found);
   const flagged = [];
