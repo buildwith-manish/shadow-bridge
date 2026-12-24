@@ -6,8 +6,8 @@ Changed levels: none
 ## Steps
 | # | Step | Status | Commit |
 |---|---|---|---|
-| 1 | tools/monotonic-check.js | done | see step 2 |
-| 2 | Wire into verify.js report | not done | |
+| 1 | tools/monotonic-check.js | done | d010150 |
+| 2 | Wire into verify.js report | done | see step 3 |
 | 3 | FINAL: tests, verify scope=all | not done | |
 
 ## Decisions (made before looking at any result of the new check)

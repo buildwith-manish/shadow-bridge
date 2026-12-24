@@ -4,7 +4,7 @@
 //   plan --dir D [--out F] [--runs 300]   read bot-<n>.json under D, pick levels that fail a bot rule or sit near a limit,
 //                                         write the rerun matrix {"include":[{level,shard,seed,runs}]} (3 shards) to F and $GITHUB_OUTPUT
 //   report --dir D [--md FILE]            merge bot-<n>.json with flagged-<n>-<shard>.json (300 runs replace 60), apply every PASS RULE
-//                                         (tools/level-rules.js), write the table to FILE and $GITHUB_STEP_SUMMARY, set status=pass|fail.
+//                                         (tools/level-rules.js, then tools/monotonic-check.js), write the table to FILE and $GITHUB_STEP_SUMMARY, set status=pass|fail.
 //                                         Always exits 0: the workflow fails the run in its last step.
 // "Changed levels: 4, 5" (or "none", or a range "6-10") in docs/progress/bots.md is the list of levels this task may change.
 import fs from 'node:fs';
@@ -12,6 +12,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { REPO_ROOT, layoutHash, loadLevels } from './ci/layout.js';
 import * as R from './level-rules.js';
+import { dipMessage, findDips } from './monotonic-check.js';
 
 const PROGRESS = path.join(REPO_ROOT, 'docs', 'progress', 'bots.md');
 const arg = (k, d) => {
@@ -219,13 +220,15 @@ function report() {
   const bot = mergedBotData(found);
   const ids = found.hashes ? found.hashes.ids : sortedNum(new Set([...Object.keys(found.bot), ...Object.keys(found.solve), ...Object.keys(found.windows)].map(Number)));
   const ev = R.evaluate({ ids, bot, solve: found.solve, windows: found.windows });
+  const dev = (found.hashes && found.hashes.dev) || [];
+  for (const d of findDips({ bot, ids, dev })) ev.failures.push({ level: d.to, rule: 'monotonic', msg: dipMessage(d) });
   const runId = process.env.GITHUB_RUN_ID || 'local';
   const sha = (process.env.GITHUB_SHA || 'local').slice(0, 7);
   const stale = ids.filter((id) => found.stale.has(id) && !found.bot[id]);
 
   let md = `# Bot CI results (run ${runId}, commit ${sha})\n\n`;
   md += 'Bots: strong / medium / weak = the human-like bot with a 30 / 80 / 250 ms reaction delay, through the same `step()` as the game. 60 runs each; levels that fail a bot rule or sit within 1 death of a limit are rerun with 300 runs (3 shards, own seed ranges) and the 300-run numbers replace the 60-run ones. ';
-  md += 'Rules: solvable (solver), no soft-lock (any bot), safe timing window >= 150 ms (>= 300 ms where a hazard first appears), medium-bot median deaths inside the LEVELS.md chapter target. See `tools/level-rules.js`.\n\n';
+  md += 'Rules: solvable (solver), no soft-lock (any bot), safe timing window >= 150 ms (>= 300 ms where a hazard first appears), medium-bot median deaths inside the LEVELS.md chapter target. See `tools/level-rules.js`. Also: the medium bot\'s mean deaths must not drop from one level to the next by more than noise (`tools/monotonic-check.js`).\n\n';
   md += '| Level | Solvable | Soft-lock | Safe window | Median deaths (strong / medium / weak) | Target | Deaths rule | Clear % (strong / medium / weak) | Worst screen (medium, mean deaths) | Median time (s) | Runs | Result |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n';
   for (const row of ev.rows) {
     const d = bot[row.level];
