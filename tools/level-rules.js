@@ -1,23 +1,25 @@
-// PASS RULES of the bot CI. Pure functions, no file access, no dependencies except the chapter table.
+// PASS RULES of the bot CI. Pure functions, no file access, no dependencies except the level data.
 // A level FAILS when any of these is true (nothing here is ever loosened to make a level pass):
 //   1. unsolvable    the solver cannot beat every screen (tools/solve-check.js)
 //   2. softlock      any bot (strong, medium or weak) made no progress for 60 s of game time, or hit the time cap.
 //                    Evidence from the 60-run set AND the 300-run rerun both count: a soft-lock is a bug, not noise.
 //   3. window        a timed hazard has a safe timing window under 150 ms (under 300 ms the first time that hazard appears)
 //   4. deaths        the MEDIUM bot's median deaths per run is outside the level's chapter target range in LEVELS.md
-//                    (dev levels have no chapter and are exempt)
+//                    (past the table: difficulty.targetBand; only the levels in dev-levels.js are exempt)
 // Missing data for a rule is a failure too ("MISSING"), never a silent pass.
-import { chapterOf } from '../src/data/chapters.js';
+import { bandOf } from '../src/data/chapters.js';
+import { DEV_LEVELS } from '../src/data/dev-levels.js';
 
 export const REACTS = [30, 80, 250];
 export const NAMES = { 30: 'strong', 80: 'medium', 250: 'weak' };
 export const MEDIUM = 80;
 export const NEAR = 1; // a level whose median is within 1 death of a target limit gets the 300-run rerun too
 
+const DEV_IDS = new Set(DEV_LEVELS.map((l) => l.id));
+
 /** [low, high] target deaths of a level, or null (dev level). */
 export function targetOf(levelId) {
-  const c = chapterOf(levelId);
-  return c ? c.deaths : null;
+  return DEV_IDS.has(levelId) ? null : bandOf(levelId);
 }
 
 /** Rules that need only the bot data (also used to pick the levels for the 300-run rerun). */
@@ -35,7 +37,7 @@ export function botChecks(levelId, d) {
   const t = targetOf(levelId);
   let deaths;
   if (!t) {
-    deaths = { status: 'n/a', msg: 'no chapter target (dev level)' };
+    deaths = { status: 'n/a', msg: 'no target (dev level)' };
   } else {
     const med = d.medianDeaths && d.medianDeaths[MEDIUM];
     const [lo, hi] = t;

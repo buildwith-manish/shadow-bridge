@@ -56,3 +56,24 @@ Tolerance in the tests: 1e-9. CI ("Check" run on 9965f02) passed, so every error
 - Off-centre levels do not get their chapter's band. The difference is up to 1.6 deaths (high edge: 17.6 at level 45 against 16, 18.4 at level 46 against 20). Level 5 gets 2.4-4.4 instead of 2-4. Switching tools/level-rules.js to targetBand would tighten one edge and loosen the other for these levels, which CLAUDE.md's rule on thresholds covers.
 - targetBand answers for any id, including dev levels. level-rules.js exempts dev levels because chapterOf returns null, so 1b must keep that exemption.
 - No upper limit: level 100 gives 23.6-38.5 (mean 27.45), level 200 gives 45.8-74.0 (mean 52.45).
+
+---
+
+# Part 1b: wiring and full verify
+
+BASE_SHA: 3534ab4951a64845a9c592eb5587ff55d8334e24
+Changed levels: none
+
+## Steps
+| # | Step | Status | Commit |
+|---|---|---|---|
+| 1 | Band fallback past level 50 (chapters.js, level-rules.js) | done | see step 2 |
+| 2 | harden.js uses meanTarget (LADDER kept) | not done | |
+| 3 | FINAL: tests, verify scope=all, delete LADDER | not done | |
+
+Reference result to match: verify 51424276408 (11 of 16 pass; levels 1, 11, 12, 13, 14 fail the deaths rule).
+
+## Decisions
+- Levels 1-50 keep their table bands, so no existing threshold moves. The formula is used only from level 51. This settles the first "To decide in 1b" point.
+- `chapterOf` is unchanged (existing tests require null past 50). The new `bandOf` adds the fallback.
+- Only ids in dev-levels.js are exempt.

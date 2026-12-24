@@ -1,5 +1,7 @@
 /* Chapter table from LEVELS.md ("Difficulty ladder"). Plain data, no logic beyond lookups.
  * deaths: target deaths on a first try, [low, high]. */
+import { targetBand } from './difficulty.js';
+
 export const CHAPTERS = [
   { n: 1, name: 'First Steps', deaths: [2, 4], warning: 1.0 },
   { n: 2, name: 'Liars', deaths: [3, 5], warning: 0.9 },
@@ -17,4 +19,11 @@ export const CHAPTERS = [
 export function chapterOf(levelId) {
   if (!Number.isInteger(levelId) || levelId < 1 || levelId > 50) return null;
   return CHAPTERS[Math.ceil(levelId / 5) - 1];
+}
+
+/** [low, high] target deaths of any level: the chapter table where it has an entry, the formula past it.
+ * null only if levelId is not a level number. Dev levels are exempted by the caller (tools/level-rules.js). */
+export function bandOf(levelId) {
+  const c = chapterOf(levelId);
+  return c ? c.deaths : targetBand(levelId);
 }
