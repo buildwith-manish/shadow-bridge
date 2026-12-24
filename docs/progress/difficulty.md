@@ -134,7 +134,7 @@ Changed levels: none
 |---|---|---|---|
 | 1 | Measure where levels 1-10 sit in their bands | done | dc9179e |
 | 2 | meanOf derived from bandOf for levels 1-50 | done | 2b8cc9f |
-| 3 | FINAL: tests, Check, verify scope=all | not done | |
+| 3 | FINAL: tests, Check, verify scope=all | done | f3eeebe |
 
 ## Step 1: what levels 1-10 show
 Position = (mean - low) / (high - low).
@@ -164,3 +164,12 @@ when the next band starts, and the mean still rises. Chapter ends are at 0.75 an
 
 ## Known issues to check in the final step
 - The mean target falls from level 50 (18.90) to level 51 (15.20), because 51+ keeps the old formula.
+
+## Step 3 results (no fixing rounds needed)
+- Check passed (npm test and build) on f3eeebe.
+- Verify 51525296357 (scope=all, base = BASE_SHA): the table, failures, notes and layout hashes are identical to
+  reference run 51516047426. Only the `report` job is red: deaths rule on 1 and 11-14, dips 9-10, 11-12, 13-14.
+
+## Still open
+- meanOf falls from 18.90 at level 50 to 15.20 at level 51. Fix before authoring past level 50.
+- meanTarget(11-50) still holds the old linear values; nothing that picks a level uses them (harden.js calls meanOf).
