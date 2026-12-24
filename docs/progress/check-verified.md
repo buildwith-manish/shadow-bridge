@@ -7,7 +7,7 @@ Changed levels: none
 | # | Step | Status |
 |---|---|---|
 | 1 | tools/ci/check-verified.js | done |
-| 2 | Step in ci.yml | not done |
+| 2 | Step in ci.yml | done |
 | 3 | FINAL: tests, npm test and build in Actions | not done |
 
 ## Decisions
