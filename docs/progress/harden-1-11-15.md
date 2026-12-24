@@ -18,3 +18,4 @@ Goal: clear the death rule on 1, 11-14 and the three dips. No rule, threshold or
 - Watch for regressions: give-ups on 2, 11, 13, 15 and strong-above-weak medians on 5, 9, 13, 15.
 - 9 to 10 is a dip between two levels this task may not change.
 - Round 1 (run 51528939202, seed 0): level 1 applied. Other layout hashes unchanged.
+- Round 1 (run 51528939202, seed 0): level 11 applied. Other layout hashes unchanged.
