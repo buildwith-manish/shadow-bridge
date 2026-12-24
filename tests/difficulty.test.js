@@ -6,7 +6,7 @@ import { botChecks, targetOf } from '../tools/level-rules.js';
 import { isBoss, meanTarget, targetBand } from '../src/data/difficulty.js';
 
 const TOL = 1e-9;
-// Copy of LADDER in tools/harden.js (importing that file would start a search).
+// The ladder that tools/harden.js used to hold.
 const LADDER = [2.0, 2.35, 2.7, 3.1, 3.5, 3.85, 4.15, 4.45, 4.7, 4.95];
 const near = (got, want, what) => assert.ok(Math.abs(got - want) <= TOL, `${what}: got ${got}, want ${want}`);
 

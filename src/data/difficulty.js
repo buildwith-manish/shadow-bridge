@@ -1,5 +1,5 @@
-/* Difficulty targets for any level number. Pure functions, not wired into the game yet.
- * The numbers are the ones in chapters.js (CHAPTERS) and tools/harden.js (LADDER); tests/difficulty.test.js checks them. */
+/* Difficulty targets for any level number. Pure functions, used by the CI rules and tools/harden.js.
+ * The numbers come from chapters.js (CHAPTERS) and the old ladder of levels 1-10; tests/difficulty.test.js checks them. */
 
 // Deaths band of each chapter, placed at its centre level: 3, 8, ..., 48.
 const LO = [2, 3, 4, 5, 6, 7, 8, 9, 10, 12];

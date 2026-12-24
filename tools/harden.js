@@ -14,9 +14,6 @@ import { makeRng } from './bots/rng.js';
 import { playBot } from './bots/play.js';
 import { makeCiBot, REACTS } from './bots/ci-bots.js';
 
-/** Mean medium-bot deaths wanted for each whole level. Strictly rising. */
-export const LADDER = [2.0, 2.35, 2.7, 3.1, 3.5, 3.85, 4.15, 4.45, 4.7, 4.95];
-
 const [spec, seed = '0'] = process.argv[2].split(':');
 const [key, delta] = spec.split('@');
 const [lid, sn] = key.split('.').map(Number);
