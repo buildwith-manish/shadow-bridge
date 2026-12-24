@@ -9,7 +9,7 @@ Changed levels: none
 | 1 | Read the shadow code, decide how big this is, progress file | done | fc8d9a5 |
 | 2 | Core: rotation, shadow corners, light clamp, compile, validate, draw | done | d6d5b07 |
 | 3 | Bots and tools: human bot sees the angle, spin counts as timed | done | this commit |
-| 4 | FINAL: unit tests, synthetic screen, CI | todo | |
+| 4 | FINAL: unit tests, synthetic screen, CI | running | |
 
 ## Step notes
 
