@@ -1,4 +1,4 @@
-import { screen, withExit, level, block, faller, plate, runner, ghost, lunge, lamp, slider, wind, gust } from './sections.js';
+import { screen, withExit, level, block, faller, plate, runner, ghost, lunge, lamp, slider, wind, gust, stone } from './sections.js';
 import { HARDENED } from './hardened.js';
 
 /* =====================================================================
@@ -356,8 +356,62 @@ const BASE_LEVELS = [
       lamps: [lamp(0, 60, { aim: 90, spread: 60, follow: { dx: 40 } })],
       hint: 'The lamp follows you. The slabs shade it, except in the middle: the purple block must be there.'
     }), 825)
+  ]),
+
+  /* =====================================================================
+   * Chapter 4: Shy Stones (levels 16-20). First drafts: geometry was worked by hand (a stone backs away until the light is
+   * SHY_RANGE = 150 from its centre; a shadow lands at light + (corner - light) * (385 - ly) / (corner y - ly)) and is checked
+   * in the final step.
+   * ===================================================================== */
+  level({
+    id: 16, title: "Don't Look",
+    hint: 'Shy stones back away from the light, but only while you walk.'
+  }, [
+    // 1. teaching: the stone starts a little left of where it has to be; the light drives it into place
+    screen('bridge', {
+      gap: [280, 680], light: [215, 112],
+      blocks: [stone(185, 250, 230, 26)],
+      hint: 'The stone with the closed eye is shy. It backs away from the light once you walk.'
+    }),
+    // 2. a wide gap: the light has to stay far enough from the stone, or the bridge runs away
+    screen('bridge', {
+      gap: [200, 760], light: [215, 100], zone: { x: 130, y: 26, w: 740, h: 110 },
+      blocks: [block(205, 282, 150, 24), stone(380, 250, 260, 26)],
+      hint: 'Steer the stone from far enough away to keep the bridge.'
+    }),
+    // 3. two shy stones at different heights: move one at a time
+    withExit(screen('bridge', {
+      gap: [260, 700], light: [215, 112], zone: { x: 130, y: 26, w: 740, h: 110 },
+      blocks: [stone(230, 272, 170, 26), stone(440, 200, 170, 26)],
+      hint: 'Two shy stones. Move the light to one, then the other.'
+    }), 825)
+  ]),
+
+  level({
+    id: 17, title: 'Herding',
+    hint: 'A shy stone goes home when the light leaves.'
+  }, [
+    // 1. push the stone to the end of its rail (the dashed line); it stays there for good
+    screen('bridge', {
+      gap: [260, 700], light: [700, 90], zone: { x: 130, y: 26, w: 710, h: 110 },
+      blocks: [stone(470, 244, 240, 26, { park: 'min', min: 250, max: 470 }), block(600, 206, 130, 24)],
+      hint: 'Herd the stone onto the dashed rail end. It stays there.'
+    }),
+    // 2. nothing is parked: the stone comes back when the light leaves, so keep the light at the edge of its fear
+    screen('bridge', {
+      gap: [240, 720], light: [215, 100], zone: { x: 130, y: 26, w: 740, h: 110 },
+      blocks: [stone(330, 248, 220, 26, { max: 500 })],
+      hint: 'It comes back when you leave. Stay at the edge of its fear.'
+    }),
+    // 3. a second stone sits right under a fixed block, so their shadows merge
+    withExit(screen('bridge', {
+      gap: [260, 700], light: [215, 112], zone: { x: 130, y: 26, w: 740, h: 110 },
+      blocks: [block(330, 226, 230, 26), stone(400, 254, 130, 24)],
+      hint: 'A shy stone hides behind a fixed block. Draw it out.'
+    }), 825)
   ])
 ];
+
 
 export const LEVELS = BASE_LEVELS.map((l) => ({
   ...l,

@@ -13,7 +13,7 @@ Mechanics come from `chapter4-shy.md` (shy / bold stone, `looksShy`, `park`) and
 ## Steps
 | # | Step | Status | Commit |
 |---|---|---|---|
-| 1 | Progress file, BASE_SHA, Changed levels | done | this commit |
+| 1 | Progress file, BASE_SHA, Changed levels | done | 297069a |
 | 2 | Levels 16 and 17 (Shy stones, rail-end park for 17.1) | todo | |
 | 3 | Level 18 (spinning block alone first, then the LEVELS.md screens, sneezing stone) | todo | |
 | 4 | Level 19 (bold stone, looksShy, shy door in src/core) | todo | |
@@ -22,6 +22,11 @@ Mechanics come from `chapter4-shy.md` (shy / bold stone, `looksShy`, `park`) and
 | 7 | FINAL: verify scope=chapter4 levels=16,17,18,19,20, fix, routes.yml, then scope=all once | todo | |
 
 ## Decisions
+
+### Step 2 (files: src/data/sections.js `stone` helper, src/data/levels.js levels 16 and 17)
+- 16.1 teaching: one stone whose home is a little left of where it must be; the light at its start drives it into place when the walk begins. 16.2: wide gap, a fixed low block for the left end plus one stone. 16.3: two stones at different heights, a zone of 740 wide so the light can go to either. Level 16 has no `park`.
+- 17.1 (the park): the light starts on the right, the stone's home is the right end of its rail and `park: 'min'` makes the left end (x 250) the place where it stays. Its limits are `min: 250, max: 470` so the dashed rail end is drawn exactly at the park end. 17.2: nothing parked; the stone has `max: 500`. 17.3: fixed slab with the stone right under it so the two shadows merge.
+- All geometry here is first-draft arithmetic by hand and is NOT checked by any run (build step). Expect the final step to retune positions and widths.
 
 ## Known issues to check in the final step
 (Known issues carried in from the mechanic files, to keep in mind while authoring:)

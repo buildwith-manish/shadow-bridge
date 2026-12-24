@@ -33,6 +33,10 @@ export const slider = (x, y, w, h, min, max) => ({ x, y, w, h, slide: { min, max
 export const gust = (from, to, speed) => ({ from, to, speed });
 export const wind = (period, ...gusts) => ({ period, gusts });
 
+/* Chapter 4. A shy stone backs away from the light's x while the walker walks, and goes home when the light has left.
+ * opts: { range, speed, back, home, min, max (left-edge limits), park: 'min' | 'max' (it stays once it reaches that end) }. */
+export const stone = (x, y, w, h, opts = {}) => ({ x, y, w, h, shy: { ...opts } });
+
 /** Fully general bridge screen. Every other section builds on it. */
 function bridge({ id = 'bridge', gap, light, zone = null, blocks, hint = '', spawnX, traps, sign, boss, lamps, wind: gusts }) {
   const s = { id, gap: { x0: gap[0], x1: gap[1] }, light: { x: light[0], y: light[1] }, zone, blocks, hint };
