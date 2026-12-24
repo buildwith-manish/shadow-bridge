@@ -2,9 +2,9 @@
 
 Task: pulse-anchor style bot CI for shadow-bridge. Resume point: read this file first and continue from the first step not marked done.
 
-BASE_SHA: f588576
+BASE_SHA: 4e6de366e7da8bfb7bebaca84643d636b520c534
 
-Changed levels: 1, 11-15
+Changed levels: none
 
 Working rules are in `CLAUDE.md`. Short version: work on main, one commit per numbered step ("Bot CI N/8: ..."), no running of tests or bots in build steps 1-7, everything is run in GitHub Actions in step 8.
 
