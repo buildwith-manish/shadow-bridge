@@ -116,15 +116,18 @@ export const holdStill = () => (g) => (g.mode === 'READY' ? { go: true } : {});
 
 /** A still light on a rail screen: the block slides as the walk goes, so simulate it tick by tick. */
 function railHolds(g, s, frames, lx, ly) {
-  const ri = s.blocks.findIndex((b) => b.rail || b.slide);
-  let off = 0;
+  const off = s.blocks.map(() => 0);
+  const moves = (b) => b.rail || b.slide || b.shy;
   for (const f of frames) {
     if (f.x >= s.gap.x1 - CONFIG.EDGE_MARGIN) return true;
-    if (f.x <= s.gap.x0 + CONFIG.EDGE_MARGIN) continue;
-    const blocks = f.blocks.map((b, i) => (i === ri ? { ...b, x: b.x + off } : b));
+    const blocks = f.blocks.map((b, i) => (off[i] ? { ...b, x: b.x + off[i] } : b));
     blocks.lamps = f.blocks.lamps;
-    if (!supportedWithLamps(g, g.screen, blocks, g.cam.x + lx, ly, f.x)) return false;
-    off = slideStepAny(s, blocks[ri], s.blocks[ri], g.cam.x + lx, ly, f.x, off);
+    // shy stones move from GO on, also while the walker is still on the ledge; rails and sliders from the gap edge
+    const onGap = f.x > s.gap.x0 + CONFIG.EDGE_MARGIN;
+    if (onGap && !supportedWithLamps(g, g.screen, blocks, g.cam.x + lx, ly, f.x)) return false;
+    s.blocks.forEach((b, i) => {
+      if (moves(b) && (onGap || b.shy)) off[i] = slideStepAny(s, blocks[i], b, g.cam.x + lx, ly, f.x, off[i]);
+    });
   }
   return true;
 }
@@ -158,7 +161,7 @@ export function staticSolutionExists(levelDef, screenIndex = 0, gridStep = 4, go
   for (let ly = 26; ly <= CONFIG.BRIDGE_Y - 58; ly += gridStep) {
     for (let lx = 130; lx <= 870; lx += gridStep) {
       if (!stays(lx, ly, frames[0].blocks)) continue;
-      if (s.blocks.some((b) => b.rail || b.slide)) {
+      if (s.blocks.some((b) => b.rail || b.slide || b.shy)) {
         if (railHolds(g, s, frames, lx, ly)) return { x: lx, y: ly };
         continue;
       }

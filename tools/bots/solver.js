@@ -111,7 +111,7 @@ export function searchScreen(base, screenIndex, goClock, opts = {}) {
   for (let n = 0; n <= nTicks + shift; n++) blocksAt[n] = probeBlocks(g, screenIndex, goClock + n * CONFIG.DT, walkerX(Math.max(0, n - 1)));
   const camX = g.cam.x;
   let nodes = 0;
-  if (s.blocks.some((b) => b.rail || b.slide)) {
+  if (s.blocks.some((b) => b.rail || b.slide || b.shy)) {
     return searchRail({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, walkerX, camX });
   }
 
@@ -232,26 +232,28 @@ export function searchScreen(base, screenIndex, goClock, opts = {}) {
   return { found: true, goClock, path, nodes };
 }
 
-/* A rail screen has one more piece of state: how far the block has slid, which depends on where the
- * light has been. Each reached node carries the offset of the path that reached it (the nearest
- * parent that works). That can miss a route, never invent one: every route is replayed through step(). */
+/* A rail screen has more state: how far each moving block (a rail, a slider, shy or bold stones) has moved,
+ * which depends on where the light has been. Each reached node carries the offsets of the path that reached it
+ * (the nearest parent that works). That can miss a route, never invent one: every route is replayed through step(). */
 function searchRail({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, walkerX, camX }) {
   const s = g.level.screens[screenIndex];
-  const ri = s.blocks.findIndex((b) => b.rail || b.slide);
-  const src = s.blocks[ri];
+  const movers = s.blocks.flatMap((b, i) => (b.rail || b.slide || b.shy ? [i] : []));
+  const nm = movers.length;
   let nodes = 0;
+  // run fn with every moving block shifted by its offset (off[m] belongs to block movers[m])
   const at = (n, off, fn) => {
-    const b = blocksAt[n][ri];
-    const x = b.x;
-    b.x = x + off;
-    const out = fn(blocksAt[n]);
-    b.x = x;
+    const bl = blocksAt[n];
+    const xs = movers.map((i) => bl[i].x);
+    for (let m = 0; m < nm; m++) bl[movers[m]].x = xs[m] + off[m];
+    const out = fn(bl);
+    for (let m = 0; m < nm; m++) bl[movers[m]].x = xs[m];
     return out;
   };
   // A slider moves toward the light, so a finger that is r off drags it somewhere else. Monotone in the light's x,
   // so tracking the slider under a light r left and r right bounds every finger error up to r (chapter 3).
+  // A shy stone is not monotone, so there the three tracks are only a sample; verifySlack's replays are the proof.
   // A rail (and r = 0) keeps one offset and the exact old arithmetic.
-  const robust = !!src.slide && r > 0;
+  const robust = r > 0 && movers.some((i) => s.blocks[i].slide || s.blocks[i].shy);
   const dxs = robust ? [-r, 0, r] : [0];
   const nv = dxs.length;
   const mid = nv >> 1;
@@ -278,13 +280,14 @@ function searchRail({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, 
       const n = (k - 1) * SLICE_TICKS + j;
       const [lx, ly] = chase(px, py, cx, cy, j);
       if (!safe(n, offs, lx, ly)) return null;
-      offs = offs.map((off, i) => at(n, off, (bl) => slideStep(s, bl[ri], src, camX + lx + dxs[i], ly, walkerX(n), off)));
+      offs = offs.map((off, v) => at(n, off, (bl) => movers.map((i, m) => slideStep(s, bl[i], s.blocks[i], camX + lx + dxs[v], ly, walkerX(n), off[m]))));
     }
     return allowed(k * SLICE_TICKS, offs, cx, cy) ? offs : null;
   };
   const parent = new Int32Array(L * NC).fill(-1);
-  const slid = new Float64Array(L * NC * nv);
-  const zero = new Array(nv).fill(0);
+  const width = nv * nm; // offsets stored per node: one row of nm for each finger variant
+  const slid = new Float64Array(L * NC * width);
+  const zero = dxs.map(() => new Array(nm).fill(0));
   let frontier = [];
   for (let c = 0; c < NC; c++) {
     if (allowed(0, zero, cellX(c), cellY(c)) && safe(0, zero, cellX(c), cellY(c))) frontier.push(c);
@@ -308,12 +311,12 @@ function searchRail({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, 
           if (pi < 0 || pi >= NX || pj < 0 || pj >= NY) continue;
           const p = pj * NX + pi;
           if (!reached[(k - 1) * NC + p]) continue;
-          const base0 = ((k - 1) * NC + p) * nv;
-          const offs = edge(k, p, c, Array.from(slid.subarray(base0, base0 + nv)));
+          const base0 = ((k - 1) * NC + p) * width;
+          const offs = edge(k, p, c, dxs.map((_, v) => Array.from(slid.subarray(base0 + v * nm, base0 + (v + 1) * nm))));
           if (offs === null) continue;
           reached[k * NC + c] = 1;
           parent[k * NC + c] = p;
-          for (let i = 0; i < nv; i++) slid[(k * NC + c) * nv + i] = offs[i];
+          for (let v = 0; v < nv; v++) slid.set(offs[v], (k * NC + c) * width + v * nm);
           next.push(c);
           break;
         }

@@ -7,8 +7,8 @@ Changed levels: none
 | # | Step | Status | Commit |
 |---|---|---|---|
 | 1 | Read solver and block motion, confirm the framing, progress file | done | f7d44bc |
-| 2 | Core: shy / bold stone, compile, validate, eye tell | done | this commit |
-| 3 | Solver and test helpers | todo | |
+| 2 | Core: shy / bold stone, compile, validate, eye tell | done | 4cb3014 |
+| 3 | Solver and test helpers | done | this commit |
 | 4 | FINAL: tests, CI | todo | |
 
 ## Step notes
@@ -29,6 +29,11 @@ Changed levels: none
 - `min` / `max` (left edge limits, default: the portrait view) so a stone never leaves the screen.
 - `park: 'min' | 'max'` (off by default), for 17.1: a stone that reaches that end stays. Reads only the current x.
 - `looksShy: true` (19.1): the same closed eye on an ordinary block. Rendering only, no physics.
+
+### Solver and bots (step 3)
+- `searchRail` now carries a list of moving blocks. With one rail or slider the arithmetic is unchanged.
+- Still one stored state per light cell (the existing approach). With stones that must be herded, the search can miss a route that exists (never invent one). Check this first if a Part C screen comes out "unsolvable".
+- The human-like bot is unchanged: it already extrapolates any moving block from what it sees. It does not understand the mechanic.
 
 ## Open questions for Part C
 - 19.4 "shy door" (the exit reacts to the light): not designed here.
