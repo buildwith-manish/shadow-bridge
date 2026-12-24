@@ -1,6 +1,7 @@
 // Run in Actions (probe.yml, mode "harden"): node tools/harden.js 7.2@0.3:1  (screen @ extra mean deaths : seed)
 // 12.1@0.8@level measures the screen inside its real level and counts at most 4 deaths per run, so that the
-// search raises the median, not a tail of a few runs that die many times.
+// search raises the median, not a tail of a few runs that die many times. In that mode only the screens up to
+// this one are played, and an uncapped mean above TAIL deaths on the screen counts against the candidate.
 // Hill-climbs one screen toward a mean death count (medium bot), so that difficulty rises level by level.
 // A candidate is accepted only if it passes the same screen rules as before and keeps the screen's lesson.
 import { LEVELS } from '../src/data/levels.js';
@@ -46,14 +47,26 @@ for (const l of LEVELS) {
 }
 const windowNeed = firstAppearance ? 300 : 150;
 
+const TAIL = 1.8;
+const upTo = (s) => {
+  const x = inLevel(s);
+  const screens = x.screens.slice(0, sn);
+  if (screens[sn - 1].exitX == null) screens[sn - 1] = withExit(screens[sn - 1], 825);
+  return { ...x, screens };
+};
+let tail = 0; // how far the last measured candidate's uncapped mean is above TAIL
 function deaths(s, runs) {
-  const def = context === 'level' ? inLevel(s) : wrap(s);
+  const def = context === 'level' ? upTo(s) : wrap(s);
   let n = 0;
+  let raw = 0;
   for (let k = 0; k < runs; k++) {
     const res = playBot(def, makeCiBot(80, 700000 + lid * 1000 + k));
     if (res.stuck || res.softlock) return Infinity;
-    n += context === 'level' ? Math.min(res.deathsByScreen[sn - 1] || 0, 4) : res.deaths;
+    const here = res.deathsByScreen[sn - 1] || 0;
+    n += context === 'level' ? Math.min(here, 4) : res.deaths;
+    raw += here;
   }
+  tail = context === 'level' ? Math.max(0, raw / runs - TAIL) : 0;
   return n / runs;
 }
 
@@ -122,7 +135,7 @@ function mutate(rng, from) {
   return s;
 }
 
-const score = (m) => Math.abs(m - goal);
+const score = (m) => Math.abs(m - goal) + 0.5 * tail;
 const rng = makeRng(31000 + lid * 100 + sn + Number(seed) * 7919);
 const RUNS = 200;
 const startDeaths = deaths(original, RUNS);
@@ -130,7 +143,7 @@ const goal = delta != null ? startDeaths + Number(delta) : meanOf(lid) / lv.scre
 const startProblem = problem(original);
 let best = original;
 let bestDeaths = startDeaths;
-let bestScore = startProblem ? Infinity : Math.abs(startDeaths - goal);
+let bestScore = startProblem ? Infinity : score(startDeaths);
 let tried = 0;
 let accepted = 0;
 const why = {};
