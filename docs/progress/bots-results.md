@@ -1,23 +1,28 @@
-# Bot CI results (run 51619783432, commit 75a756f)
+# Bot CI results (run 51636120212, commit 2422429)
 
 Bots: strong / medium / weak = the human-like bot with a 30 / 80 / 250 ms reaction delay, through the same `step()` as the game. 60 runs each; levels that fail a bot rule or sit within 1 death of a limit are rerun with 300 runs (3 shards, own seed ranges) and the 300-run numbers replace the 60-run ones. Rules: solvable (solver), no soft-lock (any bot), safe timing window >= 150 ms (>= 300 ms where a hazard first appears), medium-bot median deaths inside the LEVELS.md chapter target. See `tools/level-rules.js`. Also: the medium bot's mean deaths must not drop from one level to the next by more than noise (`tools/monotonic-check.js`).
 
 | Level | Solvable | Soft-lock | Safe window | Median deaths (strong / medium / weak) | Target | Deaths rule | Clear % (strong / medium / weak) | Worst screen (medium, mean deaths) | Median time (s) | Runs | Result |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 18 Nervous Bridge | ok | ok | s1: unbounded (need 300)<br>s2: unbounded (need 150)<br>s3: 150 ms (need 150) | 1 / 1 / 1 | 5-8 | **FAIL** | 100% / 100% / 100% | 2 (0.7) | 41.8 | 300 (confirmed) | **FAIL** |
+| 16 Don't Look | ok | ok | no timed hazard | 4 / 6 / 3 | 5-8 | ok | 100% / 100% / 100% | 3 (4.5) | 35.8 | 300 (confirmed) | PASS |
+| 17 Herding | ok | ok | no timed hazard | 5 / 5 / 6 | 5-8 | ok | 100% / 100% / 100% | 2 (3.2) | 37.8 | 300 (confirmed) | PASS |
+| 18 Nervous Bridge | ok | ok | s1: unbounded (need 300)<br>s2: unbounded (need 150)<br>s3: 150 ms (need 150) | 6 / 6 / 7 | 5-8 | ok | 100% / 100% / 100% | 3 (1.8) | 59.5 | 60 | PASS |
+| 19 Bold One | ok | ok | no timed hazard | 5 / 7 / 6 | 5-8 | ok | 100% / 98% / 98% | 2 (6.8) | 45.8 | 60 | PASS |
 | 99 | ok | **MISSING** | no timed hazard | - | n/a | **MISSING** | - | - | - | - | **FAIL** |
 
 ## Failures
 
-- level 18: deaths: medium bot median 1 deaths is below the target 5-8 (too easy)
 - level 99: softlock: no bot data
 - level 99: deaths: no bot data
 
 ## Notes (not failures)
 
+- level 16: strong bot (30 ms) has MORE median deaths than the weak bot (250 ms): check the bot
+- level 19: medium bot gave up (30 deaths on one screen) in 1 of 60 runs
+- level 19: weak bot gave up (30 deaths on one screen) in 1 of 60 runs
 - level 99: layout changed, no cached result and not in the `levels` input: NOT RUN
 
-Status: **FAIL** (0 of 2 levels pass).
+Status: **FAIL** (4 of 5 levels pass).
 
 ### Level identity (layout hash at BASE_SHA vs HEAD)
 
@@ -40,11 +45,11 @@ Allowed to change: 16, 17, 18, 19, 20
 | 13 | f8f8df4ac9921371 | f8f8df4ac9921371 | identical |
 | 14 | f5cba80e8cb9701e | f5cba80e8cb9701e | identical |
 | 15 | 06c3ed379877eb4a | 06c3ed379877eb4a | identical |
-| 16 | - | 8f432bdc326da7bf | added (allowed) |
-| 17 | - | 011c759a7861dc26 | added (allowed) |
-| 18 | - | 627ec4d7ae01e7c7 | added (allowed) |
+| 16 | - | b8ebaecbf0088ebf | added (allowed) |
+| 17 | - | 8545361a0af1934a | added (allowed) |
+| 18 | - | 084c7dafc63959ea | added (allowed) |
 | 19 | - | 037abb00c65fd19b | added (allowed) |
-| 20 | - | 406682520b77ab40 | added (allowed) |
+| 20 | - | 07ea6286f44c583d | added (allowed) |
 | 99 | 37bbc364960df4fc | 37bbc364960df4fc | identical |
 
 Every level that was not meant to change has the same layout hash.
