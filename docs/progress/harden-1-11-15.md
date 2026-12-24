@@ -35,3 +35,4 @@ Goal: clear the death rule on 1, 11-14 and the three dips. No rule, threshold or
 - Level 12 after tail-penalty search (run 51562087278): mean 7.70, median 4; 12.3 is healthy (2.14, 96%). Next: raise 12.3 (tail limit 4), then ease 12.2.
 - 12.3 from tail-4 search (run 51563847308, 3.42 capped) applied; 12.2 back to its round-1 layout (run 51528939202) to shorten the death streaks.
 - Level 12 (run 51569498268): mean 8.72, median 4, 12.3 carries the median. 12.1 override removed to lower the mean.
+- 12.2 searched again with 12.1 original in front (runs 51570927371/30873/34711, seeds 10-12): 51570927371 applied (1.12 capped).
