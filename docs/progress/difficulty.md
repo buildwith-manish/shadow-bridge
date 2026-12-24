@@ -132,8 +132,8 @@ Changed levels: none
 ## Steps
 | # | Step | Status | Commit |
 |---|---|---|---|
-| 1 | Measure where levels 1-10 sit in their bands | done | (next) |
-| 2 | meanOf derived from bandOf for levels 1-50 | not done | |
+| 1 | Measure where levels 1-10 sit in their bands | done | dc9179e |
+| 2 | meanOf derived from bandOf for levels 1-50 | done | (next) |
 | 3 | FINAL: tests, Check, verify scope=all | not done | |
 
 ## Step 1: what levels 1-10 show
@@ -154,3 +154,13 @@ Position = (mean - low) / (high - low).
 
 The two chapters do not share one shape. Common to both: the position climbs through the chapter, falls back
 when the next band starts, and the mean still rises. Chapter ends are at 0.75 and 0.975. Steps are 0.25 to 0.4.
+
+## Step 2: formula and margin
+- Levels 1-10: the ladder. Levels 11-50: the chapter's last level is at position 0.8625 (average of 0.75 and 0.975);
+  the four before it are equal steps from the previous chapter's last mean.
+- Margin below the ceiling at a chapter end = 0.1375 x band width: 0.28 (chapter 3) to 1.10 (chapter 10).
+  The death rule judges the median, which in verify 51516047426 was mostly at or under the mean.
+- Only meanOf changed. meanTarget (difficulty.js) is untouched, because levels 51+ and its tests use it.
+
+## Known issues to check in the final step
+- The mean target falls from level 50 (18.90) to level 51 (15.20), because 51+ keeps the old formula.

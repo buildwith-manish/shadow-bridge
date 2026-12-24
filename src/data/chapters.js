@@ -35,7 +35,22 @@ export function bandOf(levelId) {
   return c ? c.deaths : targetBand(frozen(levelId));
 }
 
-/** Mean deaths the level search (tools/harden.js) aims for, or null. Frozen past level 150 like the band. */
+/* Levels 11-50: each chapter's last level aims END of the way up its band, and the mean climbs in equal steps
+ * from the chapter before. END is the average of where chapters 1 and 2 end (0.75 and 0.975), so the mean
+ * stays under the band's ceiling by 0.1375 of the band's width. */
+const position = (levelId) => (meanTarget(levelId) - bandOf(levelId)[0]) / (bandOf(levelId)[1] - bandOf(levelId)[0]);
+const END = (position(5) + position(10)) / 2;
+
+function tableMean(levelId) {
+  if (levelId <= 10) return meanTarget(levelId); // the verified ladder
+  const before = 5 * Math.floor((levelId - 1) / 5); // last level of the chapter before
+  const [lo, hi] = bandOf(levelId);
+  const start = tableMean(before);
+  return start + ((lo + END * (hi - lo) - start) * (levelId - before)) / 5;
+}
+
+/** Mean deaths the level search (tools/harden.js) aims for, or null. Levels 1-50 follow their table band;
+ * from 51 the formula, frozen past level 150 like the band. */
 export function meanOf(levelId) {
-  return meanTarget(frozen(levelId));
+  return chapterOf(levelId) ? tableMean(levelId) : meanTarget(frozen(levelId));
 }
