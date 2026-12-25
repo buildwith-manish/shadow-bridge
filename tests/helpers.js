@@ -208,10 +208,18 @@ function mothHolds(g, screenIndex, s, frames, walk, goClock, acting, px, py) {
   if (first < goClock + dt) {
     for (let c = Math.floor(first / dt) * dt; c <= goClock + 1e-9; c += dt) tick(c + dt, s.spawnX, false, frames[0].blocks);
   }
+  // moving blocks (rails, sliders, shy and bold stones) follow the carried light while the walker walks, as in railHolds
+  const off = s.blocks.map(() => 0);
   for (let n = 0; n < frames.length; n++) {
     const f = frames[n];
-    tick(goClock + (n + 1) * dt, f.x, true, f.blocks);
-    if (walk.has(f) && !supportedWithLamps(g, screenIndex, f.blocks, g.cam.x + lx, ly, f.x)) return false;
+    const blocks = f.blocks.map((b, i) => (off[i] ? { ...b, x: b.x + off[i] } : b));
+    blocks.lamps = f.blocks.lamps;
+    tick(goClock + (n + 1) * dt, f.x, true, blocks);
+    if (walk.has(f) && !supportedWithLamps(g, screenIndex, blocks, g.cam.x + lx, ly, f.x)) return false;
+    const onGap = f.x > s.gap.x0 + CONFIG.EDGE_MARGIN;
+    s.blocks.forEach((b, i) => {
+      if (b.shy || (onGap && (b.rail || b.slide))) off[i] = slideStepAny(s, blocks[i], b, g.cam.x + lx, ly, f.x, off[i]);
+    });
   }
   return true;
 }
