@@ -1,3 +1,29 @@
+# Needs play-test: levels 4, 5, 6, 23, 24 (task "Harden 4-6 23-24", bot-tested only)
+
+Numbers: verify 51842125681 (levels 4,5,6,23,24, 300 runs per bot) and 51843205441 (level 6 again after its last fix). Base 29e4841 (medium-bot median before the task: L4 3, L5 3, L6 3, L23 5.5, L24 4).
+
+| Level | Median deaths (strong / medium / weak) | Target | Result |
+|---|---|---|---|
+| 4 Trust Issues | 6 / 6 / 5 | 4-6 | passes the rules. Risk: 4.3 gives up at 30 deaths in about 17% of runs (clear 82 / 83 / 84%), mean 11.3 |
+| 5 Rockfall Hall | 2 / 2 / 2 | 4-6 | **MISS** (too easy; the base was 3, so the extra small block with its own Faller on 5.1 and 5.3 did not make the level harder for the bots) |
+| 6 See-Through | 2 / 2 / 2 | 5-7 | **MISS** (too easy; 6.3 was put back to the base, see below) |
+| 23 Flutter | 5 / 5.5 / 16 | 6-9 | **MISS**, same numbers as the base (level 23 is back to 29e4841) |
+| 24 Harmless | 5 / 6 / 6 | 6-9 | passes the rules |
+
+No more bot tuning without a phone play-test. Also reported by Verify, not fixed: medium-bot mean of level 5 (2.72) is below level 4 (11.27), and level 24 (6.48) is below level 23 (9.02); both are the same misses seen from the side.
+
+## What was undone and why (all beatable, none was tuned again)
+- 23: all four changes undone (23.1 Ghost, 23.2 second Faller, 23.4 easing, 23.5 Ghost and Faller). They broke tests 67 (at most two hazards per screen) and 68 (the Portal is alone on screen 1). Level 23 is the base layout again.
+- 24.4: second Faller and real moth undone (3 hazards on one screen, test 67; it only added 0.1 deaths). 24.2 (portal screen, leaf, fading right block) is kept: it is what lifted level 24 from median 4 to 6.
+- 6.3: the Faller on the small block undone. Bots gave up at 30 deaths in 25-30% of runs on it and the human-like bot won 15 of 20 (test 38 needs 16). 6.2 keeps its Faller on the left real block.
+- Kept as they were: 4.1 (single block drops), 4.3 (second Faller at 470), 5.1 and 5.3 (extra small block with a Faller), 6.2, 24.2. All timing windows are at least 150 ms (several at exactly 150: 4.1, 4.3, 5.2, 24.2, 24.4), all warnings and SHADOW_TOLERANCE unchanged.
+
+## Check on a phone
+- 4.3: two small stones drop one after the other (marks 470 and 494, 24 apart). Is it fair or a pure memory test? Bots give up on it in about 1 run in 6.
+- 5.1 and 5.3: does the fourth, lower block read as a second step, or is it just ignored? (The bots ignore it.)
+- 6.2: a Faller on the left real block next to the ghost. Does it add anything?
+- 23: is the level too easy for a person (the whole level is the base again)? 24.2: is the fading right block fair when a leaf lands on the light?
+
 # Needs play-test: chapter 5 (The Moth, levels 21-25) - bot-tested only, not human play-tested
 
 Numbers: verify 51787917340 (scope=all, max_reruns=25, commit bd75bfb). Death target 6-9 median (medium bot); this task aimed at about 6 / 7 / 7 / 8 / 9.
