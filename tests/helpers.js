@@ -2,6 +2,7 @@ import { supportedWith as supportedWithLamps, slideStep as slideStepAny, walkerP
 import { CONFIG } from '../src/config.js';
 import { lampsAllow } from '../src/core/lamp.js';
 import { buildBlockShadowPolygon, isPointInPolygonWithTolerance } from '../src/geometry.js';
+import { mothLanded, mothLeaves, mothVelocity } from '../src/core/moth.js';
 import { castsShadow, clampLight, createGame, lungeClock, probeBlocks, railStep, step } from '../src/core/game.js';
 
 /* Test helpers. Not a bot: a simple greedy "keep the shadow under my feet"
@@ -163,6 +164,58 @@ function railHolds(g, s, frames, lx, ly) {
   return true;
 }
 
+
+/** Chapter 5: a finger that never moves, on a screen with moths. The light starts at the finger; a moth that lands carries it
+ * (a still finger never wiggles, so it never shakes anything off) until it leaves by itself (`leaveAt`, `stay`); then the
+ * light chases the finger again at the light's speed, exactly as updateLight does. A `fast` moth never comes (a still finger
+ * never drags fast). Same landing rules as updateMoths: a `land` moth by the respawn clock (READY counts), an `at` moth when the
+ * walker's x (at the start of the tick) has reached its mark. Frame n is the n-th step after the GO step (the GO step is n = 0). */
+function mothHolds(g, screenIndex, s, frames, walk, goClock, acting, px, py) {
+  const dt = CONFIG.DT;
+  const landAt = acting.map((m) => (m.fast == null && m.at == null ? m.land : null));
+  const gone = acting.map(() => false);
+  let lx = px;
+  let ly = py;
+  const tick = (clock, wx, walking, blocks) => {
+    let cx = 0;
+    let cy = 0;
+    let held = false;
+    for (let i = 0; i < acting.length; i++) {
+      const m = acting[i];
+      if (m.at != null && landAt[i] == null && walking && wx >= m.at) landAt[i] = clock - dt;
+      if (landAt[i] == null || gone[i] || !mothLanded(landAt[i], clock)) continue;
+      if (mothLeaves(m, landAt[i], clock, wx, walking)) { gone[i] = true; continue; }
+      const v = mothVelocity(m, clock - landAt[i]);
+      cx += v[0];
+      cy += v[1];
+      held = true;
+    }
+    let nx = lx;
+    let ny = ly;
+    if (held) { nx += cx * dt; ny += cy * dt; } else {
+      const dx = px - nx;
+      const dy = py - ny;
+      const d = Math.hypot(dx, dy);
+      const m = CONFIG.LIGHT_SPEED * dt;
+      if (d > m) { nx += (dx / d) * m; ny += (dy / d) * m; } else { nx = px; ny = py; }
+    }
+    const c = clampLight(g, nx, ny, blocks);
+    lx = c.x;
+    ly = c.y;
+  };
+  // READY, before GO: only from the first landing on (before that the light has long since reached the finger)
+  const first = Math.min(...landAt.filter((t) => t != null), Infinity);
+  if (first < goClock + dt) {
+    for (let c = Math.floor(first / dt) * dt; c <= goClock + 1e-9; c += dt) tick(c + dt, s.spawnX, false, frames[0].blocks);
+  }
+  for (let n = 0; n < frames.length; n++) {
+    const f = frames[n];
+    tick(goClock + (n + 1) * dt, f.x, true, f.blocks);
+    if (walk.has(f) && !supportedWithLamps(g, screenIndex, f.blocks, g.cam.x + lx, ly, f.x)) return false;
+  }
+  return true;
+}
+
 /** Brute force: is there ANY single light position that carries the walker over screen i without
  * moving? Every tick of the walk is checked with the blocks as they are on that tick, so traps,
  * plates and drifting blocks count. */
@@ -185,13 +238,20 @@ export function staticSolutionExists(levelDef, screenIndex = 0, gridStep = 4, go
     frames.push({ x, blocks: probeBlocks(g, screenIndex, goClock + n * CONFIG.DT, before) });
   }
   const walk = frames.filter((f) => f.x > s.gap.x0 + CONFIG.EDGE_MARGIN && f.x < s.gap.x1 - CONFIG.EDGE_MARGIN);
+  const acting = s.moths.filter((m) => m.acts);
+  const walkSet = new Set(walk);
   const stays = (lx, ly, blocks) => {
     const c = clampLight(g, lx, ly, blocks);
     return Math.abs(c.x - lx) <= 0.01 && Math.abs(c.y - ly) <= 0.01;
   };
-  for (let ly = 26; ly <= CONFIG.BRIDGE_Y - 58; ly += gridStep) {
-    for (let lx = 130; lx <= 870; lx += gridStep) {
+  const gs = acting.length ? gridStep * 2 : gridStep; // a moth screen is simulated tick by tick per spot: a coarser grid
+  for (let ly = 26; ly <= CONFIG.BRIDGE_Y - 58; ly += gs) {
+    for (let lx = 130; lx <= 870; lx += gs) {
       if (!stays(lx, ly, frames[0].blocks)) continue;
+      if (acting.length) {
+        if (mothHolds(g, screenIndex, s, frames, walkSet, goClock, acting, lx, ly)) return { x: lx, y: ly };
+        continue;
+      }
       if (s.blocks.some((b) => b.rail || b.slide || b.shy)) {
         if (railHolds(g, s, frames, lx, ly)) return { x: lx, y: ly };
         continue;

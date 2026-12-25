@@ -23,7 +23,8 @@ test('portal data is validated: both rings, no overlap, inside the view, over th
   assert.match(bad({ a: 380, b: 420, r: 40 }), /overlap/);
   assert.match(bad({ a: 380, b: 600, r: 5 }), /r is 20-90/);
   assert.match(bad({ a: 100, b: 600 }), /portrait view/);
-  assert.match(bad({ a: 150, b: 250, r: 20 }), /portrait view|not over the gap/);
+  assert.match(bad({ a: 140, b: 200, r: 20 }), /not over the gap/, 'inside the view, but both rings are left of the gap (x0 = 250)');
+  assert.equal(bad({ a: 150, b: 250, r: 20 }), '', 'a ring whose edge reaches the gap is over the gap');
 });
 
 test('fold: standing in one ring you may lean on the other ring\'s shadow, at the same offset', () => {
@@ -52,7 +53,8 @@ test('both directions: a shadow in the far ring appears in the near ring', () =>
   const g = createGame(lvl({ portal: PORTAL, light: { x: 600, y: 100 } }));
   const blocks = [{ x: 550, y: 250, w: 100, h: 28 }];
   assert.equal(supportedWith(g, 0, blocks, 600, 100, 380), true);
-  assert.equal(supportedWith(g, 0, blocks, 600, 100, 330), true);
+  assert.equal(supportedWith(g, 0, blocks, 600, 100, 350), true, 'ring A reaches 40 either side, 350 is 30 left of its centre');
+  assert.equal(supportedWith(g, 0, blocks, 600, 100, 330), false, '330 is outside ring A (r = 40)');
 });
 
 test('the walker really stands on it: the live game agrees with the probe', () => {

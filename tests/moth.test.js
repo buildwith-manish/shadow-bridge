@@ -13,6 +13,7 @@ import { hazardsOf } from '../tools/bots/window.js';
 /* Chapter 5: the Moth. Tiny levels, one screen each. Written in a build step, first run in the final step. */
 const SLAB = { x: 350, y: 250, w: 260, h: 28 };
 const lvl = (screen, id = 902) => ({ id, title: 'moth test', screens: [{ gap: { x0: 280, x1: 680 }, light: { x: 215, y: 112 }, blocks: [SLAB], exitX: 825, ...screen }] });
+const WIDE = { x: 100, y: 250, w: 800, h: 28 }; // a shadow under the whole gap for any light above it, so the walker survives while the test looks at the moth
 const screenOf = (def) => createGame(def).level.screens[0];
 const run = (g, n, input = {}) => { for (let i = 0; i < n; i++) step(g, typeof input === 'function' ? input(i, g) : input); };
 const WARN_TICKS = Math.round(CONFIG.MOTH_WARN / CONFIG.DT);
@@ -111,7 +112,7 @@ test('arrow keys shake too: every change of direction counts', () => {
 });
 
 test('a lured or timed moth leaves by itself', () => {
-  const g = createGame(lvl({ moths: [{ land: 1.0, dir: 'up', leaveAt: 400 }] }));
+  const g = createGame(lvl({ blocks: [WIDE], moths: [{ land: 1.0, dir: 'up', leaveAt: 400 }] }));
   const s = g.level.screens[0];
   run(g, 125);
   assert.ok(g.mothHeld);
@@ -120,7 +121,7 @@ test('a lured or timed moth leaves by itself', () => {
   assert.ok(g.mothHeld, 'before the mark it is still there');
   run(g, 4, { target: { x: 215, y: 112 } });
   assert.ok(!g.mothHeld, 'the walker passed the mark');
-  const t = createGame(lvl({ moths: [{ land: 1.0, dir: 'up', stay: 0.5 }] }));
+  const t = createGame(lvl({ blocks: [WIDE], moths: [{ land: 1.0, dir: 'up', stay: 0.5 }] }));
   run(t, 125);
   assert.ok(t.mothHeld);
   run(t, 60);
@@ -137,7 +138,7 @@ test('a harmless moth, a leaf and a perched moth never carry the light', () => {
 });
 
 test('a fast moth comes only to a fast drag, and only while walking', () => {
-  const def = lvl({ moths: [{ fast: 300, dir: 'down' }] });
+  const def = lvl({ blocks: [WIDE], moths: [{ fast: 300, dir: 'down' }] });
   const slow = createGame(def);
   run(slow, 1, { go: true });
   run(slow, 200, (i) => ({ target: { x: 215 + i * 1.5, y: 112 } })); // 180 units/s
@@ -230,6 +231,8 @@ test('a moth with `at` lands when the walker reaches its mark, whatever time GO 
   const a = landTick(10);
   const b = landTick(300);
   assert.equal(a.ticks, b.ticks, 'same number of ticks after GO');
-  assert.equal(a.ticks % 3, 1, 'the first carried tick is the one after a layer boundary');
+  // the solver's own landing layer (tools/bots/solver.js kL): the walk is 3-tick slices, the moth lands on slice kL, the pull starts on tick 3 * kL after the GO tick
+  const kL = Math.round((m.at + 0.1 - screenOf(def).spawnX) / (CONFIG.WALK_SPEED * CONFIG.DT * 3));
+  assert.equal(a.ticks, kL * 3, 'the first carried tick falls exactly on the solver\'s layer boundary');
   assert.ok(Math.abs(a.warned - (m.at - CONFIG.WALK_SPEED * CONFIG.MOTH_WARN)) < 3, `seen ${CONFIG.MOTH_WARN} s of walking before it lands`);
 });

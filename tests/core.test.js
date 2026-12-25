@@ -11,6 +11,8 @@ import { starsForDeaths } from '../src/core/rules.js';
 import { LEVELS } from '../src/data/levels.js';
 import { DEV_LEVELS } from '../src/data/dev-levels.js';
 import { tracker, holdStill, staticSolutionExists } from './helpers.js';
+import { loadRoutes, routesOf } from '../tools/bots/routes-io.js';
+import { replayLevel } from '../tools/bots/route.js';
 
 const ALL = [...LEVELS, ...DEV_LEVELS];
 const corridor = DEV_LEVELS[0];
@@ -209,8 +211,20 @@ test('instant retry works mid-fall too', () => {
 
 /* ---------- the current 5 levels + dev corridor are playable ---------- */
 
+// Chapter 5: the greedy tracker keeps the shadow under the feet but has no model of a moth that carries the light away
+// (it cannot decide between a shake and letting go). On a level with a real moth the player that drags while walking is the
+// solver's saved route (it wiggles to shake a moth off, or lets go on purpose), played through step(): the same bar, 0 deaths.
+const hasMoth = (lv) => lv.screens.some((s) => (s.moths || []).some((m) => !m.harmless));
 for (const lv of ALL) {
   test(`level ${lv.id} "${lv.title}": a tracker that drags while walking wins`, () => {
+    if (hasMoth(lv)) {
+      const saved = loadRoutes(lv.id);
+      assert.ok(saved, `no saved routes: run npm run solve ${lv.id}`);
+      const g = replayLevel(lv, routesOf(saved));
+      assert.equal(g.mode, 'VICTORY');
+      assert.equal(g.deaths, 0);
+      return;
+    }
     const g = runGame(lv, tracker(), { maxSeconds: 90 });
     assert.equal(g.mode, 'VICTORY');
   });
