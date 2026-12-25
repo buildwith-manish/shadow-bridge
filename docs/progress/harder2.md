@@ -9,3 +9,4 @@ Levels 1-3 and each mechanic's first teaching screen are unchanged. Warning time
 ## Steps
 - 1/6 chapter 1: done
 - 2/6 chapter 2: done
+- 3/6 chapter 3: done
