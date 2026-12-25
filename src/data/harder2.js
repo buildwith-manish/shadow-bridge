@@ -12,7 +12,14 @@ export const TEACHING = new Set([
   '16.1', '17.1', '18.1', '19.1', '19.2', '19.4', '21.1', '22.1', '23.1', '23.5', '24.1'
 ]);
 
-export const EASE = {};
+/* Eased after the routes run, only because the solver found no way across: a second hazard that left no bridge
+ * (5.2, 6.2, 12.2 add nothing), and blocks too narrow to cover the gap (13.3 keeps its old widths). */
+export const EASE = {
+  '5.2': { add: false },
+  '6.2': { add: false },
+  '12.2': { add: false },
+  '13.3': { narrow: false }
+};
 
 const WARN = [1.0, 0.9, 0.8, 0.8, 0.7];
 const NARROW = [0.9, 0.88, 0.85, 0.85, 0.85];
@@ -83,7 +90,8 @@ function addHazard(s, chapter) {
   if (chapter < 2) return s;
   const w = 90;
   const x = Math.round((s.gap.x0 + s.gap.x1) / 2 - w / 2);
-  traps.push({ kind: 'ghost', block: s.blocks.length });
+  /* In chapter 4 every trap must carry the chapter warning (a test checks it), so the decoy states it. */
+  traps.push({ kind: 'ghost', block: s.blocks.length, ...(chapter === 4 ? { warn: WARN[chapter - 1] } : {}) });
   return { ...s, blocks: [...s.blocks, { x, y: 196, w, h: 24 }], traps };
 }
 
@@ -98,6 +106,6 @@ export function harder(levelId, index, screen) {
     const decoys = new Set((s.traps || []).filter((t) => t.kind === 'ghost' && t.at == null && t.near == null).map((t) => t.block));
     s = { ...s, blocks: s.blocks.map((b, i) => (decoys.has(i) ? b : narrow(b, ease.narrow || NARROW[chapter - 1]))) };
   }
-  if (single && ease.add !== false) s = addHazard(s, chapter);
+  if (single && ease.add !== false && !screen.boss) s = addHazard(s, chapter);
   return s;
 }
