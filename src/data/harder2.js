@@ -5,7 +5,7 @@
 import { CONFIG } from '../config.js';
 
 /* Chapters this pass is switched on for. */
-export const HARDER_CHAPTERS = new Set([1]);
+export const HARDER_CHAPTERS = new Set([1, 2]);
 
 export const TEACHING = new Set([
   '6.1', '7.2', '8.1', '9.1', '9.2', '10.3', '11.1', '11.2', '12.1', '13.1', '14.1', '14.2', '14.3', '15.4',
