@@ -90,6 +90,57 @@ if (mode === 'mothwin') {
   }
 }
 
+if (mode === 'mothtrace') {
+  // Chapter 5 diagnostic: what kills the medium bot on one screen. Items are "22.3". Variants: the bot as it is, one that
+  // always shakes, one that always lets go, and the screen without its moths. Each life is classed by what the moth was
+  // doing when the walker fell. Changes nothing in src/.
+  const { gameAtScreen } = await import('../src/core/game.js');
+  const RUNS = 40;
+  for (const item of list.split(',')) {
+    const [lid, sn] = item.split('.').map(Number);
+    const lv = LEVELS.find((l) => l.id === lid);
+    const i = sn - 1;
+    const bare = { ...lv, screens: lv.screens.map((s, j) => (j === i ? { ...s, moths: [] } : s)) };
+    const lines = [];
+    for (const [name, def, forced] of [['bot', lv, null], ['always shake', lv, 'letgo'], ['always let go', lv, 'shake'], ['no moth', bare, null]]) {
+      let cleared = 0;
+      let deaths = 0;
+      const why = {};
+      for (let k = 0; k < RUNS; k++) {
+        const bot = makeCiBot(80, ciSeed(lid, 0, k));
+        if (forced) bot.memory.mothFail.get = () => forced; // the bot does the other thing from what "failed"
+        const g = gameAtScreen(def, i);
+        let seen = false;
+        let came = false;
+        let d = 0;
+        for (let t = 0; t < 120 * 600 && g.checkpoint === i && g.mode !== 'VICTORY' && d < 30; t++) {
+          const held = g.mothHeld;
+          step(g, bot.act(g));
+          seen = seen || g.moths.some((m) => m.warned);
+          came = came || g.mothHeld;
+          const evs = drainEvents(g);
+          if (evs.length) bot.onEvents(evs, g);
+          for (const e of evs) {
+            if (e.type !== 'fall') continue;
+            d++;
+            const when = held ? 'moth on light' : came ? 'after moth left' : seen ? 'moth flying in' : 'before moth';
+            const key = `${when} x${Math.round((e.x - i * CONFIG.SCREEN_W) / 40) * 40}`;
+            why[key] = (why[key] || 0) + 1;
+            seen = false;
+            came = false;
+          }
+        }
+        if (g.checkpoint > i || g.mode === 'VICTORY') cleared++;
+        deaths += d;
+      }
+      const top = Object.entries(why).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => `${k}: ${v}`).join(', ');
+      lines.push(`${name}: cleared ${cleared}/${RUNS}, mean deaths ${(deaths / RUNS).toFixed(1)} | ${top}`);
+    }
+    say(`mothtrace ${item}`, lines);
+  }
+  process.exit(0);
+}
+
 if (mode === 'diag') {
   // Chapter 3 diagnostic: "13.2:150" = screen 2 of level 13 at a 150 ms finger shift. Prints the route (light every
   // 0.25 s), then replays it at -shift, 0, +shift and says what is under the walker when it falls.
