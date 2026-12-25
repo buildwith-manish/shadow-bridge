@@ -532,7 +532,7 @@ const BASE_LEVELS = [
     id: 21, title: 'Visitor',
     hint: 'A moth lands on the light and carries it. Wiggle your finger to shake it off.'
   }, [
-    // 1. the moth lands before GO (clock 3.0 s, seen from 2.3 s): shake it off, then cross
+    // 1. the moth lands 3.0 s after the screen starts (seen from 2.3 s), before or after GO: shake it off
     screen('bridge', {
       gap: [280, 680], light: [215, 112], zone: { x: 130, y: 26, w: 700, h: 110 },
       blocks: [block(365, 250, 230, 28)],
@@ -573,12 +573,12 @@ const BASE_LEVELS = [
       moths: [moth({ at: 410, dir: 'left', speed: 62 })],
       hint: 'The moth carries the shadow along with you. Let go.'
     }),
-    // 2. the same, but it pulls too hard: the shadow runs ahead of you. Shake it off at the right place and move the light yourself
+    // 2. the same with a slightly harder pull (72 against 62): letting go can still work, shaking it off and steering by hand also does
     screen('bridge', {
       gap: [290, 670], light: [530, 100], zone: { x: 130, y: 26, w: 740, h: 110 },
       blocks: [block(470, 150, 40, 20)],
       moths: [moth({ at: 410, dir: 'left', speed: 72 })],
-      hint: 'It pulls too hard. Let it carry you for a while, then shake it off.'
+      hint: 'This one pulls harder. If the shadow runs ahead of you, shake it off.'
     }),
     // 3. a wide shy stone (from 17.2): the moth pulls the light down for 1.1 s, and the stone moves as the light does
     screen('bridge', {
