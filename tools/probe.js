@@ -176,6 +176,19 @@ if (mode === 'mothtune') {
         d.sort((a, b) => a - b);
         parts.push(`${react}ms mean ${(d.reduce((a, b) => a + b, 0) / runs).toFixed(2)} median ${d[Math.floor(runs / 2)]} clear ${Math.round((100 * cleared) / runs)}%`);
       }
+      let human = 0; // the test-38 bot (200-300 ms) on this screen alone, same death cap as playBot
+      for (let k = 1; k <= 20; k++) {
+        const bot = createHuman(lid * 1000 + k);
+        const g = gameAtScreen(def, i);
+        const d0 = g.deaths;
+        for (let t = 0; t < 120 * 600 && g.checkpoint === i && g.mode !== 'VICTORY' && g.deaths - d0 < 30; t++) {
+          step(g, bot.act(g));
+          const evs = drainEvents(g);
+          if (evs.length && bot.onEvents) bot.onEvents(evs, g);
+        }
+        if (g.checkpoint > i || g.mode === 'VICTORY') human++;
+      }
+      parts.push(`human ${human}/20`);
       const res = solveScreen(def, i, { slackSteps: [0, 10, 20, 30], quick: true });
       const still = staticSolutionExists(def, i, 4) !== null;
       const w = res.solved ? measureWindow(def, i) : null;
