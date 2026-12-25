@@ -158,7 +158,7 @@ if (mode === 'mothtune') {
       const bad = validateLevel(def);
       if (bad.length) { say(`tune ${item} v${v}`, [`invalid: ${bad.join('; ')}`]); continue; }
       const parts = [];
-      for (const [react, runs] of [[80, 100], [250, 40]]) {
+      for (const [react, runs] of [[30, 200], [80, 200], [250, 200]]) {
         const d = [];
         let cleared = 0;
         for (let k = 0; k < runs; k++) {

@@ -10,10 +10,12 @@ const screens = [];
 const out = REACTS.map((r) => {
   const d = [];
   const by = lv.def.screens.map(() => []);
+  let gave = 0;
   for (const base of [200000, 300000, 400000]) {
     for (let i = 0; i < 100; i++) {
       const res = playBot(lv.def, makeCiBot(r, ciSeed(id, base, i)));
       d.push(res.deaths);
+      if (!res.won) gave++;
       by.forEach((a, k) => a.push(res.deathsByScreen[k] || 0));
     }
   }
@@ -23,7 +25,7 @@ const out = REACTS.map((r) => {
     a.sort((x, y) => x - y);
     return `s${k + 1} ${(a.reduce((x, y) => x + y, 0) / a.length).toFixed(2)}/${(a[149] + a[150]) / 2}/${Math.round(a.filter(Boolean).length / 3)}%`;
   }).join(' '));
-  return `${r}ms mean ${(d.reduce((a, b) => a + b, 0) / d.length).toFixed(2)} median ${(d[149] + d[150]) / 2}`;
+  return `${r}ms mean ${(d.reduce((a, b) => a + b, 0) / d.length).toFixed(2)} median ${(d[149] + d[150]) / 2} giveup ${(gave / 3).toFixed(1)}%`;
 });
 console.log(`::notice title=means L${id}::${out.join(' | ')}`);
 console.log(`::notice title=screens L${id}::${screens.join(' | ')}`);
