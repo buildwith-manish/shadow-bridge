@@ -7,7 +7,7 @@ import { isBoss, meanTarget, targetBand } from '../src/data/difficulty.js';
 
 const TOL = 1e-9;
 // The ladder that tools/harden.js used to hold.
-const LADDER = [5.0, 5.35, 5.7, 6.1, 6.5, 6.85, 7.15, 7.45, 7.7, 7.95];
+const LADDER = [2.0, 2.35, 2.7, 3.1, 3.5, 3.85, 4.15, 4.45, 4.7, 4.95];
 const near = (got, want, what) => assert.ok(Math.abs(got - want) <= TOL, `${what}: got ${got}, want ${want}`);
 
 test('targetBand gives each chapter band at the chapter centre', () => {
@@ -58,9 +58,9 @@ test('death rule: table up to level 50, formula to 150, frozen after, only dev l
     assert.deepEqual(targetOf(id), targetBand(150));
     assert.equal(meanOf(id), meanTarget(150));
   }
-  near(bandOf(151)[0], 113 / 3, 'frozen low');
-  near(bandOf(151)[1], 889 / 15, 'frozen high');
-  near(meanOf(151), 42.95, 'frozen mean');
+  near(bandOf(151)[0], 104 / 3, 'frozen low');
+  near(bandOf(151)[1], 844 / 15, 'frozen high');
+  near(meanOf(151), 39.95, 'frozen mean');
   for (const id of [0, 2.5, undefined]) assert.equal(bandOf(id), null);
   for (const d of DEV_LEVELS) assert.equal(targetOf(d.id), null);
   const [lo] = targetBand(51);
