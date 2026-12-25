@@ -304,7 +304,7 @@ export function createHuman(seed, overrides = {}) {
       const dx = tx - finger.x;
       const dy = ty - finger.y;
       const d = Math.hypot(dx, dy);
-      const m = (calm ? Math.min(P.handSpeed, CALM_SPEED) : P.handSpeed) * dt;
+      const m = (calm && !shaking ? Math.min(P.handSpeed, CALM_SPEED) : P.handSpeed) * dt; // a wiggle below SHAKE_MIN_STEP a tick would never count
       if (d > m) { finger.x += (dx / d) * m; finger.y += (dy / d) * m; } else { finger.x = tx; finger.y = ty; }
       const input = { target: { x: finger.x, y: finger.y } };
       if (goFlag) { input.go = true; goFlag = false; }

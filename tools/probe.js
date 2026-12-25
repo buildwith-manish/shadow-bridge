@@ -141,6 +141,52 @@ if (mode === 'mothtrace') {
   process.exit(0);
 }
 
+if (mode === 'mothtune') {
+  // Chapter 5 diagnostic: score candidate versions of one screen before a tuning round. LEVELS = "21.1"; PATCH =
+  // {"21.1": [ {field: value, ...}, ... ]} (each candidate replaces those top-level fields of the raw screen; candidate 0 is
+  // the screen as it is). Reports the medium bot's deaths on the screen alone and every screen rule. Changes nothing.
+  const { gameAtScreen } = await import('../src/core/game.js');
+  const { measureWindow } = await import('./bots/window.js');
+  const patch = JSON.parse(process.env.PATCH?.startsWith('{') ? process.env.PATCH : '{}');
+  for (const item of list.split(',')) {
+    const [lid, sn] = item.split('.').map(Number);
+    const lv = LEVELS.find((l) => l.id === lid);
+    const i = sn - 1;
+    const variants = [{}, ...(patch[item] || [])];
+    for (let v = 0; v < variants.length; v++) {
+      const def = { ...lv, screens: lv.screens.map((s, j) => (j === i ? { ...s, ...variants[v] } : s)) };
+      const bad = validateLevel(def);
+      if (bad.length) { say(`tune ${item} v${v}`, [`invalid: ${bad.join('; ')}`]); continue; }
+      const parts = [];
+      for (const [react, runs] of [[80, 100], [250, 40]]) {
+        const d = [];
+        let cleared = 0;
+        for (let k = 0; k < runs; k++) {
+          const bot = makeCiBot(react, ciSeed(lid, 0, k));
+          const g = gameAtScreen(def, i);
+          const d0 = g.deaths;
+          for (let t = 0; t < 120 * 600 && g.checkpoint === i && g.mode !== 'VICTORY' && g.deaths - d0 < 30; t++) {
+            step(g, bot.act(g));
+            const evs = drainEvents(g);
+            if (evs.length) bot.onEvents(evs, g);
+          }
+          if (g.checkpoint > i || g.mode === 'VICTORY') cleared++;
+          d.push(g.deaths - d0);
+        }
+        d.sort((a, b) => a - b);
+        parts.push(`${react}ms mean ${(d.reduce((a, b) => a + b, 0) / runs).toFixed(2)} median ${d[Math.floor(runs / 2)]} clear ${Math.round((100 * cleared) / runs)}%`);
+      }
+      const res = solveScreen(def, i, { slackSteps: [0, 10, 20, 30], quick: true });
+      const still = staticSolutionExists(def, i, 4) !== null;
+      const w = res.solved ? measureWindow(def, i) : null;
+      parts.push(`solved ${res.solved} slack ${res.slack} needsMove ${res.needsMovement} stillWins ${still}`);
+      parts.push(`window ${!w || !w.timed ? 'n/a' : w.unbounded ? 'unbounded' : w.widthMs}`);
+      say(`tune ${item} v${v}`, [`${JSON.stringify(variants[v])}`, ...parts]);
+    }
+  }
+  process.exit(0);
+}
+
 if (mode === 'diag') {
   // Chapter 3 diagnostic: "13.2:150" = screen 2 of level 13 at a 150 ms finger shift. Prints the route (light every
   // 0.25 s), then replays it at -shift, 0, +shift and says what is under the walker when it falls.

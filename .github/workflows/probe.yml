@@ -16,7 +16,7 @@ permissions:
   contents: read
 jobs:
   probe:
-    if: inputs.mode != 'fix' && inputs.mode != 'audit' && inputs.mode != 'harden' && inputs.mode != 'means' && inputs.mode != 'playtest'
+    if: inputs.mode != 'fix' && inputs.mode != 'audit' && inputs.mode != 'harden' && inputs.mode != 'means' && inputs.mode != 'playtest' && inputs.mode != 'mothtune'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -28,7 +28,7 @@ jobs:
           PATCH: ${{ inputs.seed }}
         run: node tools/probe.js "$MODE" "$LEVELS"
   list:
-    if: inputs.mode == 'fix' || inputs.mode == 'harden'
+    if: inputs.mode == 'fix' || inputs.mode == 'harden' || inputs.mode == 'mothtune'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -116,3 +116,20 @@ jobs:
           SCREEN: ${{ matrix.screen }}
           SEED: ${{ inputs.seed }}
         run: node tools/harden.js "$SCREEN:$SEED"
+  mothtune:
+    needs: [list]
+    if: inputs.mode == 'mothtune'
+    name: tune ${{ matrix.screen }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        screen: ${{ fromJSON(needs.list.outputs.screens) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/node-ci
+      - env:
+          SCREEN: ${{ matrix.screen }}
+          PATCH: ${{ inputs.seed }}
+        run: node tools/probe.js mothtune "$SCREEN"
