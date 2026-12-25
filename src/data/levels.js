@@ -615,7 +615,7 @@ const BASE_LEVELS = [
     screen('bridge', {
       gap: [270, 700], light: [400, 100], zone: { x: 130, y: 26, w: 700, h: 110 },
       blocks: [block(300, 250, 175, 26), block(455, 240, 175, 26)],
-      traps: [faller(0, 300, 0.7, 330), faller(1, 400, 0.7, 330)],
+      traps: [faller(0, 300, 0.7, 300), faller(1, 400, 0.7, 300)],
       moths: [moth({ at: 440, dir: 'up', speed: 40 })],
       hint: 'A moth, and both blocks drop, one after the other.'
     }),
@@ -661,28 +661,29 @@ const BASE_LEVELS = [
       moths: [moth({ harmless: 'circle' })],
       hint: 'The moth circles your light. It never lands.'
     }),
-    // 2. a leaf that looks like a moth and does nothing (the 20.1 screen: two stones sent down by Fallers, warning 0.7 s)
+    // 2. a leaf that looks like a moth and does nothing, on the portal screen of 23.1: the right block fades (Ghost, mark 380)
     screen('bridge', {
-      gap: [210, 720], light: [215, 100], zone: { x: 130, y: 26, w: 740, h: 110 },
-      blocks: [stone(250, 212, 162, 26), stone(450, 212, 162, 26), block(620, 236, 120, 26)],
-      traps: [faller(0, 260, 0.7, 280), faller(1, 380, 0.7, 280), ghost(2, { at: 330, warn: 0.7 })],
+      gap: [270, 700], light: [450, 110], zone: { x: 130, y: 26, w: 740, h: 120 },
+      blocks: [block(300, 236, 150, 26), block(480, 236, 150, 26)],
+      portal: portal(370, 478, 40),
+      traps: [ghost(1, { at: 380, warn: 0.7 })],
       moths: [moth({ harmless: 'leaf', land: 1.6 })],
-      hint: 'That is a leaf. It has no wings to flap. The far block will not stay real.'
+      hint: 'That is a leaf. It has no wings to flap. The right block will not last.'
     }),
     // 3. a real moth that sounds like nothing: no wing sound, the picture is the only warning
     screen('bridge', {
       gap: [290, 670], light: [475, 140], zone: { x: 130, y: 26, w: 740, h: 170 },
       blocks: [block(400, 215, 150, 24)],
-      moths: [moth({ at: 410, dir: 'up', speed: 100, silent: true }), moth({ at: 520, dir: 'left', speed: 70, silent: true })],
-      hint: 'These moths make no sound. Watch for both.'
+      moths: [moth({ at: 410, dir: 'up', speed: 100, silent: true })],
+      hint: 'This moth makes no sound. Watch for it.'
     }),
     // 4. the moth sits on the block that falls and hides its crack (the 18.3 screen: a shy stone and a Faller)
     withExit(screen('bridge', {
       gap: [260, 700], light: [215, 112], zone: { x: 130, y: 26, w: 730, h: 110 },
       blocks: [stone(250, 262, 200, 26), block(520, 222, 170, 24)],
-      traps: [faller(1, 400, 0.7, 300)],
+      traps: [faller(0, 270, 0.7, 330), faller(1, 400, 0.7, 300)],
       moths: [moth({ harmless: 'perch', perch: 1 }), moth({ at: 520, dir: 'left', speed: 80 })],
-      hint: 'One moth sits on the block. Is the other one harmless too?'
+      hint: 'One moth sits on the block. The stone drops too. Is the other moth harmless?'
     }), 825)
   ]),
 
