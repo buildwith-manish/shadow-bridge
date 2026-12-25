@@ -22,3 +22,9 @@ Fixes (only impossible screens and failing tests, via `EASE` and `harder()` in `
 - Boss screens (level 20) get no added hazard: a test says the Shepherd only sends stones, and phases are his.
 - Chapter 4: the added Ghost decoy states the chapter warning (0.8), as the chapter 4 test requires of every trap.
 - 12.2: the lamp lights 2.1-2.2 s of walking, so the faster blink (off 1.75 s) left no window at all: it keeps the old blink (off 2.5 s, a 0.33 s window with the narrower block) and adds no hazard. Routes run 2 (per level) found 12.2 the only unsolved screen.
+
+Check run on the first fix commit (routes then fresh for most levels) still failed 7 tests; all are about levels the bots cannot beat or a solver/brute-force mismatch, so these screens were eased a second time (no other tuning):
+- 5.2 and 6.2 go back to their old block widths (solver slack fell to 10 and 0, the human-like bot won 0/20 on level 5, the tracker could not cross either level).
+- 11.3: blocks only 6% narrower (slack had fallen to 0 and the solver's 'needs movement' answer disagreed with the brute force).
+- 16.2: no added Faller and the old shy speed (the tracker could not cross level 16).
+- 18.3, 18.4, 18.5: the old shy-stone speed (the tracker could not cross level 18).
