@@ -1,5 +1,6 @@
 import { screen, withExit, level, block, faller, plate, runner, ghost, lunge, lamp, slider, wind, gust, stone, boldStone, looksShy, shyDoor, spinner, sneezer, moth, mothBody, portal } from './sections.js';
 import { HARDENED } from './hardened.js';
+import { harder } from './harder2.js';
 
 /* =====================================================================
  * LEVELS (data). Each level is a list of screens built from sections.
@@ -736,7 +737,7 @@ const BASE_LEVELS = [
 
 export const LEVELS = BASE_LEVELS.map((l) => ({
   ...l,
-  screens: l.screens.map((s, i) => HARDENED[`${l.id}.${i + 1}`] ?? s)
+  screens: l.screens.map((s, i) => harder(l.id, i, HARDENED[`${l.id}.${i + 1}`] ?? s))
 }));
 
 export default LEVELS;
