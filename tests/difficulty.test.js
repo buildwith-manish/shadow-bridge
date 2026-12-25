@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CHAPTERS, bandOf, chapterOf, meanOf } from '../src/data/chapters.js';
 import { DEV_LEVELS } from '../src/data/dev-levels.js';
-import { botChecks, targetOf } from '../tools/level-rules.js';
+import { botChecks, targetOf, RAISED_TARGETS } from '../tools/level-rules.js';
 import { isBoss, meanTarget, targetBand } from '../src/data/difficulty.js';
 
 const TOL = 1e-9;
@@ -49,7 +49,14 @@ test('ids that are not levels give null or false', () => {
 });
 
 test('death rule: table up to level 50, formula to 150, frozen after, only dev levels exempt', () => {
-  for (let id = 1; id <= 50; id++) assert.deepEqual(targetOf(id), chapterOf(id).deaths);
+  // the one allowed exception: levels 4, 5 and 6 are 2 deaths above their chapter band (RAISED_TARGETS)
+  assert.deepEqual(RAISED_TARGETS, { 4: 2, 5: 2, 6: 2 });
+  for (let id = 1; id <= 50; id++) {
+    const [lo, hi] = chapterOf(id).deaths;
+    const up = RAISED_TARGETS[id] || 0;
+    assert.deepEqual(targetOf(id), [lo + up, hi + up], `level ${id}`);
+  }
+  assert.deepEqual([3, 4, 5, 6, 7].map(targetOf), [[2, 4], [4, 6], [4, 6], [5, 7], [3, 5]]);
   for (const id of [51, 100, 150]) {
     assert.deepEqual(targetOf(id), targetBand(id));
     assert.equal(meanOf(id), meanTarget(id));
