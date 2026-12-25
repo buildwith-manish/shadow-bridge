@@ -1,4 +1,4 @@
-# Bot CI results (run 51740183941, commit b53e76f)
+# Bot CI results (run 51765044233, commit 56fec18)
 
 Bots: strong / medium / weak = the human-like bot with a 30 / 80 / 250 ms reaction delay, through the same `step()` as the game. 60 runs each; levels that fail a bot rule or sit within 1 death of a limit are rerun with 300 runs (3 shards, own seed ranges) and the 300-run numbers replace the 60-run ones. Rules: solvable (solver), no soft-lock (any bot), safe timing window >= 150 ms (>= 300 ms where a hazard first appears), medium-bot median deaths inside the LEVELS.md chapter target. See `tools/level-rules.js`. Also: the medium bot's mean deaths must not drop from one level to the next by more than noise (`tools/monotonic-check.js`).
 
@@ -8,7 +8,7 @@ Bots: strong / medium / weak = the human-like bot with a 30 / 80 / 250 ms reacti
 | 22 Use the Moth | ok | ok | s1: 450 ms (need 150)<br>s2: 600 ms (need 150)<br>s3: 0 ms (need 150) **TIGHT**<br>s4: 150 ms (need 150) | 17.5 / 26 / 31 | 6-9 | **FAIL** | 78% / 66% / 11% | 3 (12.9) | 64.9 | 300 (confirmed) | **FAIL** |
 | 23 Flutter | ok | ok | s2: 300 ms (need 150)<br>s3: 600 ms (need 150)<br>s4: 1900 ms (need 150)<br>s5: 600 ms (need 150) | 30 / 32 / 32 | 6-9 | **FAIL** | 46% / 9% / 1% | 3 (28.3) | 93.7 | 300 (confirmed) | **FAIL** |
 | 24 Harmless | ok | ok | s2: 150 ms (need 150)<br>s3: 600 ms (need 150)<br>s4: 150 ms (need 150) | 2 / 3 / 30 | 6-9 | **FAIL** | 100% / 100% / 53% | 3 (2.2) | 32.9 | 300 (confirmed) | **FAIL** |
-| 25 Swarm | ok | ok | s1: 600 ms (need 150)<br>s2: 150 ms (need 150)<br>s3: 600 ms (need 150)<br>s4: unbounded (need 300) | 4 / 5 / 11 | 6-9 | **FAIL** | 99% / 98% / 82% | 1 (6.2) | 38.9 | 300 (confirmed) | **FAIL** |
+| 25 Swarm | ok | ok | s1: 600 ms (need 150)<br>s2: 150 ms (need 150)<br>s3: 600 ms (need 150)<br>s4: unbounded (need 300) | 4 / 5 / 11 | 6-9 | **FAIL** | 99% / 98% / 82% | 1 (6.2) | 38.8 | 300 (confirmed) | **FAIL** |
 | 99 Dev Corridor | ok | ok | no timed hazard | 0 / 0 / 0 | n/a | n/a | 100% / 100% / 100% | 2 (0.1) | 17.7 | 60 | PASS |
 
 ## Failures
@@ -36,11 +36,6 @@ Bots: strong / medium / weak = the human-like bot with a 30 / 80 / 250 ms reacti
 - level 25: strong bot gave up (30 deaths on one screen) in 3 of 300 runs
 - level 25: medium bot gave up (30 deaths on one screen) in 7 of 300 runs
 - level 25: weak bot gave up (30 deaths on one screen) in 54 of 300 runs
-- level 21: saved route is stale, the full solver ran (run `npm run solve 21` and commit tests/routes)
-- level 22: saved route is stale, the full solver ran (run `npm run solve 22` and commit tests/routes)
-- level 23: saved route is stale, the full solver ran (run `npm run solve 23` and commit tests/routes)
-- level 24: saved route is stale, the full solver ran (run `npm run solve 24` and commit tests/routes)
-- level 25: saved route is stale, the full solver ran (run `npm run solve 25` and commit tests/routes)
 
 Status: **FAIL** (1 of 6 levels pass).
 
