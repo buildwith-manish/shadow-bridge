@@ -1,3 +1,32 @@
+# Needs play-test: chapter 5 (The Moth, levels 21-25) - bot-tested only, not human play-tested
+
+Numbers: verify 51787917340 (scope=all, max_reruns=25, commit bd75bfb). Death target 6-9 median (medium bot); this task aimed at about 6 / 7 / 7 / 8 / 9.
+
+| Level | Median (strong / medium / weak) | Aim | Result |
+|---|---|---|---|
+| 21 Visitor | 6 / 7 / 9.5 | 6 | passes the rules |
+| 22 Use the Moth | 5.5 / 7 / 9 | 7 | on aim |
+| 23 Flutter | 5 / 5.5 / 16 | 7 | **MISS** (below 6-9) |
+| 24 Harmless | 4 / 4 / 6 | 8 | **MISS** (below 6-9, and easier than 23: mean 4.13 against 9.02) |
+| 25 Swarm | 5 / 6 / 12 | 9 | passes the rules, under the aim |
+
+All safe windows pass. No more bot tuning without a phone play-test.
+
+## Why the misses stayed
+- The test-38 bot (200-300 ms, 16 of 20 wins per level) and the difficulty aim pull against each other on moth screens. The candidate values failed test 38 on 22, 23 and 24 (14 / 13 / 14 of 20), so three screens were made easier after the second tuning round (one round over the limit): 22.4 (block 280, pulls 70 / 60), 23.2 (blocks 175), 24.3 (block 150, silent pull 100).
+- 23.2 (175 blocks) now has almost no medium-bot deaths (probe: 0.15). Level 23 rests on 23.3 and 23.4.
+- 24.1 now repeats the 23.3 geometry with a harmless circling moth, and 24.2 / 24.4 have almost no medium-bot deaths. Level 24 probably needs a harder screen design, not another value change.
+
+## Check on a phone
+- Is the wiggle to shake off easy to do with a thumb, and does the light stay put when the moth leaves?
+- 21.1: press GO at once. The moth now lands at 3.0 s, so it may land while you walk. Is that fair?
+- 21.3 and 22.3: shy stone plus downward pull. Can you read why the stone moves?
+- 22.1 / 22.2: does "let go" feel like a discovery? Is the 22.2 hint right (letting go also works there)?
+- 23.4: the pull is now to the right during the blinking lamp. Is the dark beat still readable?
+- 23 and 24: do they feel easy, and does 24 feel easier than 23?
+- 24.2 leaf and 24.3 silent moth: is the leaf clearly not a moth, and is the silent warning enough with sound off and on?
+- 25.3: can you stay under the fast-drag limit without feeling stuck? 25.4: does the giant moth read as solid?
+
 # Needs play-test: chapter 3 (Two Suns, levels 11-15) - bot-tested only, not human play-tested
 
 Numbers: verify 51419839029 (scope=chapter3), 51424276408 (scope=all). Death target 4-6 median (medium bot). Each level had its one retune.
