@@ -12,27 +12,50 @@ export const TEACHING = new Set([
   '16.1', '17.1', '18.1', '19.1', '19.2', '19.4', '21.1', '22.1', '23.1', '23.5', '24.1'
 ]);
 
-/* Eased after the routes run, only because the solver found no way across: a second hazard that left no bridge
- * (5.2, 6.2, 12.2 add nothing), a lamp whose lit stretch (2.2 s of walking) no longer fitted its faster blink (12.2 keeps its old blink), and blocks too narrow to cover the gap (13.3 keeps its old widths). */
+/* Eased after the routes and verify runs, only where the game could not be crossed fairly (see docs/progress/harder2.md):
+ * BASE = the screen as it was before this pass (no narrowing, no faster clocks, no added hazard). The first group had no
+ * solution or no bot could cross them; the others only keep their old block widths (narrow: false). */
+const BASE = { narrow: false, time: false, add: false };
 export const EASE = {
   '5.1': { narrow: false },
-  '5.2': { add: false, narrow: false },
+  '5.2': BASE,
   '5.3': { narrow: false },
-  '6.2': { add: false, narrow: false },
-  '6.3': { add: false, narrow: false },
+  '6.2': BASE,
+  '6.3': BASE,
+  '10.1': BASE,
+  '10.2': BASE,
   '11.3': { narrow: 0.94 },
   '12.2': { add: false, time: false },
   '13.3': { narrow: false },
-  '16.2': { add: false, time: false, narrow: false },
+  '15.2': BASE,
+  '16.2': BASE,
   '16.3': { narrow: false },
+  '17.2': BASE,
+  '17.3': { narrow: false },
   '18.2': { narrow: false },
   '18.3': { time: false, narrow: false },
   '18.4': { time: false, narrow: false },
   '18.5': { time: false, narrow: false },
+  '19.3': BASE,
+  '20.1': BASE,
+  '20.2': BASE,
+  '20.3': { narrow: false },
   '21.2': { narrow: 0.94 },
-  '23.4': { narrow: 0.94 },
-  '24.3': { narrow: 0.94 },
-  '24.4': { narrow: 0.94 }
+  '21.3': BASE,
+  '21.4': { narrow: false },
+  '22.2': { narrow: false },
+  '22.3': BASE,
+  '22.4': { narrow: false },
+  '23.2': { narrow: false },
+  '23.3': { narrow: false },
+  '23.4': BASE,
+  '24.2': BASE,
+  '24.3': BASE,
+  '24.4': BASE,
+  '25.1': { narrow: false },
+  '25.2': BASE,
+  '25.3': { narrow: false },
+  '25.4': { narrow: false, time: false }
 };
 
 const WARN = [1.0, 0.9, 0.8, 0.8, 0.7];

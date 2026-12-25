@@ -33,3 +33,8 @@ Routes were regenerated per level after each fix commit (all of levels 4-25 solv
 
 Check on the new routes still failed 6 tests (the greedy tracker on levels 5, 6, 16, 18; the human-like bot won 0/20 on level 5; one needs-movement mismatch at 18.4). The tracker looks for a light spot on a 10 px grid, so narrower blocks defeat it. Third and last easing: 5.1, 5.2, 5.3, 6.3 keep their old widths and add nothing (levels 5 and 6 end up as they were: they have no clock to speed up); 16.2, 16.3, 18.2-18.5 keep their old widths (16.2 also its old shy speed and no added Faller, 18.3-18.5 the old shy speed); 21.2, 23.4, 24.3, 24.4 (solver slack had fallen to 0) are only 6% narrower.
 All routes regenerated on the final level data (levels 4-25 solved). Verify (scope=all) is run next.
+
+## Verify run 1 (scope=all, run 51799218385, commit 753ba5b) and the fixes it caused
+Found: windows below 150 ms on 15.2, 20.1, 21.3, 22.3, 24.2; levels the bots could almost never finish (clear % strong/medium/weak: 10: 5/1/0, 17: 2/0/0, 19: 1/9/3, 20: 0/0/0, 21: 5/3/0, 22: 1/1/0, 25: 32/27/0, 24: weak 3%); a needs-movement mismatch at 25.2 and a human-bot 0/20 on level 10 in the unit tests.
+Fix (one pass, no tuning): the worst screen of each of those levels (10.1, 10.2, 15.2, 17.2, 19.3, 20.1, 20.2, 21.3, 22.3, 23.4, 24.2-24.4, 25.2) is back to its pre-pass layout; the other screens of levels 17, 20-25 keep their old block widths (clocks and added hazards stay).
+Death-target misses are not tuned; they are listed in the final report.
