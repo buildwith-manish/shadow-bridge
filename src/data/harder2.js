@@ -15,15 +15,23 @@ export const TEACHING = new Set([
 /* Eased after the routes run, only because the solver found no way across: a second hazard that left no bridge
  * (5.2, 6.2, 12.2 add nothing), a lamp whose lit stretch (2.2 s of walking) no longer fitted its faster blink (12.2 keeps its old blink), and blocks too narrow to cover the gap (13.3 keeps its old widths). */
 export const EASE = {
+  '5.1': { narrow: false },
   '5.2': { add: false, narrow: false },
-  '6.2': { add: false, narrow: false },
+  '5.3': { narrow: false },
+  '6.3': { add: false, narrow: false },
   '11.3': { narrow: 0.94 },
   '12.2': { add: false, time: false },
   '13.3': { narrow: false },
-  '16.2': { add: false, time: false },
-  '18.3': { time: false },
-  '18.4': { time: false },
-  '18.5': { time: false }
+  '16.2': { add: false, time: false, narrow: false },
+  '16.3': { narrow: false },
+  '18.2': { narrow: false },
+  '18.3': { time: false, narrow: false },
+  '18.4': { time: false, narrow: false },
+  '18.5': { time: false, narrow: false },
+  '21.2': { narrow: 0.94 },
+  '23.4': { narrow: 0.94 },
+  '24.3': { narrow: 0.94 },
+  '24.4': { narrow: 0.94 }
 };
 
 const WARN = [1.0, 0.9, 0.8, 0.8, 0.7];

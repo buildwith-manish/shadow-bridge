@@ -30,3 +30,5 @@ Check run on the first fix commit (routes then fresh for most levels) still fail
 - 18.3, 18.4, 18.5: the old shy-stone speed (the tracker could not cross level 18).
 
 Routes were regenerated per level after each fix commit (all of levels 4-25 solved).
+
+Check on the new routes still failed 6 tests (the greedy tracker on levels 5, 6, 16, 18; the human-like bot won 0/20 on level 5; one needs-movement mismatch at 18.4). The tracker looks for a light spot on a 10 px grid, so narrower blocks defeat it. Third and last easing: 5.1, 5.2, 5.3, 6.3 keep their old widths and add nothing (levels 5 and 6 end up as they were: they have no clock to speed up); 16.2, 16.3, 18.2-18.5 keep their old widths (16.2 also its old shy speed and no added Faller, 18.3-18.5 the old shy speed); 21.2, 23.4, 24.3, 24.4 (solver slack had fallen to 0) are only 6% narrower.
