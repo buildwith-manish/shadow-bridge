@@ -1,4 +1,4 @@
-# Bot CI results (run 51785827461, commit 723d635)
+# Bot CI results (run 51787917340, commit bd75bfb)
 
 Bots: strong / medium / weak = the human-like bot with a 30 / 80 / 250 ms reaction delay, through the same `step()` as the game. 60 runs each; levels that fail a bot rule or sit within 1 death of a limit are rerun with 300 runs (3 shards, own seed ranges) and the 300-run numbers replace the 60-run ones. Rules: solvable (solver), no soft-lock (any bot), safe timing window >= 150 ms (>= 300 ms where a hazard first appears), medium-bot median deaths inside the LEVELS.md chapter target. See `tools/level-rules.js`. Also: the medium bot's mean deaths must not drop from one level to the next by more than noise (`tools/monotonic-check.js`).
 
@@ -95,7 +95,7 @@ Allowed to change: 21, 22, 23, 24, 25
 | 19 | 037abb00c65fd19b | 037abb00c65fd19b | identical |
 | 20 | 0bf6c1d503797659 | 0bf6c1d503797659 | identical |
 | 21 | - | 7a49fc47beb52a4d | added (allowed) |
-| 22 | - | b49bb59e48b86c33 | added (allowed) |
+| 22 | - | a582c4fa272fcdbb | added (allowed) |
 | 23 | - | c369806d6311fdfa | added (allowed) |
 | 24 | - | 3ba4756fa1fae76b | added (allowed) |
 | 25 | - | 214cec80b1313b0d | added (allowed) |
