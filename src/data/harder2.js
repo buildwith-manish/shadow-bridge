@@ -18,6 +18,7 @@ export const EASE = {
   '5.1': { narrow: false },
   '5.2': { add: false, narrow: false },
   '5.3': { narrow: false },
+  '6.2': { add: false, narrow: false },
   '6.3': { add: false, narrow: false },
   '11.3': { narrow: 0.94 },
   '12.2': { add: false, time: false },
