@@ -28,3 +28,5 @@ Check run on the first fix commit (routes then fresh for most levels) still fail
 - 11.3: blocks only 6% narrower (slack had fallen to 0 and the solver's 'needs movement' answer disagreed with the brute force).
 - 16.2: no added Faller and the old shy speed (the tracker could not cross level 16).
 - 18.3, 18.4, 18.5: the old shy-stone speed (the tracker could not cross level 18).
+
+Routes were regenerated per level after each fix commit (all of levels 4-25 solved).
