@@ -1,24 +1,23 @@
-# Bot CI results (run 51807185104, commit 4bb1318)
+# Bot CI results (run 51808358220, commit 633e172)
 
 Bots: strong / medium / weak = the human-like bot with a 30 / 80 / 250 ms reaction delay, through the same `step()` as the game. 60 runs each; levels that fail a bot rule or sit within 1 death of a limit are rerun with 300 runs (3 shards, own seed ranges) and the 300-run numbers replace the 60-run ones. Rules: solvable (solver), no soft-lock (any bot), safe timing window >= 150 ms (>= 300 ms where a hazard first appears), medium-bot median deaths inside the LEVELS.md chapter target. See `tools/level-rules.js`. Also: the medium bot's mean deaths must not drop from one level to the next by more than noise (`tools/monotonic-check.js`).
 
 | Level | Solvable | Soft-lock | Safe window | Median deaths (strong / medium / weak) | Target | Deaths rule | Clear % (strong / medium / weak) | Worst screen (medium, mean deaths) | Median time (s) | Runs | Result |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 4 Trust Issues | ok | ok | s2: 300 ms (need 150)<br>s3: 300 ms (need 150) | 3 / 3 / 3 | 2-4 | ok | 100% / 100% / 100% | 1 (1.3) | 23.7 | 60 | PASS |
-| 5 Rockfall Hall | ok | ok | s1: 600 ms (need 150)<br>s2: 150 ms (need 150)<br>s3: 600 ms (need 150) | 1 / 1 / 1 | 2-4 | **FAIL** | 100% / 100% / 100% | 2 (0.9) | 20.3 | 300 (confirmed) | **FAIL** |
+| 5 Rockfall Hall | ok | ok | s1: 600 ms (need 150)<br>s2: 150 ms (need 150)<br>s3: 600 ms (need 150) | 2 / 3 / 2 | 2-4 | ok | 100% / 100% / 100% | 2 (1.2) | 27.6 | 60 | PASS |
 | 6 See-Through | ok | ok | no timed hazard | 3 / 4 / 4 | 3-5 | ok | 100% / 100% / 100% | 3 (1.7) | 27.2 | 60 | PASS |
 | 99 Dev Corridor | ok | ok | no timed hazard | 0 / 0 / 0 | n/a | n/a | 100% / 100% / 100% | 2 (0.1) | 17.7 | 60 | PASS |
 
 ## Failures
 
-- level 5: deaths: medium bot median 1 deaths is below the target 2-4 (too easy)
-- level 5: monotonic: medium bot mean 1.39 deaths is easier than level 4 (3.38): drop 1.99, allowed 0.59
+None.
 
 ## Notes (not failures)
 
 None.
 
-Status: **FAIL** (3 of 4 levels pass).
+Status: **PASS** (4 of 4 levels pass).
 
 ### Level identity (layout hash at BASE_SHA vs HEAD)
 
@@ -30,7 +29,7 @@ Allowed to change: 4, 5
 | 2 | fe8f6d31e54bbac1 | fe8f6d31e54bbac1 | identical |
 | 3 | fe5f03907ae33749 | fe5f03907ae33749 | identical |
 | 4 | 2bae6c2445db5dc1 | 7252282f25422a7c | CHANGED (allowed) |
-| 5 | a5d5bc6f5170f9b6 | 12e0fa7a8588f1d3 | CHANGED (allowed) |
+| 5 | a5d5bc6f5170f9b6 | 0688ae7e07ed20af | CHANGED (allowed) |
 | 6 | 54f28fd4479e0fbc | 54f28fd4479e0fbc | identical |
 | 7 | 882549a56047d692 | 882549a56047d692 | identical |
 | 8 | a48ae4631de8d04a | a48ae4631de8d04a | identical |
