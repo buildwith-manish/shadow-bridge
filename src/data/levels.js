@@ -679,9 +679,9 @@ const BASE_LEVELS = [
     withExit(screen('bridge', {
       gap: [260, 700], light: [215, 112], zone: { x: 130, y: 26, w: 730, h: 110 },
       blocks: [stone(250, 262, 200, 26), block(520, 222, 170, 24)],
-      traps: [faller(0, 270, 0.7, 330), faller(1, 400, 0.7, 300)],
-      moths: [moth({ harmless: 'perch', perch: 1 }), moth({ at: 520, dir: 'left', speed: 80 })],
-      hint: 'One moth sits on the block. The stone drops too. Is the other moth harmless?'
+      traps: [faller(1, 400, 0.7, 300)],
+      moths: [moth({ harmless: 'perch', perch: 1 })],
+      hint: 'The moth sits on the block. What is it hiding?'
     }), 825)
   ]),
 
