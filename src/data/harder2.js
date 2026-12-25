@@ -13,11 +13,11 @@ export const TEACHING = new Set([
 ]);
 
 /* Eased after the routes run, only because the solver found no way across: a second hazard that left no bridge
- * (5.2, 6.2, 12.2 add nothing), and blocks too narrow to cover the gap (13.3 keeps its old widths). */
+ * (5.2, 6.2, 12.2 add nothing), a lamp whose lit stretch (2.2 s of walking) no longer fitted its faster blink (12.2 keeps its old blink), and blocks too narrow to cover the gap (13.3 keeps its old widths). */
 export const EASE = {
   '5.2': { add: false },
   '6.2': { add: false },
-  '12.2': { add: false },
+  '12.2': { add: false, time: false },
   '13.3': { narrow: false }
 };
 

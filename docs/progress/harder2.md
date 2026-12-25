@@ -21,3 +21,4 @@ Fixes (only impossible screens and failing tests, via `EASE` and `harder()` in `
 - 13.3: blocks keep their old widths (faster wind stays).
 - Boss screens (level 20) get no added hazard: a test says the Shepherd only sends stones, and phases are his.
 - Chapter 4: the added Ghost decoy states the chapter warning (0.8), as the chapter 4 test requires of every trap.
+- 12.2: the lamp lights 2.1-2.2 s of walking, so the faster blink (off 1.75 s) left no window at all: it keeps the old blink (off 2.5 s, a 0.33 s window with the narrower block) and adds no hazard. Routes run 2 (per level) found 12.2 the only unsolved screen.
