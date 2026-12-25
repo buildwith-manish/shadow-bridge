@@ -12,3 +12,4 @@ Levels 1-3 and each mechanic's first teaching screen are unchanged. Warning time
 - 3/6 chapter 3: done
 - 4/6 chapter 4: done
 - 5/6 chapter 5: done
+- 6/6 chapter table, difficulty formula, LEVELS.md, test expectations (+3): done

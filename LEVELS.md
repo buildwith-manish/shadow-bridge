@@ -25,18 +25,20 @@ Everything here is a design starting point. Sizes and timings need play-testing.
 Each level has a target score from 1 to 100 that rises every level. These are goals to check in play-testing.
 Shadow forgiveness stays the same all game: levels get trickier, not fussier.
 
+Death targets were raised by 3 in every chapter (the owner's decision, "Harder 2"). In levels 4-25, screens other than a mechanic's first teaching screen have narrower blocks, faster clocks and at least two hazards where there was one (`src/data/harder2.js`).
+
 | Chapter | Traps per screen | Warning before a trap | Screens per checkpoint | New kind of trick | Target deaths, first try |
 |---|---|---|---|---|---|
-| 1 | 1 | 1.0 s | 1 | The obvious thing fails | 2-4 |
-| 2 | 1 | 0.9 s | 1 | What you see is false | 3-5 |
-| 3 | 1-2 | 0.8 s | 1 | The safe plan stops being safe | 4-6 |
-| 4 | 2 | 0.8 s | 1 | Your own fix causes the next problem | 5-8 |
-| 5 | 2 | 0.7 s | 1 | The dodge spot is trapped too | 6-9 |
-| 6 | 2 | 0.7 s | 1 | Your controls cannot be trusted | 7-10 |
-| 7 | 2-3 | 0.6 s | 1-2 | Two traps overlap | 8-12 |
-| 8 | 2-3 | 0.6 s | 1-2 | You act from memory | 9-14 |
-| 9 | 3 | 0.5 s | 2 | No time to stop and look | 10-16 |
-| 10 | 3-4 | 0.5 s | 2 | Old lessons are turned against you | 12-20 |
+| 1 | 1 | 1.0 s | 1 | The obvious thing fails | 5-7 |
+| 2 | 1 | 0.9 s | 1 | What you see is false | 6-8 |
+| 3 | 1-2 | 0.8 s | 1 | The safe plan stops being safe | 7-9 |
+| 4 | 2 | 0.8 s | 1 | Your own fix causes the next problem | 8-11 |
+| 5 | 2 | 0.7 s | 1 | The dodge spot is trapped too | 9-12 |
+| 6 | 2 | 0.7 s | 1 | Your controls cannot be trusted | 10-13 |
+| 7 | 2-3 | 0.6 s | 1-2 | Two traps overlap | 11-15 |
+| 8 | 2-3 | 0.6 s | 1-2 | You act from memory | 12-17 |
+| 9 | 3 | 0.5 s | 2 | No time to stop and look | 13-19 |
+| 10 | 3-4 | 0.5 s | 2 | Old lessons are turned against you | 15-23 |
 
 Ways to make any screen trickier:
 

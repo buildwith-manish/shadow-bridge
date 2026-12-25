@@ -242,13 +242,13 @@ test('no secrets in the repo files the bots and reports write', () => {
 /* ---------- report rules ---------- */
 
 test('ladder flags: over 1.5 x the top of the target, and easier than the level two before', () => {
-  const ch = chapterOf(1); // target 2-4
+  const ch = chapterOf(1); // target 5-7
   const row = (id, median) => ({ id, chapter: ch, medianDeaths: median, flags: [], notes: [] });
-  const rows = ladderFlags([row(1, 3), row(2, 3), row(3, 1.5), row(4, 7), row(5, 6)]);
+  const rows = ladderFlags([row(1, 3), row(2, 3), row(3, 1.5), row(4, 11), row(5, 10.5)]);
   const flagsOf = (id) => rows.find((r) => r.id === id).flags.join(' | ');
   assert.match(flagsOf(3), /EASIER THAN LEVEL 1/);
   assert.match(flagsOf(4), /OVER TARGET/);
-  assert.equal(flagsOf(5), '', '6 is exactly 1.5 x 4: not over');
+  assert.equal(flagsOf(5), '', '10.5 is exactly 1.5 x 7: not over');
   assert.equal(flagsOf(1), '');
   assert.equal(flagsOf(2), '');
   // exactly 1 death easier is still allowed
@@ -272,6 +272,6 @@ test('chapter table matches LEVELS.md: 10 chapters, 5 levels each, targets rise'
   for (let i = 1; i < 10; i++) {
     assert.ok(CHAPTERS[i].deaths[0] > CHAPTERS[i - 1].deaths[0] && CHAPTERS[i].deaths[1] > CHAPTERS[i - 1].deaths[1]);
   }
-  assert.deepEqual(chapterOf(1).deaths, [2, 4]);
-  assert.deepEqual(chapterOf(50).deaths, [12, 20]);
+  assert.deepEqual(chapterOf(1).deaths, [5, 7]);
+  assert.deepEqual(chapterOf(50).deaths, [15, 23]);
 });

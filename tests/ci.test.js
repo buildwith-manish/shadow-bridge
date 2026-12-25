@@ -63,22 +63,22 @@ test('the same seed gives the same run (the CI is repeatable)', () => {
 /* ---------- PASS RULES can fail ---------- */
 
 const bots = (over = {}) => ({
-  medianDeaths: { 30: 3, 80: 3, 250: 3 },
+  medianDeaths: { 30: 6, 80: 6, 250: 6 },
   softAny: { 30: 0, 80: 0, 250: 0 },
   ...over
 });
 
-test('death target: the medium bot median must be inside the chapter range (levels 1-5 = 2-4)', () => {
-  assert.deepEqual(targetOf(1), [2, 4]);
+test('death target: the medium bot median must be inside the chapter range (levels 1-5 = 5-7)', () => {
+  assert.deepEqual(targetOf(1), [5, 7]);
   assert.equal(targetOf(99), null);
   assert.equal(botChecks(1, bots({ medianDeaths: { 80: 0 } })).deaths.status, 'FAIL');
-  assert.equal(botChecks(1, bots({ medianDeaths: { 80: 1.5 } })).deaths.status, 'FAIL');
-  assert.equal(botChecks(1, bots({ medianDeaths: { 80: 2 } })).deaths.status, 'pass');
-  assert.equal(botChecks(1, bots({ medianDeaths: { 80: 4 } })).deaths.status, 'pass');
   assert.equal(botChecks(1, bots({ medianDeaths: { 80: 4.5 } })).deaths.status, 'FAIL');
+  assert.equal(botChecks(1, bots({ medianDeaths: { 80: 5 } })).deaths.status, 'pass');
+  assert.equal(botChecks(1, bots({ medianDeaths: { 80: 7 } })).deaths.status, 'pass');
+  assert.equal(botChecks(1, bots({ medianDeaths: { 80: 7.5 } })).deaths.status, 'FAIL');
   assert.equal(botChecks(99, bots({ medianDeaths: { 80: 0 } })).deaths.status, 'n/a');
   // only the MEDIUM bot counts for the target
-  assert.equal(botChecks(1, bots({ medianDeaths: { 30: 0, 80: 3, 250: 40 } })).deaths.status, 'pass');
+  assert.equal(botChecks(1, bots({ medianDeaths: { 30: 0, 80: 6, 250: 40 } })).deaths.status, 'pass');
 });
 
 test('soft-lock: one bad run of any bot fails the level, evidence of both run sets counts', () => {
@@ -92,8 +92,8 @@ test('soft-lock: one bad run of any bot fails the level, evidence of both run se
 
 test('rerun picks failing levels and levels within 1 death of a limit', () => {
   assert.equal(needsRerun(1, bots({ medianDeaths: { 80: 0 } })), true);
-  assert.equal(needsRerun(1, bots({ medianDeaths: { 80: 2.5 } })), true);
-  assert.equal(needsRerun(1, bots({ medianDeaths: { 80: 3 } })), false);
+  assert.equal(needsRerun(1, bots({ medianDeaths: { 80: 5.5 } })), true);
+  assert.equal(needsRerun(1, bots({ medianDeaths: { 80: 6 } })), false);
   assert.equal(needsRerun(1, bots({ softAny: { 30: 0, 80: 1, 250: 0 } })), true);
   assert.equal(needsRerun(99, bots({ medianDeaths: { 80: 0 } })), false);
 });

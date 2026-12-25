@@ -2,14 +2,14 @@
  * The numbers come from chapters.js (CHAPTERS) and the old ladder of levels 1-10; tests/difficulty.test.js checks them. */
 
 // Deaths band of each chapter, placed at its centre level: 3, 8, ..., 48.
-const LO = [2, 3, 4, 5, 6, 7, 8, 9, 10, 12];
-const HI = [4, 5, 6, 8, 9, 10, 12, 14, 16, 20];
+const LO = [5, 6, 7, 8, 9, 10, 11, 12, 13, 15];
+const HI = [7, 8, 9, 11, 12, 13, 15, 17, 19, 23];
 const FIRST = 3;
 const SPAN = 5;
 const LAST = FIRST + SPAN * (LO.length - 1);
 
 // Mean medium-bot deaths of levels 1-10. No data exists past level 10.
-const MEANS = [2.0, 2.35, 2.7, 3.1, 3.5, 3.85, 4.15, 4.45, 4.7, 4.95];
+const MEANS = [5.0, 5.35, 5.7, 6.1, 6.5, 6.85, 7.15, 7.45, 7.7, 7.95];
 
 const isLevel = (id) => Number.isInteger(id) && id >= 1;
 
