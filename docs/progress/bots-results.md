@@ -1,43 +1,36 @@
-# Bot CI results (run 51765044233, commit 56fec18)
+# Bot CI results (run 51780842216, commit 7078fcd)
 
 Bots: strong / medium / weak = the human-like bot with a 30 / 80 / 250 ms reaction delay, through the same `step()` as the game. 60 runs each; levels that fail a bot rule or sit within 1 death of a limit are rerun with 300 runs (3 shards, own seed ranges) and the 300-run numbers replace the 60-run ones. Rules: solvable (solver), no soft-lock (any bot), safe timing window >= 150 ms (>= 300 ms where a hazard first appears), medium-bot median deaths inside the LEVELS.md chapter target. See `tools/level-rules.js`. Also: the medium bot's mean deaths must not drop from one level to the next by more than noise (`tools/monotonic-check.js`).
 
 | Level | Solvable | Soft-lock | Safe window | Median deaths (strong / medium / weak) | Target | Deaths rule | Clear % (strong / medium / weak) | Worst screen (medium, mean deaths) | Median time (s) | Runs | Result |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 21 Visitor | ok | ok | s1: 150 ms (need 300) **TIGHT**<br>s2: 600 ms (need 150)<br>s3: 150 ms (need 150)<br>s4: 150 ms (need 150) | 4 / 4 / 10.5 | 6-9 | **FAIL** | 100% / 99% / 84% | 4 (2.8) | 39.7 | 300 (confirmed) | **FAIL** |
-| 22 Use the Moth | ok | ok | s1: 450 ms (need 150)<br>s2: 600 ms (need 150)<br>s3: 0 ms (need 150) **TIGHT**<br>s4: 150 ms (need 150) | 17.5 / 26 / 31 | 6-9 | **FAIL** | 78% / 66% / 11% | 3 (12.9) | 64.9 | 300 (confirmed) | **FAIL** |
-| 23 Flutter | ok | ok | s2: 300 ms (need 150)<br>s3: 600 ms (need 150)<br>s4: 1900 ms (need 150)<br>s5: 600 ms (need 150) | 30 / 32 / 32 | 6-9 | **FAIL** | 46% / 9% / 1% | 3 (28.3) | 93.7 | 300 (confirmed) | **FAIL** |
-| 24 Harmless | ok | ok | s2: 150 ms (need 150)<br>s3: 600 ms (need 150)<br>s4: 150 ms (need 150) | 2 / 3 / 30 | 6-9 | **FAIL** | 100% / 100% / 53% | 3 (2.2) | 32.9 | 300 (confirmed) | **FAIL** |
-| 25 Swarm | ok | ok | s1: 600 ms (need 150)<br>s2: 150 ms (need 150)<br>s3: 600 ms (need 150)<br>s4: unbounded (need 300) | 4 / 5 / 11 | 6-9 | **FAIL** | 99% / 98% / 82% | 1 (6.2) | 38.8 | 300 (confirmed) | **FAIL** |
+| 21 Visitor | ok | ok | s1: 600 ms (need 300)<br>s2: 600 ms (need 150)<br>s3: 450 ms (need 150)<br>s4: 150 ms (need 150) | 6 / 7 / 9.5 | 6-9 | ok | 100% / 100% / 98% | 3 (3.3) | 49.8 | 60 | PASS |
+| 22 Use the Moth | ok | ok | s1: 600 ms (need 150)<br>s2: 450 ms (need 150)<br>s3: 300 ms (need 150)<br>s4: 150 ms (need 150) | 8 / 9 / 19 | 6-9 | ok | 96% / 95% / 70% | 4 (4.7) | 48.2 | 300 (confirmed) | PASS |
+| 23 Flutter | ok | ok | s2: 300 ms (need 150)<br>s3: 600 ms (need 150)<br>s4: 1900 ms (need 150)<br>s5: 600 ms (need 150) | 6 / 8 / 30 | 6-9 | ok | 99% / 96% / 66% | 4 (6.4) | 60.8 | 300 (confirmed) | PASS |
+| 24 Harmless | ok | ok | s1: 600 ms (need 150)<br>s2: 150 ms (need 150)<br>s3: 600 ms (need 150)<br>s4: 150 ms (need 150) | 4 / 5 / 10 | 6-9 | **FAIL** | 100% / 100% / 89% | 3 (3.5) | 37.3 | 300 (confirmed) | **FAIL** |
+| 25 Swarm | ok | ok | s1: 600 ms (need 150)<br>s2: 150 ms (need 150)<br>s3: 600 ms (need 150)<br>s4: unbounded (need 300) | 5 / 6 / 12 | 6-9 | ok | 100% / 99% / 89% | 4 (3.6) | 44.9 | 300 (confirmed) | PASS |
 | 99 Dev Corridor | ok | ok | no timed hazard | 0 / 0 / 0 | n/a | n/a | 100% / 100% / 100% | 2 (0.1) | 17.7 | 60 | PASS |
 
 ## Failures
 
-- level 21: window: screen 1: window 150 ms, needs 300 ms
-- level 21: deaths: medium bot median 4 deaths is below the target 6-9 (too easy)
-- level 22: window: screen 3: window 0 ms, needs 150 ms
-- level 22: deaths: medium bot median 26 deaths is above the target 6-9 (too hard)
-- level 23: deaths: medium bot median 32 deaths is above the target 6-9 (too hard)
-- level 24: deaths: medium bot median 3 deaths is below the target 6-9 (too easy)
-- level 25: deaths: medium bot median 5 deaths is below the target 6-9 (too easy)
-- level 24: monotonic: medium bot mean 3.57 deaths is easier than level 23 (31.82): drop 28.24, allowed 0.73
+- level 24: deaths: medium bot median 5 deaths is below the target 6-9 (too easy)
+- level 24: monotonic: medium bot mean 5.37 deaths is easier than level 23 (11.99): drop 6.62, allowed 1.15
 
 ## Notes (not failures)
 
-- level 21: medium bot gave up (30 deaths on one screen) in 3 of 300 runs
-- level 21: weak bot gave up (30 deaths on one screen) in 48 of 300 runs
-- level 22: strong bot gave up (30 deaths on one screen) in 65 of 300 runs
-- level 22: medium bot gave up (30 deaths on one screen) in 101 of 300 runs
-- level 22: weak bot gave up (30 deaths on one screen) in 266 of 300 runs
-- level 23: strong bot gave up (30 deaths on one screen) in 163 of 300 runs
-- level 23: medium bot gave up (30 deaths on one screen) in 274 of 300 runs
-- level 23: weak bot gave up (30 deaths on one screen) in 298 of 300 runs
-- level 24: weak bot gave up (30 deaths on one screen) in 141 of 300 runs
-- level 25: strong bot gave up (30 deaths on one screen) in 3 of 300 runs
-- level 25: medium bot gave up (30 deaths on one screen) in 7 of 300 runs
-- level 25: weak bot gave up (30 deaths on one screen) in 54 of 300 runs
+- level 21: weak bot gave up (30 deaths on one screen) in 1 of 60 runs
+- level 22: strong bot gave up (30 deaths on one screen) in 11 of 300 runs
+- level 22: medium bot gave up (30 deaths on one screen) in 15 of 300 runs
+- level 22: weak bot gave up (30 deaths on one screen) in 90 of 300 runs
+- level 23: strong bot gave up (30 deaths on one screen) in 3 of 300 runs
+- level 23: medium bot gave up (30 deaths on one screen) in 11 of 300 runs
+- level 23: weak bot gave up (30 deaths on one screen) in 102 of 300 runs
+- level 24: weak bot gave up (30 deaths on one screen) in 34 of 300 runs
+- level 25: strong bot gave up (30 deaths on one screen) in 1 of 300 runs
+- level 25: medium bot gave up (30 deaths on one screen) in 3 of 300 runs
+- level 25: weak bot gave up (30 deaths on one screen) in 34 of 300 runs
 
-Status: **FAIL** (1 of 6 levels pass).
+Status: **FAIL** (5 of 6 levels pass).
 
 ### Level identity (layout hash at BASE_SHA vs HEAD)
 
@@ -65,11 +58,11 @@ Allowed to change: 21, 22, 23, 24, 25
 | 18 | 1896c1074b946ae0 | 1896c1074b946ae0 | identical |
 | 19 | 037abb00c65fd19b | 037abb00c65fd19b | identical |
 | 20 | 0bf6c1d503797659 | 0bf6c1d503797659 | identical |
-| 21 | - | e20d14bd12510335 | added (allowed) |
-| 22 | - | ce70a74b971a5c09 | added (allowed) |
-| 23 | - | 2d683fda0e436fab | added (allowed) |
-| 24 | - | 7c849417af53c3ad | added (allowed) |
-| 25 | - | 2077d4fa462cf5ac | added (allowed) |
+| 21 | - | 7a49fc47beb52a4d | added (allowed) |
+| 22 | - | c78eaa721c5db57e | added (allowed) |
+| 23 | - | 3d94210f4834d41d | added (allowed) |
+| 24 | - | 864e8b7f25567d2c | added (allowed) |
+| 25 | - | 214cec80b1313b0d | added (allowed) |
 | 99 | 37bbc364960df4fc | 37bbc364960df4fc | identical |
 
 Every level that was not meant to change has the same layout hash.
