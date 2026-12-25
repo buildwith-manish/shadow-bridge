@@ -62,6 +62,34 @@ if (mode === 'windows') {
   process.exit(0);
 }
 
+if (mode === 'mothwin') {
+  // Chapter 5 diagnostic: why a moth screen's safe timing window is short. Items are "21.1" (screen 1 of level 21). For the first
+  // GO clocks the solver models and for each finger slack the window tool tries, the route's first cell, its shakes, and the
+  // replay through step() with the finger 0, 9 and 18 ticks (0.075 s / 0.15 s) early (+) and late (-): ok, or what killed it and where.
+  const { searchScreen, goClocks, SLICE_TICKS } = await import('./bots/solver.js');
+  const { replayScreen } = await import('./bots/route.js');
+  const { gameAtScreen } = await import('../src/core/game.js');
+  const { WINDOW_SLACK } = await import('./bots/window.js');
+  for (const item of list.split(',')) {
+    const [lid, sn] = item.split('.').map(Number);
+    const lv = LEVELS.find((l) => l.id === lid);
+    const i = sn - 1;
+    const base = gameAtScreen(lv, i);
+    const clocks = goClocks(base.level.screens[i]);
+    const lines = [`go clocks ${clocks.join(' ')}`];
+    for (const start of clocks.slice(0, 3)) {
+      for (const r of [WINDOW_SLACK, 20, 10, 0]) {
+        const res = searchScreen(base, i, start, { r, speedFrac: 0.85 });
+        if (!res.found) { lines.push(`clock ${start} r${r}: no route`); continue; }
+        const route = { screen: i, goClock: res.goClock, slice: SLICE_TICKS, path: res.path, ...(res.shakes ? { shakes: res.shakes } : {}) };
+        const out = [-18, -9, 0, 9, 18].map((d) => { const q = replayScreen(lv, i, route, { shift: d }); return `${d}:${q.ok ? 'ok' : `${q.reason}@${Math.round(q.x || 0)}`}`; });
+        lines.push(`clock ${start} r${r}: go ${res.goClock} shakes ${JSON.stringify(res.shakes)} first ${JSON.stringify(res.path[0])} last ${JSON.stringify(res.path[res.path.length - 1])} | ${out.join(' ')}`);
+      }
+    }
+    say(`mothwin ${item}`, lines);
+  }
+}
+
 if (mode === 'diag') {
   // Chapter 3 diagnostic: "13.2:150" = screen 2 of level 13 at a 150 ms finger shift. Prints the route (light every
   // 0.25 s), then replays it at -shift, 0, +shift and says what is under the walker when it falls.

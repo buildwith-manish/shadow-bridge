@@ -209,7 +209,7 @@ test('human-like bot: it learns the moth, and beats a screen with one in most tr
 });
 
 test('a moth with `at` lands when the walker reaches its mark, whatever time GO was pressed', () => {
-  const def = lvl({ moths: [{ at: 440, dir: 'right', speed: 60 }] });
+  const def = lvl({ blocks: [WIDE], moths: [{ at: 440, dir: 'right', speed: 60 }] }); // WIDE: the walker is never without a shadow, so it reaches the mark
   const m = screenOf(def).moths[0];
   assert.equal(m.land, null);
   assert.ok(m.at > 438 && m.at < 442, 'moved a hair under a whole number of 3-tick slices');
