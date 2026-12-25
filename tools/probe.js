@@ -187,6 +187,50 @@ if (mode === 'mothtune') {
   process.exit(0);
 }
 
+if (mode === 'mothlevel') {
+  // Chapter 5 diagnostic: a whole level with candidate screens, against every rule the final run and the tests apply.
+  // LEVELS = "21,22"; PATCH = {"21": {"3": {field: value}}} (screen number -> replaced top-level fields).
+  const { gameAtScreen } = await import('../src/core/game.js');
+  const { measureWindow } = await import('./bots/window.js');
+  const { lazyFollow, lazyStill } = await import('./bots/lazy.js');
+  const { goClocks } = await import('./bots/solver.js');
+  const patch = JSON.parse(process.env.PATCH?.startsWith('{') ? process.env.PATCH : '{}');
+  for (const id of ids) {
+    const lv = LEVELS.find((l) => l.id === id);
+    const def = { ...lv, screens: lv.screens.map((s, i) => ({ ...s, ...(patch[id]?.[i + 1] || {}) })) };
+    const bad = validateLevel(def);
+    if (bad.length) { say(`level ${id}`, [`invalid: ${bad.join('; ')}`]); continue; }
+    const lines = [];
+    for (const [react, runs] of [[80, 300], [250, 100]]) {
+      const d = [];
+      let won = 0;
+      const by = def.screens.map(() => 0);
+      for (let k = 0; k < runs; k++) {
+        const res = playBot(def, makeCiBot(react, ciSeed(id, 200000, k)));
+        d.push(res.deaths);
+        won += res.won ? 1 : 0;
+        res.deathsByScreen.forEach((v, i) => { by[i] += v || 0; });
+      }
+      d.sort((a, b) => a - b);
+      lines.push(`${react}ms mean ${(d.reduce((a, b) => a + b, 0) / runs).toFixed(2)} median ${d[Math.floor(runs / 2)]} won ${Math.round((100 * won) / runs)}% by screen ${by.map((v) => (v / runs).toFixed(2)).join(' ')}`);
+    }
+    let wins = 0;
+    for (let k = 1; k <= 20; k++) if (playBot(def, createHuman(id * 1000 + k)).won) wins++;
+    lines.push(`test-38 ${wins}/20`);
+    lines.push(`lazy wins ${[lazyStill, lazyFollow].filter((mk) => playBot(def, mk(), { deathCapPerScreen: 10, maxSeconds: 300 }).won).length}`);
+    say(`level ${id} bots`, lines);
+    const rules = [];
+    for (let i = 0; i < def.screens.length; i++) {
+      const res = solveScreen(def, i);
+      const brute = goClocks(gameAtScreen(def, i).level.screens[i]).some((t) => staticSolutionExists(def, i, 4, t) !== null);
+      const w = measureWindow(def, i);
+      rules.push(`s${i + 1} solved ${res.solved} slack ${res.slack} needsMove ${res.needsMovement} brute ${brute}${res.needsMovement === brute ? ' MISMATCH' : ''} window ${!w.timed ? 'n/a' : w.unbounded ? 'unbounded' : w.widthMs}`);
+      say(`level ${id} s${i + 1}`, [rules[rules.length - 1]]);
+    }
+  }
+  process.exit(0);
+}
+
 if (mode === 'diag') {
   // Chapter 3 diagnostic: "13.2:150" = screen 2 of level 13 at a 150 ms finger shift. Prints the route (light every
   // 0.25 s), then replays it at -shift, 0, +shift and says what is under the walker when it falls.
