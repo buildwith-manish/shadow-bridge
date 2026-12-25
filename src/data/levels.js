@@ -590,7 +590,7 @@ const BASE_LEVELS = [
     // 4. two visits in one gap: one pulls right, the second, further on, pulls up and to the right
     withExit(screen('bridge', {
       gap: [280, 680], light: [490, 112], zone: { x: 130, y: 26, w: 700, h: 150 },
-      blocks: [block(350, 250, 260, 28)],
+      blocks: [block(350, 250, 280, 28)],
       moths: [moth({ at: 420, dir: 'right', speed: 70 }), moth({ at: 540, dir: 'upright', speed: 60 })],
       hint: 'Two visits in one gap.'
     }), 825)
@@ -610,10 +610,10 @@ const BASE_LEVELS = [
       portal: portal(370, 478, 40),
       hint: 'Two rings: a shadow in one comes out of the other. Fill the gap with it.'
     }),
-    // 2. Moth plus Faller (the 15.2 blocks, no lamp): the moth lands after the Faller's mark, the second block drops
+    // 2. Moth plus Faller (the 15.2 blocks, widened to 175, no lamp): the moth lands after the Faller's mark, the second block drops
     screen('bridge', {
       gap: [270, 700], light: [400, 100], zone: { x: 130, y: 26, w: 700, h: 110 },
-      blocks: [block(300, 250, 160, 26), block(455, 240, 160, 26)],
+      blocks: [block(300, 250, 175, 26), block(455, 240, 175, 26)],
       traps: [faller(1, 400, 0.7, 300)],
       moths: [moth({ at: 440, dir: 'up', speed: 40 })],
       hint: 'A moth, and the second block drops.'
@@ -670,8 +670,8 @@ const BASE_LEVELS = [
     // 3. a real moth that sounds like nothing: no wing sound, the picture is the only warning
     screen('bridge', {
       gap: [290, 670], light: [475, 140], zone: { x: 130, y: 26, w: 740, h: 170 },
-      blocks: [block(400, 215, 140, 24)],
-      moths: [moth({ at: 410, dir: 'up', speed: 90, silent: true })],
+      blocks: [block(400, 215, 150, 24)],
+      moths: [moth({ at: 410, dir: 'up', speed: 100, silent: true })],
       hint: 'This moth makes no sound. Watch for it.'
     }),
     // 4. the moth sits on the block that falls and hides its crack (the 18.3 screen: a shy stone and a Faller)
