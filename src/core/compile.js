@@ -40,6 +40,7 @@ export function compileLevel(def) {
       origin: o,
       id: s.id || `s${i + 1}`,
       hint: s.hint || '',
+      ...(s.flip ? { flip: { x: !!s.flip.x, y: !!s.flip.y, until: s.flip.until != null ? o + s.flip.until : null } } : {}), // chapter 6
       gap: { x0: o + s.gap.x0, x1: o + s.gap.x1 },
       spawnX: o + (s.spawnX != null ? s.spawnX : s.gap.x0 - CONFIG.SPAWN_MARGIN),
       lightStart: { x: s.light.x, y: s.light.y },

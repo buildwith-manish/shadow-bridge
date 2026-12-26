@@ -1,3 +1,4 @@
+import { startControls, syncControls, toTarget } from './controls.js';
 import { CONFIG } from '../config.js';
 import { buildBlockShadowPolygon, isFeetOnAnyShadow, isPointInPolygonWithTolerance } from '../geometry.js';
 import { compileLevel } from './compile.js';
@@ -198,6 +199,7 @@ function respawn(g) {
   g.shake = { n: 0, dir: null, rev: null, kdir: null };
   g.lightSpeed = 0;
   g.trail = [];
+  g.controls = startControls(s, w.x);
   g.light.lx = s.lightStart.x;
   g.light.ly = s.lightStart.y;
   g.light.x = g.cam.x + g.light.lx;
@@ -460,8 +462,15 @@ function updateLight(g, input, dt) {
     L.lx = nx;
     L.ly = ny;
   } else {
-    const t = input.target;
-    const mv = input.move;
+    let t = input.target;
+    let mv = input.move;
+    const c6 = g.controls; // chapter 6: reversed controls
+    if (c6) syncControls(c6, g.level.screens[g.checkpoint], g.walker.x, { x: nx, y: ny });
+    if (input.finger) {
+      if (c6) c6.finger = { x: input.finger.x, y: input.finger.y };
+      t = toTarget(c6, input.finger);
+    }
+    if (c6 && mv) mv = { x: mv.x * c6.sx, y: mv.y * c6.sy };
     if (g.carry) { // a moth sits on the light: it goes where the moth goes, whatever the finger does
       nx += g.carry.x * dt;
       ny += g.carry.y * dt;
