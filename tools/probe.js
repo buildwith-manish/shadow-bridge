@@ -361,7 +361,7 @@ if (mode === 'mirrorsearch') {
   const r = (a, b, step = 10) => a + step * Math.floor(rng.range(0, (b - a) / step + 0.999));
   const lv = LEVELS.find((l) => l.id === 27);
   const raw = lv.screens[sn - 1];
-  const [lo, hi] = { 2: [0.6, 4.5], 3: [0.15, 3.5], 4: [0.6, 4.5] }[sn];
+  const [lo, hi] = { 2: [1.6, 4.5], 3: [0.3, 3.5], 4: [1.6, 4.5] }[sn];
   const why = {};
   const no = (k) => { why[k] = (why[k] || 0) + 1; };
   const t0 = Date.now();
@@ -411,7 +411,7 @@ if (mode === 'mirrorsearch') {
     if (human < 19) { no('human'); continue; }
     // screen 3: the bridge needs the glass
     if (sn === 3 && solveScreen({ ...def, screens: def.screens.map((s, j) => (j === sn - 1 ? { ...s, mirror: undefined } : s)) }, sn - 1, { quick: true, slackSteps: [0] }).solved) { no('solvable without mirror'); continue; }
-    const res = solveScreen(def, sn - 1, { quick: true, slackSteps: [0, 10, 20] });
+    const res = solveScreen(def, sn - 1, { quick: true, slackSteps: [10] }); // quick stops after one step, so ask for 10 directly
     if (!res.solved || res.slack < 10) { no('no slack'); continue; }
     hits++;
     say(`hit ${sn}:${seed} #${hits}`, [JSON.stringify(patch), `medium mean ${mean.toFixed(2)} human ${human}/20 slack ${res.slack} mirrorTicks ${used}`]);
