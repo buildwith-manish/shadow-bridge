@@ -49,8 +49,8 @@ test('ids that are not levels give null or false', () => {
 });
 
 test('death rule: table up to level 50, formula to 150, frozen after, only dev levels exempt', () => {
-  // the one allowed exception: levels 4, 5 and 6 are 2 deaths above their chapter band (RAISED_TARGETS)
-  assert.deepEqual(RAISED_TARGETS, { 4: 2, 5: 2, 6: 2 });
+  // the one allowed exception: levels 4 and 6 are 2 deaths above their chapter band, level 5 is 1 above (RAISED_TARGETS)
+  assert.deepEqual(RAISED_TARGETS, { 4: 2, 5: 1, 6: 2 });
   for (let id = 1; id <= 50; id++) {
     const [lo, hi] = chapterOf(id).deaths;
     const up = RAISED_TARGETS[id] || 0;

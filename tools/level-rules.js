@@ -18,8 +18,8 @@ export const NEAR = 1; // a level whose median is within 1 death of a target lim
 const DEV_IDS = new Set(DEV_LEVELS.map((l) => l.id));
 
 /** Owner decision (task "Harden 4-6, 23, 24"): levels 4, 5 and 6 were too easy, so their death target is their chapter band
- * plus 2 (4 and 5: 2-4 -> 4-6, 6: 3-5 -> 5-7). Only the pass rule uses it. The chapter table, LEVELS.md and meanOf stay as they are. */
-export const RAISED_TARGETS = { 4: 2, 5: 2, 6: 2 };
+ * plus 2 (4: 2-4 -> 4-6, 6: 3-5 -> 5-7); 5 is plus 1 (2-4 -> 3-5, owner, 2026-12-26). Only the pass rule uses it. The chapter table, LEVELS.md and meanOf stay as they are. */
+export const RAISED_TARGETS = { 4: 2, 5: 1, 6: 2 };
 
 /** [low, high] target deaths of a level, or null (dev level). */
 export function targetOf(levelId) {
