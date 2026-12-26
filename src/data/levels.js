@@ -808,17 +808,17 @@ const BASE_LEVELS = [
   }, [
     // 1. the gravity flip alone: cross on the ceiling, no trap
     screen('bridge', {
-      gap: [280, 660], light: [460, 94], zone: { x: 130, y: 26, w: 700, h: 128 },
-      blocks: [block(290, 252, 90, 26), block(530, 236, 150, 26)],
+      gap: [240, 740], light: [290, 112], zone: { x: 130, y: 26, w: 700, h: 118 },
+      blocks: [block(340, 212, 90, 26), block(490, 216, 130, 26)],
       ceil: true,
       hint: 'Upside down. The shadow still has to be under your feet.'
     }),
     // 2. reversed controls and a Faller
     screen('bridge', {
-      gap: [290, 720], light: [290, 82], zone: { x: 130, y: 26, w: 700, h: 122 },
-      blocks: [block(320, 252, 100, 26), block(530, 204, 140, 26)],
+      gap: [260, 710], light: [280, 86], zone: { x: 130, y: 26, w: 700, h: 138 },
+      blocks: [block(270, 284, 130, 26), block(460, 284, 140, 26)],
       ceil: true, flip: { x: true },
-      traps: [faller(1, 415, 0.7, 290)],
+      traps: [faller(1, 395, 0.7, 310)],
       hint: 'Silver frame and a cracked block.'
     }),
     // 3. a helping reflection and a Ghost
