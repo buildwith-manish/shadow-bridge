@@ -610,10 +610,10 @@ const BASE_LEVELS = [
       portal: portal(370, 478, 40),
       hint: 'Two rings: a shadow in one comes out of the other. Fill the gap with it.'
     }),
-    // 2. Moth plus Faller (the 15.2 blocks, widened to 175, no lamp): the moth lands after the Faller's mark, the second block drops
+    // 2. Moth plus Faller (the 15.2 blocks at 140, no lamp): the moth lands after the Faller's mark, the second block drops
     screen('bridge', {
       gap: [270, 700], light: [400, 100], zone: { x: 130, y: 26, w: 700, h: 110 },
-      blocks: [block(300, 250, 175, 26), block(455, 240, 175, 26)],
+      blocks: [block(300, 250, 140, 26), block(455, 240, 140, 26)],
       traps: [faller(1, 400, 0.7, 300)],
       moths: [moth({ at: 440, dir: 'up', speed: 40 })],
       hint: 'A moth, and the second block drops.'
@@ -631,14 +631,14 @@ const BASE_LEVELS = [
       gap: [280, 680], light: [215, 112], zone: { x: 130, y: 26, w: 700, h: 110 },
       blocks: [block(350, 250, 260, 28)],
       lamps: [lamp(860, 120, { aim: 140, spread: 30, blink: { on: 1.2, off: 3.2 } })],
-      moths: [moth({ at: 450, dir: 'right', speed: 75 })],
+      moths: [moth({ at: 450, dir: 'right', speed: 45 })],
       hint: 'The lamp blinks, the moth lands. Keep the beat.'
     }),
     // 5. a second lamp lures the moth away: it comes on (flickering 0.7 s first) and the moth flies to it. It points away from the bridge.
     withExit(screen('bridge', {
       gap: [270, 700], light: [450, 110], zone: { x: 130, y: 26, w: 740, h: 120 },
       blocks: [block(300, 236, 150, 26), block(480, 236, 150, 26)],
-      portal: portal(370, 478, 40),
+      portal: portal(370, 478, 30),
       lamps: [lamp(860, 60, { aim: 60, spread: 20, at: 398, warn: 0.7 })],
       moths: [moth({ at: 398, dir: 'down', speed: 70, leaveAt: 521, lure: { x: 860, y: 60 } })],
       hint: 'A second lamp wakes up. The moth leaves for it.'
