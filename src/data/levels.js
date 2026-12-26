@@ -651,13 +651,14 @@ const BASE_LEVELS = [
     id: 24, title: 'Harmless',
     hint: 'Not every wing means trouble. Check what lands.'
   }, [
-    // 1. a moth circles the light and never lands (the first block turns Ghost when you pass its mark, as on 23.3)
+    // 1. a moth circles the light and never lands (the first block turns Ghost when you pass its mark, as on 23.3);
+    //    the second block is not harmless at all: it drops (Faller), same pairing as level 8.
     screen('bridge', {
       gap: [230, 760], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 110 },
       blocks: [block(340, 224, 250, 26), block(510, 188, 80, 26)],
-      traps: [ghost(0, { at: 270, warn: 0.7 })],
+      traps: [ghost(0, { at: 270, warn: 0.7 }), faller(1, 480, 0.7, 300)],
       moths: [moth({ harmless: 'circle' })],
-      hint: 'The moth circles your light. It never lands.'
+      hint: 'The moth circles your light. It never lands. The second block will.'
     }),
     // 2. a leaf that looks like a moth and does nothing, on the portal screen of 23.1: the right block fades (Ghost, mark 380)
     screen('bridge', {
@@ -675,13 +676,14 @@ const BASE_LEVELS = [
       moths: [moth({ at: 410, dir: 'up', speed: 100, silent: true })],
       hint: 'This moth makes no sound. Watch for it.'
     }),
-    // 4. the moth sits on the block that falls and hides its crack (the 18.3 screen: a shy stone and a Faller)
+    // 4. the moth sits on the block that falls and hides its crack (the 18.3 screen: a shy stone and a Faller);
+    //    the shy stone drops too, one after the other, same pairing as level 20's two shy stones with a Faller each
     withExit(screen('bridge', {
       gap: [260, 700], light: [215, 112], zone: { x: 130, y: 26, w: 730, h: 110 },
       blocks: [stone(250, 262, 200, 26), block(520, 222, 170, 24)],
-      traps: [faller(1, 400, 0.7, 300)],
+      traps: [faller(0, 280, 0.7, 320), faller(1, 400, 0.7, 300)],
       moths: [moth({ harmless: 'perch', perch: 1 })],
-      hint: 'The moth sits on the block. What is it hiding?'
+      hint: 'The moth sits on the block. What is it hiding? The other stone will not last either.'
     }), 825)
   ]),
 
