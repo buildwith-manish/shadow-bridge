@@ -1,5 +1,5 @@
 import { CONFIG } from './config.js';
-import { toFinger } from './core/controls.js';
+import { toFinger, viewY } from './core/controls.js';
 import { canvas, soundToggleBtn, retryBtn, goBtn, restartBtn, victoryModal, modalReplayBtn, modalNextBtn } from './dom.js';
 import { ensureAudio, sfxClick, toggleSound } from './audio.js';
 import { state } from './state.js';
@@ -13,13 +13,16 @@ import { ALL_LEVELS as LEVELS } from './data/all.js';
  * so a drag works the same while the walker is walking.
  * ===================================================================== */
 
+/** The screen being played (its gravity decides which way up the hand works). */
+const hereScreen = () => (state.game ? state.game.level.screens[state.game.checkpoint] : null);
+
 /** Pointer -> screen-local world coordinates (the light is camera-relative). */
 export function clientToLocal(clientX, clientY) {
   const rect = canvas.getBoundingClientRect();
   if (rect.width <= 0 || rect.height <= 0) return { x: 0, y: 0 };
   return {
     x: view.x0 + ((clientX - rect.left) / rect.width) * view.w,
-    y: ((clientY - rect.top) / rect.height) * CONFIG.WORLD_H
+    y: viewY(hereScreen(), ((clientY - rect.top) / rect.height) * CONFIG.WORLD_H)
   };
 }
 
@@ -102,7 +105,8 @@ export function keyboardMove() {
   const k = state.keys;
   const x = (k.right ? 1 : 0) - (k.left ? 1 : 0);
   const y = (k.down ? 1 : 0) - (k.up ? 1 : 0);
-  return x || y ? { x: x * (k.fine ? 0.25 : 1), y: y * (k.fine ? 0.25 : 1) } : null;
+  const down = hereScreen() && hereScreen().ceil ? -y : y; // upside down: the up key still moves the light up the display
+  return x || y ? { x: x * (k.fine ? 0.25 : 1), y: down * (k.fine ? 0.25 : 1) } : null;
 }
 
 window.addEventListener('keydown', (e) => {

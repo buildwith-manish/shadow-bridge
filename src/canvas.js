@@ -5,7 +5,7 @@ import { canvas, ctx, canvasFrame } from './dom.js';
  * RESPONSIVE CANVAS SIZING (CAP DPR AT 2 FOR SMOOTH MOBILE FPS)
  * ===================================================================== */
 // view: visible world x range, buffer px per world unit, and vertical stretch k
-export const view = { x0: 0, w: CONFIG.WORLD_W, sx: 1, sy: 1, k: 1, sprite: 1 };
+export const view = { x0: 0, w: CONFIG.WORLD_W, sx: 1, sy: 1, k: 1, sprite: 1, flip: false };
 
 export function resizeCanvas() {
   const rect = canvasFrame.getBoundingClientRect();
@@ -45,10 +45,11 @@ export function resizeCanvas() {
 }
 
 // Draw sprites and text unstretched, anchored at world point (x, y)
-export function upright(x, y, draw) {
+// `hang`: on a gravity-flipped screen a sprite stays upside down with the world; labels are turned back to be read
+export function upright(x, y, draw, hang = false) {
   ctx.save();
   ctx.translate(x, y);
-  ctx.scale(view.sprite, view.sprite / view.k);
+  ctx.scale(view.sprite, (view.flip && !hang ? -view.sprite : view.sprite) / view.k);
   ctx.translate(-x, -y);
   draw();
   ctx.restore();

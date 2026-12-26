@@ -211,7 +211,8 @@ export function drawScene() {
   const L = g.level;
 
   ctx.save();
-  ctx.setTransform(view.sx, 0, 0, view.sy, -(g.cam.x + view.x0) * view.sx, 0);
+  view.flip = !!g.level.screens[g.checkpoint].ceil; // gravity flip: the whole world is drawn upside down
+  ctx.setTransform(view.sx, 0, 0, view.flip ? -view.sy : view.sy, -(g.cam.x + view.x0) * view.sx, view.flip ? H * view.sy : 0);
 
   // Which screens are on the display right now
   const viewL = g.cam.x + view.x0;
@@ -388,7 +389,7 @@ export function drawScene() {
       drawExitPortal(ex, CONFIG.BRIDGE_Y);
       if (L.shyDoor) drawShyEye(ex, CONFIG.BRIDGE_Y - 24); // the door is shy too: same closed eye as the stones
       if (L.runner) drawDoorFeet(ex, CONFIG.BRIDGE_Y);
-    });
+    }, true);
   }
 
   // 7. Light zone frame (camera-relative, like the light)
@@ -433,7 +434,7 @@ export function drawScene() {
   ctx.globalAlpha = 1;
 
   // 9. Character and light orb
-  upright(g.walker.x, g.walker.y, drawCharacter);
+  upright(g.walker.x, g.walker.y, drawCharacter, true);
   upright(lx, ly, () => drawLightOrb(lx, ly));
   drawMoths(g);
 
