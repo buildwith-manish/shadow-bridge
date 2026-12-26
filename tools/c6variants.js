@@ -7,14 +7,8 @@ import { validateLevel } from '../src/core/compile.js';
 
 const lv = (await loadLevels()).find((l) => l.id === 30);
 const base = lv.def.screens[2];
-const blockWidth = (j, w) => ({ ...base, blocks: base.blocks.map((b, k) => (k === j ? { ...b, w } : b)) });
-const VARIANTS = {
-  'wider block 1': blockWidth(0, 180),
-  'wider block 2': blockWidth(1, 170),
-  'wider slider': blockWidth(2, 170),
-  'ghost later': { ...base, traps: base.traps.map((t) => (t.kind === 'ghost' ? { ...t, at: 365 } : t)) },
-  'narrower gap': { ...base, gap: { x0: 320, x1: 700 } }
-};
+const ghostAt = (at) => ({ ...base, traps: base.traps.map((t) => (t.kind === 'ghost' ? { ...t, at } : t)) });
+const VARIANTS = Object.fromEntries([325, 335, 345, 355].map((at) => [`ghost at ${at}`, ghostAt(at)]));
 
 for (const [name, screen] of Object.entries(VARIANTS)) {
   const def = { ...lv.def, screens: [lv.def.screens[0], lv.def.screens[1], screen] };
