@@ -906,7 +906,7 @@ const BASE_LEVELS = [
     withExit(screen('bridge', {
       gap: [320, 730], light: [340, 104], zone: { x: 130, y: 26, w: 650, h: 128 },
       blocks: [block(280, 234, 140, 26), block(500, 210, 130, 26), { ...slider(420, 224, 140, 30, 420, 560), twinBody: true }],
-      traps: [ghost(0, { at: 315, warn: 0.7 }), faller(1, 480, 0.7, 300)],
+      traps: [ghost(0, { at: 323, warn: 0.7 }), faller(1, 480, 0.7, 300)],
       mirror: { x: 810, y0: 160, y1: 300, helps: true },
       boss: { x: 860, y: 90, kind: 'reflection' },
       hint: 'It points before it strikes. Lead it to its mirror and cross its shadow.'

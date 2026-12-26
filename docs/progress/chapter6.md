@@ -53,6 +53,11 @@ Owner notes: the level 24/25 order exceptions are accepted; level 26 may be easi
 ## Level 28 tuning round 1
 - Verify 51995122120: median 5 (target 7-10), mean 5.55, easier than 27 (6.24). Screens 1 and 2 swapped for c6 hits 28.1:1 #2 and 28.2:1 #2.
 
+## Level 30 tuning round 1
+- Verify 51995122120: screen 3 caused most give-ups (3% strong and medium, 6.7% weak). The mirror has no measurable effect (probe 51998200458).
+- Ghost mark 315 -> 323: means 7.66 / 7.69 / 6.74, give-ups 0.7% / 0.7% / 0.3% (probe 52005377587). 321 left the weak bot at 2.0%.
+- MISS (recorded): medium median 5, target 7-10; medium mean slightly under level 29 (7.90).
+
 ## Levels 28-30 design notes
 - Gravity flip is view and hand only (the sim is unchanged), so bots cannot measure how disorienting it is.
 - Level 28 has 5 screens, not 4: the gravity flip and the turning mirror each appear alone first.
