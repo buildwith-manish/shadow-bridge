@@ -34,8 +34,8 @@ export const CANDIDATES = {
   '30.1': { lo: 1.2, hi: 4.5, make: (r) => screen('bridge', { gap: [r(260, 320), r(640, 720)], light: lightOf(r), zone: zoneOf(r), blocks: [bar(r, 270, 400, 180, 290), bar(r, 420, 520, 180, 290), bar(r, 540, 640, 180, 290)],
     twin: { x: r(420, 540), at: r(300, 400, 5), warn: 0.7, spread: r(20, 40) }, boss: { x: 860, y: 90, kind: 'reflection' } }) },
   // boss 2: it walks above you
-  '30.2': { lo: 1.2, hi: 4.5, make: (r, rng) => { const y = r(310, 345, 5); return screen('bridge', { upper: { y }, gap: [r(260, 330), r(620, 700)], light: lightOf(r), zone: zoneOf(r, 90, 130),
-    blocks: [bar(r, 280, 420, 170, y - 50, 120, 260), bar(r, 440, 600, 170, y - 50, 120, 260)], ...(rng.range(0, 1) < 0.5 ? { traps: [faller(1, r(360, 460, 5), 0.7, y - 40)] } : {}) }); } },
+  '30.2': { lo: 0.6, hi: 4.5, make: (r, rng) => { const y = r(310, 345, 5); return screen('bridge', { upper: { y }, gap: [r(260, 330), r(620, 700)], light: lightOf(r), zone: zoneOf(r, 90, 130),
+    blocks: [bar(r, 280, 420, 170, y - 50, 90, 220), bar(r, 440, 600, 170, y - 50, 90, 220)], ...(rng.range(0, 1) < 0.5 ? { traps: [faller(1, r(360, 460, 5), 0.7, y - 40)] } : {}) }); } },
   // boss 3: it attacks your blocks (pointing first); lead its body to the mirror and cross its shadow
   '30.3': { lo: 2.2, hi: 4.0, make: (r, rng) => { const min = r(360, 440); const max = r(560, 640); return screen('bridge', { gap: [r(260, 320), r(690, 750)], light: lightOf(r), zone: { x: 130, y: 26, w: 650, h: r(100, 130, 2) },
     blocks: [bar(r, 270, 380, 220, 290), bar(r, 420, 500, 200, 280), { ...slider(min, r(220, 260, 2), r(110, 150), 30, min, max), twinBody: true }],
