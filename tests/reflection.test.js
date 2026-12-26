@@ -4,7 +4,7 @@ import { createGame, drainEvents, probeBlocks, reflections, step, supportedWith 
 import { validateLevel } from '../src/core/compile.js';
 import { groundSpan, windowScore } from '../tools/bots/mind.js';
 
-const SLAB = { x: 330, y: 220, w: 260, h: 28 };
+const SLAB = { x: 420, y: 220, w: 120, h: 28 };
 const lvl = (extra = {}) => ({
   id: 905, title: 'boss mechanics test',
   screens: [{ gap: { x0: 280, x1: 680 }, light: { x: 450, y: 100 }, zone: { x: 130, y: 26, w: 700, h: 110 }, blocks: [SLAB], exitX: 825, ...extra }]
