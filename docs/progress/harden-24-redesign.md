@@ -55,3 +55,13 @@ Level 25 (medium mean 7.87, weak give-ups 11.3%) cannot be at least as hard as a
 without its own task.
 
 Next: a third round on screen 1 only, judged with mothlevel (whole-level tracker), then routes and verify.
+
+## Final round (owner approved, 2026-12-26): no option passed, level 24 unchanged
+Base: 927b724 screens 1 and 4, with 24.1 second block x 500 and 24.4 first Faller mark 290. Whole level, 300 runs per bot.
+Medium mean / median; give-ups strong / medium / weak; tracker:
+1. 24.1 Faller mark 600: 10.45 / 9; 0.67 / 0.67 / 1.67%; FALLING at screen 3
+2. 24.1 Faller warn 1.0: 10.57 / 9; 0.67 / 0.67 / 2.00%; FALLING at screen 3
+3. 24.3 moth speed 125: 10.37 / 9; 0.67 / 0.67 / 2.33%; FALLING at screen 3
+4. 24.3 moth speed 85: 10.50 / 9; 0.67 / 0.67 / 2.00%; FALLING at screen 3
+5. 24.3 moth at 470: 11.48 / 9; 1.33 / 1.33 / 1.67%; WALKING at screen 3 (does not finish)
+Option 5 meets every number; only the test player fails. Level 25 (medium 7.87) would be 3.6 below it.
