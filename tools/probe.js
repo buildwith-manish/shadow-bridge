@@ -351,6 +351,75 @@ if (mode === 'track') {
   }
 }
 
+if (mode === 'mirrorsearch') {
+  // Chapter 6 diagnostic: seeded search for a level 27 screen. LEVELS = "2:7" (screen 2, seed 7). A hit is well formed, won
+  // by the tracker of tests/helpers.js, uses the mirror the way the screen is meant to, costs the medium bot deaths in range
+  // with no give-up, is won by the human-like bot, and is solvable with slack. Prints hits only; changes nothing.
+  const { gameAtScreen, lampReaches, lampShaded } = await import('../src/core/game.js');
+  const [sn, seed] = list.split(':').map(Number);
+  const rng = makeRng(sn * 100003 + seed);
+  const r = (a, b, step = 10) => a + step * Math.floor(rng.range(0, (b - a) / step + 0.999));
+  const lv = LEVELS.find((l) => l.id === 27);
+  const raw = lv.screens[sn - 1];
+  const [lo, hi] = { 2: [1.6, 4.5], 3: [0.5, 3], 4: [1.6, 4.5] }[sn];
+  const why = {};
+  const no = (k) => { why[k] = (why[k] || 0) + 1; };
+  const t0 = Date.now();
+  let hits = 0;
+  let tried = 0;
+  while (hits < 8 && Date.now() - t0 < 24 * 60 * 1000) {
+    tried++;
+    const zx = r(130, 520);
+    const blocks = [];
+    for (let k = rng.range(0, 1) < 0.2 ? 3 : 2; k > 0; k--) blocks.push(block(r(270, 690), r(190, 310), r(50, 260), 26));
+    const patch = { gap: { x0: r(220, 320), x1: r(640, 740) }, zone: { x: zx, y: 26, w: r(760, 800) - zx, h: r(90, 140, 2) }, blocks };
+    const cand = { ...raw, ...patch };
+    const def = { ...lv, screens: lv.screens.map((s, j) => (j === sn - 1 ? cand : s)) };
+    if (validateLevel(def).length) { no('invalid'); continue; }
+    const one = level({ id: 27, title: 'alone' }, [withExit(cand, 825)]);
+    const g = createGame(one);
+    const ctl = tracker();
+    let used = 0;
+    for (let t = 0; t < 120 * 30 && g.mode !== 'VICTORY' && g.deaths === 0; t++) {
+      step(g, ctl(g));
+      if (g.mode !== 'WALKING') continue;
+      const x = g.walker.x;
+      if ((g.blocks.reflections || []).some((L) => lampReaches(L, x) && lampShaded(L, g.blocks, x))) used++;
+    }
+    if (g.mode !== 'VICTORY' || g.deaths) { no('tracker'); continue; }
+    if (used < 15) { no('mirror unused'); continue; }
+    let total = 0;
+    let gave = 0;
+    for (let k = 0; k < 30 && !gave; k++) {
+      const bot = makeCiBot(80, ciSeed(27, 0, k));
+      const b = gameAtScreen(def, sn - 1);
+      const d0 = b.deaths;
+      for (let t = 0; t < 120 * 600 && b.checkpoint === sn - 1 && b.mode !== 'VICTORY' && b.deaths - d0 < 25; t++) {
+        step(b, bot.act(b));
+        const evs = drainEvents(b);
+        if (evs.length) bot.onEvents(evs, b);
+      }
+      if (!(b.checkpoint > sn - 1 || b.mode === 'VICTORY')) gave++;
+      total += b.deaths - d0;
+    }
+    const mean = total / 30;
+    if (gave) { no('give-up'); continue; }
+    if (mean < lo) { no('too easy'); continue; }
+    if (mean > hi) { no('too hard'); continue; }
+    let human = 0;
+    for (let k = 1; k <= 20; k++) if (playBot(one, createHuman(27000 + k)).won) human++;
+    if (human < 19) { no('human'); continue; }
+    // screens 3 and 4: the bridge needs the glass
+    if (sn > 2 && solveScreen({ ...def, screens: def.screens.map((s, j) => (j === sn - 1 ? { ...s, mirror: undefined } : s)) }, sn - 1, { quick: true, slackSteps: [0] }).solved) { no('solvable without mirror'); continue; }
+    const res = solveScreen(def, sn - 1, { quick: true, slackSteps: [0, 10, 20] });
+    if (!res.solved || res.slack < 10) { no('no slack'); continue; }
+    hits++;
+    say(`hit ${sn}:${seed} #${hits}`, [JSON.stringify(patch), `medium mean ${mean.toFixed(2)} human ${human}/20 slack ${res.slack} mirrorTicks ${used}`]);
+  }
+  say(`search ${sn}:${seed}`, [`${tried} tried, ${hits} hits, rejected ${JSON.stringify(why)}`]);
+  process.exit(0);
+}
+
 // ---- design search ----
 function families(rng) {
   const r = (a, b, step = 10) => a + step * Math.floor(rng.range(0, (b - a) / step + 1));
