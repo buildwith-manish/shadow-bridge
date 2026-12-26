@@ -7,11 +7,13 @@ import { validateLevel } from '../src/core/compile.js';
 
 const lv = (await loadLevels()).find((l) => l.id === 30);
 const base = lv.def.screens[2];
+const blockWidth = (j, w) => ({ ...base, blocks: base.blocks.map((b, k) => (k === j ? { ...b, w } : b)) });
 const VARIANTS = {
-  'no mirror': { ...base, mirror: undefined },
-  'low mirror': { ...base, mirror: { ...base.mirror, y0: 240, y1: 300 } },
-  'high mirror': { ...base, mirror: { ...base.mirror, y0: 160, y1: 220 } },
-  'no faller': { ...base, traps: base.traps.filter((t) => t.kind !== 'faller') }
+  'wider block 1': blockWidth(0, 180),
+  'wider block 2': blockWidth(1, 170),
+  'wider slider': blockWidth(2, 170),
+  'ghost later': { ...base, traps: base.traps.map((t) => (t.kind === 'ghost' ? { ...t, at: 365 } : t)) },
+  'narrower gap': { ...base, gap: { x0: 320, x1: 700 } }
 };
 
 for (const [name, screen] of Object.entries(VARIANTS)) {
