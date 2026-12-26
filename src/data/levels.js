@@ -766,6 +766,40 @@ const BASE_LEVELS = [
       flip: { x: true, until: 460 },
       hint: 'Watch where the frame ends.'
     }), 825)
+  ]),
+
+  level({
+    id: 27, title: 'Bounce',
+    hint: 'A mirror on the wall makes a second light.'
+  }, [
+    // 1. the reflection alone: it starts on the far ledge and only reaches the gap if the light is dragged toward the glass
+    screen('bridge', {
+      gap: [270, 640], light: [480, 100], zone: { x: 130, y: 26, w: 700, h: 122 },
+      blocks: [block(330, 250, 250, 28)],
+      mirror: { x: 810, y0: 160, y1: 300 },
+      hint: 'The mirror makes a second light. Watch where it falls.'
+    }),
+    // 2. block the reflection: the high block on the right shades it
+    screen('bridge', {
+      gap: [250, 680], light: [560, 70], zone: { x: 470, y: 26, w: 320, h: 98 },
+      blocks: [block(320, 250, 150, 26), block(640, 180, 130, 26)],
+      mirror: { x: 810, y0: 160, y1: 300 },
+      hint: 'The reflection erases your bridge. Put a block in its way.'
+    }),
+    // 3. aim it: the helping glass makes a bridge out of the reflected light
+    screen('bridge', {
+      gap: [240, 640], light: [560, 70], zone: { x: 510, y: 26, w: 280, h: 96 },
+      blocks: [block(300, 270, 140, 26), block(600, 260, 90, 26)],
+      mirror: { x: 810, y0: 150, y1: 310, helps: true },
+      hint: 'This glass helps. Aim the reflection to make the bridge.'
+    }),
+    // 4. the helping glass cracks and breaks as the walker reaches the middle
+    withExit(screen('bridge', {
+      gap: [240, 680], light: [600, 80], zone: { x: 460, y: 26, w: 330, h: 120 },
+      blocks: [block(300, 280, 120, 26), block(630, 220, 110, 26)],
+      mirror: { x: 810, y0: 150, y1: 310, helps: true, break: { at: 338, warn: 0.7 } },
+      hint: 'This glass will not last.'
+    }), 825)
   ])
 
 ];

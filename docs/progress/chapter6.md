@@ -1,7 +1,7 @@
 # Chapter 6: Mirror World (levels 26-30)
 
 BASE_SHA: 22022e0
-Changed levels: 26
+Changed levels: 26, 27
 
 Owner notes: the level 24/25 order exceptions are accepted; level 26 may be easier than 25; difficulty rises 26 to 30; under 2% give-ups for every bot; at most two tuning rounds per level, record misses. Do not change levels 1-25, existing tests or thresholds, or the order check.
 
@@ -15,7 +15,7 @@ Owner notes: the level 24/25 order exceptions are accepted; level 26 may be easi
 | 5 | Level 26: routes, verify, Check, Deploy | done (verify 51948992773) |
 | 27.1 | Mirror in the core, bot and tools + unit test | done (src/core/lamp.js, game.js, compile.js, sections.js, tools/bots/mind.js, human.js, window.js, tests/mirror.test.js) |
 | 27.2 | Mirror drawing and sounds | done (src/render-mirror.js, render.js, audio.js, main.js; 27.1 is 88f17ae) |
-| 27.3 | Level 27 data (4 screens) | not started |
+| 27.3 | Level 27 data (4 screens) | done (src/data/levels.js, Changed levels in bots.md; 27.2 is 095a316) |
 | 27.4 | Routes, verify scope=all, Check, Deploy | not started |
 | 28+ | Level 28 (gravity flip, turning mirror), 29 (double cross), 30 (boss, cloak) | not started |
 
