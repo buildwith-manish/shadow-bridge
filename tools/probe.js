@@ -160,6 +160,8 @@ if (mode === 'mothtune') {
       const bad = validateLevel(def);
       if (bad.length) { say(`tune ${item} v${v}`, [`invalid: ${bad.join('; ')}`]); continue; }
       const parts = [`tracker(test 115) ${runGame(def, tracker(), { maxSeconds: 90 }).mode}`];
+      const alone = def.screens[i].exitX != null ? def.screens[i] : withExit(def.screens[i], 825);
+      parts.push(`tracker-alone ${runGame(level({ id: lid, title: 'alone' }, [alone]), tracker(), { maxSeconds: 30 }).mode}`);
       for (const [react, runs] of [[30, 200], [80, 200], [250, 200]]) {
         const d = [];
         let cleared = 0;
