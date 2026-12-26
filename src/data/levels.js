@@ -727,6 +727,45 @@ const BASE_LEVELS = [
       moths: [moth({ at: 440, dir: 'right', speed: 90, size: 'small' })],
       hint: 'The giant moth casts its own shadow. Walk across it.'
     }), 825)
+  ]),
+
+  /* =====================================================================
+   * CHAPTER 6: MIRROR WORLD
+   * ===================================================================== */
+
+  // 26. Backwards: a teaching level. No trap; a silver frame means the controls are reversed.
+  level({
+    id: 26, title: 'Backwards',
+    hint: 'A silver frame turns your hand around.'
+  }, [
+    // 1. left and right reversed
+    screen('bridge', {
+      gap: [230, 680], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 122 },
+      blocks: [block(310, 236, 120, 26), block(420, 220, 120, 26), block(590, 246, 100, 26)],
+      flip: { x: true },
+      hint: 'Silver frame: left is right.'
+    }),
+    // 2. up and down reversed
+    screen('bridge', {
+      gap: [230, 720], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 110 },
+      blocks: [block(270, 250, 160, 26), block(420, 215, 120, 26), block(540, 195, 150, 26)],
+      flip: { y: true },
+      hint: 'Now up is down.'
+    }),
+    // 3. both
+    screen('bridge', {
+      gap: [240, 650], light: [540, 78], zone: { x: 370, y: 26, w: 400, h: 116 },
+      blocks: [block(300, 282, 210, 26), block(420, 238, 90, 26), block(580, 224, 210, 26)],
+      flip: { x: true, y: true },
+      hint: 'Both ways at once.'
+    }),
+    // 4. controls return to normal halfway: the frame ends where they do
+    withExit(screen('bridge', {
+      gap: [240, 680], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 126 },
+      blocks: [block(300, 230, 110, 26), block(480, 250, 160, 26)],
+      flip: { x: true, until: 460 },
+      hint: 'Watch where the frame ends.'
+    }), 825)
   ])
 
 ];

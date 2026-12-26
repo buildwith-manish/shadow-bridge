@@ -23,7 +23,7 @@ const telemetry = startTelemetry();
 
 function buildInput() {
   const input = {
-    target: state.pointer.active ? state.pointer.target : null,
+    finger: state.pointer.active ? state.pointer.target : null, // the core maps it to the light (reversed in chapter 6)
     move: keyboardMove(),
     go: state.goQueued,
     retry: state.retryQueued

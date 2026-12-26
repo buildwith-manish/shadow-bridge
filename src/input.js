@@ -1,4 +1,5 @@
 import { CONFIG } from './config.js';
+import { toFinger } from './core/controls.js';
 import { canvas, soundToggleBtn, retryBtn, goBtn, restartBtn, victoryModal, modalReplayBtn, modalNextBtn } from './dom.js';
 import { ensureAudio, sfxClick, toggleSound } from './audio.js';
 import { state } from './state.js';
@@ -38,9 +39,10 @@ canvas.addEventListener('pointerdown', (e) => {
   state.pointer.active = true;
   state.pointer.id = e.pointerId;
   // Keep the grab offset so the light does not jump under the finger
-  state.pointer.offX = g.light.lx - pt.x;
-  state.pointer.offY = g.light.ly - pt.y;
-  state.pointer.target = { x: g.light.lx, y: g.light.ly };
+  const f = toFinger(g.controls, { x: g.light.lx, y: g.light.ly });
+  state.pointer.offX = f.x - pt.x;
+  state.pointer.offY = f.y - pt.y;
+  state.pointer.target = f;
   state.pointer.pt = pt;
   canvas.classList.add('dragging');
   try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
@@ -55,7 +57,8 @@ canvas.addEventListener('pointermove', (e) => {
   state.pointer.target = { x: tx, y: ty };
   state.pointer.pt = pt;
   const g = state.game;
-  if (Math.hypot(tx - g.light.lx, ty - g.light.ly) > 4) state.hasMovedLightOnce = true;
+  const at = toFinger(g.controls, { x: g.light.lx, y: g.light.ly });
+  if (Math.hypot(tx - at.x, ty - at.y) > 4) state.hasMovedLightOnce = true;
 });
 
 function finishDrag(e) {
@@ -72,9 +75,10 @@ export function reanchorDrag() {
   const p = state.pointer;
   const g = state.game;
   if (!p.active || !p.pt) return;
-  p.offX = g.light.lx - p.pt.x;
-  p.offY = g.light.ly - p.pt.y;
-  p.target = { x: g.light.lx, y: g.light.ly };
+  const f = toFinger(g.controls, { x: g.light.lx, y: g.light.ly });
+  p.offX = f.x - p.pt.x;
+  p.offY = f.y - p.pt.y;
+  p.target = f;
 }
 
 /** Called by the main loop when a respawn or checkpoint resets the light. */

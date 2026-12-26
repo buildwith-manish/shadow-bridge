@@ -1,3 +1,4 @@
+import { toFinger } from '../../src/core/controls.js';
 import { CONFIG } from '../../src/config.js';
 import { applyTraps, castsShadow, clampLight, clockPeriod, lampLit, lampStates, windSpeed } from '../../src/core/game.js';
 import { makeRng } from './rng.js';
@@ -51,7 +52,7 @@ export function createHuman(seed, overrides = {}) {
     patience: rng.range(1.8, 3.5),     // seconds in READY before it goes anyway
     ...overrides
   };
-  const memory = { falls: [], traps: new Set(), marks: new Map(), near: new Set(), mothFail: new Map() }; // mothFail: screen -> what it did with the moth when it last died ('shake' | 'letgo')   // persists across deaths
+  const memory = { falls: [], traps: new Set(), marks: new Map(), near: new Set(), mothFail: new Map(), flips: new Set() }; // mothFail: screen -> what it did with the moth when it last died ('shake' | 'letgo')   // persists across deaths
   const stats = { delays: [], ages: [] };           // for tests: how late its view really was
   const ring = [];
   let life = 0;                // counts respawns, so it can tell a new try started
@@ -69,6 +70,7 @@ export function createHuman(seed, overrides = {}) {
   let heldLife = false;        // a moth sat on the light during this life
   let lastAction = 'letgo';
   let calm = false;            // a moth once came to a fast drag: from now on it moves slowly
+  let turned = null;           // chapter 6: the direction of the controls it last noticed
 
   const slideOf = (g, i) => g.level.screens[g.screen].blocks[i].slide;
 
@@ -306,7 +308,23 @@ export function createHuman(seed, overrides = {}) {
       const d = Math.hypot(dx, dy);
       const m = (calm && !shaking ? Math.min(P.handSpeed, CALM_SPEED) : P.handSpeed) * dt; // a wiggle below SHAKE_MIN_STEP a tick would never count
       if (d > m) { finger.x += (dx / d) * m; finger.y += (dy / d) * m; } else { finger.x = tx; finger.y = ty; }
-      const input = { target: { x: finger.x, y: finger.y } };
+      let input = { target: { x: finger.x, y: finger.y } };
+      const c = g.controls; // chapter 6: it sees the silver frame, but needs a moment to turn its hand round
+      if (c) {
+        const sig = `${g.level.id}:${g.checkpoint}:${c.sx}:${c.sy}`;
+        if (!turned || turned.sig !== sig) {
+          const believed = turned && turned.screen === g.checkpoint ? turned : { sx: 1, sy: 1 };
+          const slip = memory.flips.has(sig) ? 0.15 : 0.6;
+          turned = { sig, screen: g.checkpoint, sx: c.sx, sy: c.sy, was: { sx: believed.sx, sy: believed.sy }, until: g.time + P.delayHi + slip };
+          memory.flips.add(sig);
+        }
+        const want = { x: finger.x, y: finger.y };
+        if (g.time < turned.until) { // still moving the old way: the light goes off mirrored
+          if (turned.was.sx !== c.sx) want.x = 2 * g.light.lx - want.x;
+          if (turned.was.sy !== c.sy) want.y = 2 * g.light.ly - want.y;
+        }
+        input = { finger: toFinger(c, want) };
+      }
       if (goFlag) { input.go = true; goFlag = false; }
       return input;
     },

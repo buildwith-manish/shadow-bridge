@@ -10,8 +10,8 @@ Owner notes: the level 24/25 order exceptions are accepted; level 26 may be easi
 |---|---|---|
 | 1 | Progress file | done |
 | 2 | Reversed controls in the core + unit test | done (src/core/controls.js, game.js, compile.js, sections.js, tests/controls.test.js) |
-| 3 | Real input, human bot, silver frame | pending |
-| 4 | Level 26 data | pending |
+| 3 | Real input, human bot, silver frame | done (main.js, input.js, tools/bots/human.js, render.js) |
+| 4 | Level 26 data | done (src/data/levels.js) |
 | 5 | Level 26: routes, verify, Check, Deploy | pending |
 | 6+ | Level 27 (mirror, reflected light), 28 (gravity flip, turning mirror), 29 (double cross), 30 (boss, cloak) | not started |
 

@@ -179,6 +179,27 @@ function drawBlock(b, motion, lightY) {
   ctx.restore();
 }
 
+/* Chapter 6: a silver frame while the controls are reversed. It ends where control returns to normal, so the end can
+ * be seen before the walker reaches it. The arrows say which way is turned round. */
+function drawMirrorFrame(s, walkerX) {
+  const f = s.flip;
+  if (f.until != null && walkerX >= f.until) return;
+  const x0 = s.origin + 8;
+  const x1 = f.until != null ? f.until : s.origin + CONFIG.SCREEN_W - 8;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(214, 228, 240, 0.85)';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(x0, 8, x1 - x0, CONFIG.WORLD_H - 16);
+  ctx.lineWidth = 2;
+  ctx.strokeRect(x0 + 8, 16, x1 - x0 - 16, CONFIG.WORLD_H - 32);
+  ctx.fillStyle = 'rgba(214, 228, 240, 0.9)';
+  ctx.font = 'bold 30px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  upright(x0 + 40, 36, () => ctx.fillText(`${f.x ? '⇆' : ''}${f.y ? ' ⇅' : ''}`, x0 + 22, 24));
+  ctx.restore();
+}
+
 export function drawScene() {
   const g = state.game;
   if (!g) return;
@@ -357,6 +378,7 @@ export function drawScene() {
       if (t.kind === 'plate') drawPlate(t.at, k === g.screen && g.walker.x >= t.at);
     }
   }
+  for (let k = first; k <= lastIdx; k++) if (L.screens[k].flip) drawMirrorFrame(L.screens[k], k === g.screen ? g.walker.x : -Infinity);
   if (L.exitX != null) {
     const ex = liveDoorX(g, g.screen === L.screens.length - 1 ? g.walker.x : -Infinity);
     upright(ex, CONFIG.BRIDGE_Y, () => {
