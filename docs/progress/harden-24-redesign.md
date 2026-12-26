@@ -1,0 +1,42 @@
+# Level 24 redesign: new step on screens 1 and 4
+
+BASE_SHA: c35ad4f1bb812484ccf92c3155da77d364ad9c24
+Changed levels: 24
+
+Request: level 24 passes its own death target (median 6, target 6-9) but fails the monotonic-order gate
+against level 23 (medium mean 10.10): level 24's medium mean is only 6.48, and two rounds of value-only
+tuning on screens 2 and 3 (docs/progress/order-23-24.md) could not close the gap without give-ups going
+past 2%. That task's conclusion: "Needs a redesign in a separate task." This is that task.
+
+Target: medium-bot median 6-9 (already true, must stay true), mean 10.10-11.60, give-ups under 2% for
+every bot (strong, medium, weak), on level 24 only. Keep level 25 at least as hard as level 24 if possible;
+if not, report the numbers rather than touch level 25. Don't change levels other than 24, tests or
+thresholds. Two tuning rounds.
+
+## Baseline (bots-results.md at BASE_SHA, run 51917979806)
+- L23: median 9, mean 10.10 (locked, not to be touched).
+- L24: median 6 (target 6-9, pass), mean 6.48. Monotonic FAIL: drop 3.62, allowed 0.88.
+  Give-ups (300 runs): strong 0, medium 1 (0.33%), weak 3 (1.0%).
+  Worst screen (medium, mean deaths): screen 3, 2.5.
+- L25: median 6 (target 6-9, pass). Give-ups (300 runs): strong 1, medium 3, weak 34 (11.3%, old, not caused by this task).
+
+## Plan
+- Add a new hazard (a second, visible step) to 24.1 and 24.4 only, using trap kinds already used earlier
+  in the game (Faller, Ghost), combined with mechanics level 24 already has (Ghost on 24.1, a shy stone +
+  Faller on 24.4, matching the "shy stone and a Faller" pattern from level 20.1). No new mechanic, no moth
+  that is not harmless added, keeps the "harmless wings, something else is the real danger" theme.
+- 24.1: add a Faller on the second block (already has a Ghost on the first block at mark 270). Two hazards,
+  at the per-screen cap (chapter 5 rule: at most 2 hazards/screen; a circling moth is harmless, not counted).
+- 24.4: add a Faller on the first block (the shy stone; it already has a Faller on the second block, the one
+  the perched moth hides). Two sequential drops, same pattern as 20.1 (two shy stones, each with its own
+  Faller) and as 23.2 (two Fallers, one after another).
+- Measure with `tools/means.js` (probe mode=means) after each change; tune the new traps' marks/rest with
+  `tools/harden.js` (probe mode=harden) toward the extra mean each screen needs; re-measure; regenerate
+  routes; verify scope=all (levels=24 forced, others from cache); fix if needed; deploy.
+
+## Steps
+| # | Step | Status | Commit |
+|---|---|---|---|
+| 1 | This progress file | done | (recorded next commit) |
+| 2 | 24.1 and 24.4: new Faller added to each | in progress | |
+| 3 | FINAL: probe/harden rounds, routes, verify scope=all, Check, Deploy | pending | |
