@@ -40,3 +40,18 @@ thresholds. Two tuning rounds.
 | 1 | This progress file | done | (recorded next commit) |
 | 2 | 24.1 and 24.4: new Faller added to each | in progress | |
 | 3 | FINAL: probe/harden rounds, routes, verify scope=all, Check, Deploy | pending | |
+
+## Stopped: not deployed (2026-12-26)
+Level 24 is back to its c35ad4f version. The redesign is kept in history: `git show 927b724:src/data/levels.js`.
+
+At 927b724 (medium mean 9.62, median 9) Check failed: stale route, and test "a tracker that drags while walking wins".
+The whole-level tracker falls on **screen 3** (unchanged): screens 1 and 4 each pass on their own, so the cause is the
+timing/light state carried in from the changed screens (probes 51943123074..51943151252).
+
+Closest candidate, not applied: 24.1 second block x 480 -> 500, 24.4 first Faller mark 305 -> 290.
+Medium mean 10.37, median 9; won 99 / 99 / 98% (strong / medium / weak, rounded); test-38 19/20; tracker still FALLING.
+
+Level 25 (medium mean 7.87, weak give-ups 11.3%) cannot be at least as hard as a level 24 in 10.10-11.60
+without its own task.
+
+Next: a third round on screen 1 only, judged with mothlevel (whole-level tracker), then routes and verify.
