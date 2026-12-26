@@ -654,9 +654,9 @@ const BASE_LEVELS = [
     // 1. a moth circles the light and never lands (the first block turns Ghost when you pass its mark, as on 23.3);
     //    the second block is not harmless at all: it drops (Faller), same pairing as level 8.
     screen('bridge', {
-      gap: [230, 760], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 110 },
-      blocks: [block(340, 224, 250, 26), block(510, 188, 80, 26)],
-      traps: [ghost(0, { at: 270, warn: 0.7 }), faller(1, 600, 0.7, 250)],
+      gap: [230, 760], light: [240, 104], zone: { x: 130, y: 26, w: 700, h: 184 },
+      blocks: [block(340, 212, 228, 26), block(480, 212, 102, 26)],
+      traps: [ghost(0, { at: 235, warn: 0.7 }), faller(1, 580, 0.7, 268)],
       moths: [moth({ harmless: 'circle' })],
       hint: 'The moth circles your light. It never lands. The second block will.'
     }),
@@ -679,9 +679,9 @@ const BASE_LEVELS = [
     // 4. the moth sits on the block that falls and hides its crack (the 18.3 screen: a shy stone and a Faller);
     //    the shy stone drops too, one after the other, same pairing as level 20's two shy stones with a Faller each
     withExit(screen('bridge', {
-      gap: [280, 700], light: [215, 112], zone: { x: 130, y: 26, w: 730, h: 152 },
-      blocks: [stone(250, 262, 162, 26), block(520, 234, 132, 24)],
-      traps: [faller(0, 285, 0.7, 330), faller(1, 400, 0.7, 300)],
+      gap: [280, 700], light: [205, 112], zone: { x: 130, y: 26, w: 730, h: 152 },
+      blocks: [stone(250, 262, 168, 26), block(520, 234, 142, 24)],
+      traps: [faller(0, 305, 0.7, 330), faller(1, 420, 0.7, 302)],
       moths: [moth({ harmless: 'perch', perch: 1 })],
       hint: 'The moth sits on the block. What is it hiding? The other stone will not last either.'
     }), 825)
