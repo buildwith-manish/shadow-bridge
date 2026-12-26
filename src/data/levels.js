@@ -781,22 +781,22 @@ const BASE_LEVELS = [
     }),
     // 2. block the reflection: the high block on the right shades it
     screen('bridge', {
-      gap: [280, 720], light: [560, 70], zone: { x: 470, y: 26, w: 320, h: 108 },
-      blocks: [block(420, 270, 210, 26), block(670, 250, 120, 26)],
+      gap: [260, 740], light: [560, 70], zone: { x: 440, y: 26, w: 340, h: 128 },
+      blocks: [block(610, 270, 210, 26), block(610, 190, 80, 26)],
       mirror: { x: 810, y0: 160, y1: 300 },
       hint: 'The reflection erases your bridge. Put a block in its way.'
     }),
     // 3. aim it: the helping glass makes a bridge out of the reflected light
     screen('bridge', {
-      gap: [220, 680], light: [560, 70], zone: { x: 440, y: 26, w: 350, h: 118 },
-      blocks: [block(280, 290, 210, 26), block(560, 290, 80, 26)],
+      gap: [310, 740], light: [560, 70], zone: { x: 500, y: 26, w: 270, h: 110 },
+      blocks: [block(390, 190, 140, 26), block(610, 290, 170, 26)],
       mirror: { x: 810, y0: 150, y1: 310, helps: true },
       hint: 'This glass helps. Aim the reflection to make the bridge.'
     }),
     // 4. the helping glass cracks and breaks as the walker reaches the middle
     withExit(screen('bridge', {
-      gap: [260, 700], light: [560, 70], zone: { x: 500, y: 26, w: 290, h: 128 },
-      blocks: [block(280, 260, 200, 26), block(570, 260, 130, 26)],
+      gap: [240, 720], light: [560, 70], zone: { x: 360, y: 26, w: 400, h: 120 },
+      blocks: [block(630, 190, 250, 26), block(310, 260, 170, 26), block(280, 190, 130, 26)],
       mirror: { x: 810, y0: 150, y1: 310, helps: true, break: { at: 358, warn: 0.7 } },
       hint: 'This glass will not last.'
     }), 825)
