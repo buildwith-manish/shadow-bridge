@@ -15,7 +15,7 @@ Owner notes: the level 24/25 order exceptions are accepted; level 26 may be easi
 | 5 | Level 26: routes, verify, Check, Deploy | done (verify 51948992773) |
 | 27.1 | Mirror in the core, bot and tools + unit test | done (src/core/lamp.js, game.js, compile.js, sections.js, tools/bots/mind.js, human.js, window.js, tests/mirror.test.js) |
 | 27.2 | Mirror drawing and sounds | done (src/render-mirror.js, render.js, audio.js, main.js; 27.1 is 88f17ae) |
-| 27.3 | Level 27 data (4 screens) | done (src/data/levels.js; Routes run 51958778306 solved all screens, slack 60 / 10 / 10 / 10; tests/routes/level-27.json) |
+| 27.3 | Level 27 data (4 screens) | not done: screens 2-4 fail the tracker test and 2 and 4 are near unplayable for the bots; searching layouts (probe mode mirrorsearch) |
 | 27.4 | Routes, verify scope=all, Check, Deploy | not started |
 | 28+ | Level 28 (gravity flip, turning mirror), 29 (double cross), 30 (boss, cloak) | not started |
 

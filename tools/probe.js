@@ -361,13 +361,13 @@ if (mode === 'mirrorsearch') {
   const r = (a, b, step = 10) => a + step * Math.floor(rng.range(0, (b - a) / step + 0.999));
   const lv = LEVELS.find((l) => l.id === 27);
   const raw = lv.screens[sn - 1];
-  const [lo, hi] = { 2: [1.6, 4.5], 3: [0.5, 3], 4: [1.6, 4.5] }[sn];
+  const [lo, hi] = { 2: [0.6, 4.5], 3: [0.15, 3.5], 4: [0.6, 4.5] }[sn];
   const why = {};
   const no = (k) => { why[k] = (why[k] || 0) + 1; };
   const t0 = Date.now();
   let hits = 0;
   let tried = 0;
-  while (hits < 8 && Date.now() - t0 < 24 * 60 * 1000) {
+  while (hits < 8 && Date.now() - t0 < 20 * 60 * 1000) {
     tried++;
     const zx = r(130, 520);
     const blocks = [];
@@ -409,8 +409,8 @@ if (mode === 'mirrorsearch') {
     let human = 0;
     for (let k = 1; k <= 20; k++) if (playBot(one, createHuman(27000 + k)).won) human++;
     if (human < 19) { no('human'); continue; }
-    // screens 3 and 4: the bridge needs the glass
-    if (sn > 2 && solveScreen({ ...def, screens: def.screens.map((s, j) => (j === sn - 1 ? { ...s, mirror: undefined } : s)) }, sn - 1, { quick: true, slackSteps: [0] }).solved) { no('solvable without mirror'); continue; }
+    // screen 3: the bridge needs the glass
+    if (sn === 3 && solveScreen({ ...def, screens: def.screens.map((s, j) => (j === sn - 1 ? { ...s, mirror: undefined } : s)) }, sn - 1, { quick: true, slackSteps: [0] }).solved) { no('solvable without mirror'); continue; }
     const res = solveScreen(def, sn - 1, { quick: true, slackSteps: [0, 10, 20] });
     if (!res.solved || res.slack < 10) { no('no slack'); continue; }
     hits++;
