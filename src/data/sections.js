@@ -57,7 +57,7 @@ export const mothBody = (x, y, w, h, motion = null) => ({ x, y, w, h, mothBody: 
 export const portal = (a, b, r) => ({ a, b, ...(r != null ? { r } : {}) });
 
 /** Fully general bridge screen. Every other section builds on it. */
-function bridge({ id = 'bridge', gap, light, zone = null, blocks, hint = '', spawnX, traps, sign, boss, lamps, wind: gusts, shyDoor: door, moths, portal, flip }) {
+function bridge({ id = 'bridge', gap, light, zone = null, blocks, hint = '', spawnX, traps, sign, boss, lamps, wind: gusts, shyDoor: door, moths, portal, flip, mirror }) {
   const s = { id, gap: { x0: gap[0], x1: gap[1] }, light: { x: light[0], y: light[1] }, zone, blocks, hint };
   if (spawnX != null) s.spawnX = spawnX;
   if (flip) s.flip = flip; // chapter 6: reversed controls { x, y, until }
@@ -69,6 +69,7 @@ function bridge({ id = 'bridge', gap, light, zone = null, blocks, hint = '', spa
   if (door) s.shyDoor = door;
   if (moths) s.moths = moths;
   if (portal) s.portal = portal;
+  if (mirror) s.mirror = mirror; // chapter 6: { x, y0, y1, helps, break: { at, warn } }
   return s;
 }
 

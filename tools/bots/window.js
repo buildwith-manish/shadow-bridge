@@ -20,7 +20,7 @@ export function measureTrapWindow(levelDef, screenIndex) {
   // slack, since a route that sits on the edge of what is possible fails the moment the finger is a tick off. The window
   // is still only counted when the route survives the early and the late replay through step(), so nothing is looser.
   const sc = base.level.screens[screenIndex];
-  const robust = (sc.lamps && sc.lamps.length) || sc.blocks.some((b) => b.slide);
+  const robust = (sc.lamps && sc.lamps.length) || (sc.mirrors && sc.mirrors.length) || sc.blocks.some((b) => b.slide);
   // A moth lands by the walker's position, but the search's finger-shift test moves the walker and the blocks against a light that
   // keeps its own time, which a carried light cannot follow. So on a moth screen a route is also tried the other way round: found
   // without a shift (with some slack, which also covers a finger that is off), then replayed with the finger early and late.
@@ -84,6 +84,7 @@ export function hazardsOf(screenDef) {
     if (l.follow) kinds.add('lamp-follow');
     if (l.at != null) kinds.add('lamp-switch');
   }
+  if (screenDef.mirror && screenDef.mirror.break) kinds.add('mirror-break'); // chapter 6
   if (screenDef.wind) kinds.add('wind');
   if (screenDef.traps && screenDef.traps.length) {
     for (const t of screenDef.traps) {
@@ -110,7 +111,7 @@ export function measureWindow(levelDef, screenIndex, { slack = WINDOW_SLACK, ste
   const moving = screen.blocks.some((b) => b.motion);
   // position-driven timing: a trap, a switch lamp, a lamp that follows the walker (finger early or late)
   const mothy = screen.moths.some((m) => m.acts); // a moth lands on its own clock: the GO clock is the player's timing decision, like a blink
-  const timedOther = screen.traps.some(isTimed) || screen.lamps.some((l) => l.at != null || l.follow);
+  const timedOther = screen.traps.some(isTimed) || screen.lamps.some((l) => l.at != null || l.follow) || screen.mirrors.some((m) => m.brk);
   const timedTraps = timedOther || mothy;
   const clocked = clockPeriod(screen) > 0; // blink, sweep, wind: the GO clock is the player's timing decision
   if (timedTraps && !moving && !clocked) {

@@ -56,11 +56,50 @@ export function lampStates(screen, clock, walkerX) {
   return ls.map((l, i) => lampState(l, clock, wx, i));
 }
 
+/* THE WALL MIRROR (chapter 6). A right-hand wall mirror from y0 to y1 makes a second light: the player's light
+ * mirrored across it. That reflection is a lamp like any other (erasing, or `helps`), except that its beam is
+ * whatever passes through the glass. Blocks shade it from the mirrored position. A mirror may break once:
+ * it cracks when the walker passes `brk.at` and goes out `brk.warn` seconds of walking later. */
+export const NO_MIRRORS = Object.freeze([]);
+
+/** Mirrors of a compiled screen for a walker at walkerX. */
+export function mirrorStates(screen, walkerX) {
+  const ms = screen.mirrors;
+  if (!ms || !ms.length) return NO_MIRRORS;
+  const wx = Number.isFinite(walkerX) ? walkerX : screen.spawnX;
+  return ms.map((m) => {
+    const broken = !!m.brk && (wx - m.brk.at) / CONFIG.WALK_SPEED - m.brk.warn > 0;
+    return { x: m.x, y0: m.y0, y1: m.y1, helps: m.helps, broken, warn: !!m.brk && !broken && wx > m.brk.at };
+  });
+}
+
+/** The reflected lights for a player light at world (lx, ly). A light behind a mirror, or a broken mirror, gives none. */
+export function reflections(mirrors, lx, ly) {
+  if (!mirrors || !mirrors.length) return NO_LAMPS;
+  const out = [];
+  for (const m of mirrors) {
+    if (m.broken || lx >= m.x) continue;
+    out.push({ x: 2 * m.x - lx, y: ly, on: true, warn: false, helps: m.helps, mirror: m });
+  }
+  return out;
+}
+
+/** The height at which the ray from reflection L to ground point x crosses its mirror, or null (x is behind the mirror). */
+export function mirrorHit(L, x) {
+  const m = L.mirror;
+  if (x >= m.x) return null;
+  return L.y + (CONFIG.BRIDGE_Y - L.y) * ((m.x - L.x) / (x - L.x));
+}
+
 /** Is the ground point x inside the lamp's beam (direction and range only, blocks not considered)? */
 export function lampReaches(L, x) {
   const dx = x - L.x;
   const dy = CONFIG.BRIDGE_Y - L.y;
   if (dx * dx + dy * dy > CONFIG.LIGHT_RANGE * CONFIG.LIGHT_RANGE) return false;
+  if (L.mirror) {
+    const y = mirrorHit(L, x);
+    return y !== null && y >= L.mirror.y0 && y <= L.mirror.y1;
+  }
   const d = Math.atan2(dy, dx) - L.aim;
   return Math.abs(Math.atan2(Math.sin(d), Math.cos(d))) <= L.spread;
 }

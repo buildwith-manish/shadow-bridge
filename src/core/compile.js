@@ -67,6 +67,10 @@ export function compileLevel(def) {
         follow: l.follow ? { dx: l.follow.dx } : null,
         helps: !!l.helps
       })),
+      mirrors: s.mirror ? [{ // chapter 6: a wall mirror
+        x: o + s.mirror.x, y0: s.mirror.y0, y1: s.mirror.y1, helps: !!s.mirror.helps,
+        brk: s.mirror.break ? { at: o + s.mirror.break.at, warn: s.mirror.break.warn != null ? s.mirror.break.warn : 0.7 } : null
+      }] : [],
       moths: (s.moths || []).map((m, j) => compileMoth(m, j, o, o + (s.spawnX != null ? s.spawnX : s.gap.x0 - CONFIG.SPAWN_MARGIN))),
       portals: s.portal ? [{ a: o + s.portal.a, b: o + s.portal.b, r: s.portal.r != null ? s.portal.r : CONFIG.PORTAL_R }] : [],
       sign: s.sign ? { x: o + s.sign.x, text: s.sign.text } : null,
@@ -178,6 +182,13 @@ export function validateLevel(def) {
       if (l.sweep && !(l.sweep.amp > 0 && l.sweep.period > 0)) bad(`${q}: sweep needs an angle and a period`);
       if (l.follow && typeof l.follow.dx !== 'number') bad(`${q}: follow needs dx`);
     });
+    if (s.mirror) {
+      const m = s.mirror;
+      if (!(Number.isFinite(m.x) && m.x >= s.gap.x1 && m.x <= CONFIG.VIEW_X1 - 20)) bad(`${p} mirror: hangs right of the gap, in view`);
+      if (!(m.y0 >= 10 && m.y1 > m.y0 && m.y1 <= CONFIG.BRIDGE_Y - 60)) bad(`${p} mirror: y0 above y1, clear of the walker`);
+      if (!(s.zone && s.zone.x + s.zone.w <= m.x)) bad(`${p} mirror: needs a light zone that stays in front of the glass`);
+      if (m.break && !(m.break.at > sp && m.break.at < s.gap.x1 && (m.break.warn == null || m.break.warn > 0))) bad(`${p} mirror: it cracks between spawn and the gap end, with a warning`);
+    }
     if (s.wind) {
       const w = s.wind;
       if (!(w.period > 0) || !Array.isArray(w.gusts) || !w.gusts.length) bad(`${p}: wind needs a period and gusts`);

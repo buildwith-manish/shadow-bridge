@@ -13,11 +13,20 @@ Owner notes: the level 24/25 order exceptions are accepted; level 26 may be easi
 | 3 | Real input, human bot, silver frame | done (main.js, input.js, tools/bots/human.js, render.js) |
 | 4 | Level 26 data | done (src/data/levels.js) |
 | 5 | Level 26: routes, verify, Check, Deploy | done (verify 51948992773) |
-| 6+ | Level 27 (mirror, reflected light), 28 (gravity flip, turning mirror), 29 (double cross), 30 (boss, cloak) | not started |
+| 27.1 | Mirror in the core, bot and tools + unit test | done (src/core/lamp.js, game.js, compile.js, sections.js, tools/bots/mind.js, human.js, window.js, tests/mirror.test.js) |
+| 27.2 | Mirror drawing and sounds | not started |
+| 27.3 | Level 27 data (4 screens) | not started |
+| 27.4 | Routes, verify scope=all, Check, Deploy | not started |
+| 28+ | Level 28 (gravity flip, turning mirror), 29 (double cross), 30 (boss, cloak) | not started |
 
 ## Design decisions
 - A player or human bot sends `input.finger`; the core maps it to the light (src/core/controls.js). Solver routes, the test tracker and lazy bots still send `input.target` (light position), so they are unaffected.
 - When a reversal ends mid-screen the light does not jump: the offset is re-based.
+
+## Level 27 design (mirror)
+- `mirror: { x, y0, y1, helps, break: { at, warn } }`: a right-hand wall mirror. The reflection is the player's light mirrored across it, and uses the second-lamp rules (erases, or `helps`). Only what passes through the glass is lit.
+- The game, solver and bot all use `reflections()` in src/core/lamp.js. The zone must stay in front of the glass.
+- A break is learned like a switch lamp: until the crack shows, the bot believes the glass is whole.
 
 ## Level 26 result
 - Medians strong / medium / weak 1.5 / 2 / 2, medium mean 2.19, no give-ups.
@@ -26,7 +35,7 @@ Owner notes: the level 24/25 order exceptions are accepted; level 26 may be easi
 - No tuning rounds used.
 
 ## Next session
-Start at level 27 (mirror: a second, reflected light; block it, aim it, break it). Level 26's data and core/controls.js are done.
+Level 27 is in progress: resume at the first 27.x step not marked done.
 
 ## Play-test
 - 26.1-26.3: does dragging a reversed light feel like a puzzle, not a broken control? Is the silver frame clear enough?

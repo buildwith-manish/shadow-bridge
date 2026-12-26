@@ -1,5 +1,5 @@
 import { CONFIG } from '../../src/config.js';
-import { castsShadow, lampLit, lampShadows } from '../../src/core/game.js';
+import { castsShadow, lampLit, lampReaches, lampShadows, reflections } from '../../src/core/game.js';
 import { blockCorners } from '../../src/geometry.js';
 
 /* =====================================================================
@@ -57,7 +57,7 @@ function marginPortal(spans, x, portals) {
 }
 
 /** Worst margin over a list of ground points for a light at (lx, ly) and these blocks. `portals`: the screen's rings, if any. */
-export function windowScore(lx, ly, blocks, xs, lamps = null, portals = null) {
+export function windowScore(lx, ly, blocks, xs, lamps = null, portals = null, mirrors = null) {
   const spans = blocks.map((b) => (castsShadow(b, lx, ly) ? groundSpan(lx, ly, b) : null)); // ghosts it has noticed
   let worst = MARGIN_CAP;
   for (let i = 0; i < xs.length; i++) {
@@ -67,6 +67,15 @@ export function windowScore(lx, ly, blocks, xs, lamps = null, portals = null) {
     if (lamps && lamps[i] && lamps[i].length) {
       if (lamps[i].some((L) => !L.helps && lampLit(L, blocks, xs[i]))) m = -30;
       else if (m < 0 && lamps[i].some((L) => L.helps && lampShadows(L, blocks, xs[i]))) m = 12;
+    }
+    // a mirror's reflection goes where this light would put it. `mirrors[i]` is what the bot expects at xs[i].
+    if (mirrors && mirrors[i]) {
+      for (const L of reflections(mirrors[i], lx, ly)) {
+        if (!L.helps) { if (lampLit(L, blocks, xs[i])) m = -30; }
+        else if (lampReaches(L, xs[i])) { // the reflected shadow is seen on the ground like any shadow
+          m = Math.max(m, margin(blocks.map((b) => (castsShadow(b, L.x, L.y) ? groundSpan(L.x, L.y, b) : null)), xs[i]));
+        }
+      }
     }
     if (m < worst) worst = m;
   }

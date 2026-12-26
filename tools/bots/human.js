@@ -1,6 +1,6 @@
 import { toFinger } from '../../src/core/controls.js';
 import { CONFIG } from '../../src/config.js';
-import { applyTraps, castsShadow, clampLight, clockPeriod, lampLit, lampStates, windSpeed } from '../../src/core/game.js';
+import { applyTraps, castsShadow, clampLight, clockPeriod, lampLit, lampStates, mirrorStates, windSpeed } from '../../src/core/game.js';
 import { makeRng } from './rng.js';
 import { windowScore, MARGIN_CAP } from './mind.js';
 
@@ -81,6 +81,14 @@ export function createHuman(seed, overrides = {}) {
     return lampStates(s, o.clock + dt, x).filter((L) => !(s.lamps[L.i].at != null && !memory.traps.has(`${levelRef.id}:${o.checkpoint}:lamp${L.i}`)));
   }
 
+  /* The mirror it expects at x. A break it has never seen is a surprise: until the crack shows, the glass is whole. */
+  function mirrorList(o, s, x) {
+    if (!s.mirrors.length) return null;
+    const brk = s.mirrors[0].brk;
+    const known = !brk || o.wx > brk.at || memory.traps.has(`${levelRef.id}:${o.checkpoint}:mirror0`);
+    return mirrorStates(s, known ? x : Math.min(x, brk.at));
+  }
+
   function observe(g) {
     ring.push({
       t: g.time, mode: g.mode, checkpoint: g.checkpoint, screen: g.screen, life,
@@ -153,7 +161,7 @@ export function createHuman(seed, overrides = {}) {
   }
 
   /** Grid search for the light spot with the best worst-case margin over xs (world ground points). */
-  function best(g, o, blocks, xs, { around = null, radius = 170, step = 16, lamps = null } = {}) {
+  function best(g, o, blocks, xs, { around = null, radius = 170, step = 16, lamps = null, mirrors = null } = {}) {
     const fake = { level: g.level, screen: o.screen, cam: { x: o.camX } };
     const portals = g.level.screens[o.screen].portals;
     const worldBlocks = blocks.map((b) => ({ ...b, x: b.x + o.camX }));
@@ -174,7 +182,7 @@ export function createHuman(seed, overrides = {}) {
         if (Math.abs(c.x - x) > 0.5 || Math.abs(c.y - y) > 0.5) continue;
         // a slider block drifts toward the light: expect it about half a second closer to where this light would pull it
         const wb = hasSlider ? worldBlocks.map((b) => (b.slide ? slid(b, c.x + o.camX) : b)) : worldBlocks;
-        let sc = windowScore(c.x + o.camX, c.y, wb, xs, lamps, portals);
+        let sc = windowScore(c.x + o.camX, c.y, wb, xs, lamps, portals, mirrors);
         if (around) sc -= 0.012 * Math.hypot(c.x - around.x, c.y - around.y);
         if (!top || sc > top.score) top = { x: c.x, y: c.y, score: sc };
       }
@@ -240,13 +248,15 @@ export function createHuman(seed, overrides = {}) {
       const tGo = age + 0.03;
       const gapLamps = s.lamps.length ? gapXs.map((x) => lampList(o, s, tGo + (x - o.wx) / CONFIG.WALK_SPEED, x)) : null;
       const startLamps = s.lamps.length ? startXs.map((x, i) => lampList(o, s, tGo + WINDOW[i], x)) : null;
+      const gapMirrors = s.mirrors.length ? gapXs.map((x) => mirrorList(o, s, x)) : null;
+      const startMirrors = s.mirrors.length ? startXs.map((x) => mirrorList(o, s, x)) : null;
       let plan = null;
       if (still) {
-        plan = best(g, o, bl, gapXs, { lamps: gapLamps });
+        plan = best(g, o, bl, gapXs, { lamps: gapLamps, mirrors: gapMirrors });
         mode = 'static';
         if (!plan || plan.score < 8) plan = null;
       }
-      if (!plan) { plan = best(g, o, bl, startXs, { lamps: startLamps }); mode = 'dynamic'; }
+      if (!plan) { plan = best(g, o, bl, startXs, { lamps: startLamps, mirrors: startMirrors }); mode = 'dynamic'; }
       // on a screen with a beat to wait for, it only sets off when no lit patch is on its way (it can see the lamp's cycle)
       const worldBl = bl.map((b) => ({ ...b, x: b.x + o.camX }));
       const clocked = clockPeriod(s) > 0;
@@ -270,11 +280,12 @@ export function createHuman(seed, overrides = {}) {
       const look = nearMemory(o, 60) ? 1.4 : 1;
       const xs = WINDOW.map((w) => xNow + sp * w * look);
       const lampsW = s.lamps.length ? xs.map((x, i) => lampList(o, s, age + WINDOW[i] * look, x)) : null;
+      const mirrorsW = s.mirrors.length ? xs.map((x) => mirrorList(o, s, x)) : null;
       const bl = blocksAhead(o, age + 0.15);
       const cur = finger || { x: o.lx, y: o.ly };
-      const here = windowScore(cur.x + o.camX, cur.y, bl.map((b) => ({ ...b, x: b.x + o.camX })), xs, lampsW, s.portals);
+      const here = windowScore(cur.x + o.camX, cur.y, bl.map((b) => ({ ...b, x: b.x + o.camX })), xs, lampsW, s.portals, mirrorsW);
       if (here >= KEEP_MARGIN) { intent = { x: cur.x, y: cur.y }; return; }
-      const plan = best(g, o, bl, xs, { around: cur, lamps: lampsW });
+      const plan = best(g, o, bl, xs, { around: cur, lamps: lampsW, mirrors: mirrorsW });
       if (plan && plan.score > here + 2) intent = { x: plan.x, y: plan.y };
     }
   }
