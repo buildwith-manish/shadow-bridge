@@ -211,6 +211,8 @@ if (mode === 'mothlevel') {
   const { measureWindow } = await import('./bots/window.js');
   const { lazyFollow, lazyStill } = await import('./bots/lazy.js');
   const { goClocks } = await import('./bots/solver.js');
+  const { runGame } = await import('../src/core/run.js');
+  const { tracker } = await import('../tests/helpers.js');
   const patch = JSON.parse(process.env.PATCH?.startsWith('{') ? process.env.PATCH : '{}');
   for (const id of ids) {
     const lv = LEVELS.find((l) => l.id === id);
@@ -218,7 +220,7 @@ if (mode === 'mothlevel') {
     const bad = validateLevel(def);
     if (bad.length) { say(`level ${id}`, [`invalid: ${bad.join('; ')}`]); continue; }
     const lines = [];
-    for (const [react, runs] of [[80, 300], [250, 100]]) {
+    for (const [react, runs] of [[30, 300], [80, 300], [250, 300]]) {
       const d = [];
       let won = 0;
       const by = def.screens.map(() => 0);
@@ -231,6 +233,8 @@ if (mode === 'mothlevel') {
       d.sort((a, b) => a - b);
       lines.push(`${react}ms mean ${(d.reduce((a, b) => a + b, 0) / runs).toFixed(2)} median ${d[Math.floor(runs / 2)]} won ${Math.round((100 * won) / runs)}% by screen ${by.map((v) => (v / runs).toFixed(2)).join(' ')}`);
     }
+    const t = runGame(def, tracker(), { maxSeconds: 90 });
+    lines.push(`tracker(test 115) ${t.mode} at screen ${t.checkpoint + 1}`);
     let wins = 0;
     for (let k = 1; k <= 20; k++) if (playBot(def, createHuman(id * 1000 + k)).won) wins++;
     lines.push(`test-38 ${wins}/20`);
