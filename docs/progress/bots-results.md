@@ -1,4 +1,4 @@
-# Bot CI results (run 51908909156, commit 73ff419)
+# Bot CI results (run 51910843385, commit 9f15213)
 
 Bots: strong / medium / weak = the human-like bot with a 30 / 80 / 250 ms reaction delay, through the same `step()` as the game. 60 runs each; levels that fail a bot rule or sit within 1 death of a limit are rerun with 300 runs (3 shards, own seed ranges) and the 300-run numbers replace the 60-run ones. Rules: solvable (solver), no soft-lock (any bot), safe timing window >= 150 ms (>= 300 ms where a hazard first appears), medium-bot median deaths inside the LEVELS.md chapter target. See `tools/level-rules.js`. Also: the medium bot's mean deaths must not drop from one level to the next by more than noise (`tools/monotonic-check.js`).
 
@@ -11,24 +11,30 @@ Bots: strong / medium / weak = the human-like bot with a 30 / 80 / 250 ms reacti
 | 7 Late Liar | ok | ok | s2: 600 ms (need 300)<br>s3: 600 ms (need 150) | 4 / 4 / 4 | 3-5 | ok | 100% / 100% / 100% | 1 (2.7) | 26.8 | 60 | PASS |
 | 8 Crack and Fade | ok | ok | s2: 150 ms (need 150)<br>s3: 600 ms (need 150)<br>s4: 300 ms (need 150) | 3 / 4 / 5 | 3-5 | ok | 99% / 99% / 100% | 3 (2.8) | 32.4 | 300 (confirmed) | PASS |
 | 9 Honest Ghost | ok | ok | no timed hazard | 5 / 4 / 5 | 3-5 | ok | 100% / 100% / 100% | 3 (3) | 27.6 | 60 | PASS |
-| 10 The Mimic | ok | ok | s1: 300 ms (need 150)<br>s2: 600 ms (need 150)<br>s3: 300 ms (need 300) | 3 / 3 / 3 | 3-5 | ok | 100% / 100% / 100% | 2 (1.9) | 29 | 300 (confirmed) | PASS |
+| 10 The Mimic | ok | ok | s1: 300 ms (need 150)<br>s2: 600 ms (need 150)<br>s3: 300 ms (need 300) | 5 / 5 / 3 | 3-5 | ok | 100% / 100% / 100% | 2 (4.2) | 34.1 | 300 (confirmed) | PASS |
+| 11 Company | ok | ok | s2: 600 ms (need 300) | 4 / 4 / 3 | 4-6 | ok | 100% / 100% / 100% | 2 (4) | 29.8 | 300 (confirmed) | PASS |
 | 99 Dev Corridor | ok | ok | no timed hazard | 0 / 0 / 0 | n/a | n/a | 100% / 100% / 100% | 2 (0.1) | 17.7 | 60 | PASS |
 
 ## Failures
 
-- level 10: monotonic: medium bot mean 3.76 deaths is easier than level 9 (6.20): drop 2.44, allowed 1.44
+None.
 
 ## Notes (not failures)
 
 - level 5: weak bot gave up (30 deaths on one screen) in 1 of 300 runs
 - level 8: strong bot gave up (30 deaths on one screen) in 2 of 300 runs
 - level 8: medium bot gave up (30 deaths on one screen) in 2 of 300 runs
+- level 10: strong bot (30 ms) has MORE median deaths than the weak bot (250 ms): check the bot
+- level 11: strong bot gave up (30 deaths on one screen) in 1 of 300 runs
+- level 11: medium bot gave up (30 deaths on one screen) in 1 of 300 runs
+- level 11: weak bot gave up (30 deaths on one screen) in 1 of 300 runs
+- level 11: strong bot (30 ms) has MORE median deaths than the weak bot (250 ms): check the bot
 
-Status: **FAIL** (9 of 9 levels pass).
+Status: **PASS** (10 of 10 levels pass).
 
 ### Level identity (layout hash at BASE_SHA vs HEAD)
 
-Allowed to change: 7, 8, 9
+Allowed to change: 10
 
 | Level | Base | HEAD | Result |
 |---|---|---|---|
@@ -38,10 +44,10 @@ Allowed to change: 7, 8, 9
 | 4 | 5526568328c86afd | 5526568328c86afd | identical |
 | 5 | bdcc9c45c6153135 | bdcc9c45c6153135 | identical |
 | 6 | c3575fa5317c9a78 | c3575fa5317c9a78 | identical |
-| 7 | 882549a56047d692 | 79497da90c4722a2 | CHANGED (allowed) |
-| 8 | a48ae4631de8d04a | 3216422000967b6b | CHANGED (allowed) |
-| 9 | 112947655a7f3b3c | 36141305b00a9710 | CHANGED (allowed) |
-| 10 | 5670d3d1e5a0146c | 5670d3d1e5a0146c | identical |
+| 7 | 79497da90c4722a2 | 79497da90c4722a2 | identical |
+| 8 | 3216422000967b6b | 3216422000967b6b | identical |
+| 9 | 36141305b00a9710 | 36141305b00a9710 | identical |
+| 10 | 5670d3d1e5a0146c | 6efb44d352f14edd | CHANGED (allowed) |
 | 11 | 8e2ac119662bb3c4 | 8e2ac119662bb3c4 | identical |
 | 12 | 6b2621b6c6506355 | 6b2621b6c6506355 | identical |
 | 13 | f8f8df4ac9921371 | f8f8df4ac9921371 | identical |
