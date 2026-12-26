@@ -1,7 +1,7 @@
 # Chapter 6: Mirror World (levels 26-30)
 
 BASE_SHA: 22022e0
-Changed levels: 26, 27, 28, 29
+Changed levels: 26, 27, 28, 29, 30
 
 Owner notes: the level 24/25 order exceptions are accepted; level 26 may be easier than 25; difficulty rises 26 to 30; under 2% give-ups for every bot; at most two tuning rounds per level, record misses. Do not change levels 1-25, existing tests or thresholds, or the order check.
 
@@ -23,6 +23,7 @@ Owner notes: the level 24/25 order exceptions are accepted; level 26 may be easi
 | 29.1 | Fake frame, unframed reversal + cue, hollow shadow, moth mirror zone + tests/cross.test.js | done (71d14ff) |
 | 30.1 | Twin light, upper walker, pointing boss, mirrored cloak + tests/reflection.test.js | done (53b874f) |
 | 29.2 | Level 29 data (c6 hits 29.1:5, 29.2:1, 29.3:1, 29.4:1; 29.1 search floor lowered to 0.7) | done, lint passes; routes and verify pending |
+| 30.2 | Level 30 data (30.1:5, 30.2:8, 30.3:3 plus a helping mirror; no mirrored layout found in 8 extra searches) | done, lint passes; routes and verify pending |
 | 28-30 | Level data, routes, verify | not started |
 
 ## Design decisions

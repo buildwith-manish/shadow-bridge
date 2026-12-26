@@ -880,6 +880,37 @@ const BASE_LEVELS = [
       moths: [moth({ at: 450, dir: 'left', speed: 90, mirrorAt: 360 })],
       hint: 'Past the silver glass, the moth pulls the other way.'
     }), 825)
+  ]),
+
+  level({
+    id: 30, title: 'The Reflection',
+    hint: 'Your own reflection. Make it build your bridge.'
+  }, [
+    // 1. the twin copies your light in reverse, after a silver flash
+    screen('bridge', {
+      gap: [270, 660], light: [470, 88], zone: { x: 130, y: 26, w: 700, h: 118 },
+      blocks: [block(280, 250, 210, 26), block(510, 192, 150, 26), block(560, 288, 110, 26)],
+      twin: { x: 510, at: 340, warn: 0.7, spread: 40 },
+      boss: { x: 860, y: 90, kind: 'reflection' },
+      hint: 'After the silver flash it copies your light, backwards.'
+    }),
+    // 2. it walks above you: both walkers need the shadow
+    screen('bridge', {
+      gap: [320, 650], light: [440, 80], zone: { x: 130, y: 26, w: 700, h: 102 },
+      blocks: [block(300, 212, 100, 26), block(580, 260, 130, 26)],
+      upper: { y: 325 },
+      boss: { x: 860, y: 90, kind: 'reflection' },
+      hint: 'It walks above you. Keep the shadow under both.'
+    }),
+    // 3. it attacks your blocks, pointing first; its own body casts a shadow, and its mirror helps
+    withExit(screen('bridge', {
+      gap: [320, 730], light: [340, 104], zone: { x: 130, y: 26, w: 650, h: 128 },
+      blocks: [block(280, 234, 140, 26), block(500, 210, 130, 26), { ...slider(420, 224, 140, 30, 420, 560), twinBody: true }],
+      traps: [ghost(0, { at: 315, warn: 0.7 }), faller(1, 480, 0.7, 300)],
+      mirror: { x: 810, y0: 160, y1: 300, helps: true },
+      boss: { x: 860, y: 90, kind: 'reflection' },
+      hint: 'It points before it strikes. Lead it to its mirror and cross its shadow.'
+    }), 825)
   ])
 
 ];
