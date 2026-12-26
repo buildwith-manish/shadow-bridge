@@ -16,8 +16,13 @@ Owner notes: the level 24/25 order exceptions are accepted; level 26 may be easi
 | 27.1 | Mirror in the core, bot and tools + unit test | done (src/core/lamp.js, game.js, compile.js, sections.js, tools/bots/mind.js, human.js, window.js, tests/mirror.test.js) |
 | 27.2 | Mirror drawing and sounds | done (src/render-mirror.js, render.js, audio.js, main.js; 27.1 is 88f17ae) |
 | 27.3 | Level 27 data (4 screens) | done (src/data/levels.js; tracker, test-38 20/20 and no give-ups in probe 51971766001; Routes 51972372792) |
-| 27.4 | Routes, verify scope=all, Check, Deploy | not started |
-| 28+ | Level 28 (gravity flip, turning mirror), 29 (double cross), 30 (boss, cloak) | not started |
+| 27.4 | Routes, verify, Check, Deploy | done (verify 51973445229: no breakage; death-target miss only) |
+| 28.1 | Gravity flip + tests/gravity.test.js | done (9a97b06) |
+| 28.2 | Turning mirror + tests/turn.test.js | done (b3a2bb7) |
+| 28.3 | Level 28 layouts (tools/c6search.js, tools/c6shapes.js, probe mode c6) | searching |
+| 29.1 | Fake frame, unframed reversal + cue, hollow shadow, moth mirror zone + tests/cross.test.js | done (71d14ff) |
+| 30.1 | Twin light, upper walker, pointing boss, mirrored cloak + tests/reflection.test.js | done (53b874f) |
+| 28-30 | Level data, routes, verify | not started |
 
 ## Design decisions
 - A player or human bot sends `input.finger`; the core maps it to the light (src/core/controls.js). Solver routes, the test tracker and lazy bots still send `input.target` (light position), so they are unaffected.
@@ -40,8 +45,16 @@ Owner notes: the level 24/25 order exceptions are accepted; level 26 may be easi
 - MISS (recorded, not chased): death target 7-10, medium median 5. One tuning round used.
 - Every screen also has a still-light solution (needsMove false).
 
+## Level 27 result (verify 51973445229)
+- Medians strong / medium / weak 5 / 5 / 4, no give-ups, s4 window 600 ms. MISS (recorded): target 7-10.
+
+## Levels 28-30 design notes
+- Gravity flip is view and hand only (the sim is unchanged), so bots cannot measure how disorienting it is.
+- Level 28 has 5 screens, not 4: the gravity flip and the turning mirror each appear alone first.
+- tests/helpers.js: one line passes the light x to mothVelocity (mirror zone). No assertion or threshold changed.
+
 ## Next session
-Level 27 is in progress: resume at 27.3 (layouts and saved routes), then 27.4.
+Pick layouts from the c6 probe hits, add levels 28, 29, 30 in order, add 28-30 to "Changed levels" in bots.md, then Routes and Verify.
 
 ## Play-test
 - 26.1-26.3: does dragging a reversed light feel like a puzzle, not a broken control? Is the silver frame clear enough?
