@@ -147,7 +147,8 @@ if (mode === 'mothtune') {
   // the screen as it is). Reports the medium bot's deaths on the screen alone and every screen rule. Changes nothing.
   const { gameAtScreen } = await import('../src/core/game.js');
   const { measureWindow } = await import('./bots/window.js');
-  const { runGame, tracker } = await import('../tests/helpers.js');
+  const { runGame } = await import('../src/core/run.js');
+  const { tracker } = await import('../tests/helpers.js');
   const patch = JSON.parse(process.env.PATCH?.startsWith('{') ? process.env.PATCH : '{}');
   for (const item of list.split(',')) {
     const [lid, sn] = item.split('.').map(Number);
