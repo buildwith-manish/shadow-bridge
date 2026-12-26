@@ -800,6 +800,50 @@ const BASE_LEVELS = [
       mirror: { x: 810, y0: 150, y1: 310, helps: true, break: { at: 358, warn: 0.7 } },
       hint: 'This glass will not last.'
     }), 825)
+  ]),
+
+  level({
+    id: 28, title: 'Looking Glass',
+    hint: 'The floor is not always below you.'
+  }, [
+    // 1. the gravity flip alone: cross on the ceiling, no trap
+    screen('bridge', {
+      gap: [280, 660], light: [460, 94], zone: { x: 130, y: 26, w: 700, h: 128 },
+      blocks: [block(290, 252, 90, 26), block(530, 236, 150, 26)],
+      ceil: true,
+      hint: 'Upside down. The shadow still has to be under your feet.'
+    }),
+    // 2. reversed controls and a Faller
+    screen('bridge', {
+      gap: [290, 720], light: [290, 82], zone: { x: 130, y: 26, w: 700, h: 122 },
+      blocks: [block(320, 252, 100, 26), block(530, 204, 140, 26)],
+      ceil: true, flip: { x: true },
+      traps: [faller(1, 415, 0.7, 290)],
+      hint: 'Silver frame and a cracked block.'
+    }),
+    // 3. a helping reflection and a Ghost
+    screen('bridge', {
+      gap: [300, 730], light: [600, 60], zone: { x: 370, y: 26, w: 400, h: 130 },
+      blocks: [block(390, 256, 130, 26), block(550, 208, 180, 26), block(660, 192, 120, 26)],
+      ceil: true,
+      traps: [ghost(1, { at: 380, warn: 0.7 })],
+      mirror: { x: 810, y0: 190, y1: 260, helps: true },
+      hint: 'The reflection helps. Not every block is real.'
+    }),
+    // 4. a shy stone under reversed controls
+    screen('bridge', {
+      gap: [280, 740], light: [380, 78], zone: { x: 130, y: 26, w: 700, h: 114 },
+      blocks: [stone(260, 256, 150, 26), block(540, 202, 100, 26)],
+      ceil: true, flip: { x: true },
+      hint: 'The stone is shy, and your hand is turned around.'
+    }),
+    // 5. the turning mirror alone, on the floor again
+    withExit(screen('bridge', {
+      gap: [310, 670], light: [460, 84], zone: { x: 380, y: 26, w: 340, h: 128 },
+      blocks: [block(380, 242, 240, 26), block(610, 182, 160, 26)],
+      mirror: { x: 810, y0: 160, y1: 300, turn: { amp: 22, period: 6 } },
+      hint: 'The mirror turns. Watch where its light sweeps.'
+    }), 825)
   ])
 
 ];
