@@ -40,7 +40,7 @@ test('toFinger gives the finger that puts the light on a point; a screen without
 });
 
 test('control returns to normal at the mark without the light jumping, and a respawn reverses it again', () => {
-  const g = createGame(make({ x: true, until: 480 }));
+  const g = createGame(make({ x: true, until: 276 }));
   const finger = { x: 280, y: 100 };
   drive(g, { finger });
   assert.equal(Math.round(g.light.lx), 320);
