@@ -844,6 +844,42 @@ const BASE_LEVELS = [
       mirror: { x: 810, y0: 160, y1: 300, turn: { amp: 22, period: 6 } },
       hint: 'The mirror turns. Watch where its light sweeps.'
     }), 825)
+  ]),
+
+  level({
+    id: 29, title: 'Double Cross',
+    hint: 'Do not trust the frame.'
+  }, [
+    // 1. a silver frame, but the controls are normal
+    screen('bridge', {
+      gap: [260, 740], light: [380, 84], zone: { x: 130, y: 26, w: 700, h: 138 },
+      blocks: [block(290, 262, 100, 26), block(480, 250, 210, 26)],
+      frame: true,
+      traps: [faller(1, 435, 0.7, 340)],
+      hint: 'A silver frame. Is your hand really turned?'
+    }),
+    // 2. no frame, but the controls reverse after the sound cue
+    screen('bridge', {
+      gap: [270, 680], light: [240, 92], zone: { x: 130, y: 26, w: 700, h: 130 },
+      blocks: [block(310, 226, 120, 26), block(440, 238, 210, 26), block(560, 252, 70, 26)],
+      flip: { x: true, from: 345 },
+      hint: 'No frame here. Listen.'
+    }),
+    // 3. your own shadow is hollow; the reflected one holds
+    screen('bridge', {
+      gap: [330, 650], light: [620, 82], zone: { x: 510, y: 26, w: 260, h: 126 },
+      blocks: [block(450, 196, 210, 26), block(600, 260, 170, 26)],
+      mirror: { x: 810, y0: 150, y1: 310, helps: true },
+      hollow: true,
+      hint: 'Your own shadow is hollow. The reflected one holds.'
+    }),
+    // 4. a moth whose pull turns round inside the mirror zone
+    withExit(screen('bridge', {
+      gap: [250, 660], light: [220, 80], zone: { x: 130, y: 26, w: 700, h: 140 },
+      blocks: [block(350, 248, 130, 26), block(450, 230, 190, 26)],
+      moths: [moth({ at: 450, dir: 'left', speed: 90, mirrorAt: 360 })],
+      hint: 'Past the silver glass, the moth pulls the other way.'
+    }), 825)
   ])
 
 ];
