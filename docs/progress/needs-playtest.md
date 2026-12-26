@@ -162,3 +162,17 @@ All numbers are bot numbers (verify 51581977045). Check on a phone:
   - **Decision (project owner, 2026-12-24): accept, do not retune 11.2.** Why: the strong bot already had a higher MEAN than the weak bot on level 11 before hardening touched it (3.90 vs 3.25, run 51526639965), so hardening did not create the bias. It moved the medians (strong / medium / weak 2 / 2 / 2 to 4 / 4 / 3), which made the existing gap show up as one whole death. A one-death median gap on bot-only data is not grounds for more automated search, in line with this file's rule "No more bot tuning without a phone play-test".
   - **Question for Manish's phone check: does level 11 feel harder when you react fast?**
 - Levels 1 and 11-15: does the difficulty feel like it rises, and does each death feel readable?
+
+# Needs play-test: chapter 6 (levels 26-30)
+
+Death target 7-10 median deaths (medium bot). Verify run 52008381902 (scope=all). Misses are recorded, not chased.
+
+| Level | Median (strong / medium / weak) | Tuning rounds |
+|---|---|---|
+| 26 Backwards | 1.5 / 2 / 2 (miss) | 0 |
+| 27 Bounce | 5 / 5 / 4 (miss) | 1 |
+| 28 Looking Glass | 6 / 6 / 7 (miss) | 1 |
+| 29 Double Cross | 6 / 7 / 7 (meets target) | 0 |
+| 30 The Reflection | 6 / 5 / 5 (miss) | 1 |
+
+Check on a phone: the items under "Play-test" in docs/progress/chapter6.md. Does 30 feel at least as hard as 29? Its medium bot mean is 7.69 against 7.90.

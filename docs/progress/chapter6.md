@@ -19,12 +19,12 @@ Owner notes: the level 24/25 order exceptions are accepted; level 26 may be easi
 | 27.4 | Routes, verify, Check, Deploy | done (verify 51973445229: no breakage; death-target miss only) |
 | 28.1 | Gravity flip + tests/gravity.test.js | done (9a97b06) |
 | 28.2 | Turning mirror + tests/turn.test.js | done (b3a2bb7) |
-| 28.3 | Level 28 data (5 screens, first c6 hits: 28.1:1, 28.2:1, 28.3:11, 28.4:1, 28.5:1) | done; routes saved; verify pending |
+| 28.3 | Level 28 data (5 screens, first c6 hits: 28.1:1, 28.2:1, 28.3:11, 28.4:1, 28.5:1) | done; routes saved; verified (52008381902) |
 | 29.1 | Fake frame, unframed reversal + cue, hollow shadow, moth mirror zone + tests/cross.test.js | done (71d14ff) |
 | 30.1 | Twin light, upper walker, pointing boss, mirrored cloak + tests/reflection.test.js | done (53b874f) |
-| 29.2 | Level 29 data (c6 hits 29.1:5, 29.2:1, 29.3:1, 29.4:1; 29.1 search floor lowered to 0.7) | done, lint passes; routes saved; verify pending |
-| 30.2 | Level 30 data (30.1:5, 30.2:8, 30.3:3 plus a helping mirror; no mirrored layout found in 8 extra searches) | done, lint passes; routes saved; verify pending |
-| 28-30 | Level data, routes, verify | not started |
+| 29.2 | Level 29 data (c6 hits 29.1:5, 29.2:1, 29.3:1, 29.4:1; 29.1 search floor lowered to 0.7) | done; routes saved; verified (52008381902) |
+| 30.2 | Level 30 data (30.1:5, 30.2:8, 30.3:3 plus a helping mirror; no mirrored layout found in 8 extra searches) | done; routes saved; verified (52008381902) |
+| 28-30 | Level data, routes, verify, Check, Deploy | done (verify 52008381902, scope=all) |
 
 ## Design decisions
 - A player or human bot sends `input.finger`; the core maps it to the light (src/core/controls.js). Solver routes, the test tracker and lazy bots still send `input.target` (light position), so they are unaffected.
@@ -63,10 +63,25 @@ Owner notes: the level 24/25 order exceptions are accepted; level 26 may be easi
 - Level 28 has 5 screens, not 4: the gravity flip and the turning mirror each appear alone first.
 - tests/helpers.js: one line passes the light x to mothVelocity (mirror zone). No assertion or threshold changed.
 
+## Final result (verify 52008381902, scope=all, commit c6184fc)
+| Level | Medians strong/medium/weak | Means | Give-ups | Death target 7-10 |
+|---|---|---|---|---|
+| 26 | 1.5 / 2 / 2 | 2.13 / 2.19 / 2.26 | 0% | miss |
+| 27 | 5 / 5 / 4 | 5.84 / 6.24 / 4.61 | 0% | miss |
+| 28 | 6 / 6 / 7 | 7.23 / 7.29 / 8.44 | at most 0.7% | miss |
+| 29 | 6 / 7 / 7 | 7.37 / 7.90 / 8.39 | at most 0.3% | pass |
+| 30 | 6 / 5 / 5 | 7.66 / 7.69 / 6.74 | at most 0.7% | miss |
+
+Order check: only the accepted 24 < 23 and 26 < 25. No soft-lock, window or identity failure.
+
 ## Next session
-Pick layouts from the c6 probe hits, add levels 28, 29, 30 in order, add 28-30 to "Changed levels" in bots.md, then Routes and Verify.
+Chapter 6 is complete. Wait for the phone play-test.
 
 ## Play-test
 - 26.1-26.3: does dragging a reversed light feel like a puzzle, not a broken control? Is the silver frame clear enough?
 - 26.4: the frame ends at the point where control returns. Is that noticeable, and does the change feel fair?
 - Arrow keys are reversed too.
+- 28: is the ceiling crossing readable, and does dragging feel right with the view flipped? Bots cannot measure this.
+- 29.2: can you hear the cue before the controls reverse (with sound on, and notice it with sound low)?
+- 29.3: is it clear that your own shadow is hollow?
+- 30.3: the mirror changes nothing for the bots. Does the boss need it at all, or should the phase require it?
