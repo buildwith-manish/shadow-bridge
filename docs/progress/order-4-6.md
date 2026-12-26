@@ -26,3 +26,10 @@ At most two tuning rounds per level. SHADOW_TOLERANCE, tests, thresholds and dea
 
 ## Open for the owner
 - Allow a third round for 5 and 6, or change targets. Level 7 (mean 3.92) is not above the planned level 5 or 6.
+
+## Round 3 (owner allowed one more round for 5 and 6)
+- 5.1 middle block 130 -> 122: mean 4.41, median 3, give-ups 0 / 0 / 0.3%. Meets the three lock rules; median target 4-6 missed.
+- 6.2 left block 164 -> 158: mean 5.27, median 5, no give-ups. Passes everything. Narrow margin: 154-157 sends bot deaths far higher, so playtest it.
+- 6.3 unchanged: every option tried failed the test 115 tracker.
+- Verify 51906409899: 3, 4, 6, 7 pass; 5 fails on median only; level 7 (3.92) is now easier than level 6 (monotonic check).
+- Proposed, not applied: level 5 median target 3-5. Owner decides.
