@@ -231,7 +231,7 @@ if (mode === 'mothlevel') {
         res.deathsByScreen.forEach((v, i) => { by[i] += v || 0; });
       }
       d.sort((a, b) => a - b);
-      lines.push(`${react}ms mean ${(d.reduce((a, b) => a + b, 0) / runs).toFixed(2)} median ${d[Math.floor(runs / 2)]} won ${Math.round((100 * won) / runs)}% by screen ${by.map((v) => (v / runs).toFixed(2)).join(' ')}`);
+      lines.push(`${react}ms mean ${(d.reduce((a, b) => a + b, 0) / runs).toFixed(2)} median ${d[Math.floor(runs / 2)]} giveup ${(100 - (100 * won) / runs).toFixed(2)}% by screen ${by.map((v) => (v / runs).toFixed(2)).join(' ')}`);
     }
     const t = runGame(def, tracker(), { maxSeconds: 90 });
     lines.push(`tracker(test 115) ${t.mode} at screen ${t.checkpoint + 1}`);
