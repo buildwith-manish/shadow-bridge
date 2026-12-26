@@ -21,6 +21,11 @@ import { runGame } from '../src/core/run.js';
 import { block, faller, level, runner, screen, withExit } from '../src/data/sections.js';
 
 const [mode = 'track', list = '1,2,3,4,5'] = process.argv.slice(2);
+if (mode === 'c6') { // chapter 6 layout search for levels 28-30
+  await import('./c6search.js');
+  process.exit(0);
+}
+
 const ids = list.split(',').map(Number);
 const MAX_CANDIDATES = 1500;
 const BUDGET_MS = 12 * 60 * 1000;
