@@ -299,7 +299,7 @@ function refreshBlocks(g) {
     }
   }
   g.blocks.lamps = s.lamps.length ? lampStates(s, g.clock, g.walker.x) : NO_LAMPS;
-  g.blocks.mirrors = mirrorStates(s, g.walker.x);
+  g.blocks.mirrors = mirrorStates(s, g.walker.x, g.clock);
   g.blocks.mirrors.forEach((m, i) => { // the crack is the warning; the break is when the reflection goes out
     for (const [went, kind] of [[m.warn || m.broken, 'mirror'], [m.broken, 'shatter']]) {
       const id = `${g.level.id}:${g.screen}:${kind}${i}`;
@@ -540,7 +540,7 @@ export function probeBlocks(g, screenIndex, clock, walkerX = -Infinity) {
     return { x: p.x + off, y: p.y, w: b.w, h: b.h, ...(b.spin ? { angle: p.angle } : {}) };
   }), walkerX, clock);
   out.lamps = s.lamps.length ? lampStates(s, clock, walkerX) : NO_LAMPS;
-  out.mirrors = mirrorStates(s, walkerX);
+  out.mirrors = mirrorStates(s, walkerX, clock);
   return out;
 }
 

@@ -70,6 +70,7 @@ export function compileLevel(def) {
       })),
       mirrors: s.mirror ? [{ // chapter 6: a wall mirror
         x: o + s.mirror.x, y0: s.mirror.y0, y1: s.mirror.y1, helps: !!s.mirror.helps,
+        ...(s.mirror.turn ? { turn: { amp: s.mirror.turn.amp, period: s.mirror.turn.period, phase: s.mirror.turn.phase || 0 } } : {}),
         brk: s.mirror.break ? { at: o + s.mirror.break.at, warn: s.mirror.break.warn != null ? s.mirror.break.warn : 0.7 } : null
       }] : [],
       moths: (s.moths || []).map((m, j) => compileMoth(m, j, o, o + (s.spawnX != null ? s.spawnX : s.gap.x0 - CONFIG.SPAWN_MARGIN))),
@@ -188,6 +189,11 @@ export function validateLevel(def) {
       if (!(Number.isFinite(m.x) && m.x >= s.gap.x1 && m.x <= CONFIG.VIEW_X1 - 20)) bad(`${p} mirror: hangs right of the gap, in view`);
       if (!(m.y0 >= 10 && m.y1 > m.y0 && m.y1 <= CONFIG.BRIDGE_Y - 60)) bad(`${p} mirror: y0 above y1, clear of the walker`);
       if (!(s.zone && s.zone.x + s.zone.w <= m.x)) bad(`${p} mirror: needs a light zone that stays in front of the glass`);
+      if (m.turn) {
+        const reach = ((m.y1 - m.y0) / 2) * Math.sin((m.turn.amp * Math.PI) / 180);
+        if (!(m.turn.amp > 0 && m.turn.amp <= 40 && m.turn.period > 0)) bad(`${p} mirror: a turn needs a lean of up to 40 degrees and a period`);
+        if (s.zone && s.zone.x + s.zone.w > m.x - reach) bad(`${p} mirror: the light zone must stay in front of the leaning glass`);
+      }
       if (m.break && !(m.break.at > sp && m.break.at < s.gap.x1 && (m.break.warn == null || m.break.warn > 0))) bad(`${p} mirror: it cracks between spawn and the gap end, with a warning`);
     }
     if (s.wind) {

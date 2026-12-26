@@ -85,6 +85,7 @@ export function hazardsOf(screenDef) {
     if (l.at != null) kinds.add('lamp-switch');
   }
   if (screenDef.mirror && screenDef.mirror.break) kinds.add('mirror-break'); // chapter 6
+  if (screenDef.mirror && screenDef.mirror.turn) kinds.add('mirror-turn');
   if (screenDef.wind) kinds.add('wind');
   if (screenDef.traps && screenDef.traps.length) {
     for (const t of screenDef.traps) {

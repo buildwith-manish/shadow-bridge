@@ -82,11 +82,11 @@ export function createHuman(seed, overrides = {}) {
   }
 
   /* The mirror it expects at x. A break it has never seen is a surprise: until the crack shows, the glass is whole. */
-  function mirrorList(o, s, x) {
+  function mirrorList(o, s, x, dt = 0) { // a turning mirror can be read ahead, like a swinging lamp
     if (!s.mirrors.length) return null;
     const brk = s.mirrors[0].brk;
     const known = !brk || o.wx > brk.at || memory.traps.has(`${levelRef.id}:${o.checkpoint}:mirror0`);
-    return mirrorStates(s, known ? x : Math.min(x, brk.at));
+    return mirrorStates(s, known ? x : Math.min(x, brk.at), o.clock + dt);
   }
 
   function observe(g) {
@@ -248,8 +248,8 @@ export function createHuman(seed, overrides = {}) {
       const tGo = age + 0.03;
       const gapLamps = s.lamps.length ? gapXs.map((x) => lampList(o, s, tGo + (x - o.wx) / CONFIG.WALK_SPEED, x)) : null;
       const startLamps = s.lamps.length ? startXs.map((x, i) => lampList(o, s, tGo + WINDOW[i], x)) : null;
-      const gapMirrors = s.mirrors.length ? gapXs.map((x) => mirrorList(o, s, x)) : null;
-      const startMirrors = s.mirrors.length ? startXs.map((x) => mirrorList(o, s, x)) : null;
+      const gapMirrors = s.mirrors.length ? gapXs.map((x) => mirrorList(o, s, x, tGo + (x - o.wx) / CONFIG.WALK_SPEED)) : null;
+      const startMirrors = s.mirrors.length ? startXs.map((x, i) => mirrorList(o, s, x, tGo + WINDOW[i])) : null;
       let plan = null;
       if (still) {
         plan = best(g, o, bl, gapXs, { lamps: gapLamps, mirrors: gapMirrors });
@@ -260,7 +260,10 @@ export function createHuman(seed, overrides = {}) {
       // on a screen with a beat to wait for, it only sets off when no lit patch is on its way (it can see the lamp's cycle)
       const worldBl = bl.map((b) => ({ ...b, x: b.x + o.camX }));
       const clocked = clockPeriod(s) > 0;
-      const clear = !clocked || !gapLamps || gapXs.every((x, i) => !(gapLamps[i] || []).some((L) => !L.helps && lampLit(L, worldBl, x)));
+      // a turning mirror: it watches the sweep and sets off when the spot it chose will hold the whole way
+      const turning = s.mirrors.some((m) => m.turn);
+      const clear = (!clocked || !gapLamps || gapXs.every((x, i) => !(gapLamps[i] || []).some((L) => !L.helps && lampLit(L, worldBl, x)))) &&
+        (!turning || !plan || windowScore(plan.x + o.camX, plan.y, worldBl, gapXs, null, null, gapMirrors) >= 0);
       if (plan) intent = { x: plan.x, y: plan.y };
       const near = intent && finger && Math.hypot(finger.x - intent.x, finger.y - intent.y) < 20;
       const waited = g.time - readySince;
@@ -280,7 +283,7 @@ export function createHuman(seed, overrides = {}) {
       const look = nearMemory(o, 60) ? 1.4 : 1;
       const xs = WINDOW.map((w) => xNow + sp * w * look);
       const lampsW = s.lamps.length ? xs.map((x, i) => lampList(o, s, age + WINDOW[i] * look, x)) : null;
-      const mirrorsW = s.mirrors.length ? xs.map((x) => mirrorList(o, s, x)) : null;
+      const mirrorsW = s.mirrors.length ? xs.map((x, i) => mirrorList(o, s, x, age + WINDOW[i] * look)) : null;
       const bl = blocksAhead(o, age + 0.15);
       const cur = finger || { x: o.lx, y: o.ly };
       const here = windowScore(cur.x + o.camX, cur.y, bl.map((b) => ({ ...b, x: b.x + o.camX })), xs, lampsW, s.portals, mirrorsW);

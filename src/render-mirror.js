@@ -98,6 +98,12 @@ export function drawMirrors(g, first, lastIdx) {
       const x = m.x - HALF;
       const flash = m.warn && Math.sin(state.globalTime * 30) > 0;
       ctx.save();
+      if (m.tilt) { // the whole glass leans about its middle
+        const mid = (m.y0 + m.y1) / 2;
+        ctx.translate(m.x, mid);
+        ctx.rotate(-m.tilt);
+        ctx.translate(-m.x, -mid);
+      }
       if (!m.broken) {
         ctx.fillStyle = m.helps ? 'rgba(153, 246, 228, 0.55)' : 'rgba(214, 228, 240, 0.6)';
         ctx.fillRect(x, m.y0, HALF * 2, h);
@@ -139,7 +145,7 @@ export function drawMirrors(g, first, lastIdx) {
         ctx.font = `800 11px ${FONT}`;
         ctx.textAlign = 'center';
         ctx.fillStyle = m.warn ? 'rgb(253, 224, 71)' : 'rgb(203, 213, 225)';
-        ctx.fillText(m.broken ? 'BROKEN' : m.warn ? '! CRACKING !' : 'MIRROR', m.x, m.y0 - 8);
+        ctx.fillText(m.broken ? 'BROKEN' : m.warn ? '! CRACKING !' : m.tilt !== undefined ? '↻ TURNING' : 'MIRROR', m.x, m.y0 - 8);
       });
     }
   }

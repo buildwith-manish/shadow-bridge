@@ -63,23 +63,42 @@ export function lampStates(screen, clock, walkerX) {
 export const NO_MIRRORS = Object.freeze([]);
 
 /** Mirrors of a compiled screen for a walker at walkerX. */
-export function mirrorStates(screen, walkerX) {
+export function mirrorStates(screen, walkerX, clock = 0) {
   const ms = screen.mirrors;
   if (!ms || !ms.length) return NO_MIRRORS;
   const wx = Number.isFinite(walkerX) ? walkerX : screen.spawnX;
   return ms.map((m) => {
     const broken = !!m.brk && (wx - m.brk.at) / CONFIG.WALK_SPEED - m.brk.warn > 0;
-    return { x: m.x, y0: m.y0, y1: m.y1, helps: m.helps, broken, warn: !!m.brk && !broken && wx > m.brk.at };
+    const state = { x: m.x, y0: m.y0, y1: m.y1, helps: m.helps, broken, warn: !!m.brk && !broken && wx > m.brk.at };
+    if (!m.turn) return state;
+    // a turning mirror leans to and fro about its middle: tilt > 0 puts its foot further right than its head
+    const tilt = tiltAt(m.turn, clock);
+    const mid = (m.y0 + m.y1) / 2;
+    const half = ((m.y1 - m.y0) / 2) * Math.cos(tilt);
+    return { ...state, tilt, y0: mid - half, y1: mid + half };
   });
 }
+
+/** The lean of a turning mirror at a clock time, radians. */
+export const tiltAt = (turn, clock) => turn.amp * DEG * Math.sin((2 * Math.PI * (clock + (turn.phase || 0))) / turn.period);
 
 /** The reflected lights for a player light at world (lx, ly). A light behind a mirror, or a broken mirror, gives none. */
 export function reflections(mirrors, lx, ly) {
   if (!mirrors || !mirrors.length) return NO_LAMPS;
   const out = [];
   for (const m of mirrors) {
-    if (m.broken || lx >= m.x) continue;
-    out.push({ x: 2 * m.x - lx, y: ly, on: true, warn: false, helps: m.helps, mirror: m });
+    if (m.broken) continue;
+    if (!m.tilt) {
+      if (lx >= m.x) continue;
+      out.push({ x: 2 * m.x - lx, y: ly, on: true, warn: false, helps: m.helps, mirror: m });
+      continue;
+    }
+    // reflected across the leaning line x = m.x + (y - mid) * t
+    const t = Math.tan(m.tilt);
+    const e = lx - m.x - t * (ly - (m.y0 + m.y1) / 2);
+    if (e >= 0) continue;
+    const k = (2 * e) / (1 + t * t);
+    out.push({ x: lx - k, y: ly + k * t, on: true, warn: false, helps: m.helps, mirror: m });
   }
   return out;
 }
@@ -87,8 +106,16 @@ export function reflections(mirrors, lx, ly) {
 /** The height at which the ray from reflection L to ground point x crosses its mirror, or null (x is behind the mirror). */
 export function mirrorHit(L, x) {
   const m = L.mirror;
-  if (x >= m.x) return null;
-  return L.y + (CONFIG.BRIDGE_Y - L.y) * ((m.x - L.x) / (x - L.x));
+  if (!m.tilt) {
+    if (x >= m.x) return null;
+    return L.y + (CONFIG.BRIDGE_Y - L.y) * ((m.x - L.x) / (x - L.x));
+  }
+  const t = Math.tan(m.tilt);
+  const mid = (m.y0 + m.y1) / 2;
+  if (x >= m.x + (CONFIG.BRIDGE_Y - mid) * t) return null; // the ground point is behind the glass
+  const dy = CONFIG.BRIDGE_Y - L.y;
+  const p = (m.x + (L.y - mid) * t - L.x) / (x - L.x - dy * t);
+  return p > 0 && p < 1 ? L.y + dy * p : null;
 }
 
 /** Is the ground point x inside the lamp's beam (direction and range only, blocks not considered)? */
@@ -151,6 +178,7 @@ export function clockPeriod(s) {
     if (l.sweep) ms.push(Math.round(l.sweep.period * 1000));
   }
   if (s.wind) ms.push(Math.round(s.wind.period * 1000));
+  for (const m of s.mirrors || (s.mirror ? [s.mirror] : [])) if (m.turn) ms.push(Math.round(m.turn.period * 1000));
   for (const b of s.blocks || []) { // a turning rectangle looks the same again after half a turn
     if (b.spin) ms.push(Math.round((b.spin.period || CONFIG.SPIN_PERIOD) * 500));
   }
