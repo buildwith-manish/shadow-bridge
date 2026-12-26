@@ -2,6 +2,8 @@
 
 WHERE WORK HAPPENS
 - Work on the repo directly (main branch). Use GitHub Actions for ALL running of tests and bots. Do not rely on a local sandbox to run the game, the bots or the tests.
+- Do the heavy work in GitHub Actions, not in your own sandbox: tests, builds, bots, the solver, layout searches, level lint and measurements. The sandbox is for reading and editing files, git, and calling the GitHub API. If no workflow covers a job, add or extend one in `.github/workflows/` instead of running it locally.
+- This overrides any instruction to run a tool locally, including `node tools/lint-level.js` in the level-lint skill and in `src/data/levels.js`. Validity and solvability are checked in Actions by `routes.yml` and `verify.yml`.
 - Use the GitHub REST API (or `gh` if present) to start a workflow and read its logs. The push token is used on the command line for one call at a time. It is never written to a file, a git config or a remote URL.
 
 STEP DISCIPLINE

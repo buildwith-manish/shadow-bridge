@@ -19,11 +19,11 @@ Owner notes: the level 24/25 order exceptions are accepted; level 26 may be easi
 | 27.4 | Routes, verify, Check, Deploy | done (verify 51973445229: no breakage; death-target miss only) |
 | 28.1 | Gravity flip + tests/gravity.test.js | done (9a97b06) |
 | 28.2 | Turning mirror + tests/turn.test.js | done (b3a2bb7) |
-| 28.3 | Level 28 data (5 screens, first c6 hits: 28.1:1, 28.2:1, 28.3:11, 28.4:1, 28.5:1) | done, lint passes; verify pending |
+| 28.3 | Level 28 data (5 screens, first c6 hits: 28.1:1, 28.2:1, 28.3:11, 28.4:1, 28.5:1) | done; routes saved; verify pending |
 | 29.1 | Fake frame, unframed reversal + cue, hollow shadow, moth mirror zone + tests/cross.test.js | done (71d14ff) |
 | 30.1 | Twin light, upper walker, pointing boss, mirrored cloak + tests/reflection.test.js | done (53b874f) |
-| 29.2 | Level 29 data (c6 hits 29.1:5, 29.2:1, 29.3:1, 29.4:1; 29.1 search floor lowered to 0.7) | done, lint passes; routes and verify pending |
-| 30.2 | Level 30 data (30.1:5, 30.2:8, 30.3:3 plus a helping mirror; no mirrored layout found in 8 extra searches) | done, lint passes; routes and verify pending |
+| 29.2 | Level 29 data (c6 hits 29.1:5, 29.2:1, 29.3:1, 29.4:1; 29.1 search floor lowered to 0.7) | done, lint passes; routes saved; verify pending |
+| 30.2 | Level 30 data (30.1:5, 30.2:8, 30.3:3 plus a helping mirror; no mirrored layout found in 8 extra searches) | done, lint passes; routes saved; verify pending |
 | 28-30 | Level data, routes, verify | not started |
 
 ## Design decisions
