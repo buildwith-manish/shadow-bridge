@@ -774,7 +774,7 @@ const BASE_LEVELS = [
   }, [
     // 1. the reflection alone: it starts on the far ledge and only reaches the gap if the light is dragged toward the glass
     screen('bridge', {
-      gap: [270, 640], light: [480, 100], zone: { x: 130, y: 26, w: 700, h: 122 },
+      gap: [270, 640], light: [480, 100], zone: { x: 130, y: 26, w: 680, h: 122 },
       blocks: [block(330, 250, 250, 28)],
       mirror: { x: 810, y0: 160, y1: 300 },
       hint: 'The mirror makes a second light. Watch where it falls.'
