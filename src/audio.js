@@ -91,6 +91,17 @@ export function sfxLampWarn() {
   playTone(1500, 0.05, 'square', 0.03, 0.09);
 }
 
+/* The mirror: a dry crack as the warning, then glass falling. */
+export function sfxCrack() {
+  playTone(2400, 0.06, 'square', 0.05, 0);
+  playTone(1700, 0.05, 'square', 0.04, 0.1);
+}
+
+export function sfxShatter() {
+  playTone(3100, 0.18, 'sawtooth', 0.04, 0, 900);
+  playTone(2200, 0.24, 'triangle', 0.05, 0.03, 600);
+}
+
 export function sfxWind() {
   playTone(240, 0.6, 'triangle', 0.035, 0, 520);
   playTone(360, 0.6, 'sine', 0.025, 0.05, 700);

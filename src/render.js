@@ -7,6 +7,7 @@ import { applyTraps, blockPosition, castsShadow, liveDoorX, trapElapsed } from '
 import { bestStars } from './save.js';
 import { ALL_LEVELS } from './data/all.js';
 import { drawLampBeams, drawLampBodies, drawSliderMark, drawSliderTrack, drawWind } from './render-lamps.js';
+import { drawMirrors, drawReflections } from './render-mirror.js';
 import { drawMothBody, drawMoths, mothHidesCrack } from './render-moth.js';
 import { drawPortalRings, drawPortalShadows } from './render-portal.js';
 
@@ -249,6 +250,7 @@ export function drawScene() {
 
   drawPortalShadows(g);
   drawLampBeams(g, first, lastIdx);
+  drawReflections(g, first, lastIdx);
 
   // 4. Gap guides, walkable treads, "aha" sweep (active screen only)
   const act = L.screens[g.screen];
@@ -368,6 +370,7 @@ export function drawScene() {
     if (s.sign) drawSign(s.sign);
   }
   drawLampBodies(g, first, lastIdx);
+  drawMirrors(g, first, lastIdx);
   drawPortalRings(g, first, lastIdx);
 
   // 6. Ground, checkpoints, exit
