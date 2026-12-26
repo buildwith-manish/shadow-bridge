@@ -21,7 +21,7 @@ export const CANDIDATES = {
   '28.5': { lo: 0.8, hi: 2.4, window: 300, make: (r) => screen('bridge', { gap: [r(250, 310), r(640, 720)], light: [r(420, 580), r(60, 110, 2)], zone: { x: r(300, 390), y: 26, w: 340, h: r(100, 130, 2) },
     blocks: [bar(r, 280, 400, 220, 290, 160, 260), bar(r, 560, 640, 180, 290, 60, 160)], mirror: { x: 810, y0: 160, y1: 300, turn: { amp: r(10, 24, 2), period: r(4, 6, 1) } } }) },
   // a silver frame, normal controls, and a Faller
-  '29.1': { lo: 1.4, hi: 2.6, make: (r) => screen('bridge', { frame: true, gap: gapOf(r), light: lightOf(r), zone: zoneOf(r), blocks: [bar(r, 270, 400), bar(r, 420, 560)], traps: [faller(1, r(330, 450, 5), 0.7, r(290, 340))] }) },
+  '29.1': { lo: 0.7, hi: 2.6, make: (r) => screen('bridge', { frame: true, gap: gapOf(r), light: lightOf(r), zone: zoneOf(r), blocks: [bar(r, 270, 400), bar(r, 420, 560)], traps: [faller(1, r(330, 450, 5), 0.7, r(290, 340))] }) },
   // no frame; the hands reverse after the sound cue
   '29.2': { lo: 1.4, hi: 2.8, make: (r, rng) => screen('bridge', { flip: { x: true, from: r(330, 430, 5) }, gap: gapOf(r), light: lightOf(r), zone: zoneOf(r), blocks: [bar(r, 270, 380), bar(r, 420, 520), bar(r, 540, 620, 200, 290, 60, 130)], ...(rng.range(0, 1) < 0.5 ? { traps: [faller(1, r(420, 500, 5), 0.7, r(290, 340))] } : {}) }) },
   // the reflected shadow is solid, your own is not
@@ -31,10 +31,10 @@ export const CANDIDATES = {
   '29.4': { lo: 1.4, hi: 2.8, make: (r, rng) => screen('bridge', { gap: gapOf(r), light: lightOf(r), zone: zoneOf(r, 110, 160), blocks: [bar(r, 270, 400), bar(r, 420, 560)],
     moths: [moth({ at: r(390, 470, 5), dir: rng.range(0, 1) < 0.5 ? 'right' : 'left', speed: r(60, 120), mirrorAt: r(300, 640) })] }) },
   // boss 1: the twin copies your light in reverse
-  '30.1': { lo: 2.2, hi: 4.0, make: (r) => screen('bridge', { gap: [r(260, 320), r(640, 720)], light: lightOf(r), zone: zoneOf(r), blocks: [bar(r, 270, 400, 180, 290), bar(r, 420, 520, 180, 290), bar(r, 540, 640, 180, 290)],
+  '30.1': { lo: 1.2, hi: 4.5, make: (r) => screen('bridge', { gap: [r(260, 320), r(640, 720)], light: lightOf(r), zone: zoneOf(r), blocks: [bar(r, 270, 400, 180, 290), bar(r, 420, 520, 180, 290), bar(r, 540, 640, 180, 290)],
     twin: { x: r(420, 540), at: r(300, 400, 5), warn: 0.7, spread: r(20, 40) }, boss: { x: 860, y: 90, kind: 'reflection' } }) },
   // boss 2: it walks above you
-  '30.2': { lo: 2.2, hi: 4.0, make: (r, rng) => { const y = r(310, 345, 5); return screen('bridge', { upper: { y }, gap: [r(260, 330), r(620, 700)], light: lightOf(r), zone: zoneOf(r, 90, 130),
+  '30.2': { lo: 1.2, hi: 4.5, make: (r, rng) => { const y = r(310, 345, 5); return screen('bridge', { upper: { y }, gap: [r(260, 330), r(620, 700)], light: lightOf(r), zone: zoneOf(r, 90, 130),
     blocks: [bar(r, 280, 420, 170, y - 50, 120, 260), bar(r, 440, 600, 170, y - 50, 120, 260)], ...(rng.range(0, 1) < 0.5 ? { traps: [faller(1, r(360, 460, 5), 0.7, y - 40)] } : {}) }); } },
   // boss 3: it attacks your blocks (pointing first); lead its body to the mirror and cross its shadow
   '30.3': { lo: 2.2, hi: 4.0, make: (r, rng) => { const min = r(360, 440); const max = r(560, 640); return screen('bridge', { gap: [r(260, 320), r(690, 750)], light: lightOf(r), zone: { x: 130, y: 26, w: 650, h: r(100, 130, 2) },

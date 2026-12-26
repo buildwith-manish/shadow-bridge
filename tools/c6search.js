@@ -45,7 +45,7 @@ function play(def, react, runs, cap) {
 const t0 = Date.now();
 let hits = 0;
 let tried = 0;
-while (hits < 4 && Date.now() - t0 < 18 * 60 * 1000) {
+while (hits < 8 && Date.now() - t0 < 18 * 60 * 1000) {
   tried++;
   const cand = shape.make(r, rng);
   const def = level({ id: lv, title: 'alone' }, [withExit(cand, 825)]);
