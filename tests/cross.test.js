@@ -15,7 +15,7 @@ const lvl = (extra = {}) => ({
 test('an unframed reversal starts at its mark, is heard first, and does not move the light', () => {
   const g = createGame(lvl({ flip: { x: true, from: 420 } }));
   assert.equal(g.controls.sx, 1, 'normal at the start');
-  const finger = { x: 215, y: 112 };
+  const finger = { x: 450, y: 100 }; // the shadow covers the whole gap from here
   for (let i = 0; i < 60; i++) step(g, { finger });
   step(g, { finger, go: true });
   let cueAt = null;
