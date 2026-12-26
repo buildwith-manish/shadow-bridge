@@ -8,7 +8,7 @@ import { validateLevel } from '../src/core/compile.js';
 const lv = (await loadLevels()).find((l) => l.id === 30);
 const base = lv.def.screens[2];
 const ghostAt = (at) => ({ ...base, traps: base.traps.map((t) => (t.kind === 'ghost' ? { ...t, at } : t)) });
-const VARIANTS = Object.fromEntries([325, 335, 345, 355].map((at) => [`ghost at ${at}`, ghostAt(at)]));
+const VARIANTS = Object.fromEntries([317, 319, 321, 323].map((at) => [`ghost at ${at}`, ghostAt(at)]));
 
 for (const [name, screen] of Object.entries(VARIANTS)) {
   const def = { ...lv.def, screens: [lv.def.screens[0], lv.def.screens[1], screen] };
