@@ -11,7 +11,7 @@ const lvl = (extra = {}) => ({
 });
 
 test('the twin copies the light left to right, only after its silver flash', () => {
-  const def = lvl({ twin: { x: 480, at: 330, warn: 0.7, spread: 40 } });
+  const def = lvl({ blocks: [{ x: 330, y: 220, w: 260, h: 28 }], twin: { x: 480, at: 330, warn: 0.7, spread: 40 } });
   assert.deepEqual(validateLevel(def), []);
   const g = createGame(def);
   assert.equal(g.blocks.reflections.length, 0, 'dark at the start');

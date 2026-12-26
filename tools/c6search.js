@@ -51,7 +51,7 @@ while (hits < 4 && Date.now() - t0 < 18 * 60 * 1000) {
   const def = level({ id: lv, title: 'alone' }, [withExit(cand, 825)]);
   if (validateLevel(def).length) { no('invalid'); if (why.invalid === 1) say('invalid', validateLevel(def)); continue; }
   const moths = (cand.moths || []).some((m) => !m.harmless);
-  if (!moths) {
+  if (!moths && !cand.hollow) {
     const g = runGame(def, tracker(), { maxSeconds: 60 });
     if (g.mode !== 'VICTORY') { no('tracker'); continue; }
   }
@@ -60,11 +60,11 @@ while (hits < 4 && Date.now() - t0 < 18 * 60 * 1000) {
     const g = createGame(def);
     const ctl = tracker();
     let used = 0;
-    for (let t = 0; t < 120 * 30 && g.mode !== 'VICTORY'; t++) {
+    for (let t = 0; !cand.hollow && t < 120 * 30 && g.mode !== 'VICTORY'; t++) {
       step(g, ctl(g));
       if (g.mode === 'WALKING' && (g.blocks.reflections || []).some((L) => lampReaches(L, g.walker.x) && (L.helps ? lampShaded(L, g.blocks, g.walker.x) : true))) used++;
     }
-    if (used < 10) { no('mirror unused'); continue; }
+    if (!cand.hollow && used < 10) { no('mirror unused'); continue; }
   }
   const m = play(def, 80, 30, 0);
   if (m.gave) { no('give-up'); continue; }
