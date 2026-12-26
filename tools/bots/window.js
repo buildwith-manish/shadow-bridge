@@ -86,6 +86,7 @@ export function hazardsOf(screenDef) {
   }
   if (screenDef.mirror && screenDef.mirror.break) kinds.add('mirror-break'); // chapter 6
   if (screenDef.mirror && screenDef.mirror.turn) kinds.add('mirror-turn');
+  if (screenDef.twin && screenDef.twin.at != null) kinds.add('twin');
   if (screenDef.wind) kinds.add('wind');
   if (screenDef.traps && screenDef.traps.length) {
     for (const t of screenDef.traps) {
@@ -112,7 +113,7 @@ export function measureWindow(levelDef, screenIndex, { slack = WINDOW_SLACK, ste
   const moving = screen.blocks.some((b) => b.motion);
   // position-driven timing: a trap, a switch lamp, a lamp that follows the walker (finger early or late)
   const mothy = screen.moths.some((m) => m.acts); // a moth lands on its own clock: the GO clock is the player's timing decision, like a blink
-  const timedOther = screen.traps.some(isTimed) || screen.lamps.some((l) => l.at != null || l.follow) || screen.mirrors.some((m) => m.brk);
+  const timedOther = screen.traps.some(isTimed) || screen.lamps.some((l) => l.at != null || l.follow) || screen.mirrors.some((m) => m.brk || (m.twin && m.at != null));
   const timedTraps = timedOther || mothy;
   const clocked = clockPeriod(screen) > 0; // blink, sweep, wind: the GO clock is the player's timing decision
   if (timedTraps && !moving && !clocked) {

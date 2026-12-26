@@ -45,6 +45,7 @@ export function compileLevel(def) {
         ...(s.flip.from != null ? { from: o + s.flip.from, unframed: true } : {}) } } : {}), // chapter 6
       ...(s.frame ? { frame: true } : {}), // a silver frame that means nothing
       ...(s.hollow ? { hollow: true } : {}), // your own shadow is not solid
+      ...(s.upper ? { upper: { y: s.upper.y } } : {}), // a second walker above, in step with the first
       gap: { x0: o + s.gap.x0, x1: o + s.gap.x1 },
       spawnX: o + (s.spawnX != null ? s.spawnX : s.gap.x0 - CONFIG.SPAWN_MARGIN),
       lightStart: { x: s.light.x, y: s.light.y },
@@ -76,6 +77,8 @@ export function compileLevel(def) {
         ...(s.mirror.turn ? { turn: { amp: s.mirror.turn.amp, period: s.mirror.turn.period, phase: s.mirror.turn.phase || 0 } } : {}),
         brk: s.mirror.break ? { at: o + s.mirror.break.at, warn: s.mirror.break.warn != null ? s.mirror.break.warn : 0.7 } : null
       }] : [],
+      ...(s.twin ? { mirrors: [{ twin: true, x: o + s.twin.x, at: s.twin.at != null ? o + s.twin.at : null,
+        warn: s.twin.warn != null ? s.twin.warn : CONFIG.LAMP_WARN, spread: s.twin.spread }] } : {}),
       moths: (s.moths || []).map((m, j) => compileMoth(m, j, o, o + (s.spawnX != null ? s.spawnX : s.gap.x0 - CONFIG.SPAWN_MARGIN))),
       portals: s.portal ? [{ a: o + s.portal.a, b: o + s.portal.b, r: s.portal.r != null ? s.portal.r : CONFIG.PORTAL_R }] : [],
       sign: s.sign ? { x: o + s.sign.x, text: s.sign.text } : null,
@@ -86,6 +89,7 @@ export function compileLevel(def) {
         slide: b.slide ? { min: o + b.slide.min, max: o + b.slide.max } : null,
         shy: b.shy ? compileShy(b, o) : null,
         looksShy: !!b.looksShy, // drawn like a shy stone, never moves
+        ...(b.twinBody ? { twinBody: true } : {}), // drawn with the twin's face (level 30)
         mothBody: !!b.mothBody, // drawn as a giant moth (level 25); the block's own shadow is its shadow, like any block
         sneeze: b.sneeze ? { at: o + b.sneeze.at } : null, // drawing only: sneezes when the walker passes `at`
         x: o + b.x, y: b.y, w: b.w, h: b.h,
@@ -199,6 +203,16 @@ export function validateLevel(def) {
       }
       if (m.break && !(m.break.at > sp && m.break.at < s.gap.x1 && (m.break.warn == null || m.break.warn > 0))) bad(`${p} mirror: it cracks between spawn and the gap end, with a warning`);
     }
+    if (s.twin) {
+      const t = s.twin;
+      if (s.mirror) bad(`${p} twin: not together with a mirror`);
+      if (!(Number.isFinite(t.x) && t.x > 200 && t.x < 760 && t.spread >= 10 && t.spread <= 85)) bad(`${p} twin: needs an axis inside the screen and a spread of 10-85 degrees`);
+      if (t.at != null && !(t.at > sp && t.at < s.gap.x1)) bad(`${p} twin: it wakes between spawn and the gap end`);
+    }
+    if (s.upper) {
+      if (!(s.upper.y > 100 && s.upper.y < CONFIG.BRIDGE_Y - 40)) bad(`${p} upper walker: walks above the ground`);
+      if ((s.blocks || []).some((b) => b.y + b.h >= s.upper.y - 10)) bad(`${p} upper walker: every block hangs above its path`);
+    }
     if (s.wind) {
       const w = s.wind;
       if (!(w.period > 0) || !Array.isArray(w.gusts) || !w.gusts.length) bad(`${p}: wind needs a period and gusts`);
@@ -244,7 +258,7 @@ export function validateLevel(def) {
       else if (!(rn.to > s.exitX && rn.to <= CONFIG.VIEW_X1 - 24)) bad(`${p}: runner door must move right and stay in view`);
       else if (!(rn.at > sp && rn.at < s.exitX)) bad(`${p}: runner mark must be between spawn and the door`);
     }
-    if (s.boss && s.boss.kind != null && !['mimic', 'shepherd'].includes(s.boss.kind)) bad(`${p}: unknown boss kind "${s.boss.kind}"`);
+    if (s.boss && s.boss.kind != null && !['mimic', 'shepherd', 'reflection'].includes(s.boss.kind)) bad(`${p}: unknown boss kind "${s.boss.kind}"`);
     if (s.exitX != null && s.exitX <= s.gap.x1) bad(`${p}: exit must be past the gap`);
     if (s.shyDoor) {
       const d = s.shyDoor;

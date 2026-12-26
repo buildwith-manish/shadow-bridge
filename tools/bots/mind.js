@@ -15,7 +15,7 @@ import { blockCorners } from '../../src/geometry.js';
 const G = CONFIG.BRIDGE_Y;
 
 /** [a, b] ground span of a block's shadow for a light at (lx, ly), or null (light not above the block). */
-export function groundSpan(lx, ly, b) {
+export function groundSpan(lx, ly, b, G = CONFIG.BRIDGE_Y) { // G: the height walked on
   const corners = blockCorners(b); // a spinning block: the corners where they are now
   if (corners.some((c) => ly >= c.y - 1)) return null;
   const xs = corners.map((c) => lx + ((c.x - lx) * (G - ly)) / (c.y - ly));
@@ -57,12 +57,13 @@ function marginPortal(spans, x, portals) {
 }
 
 /** Worst margin over a list of ground points for a light at (lx, ly) and these blocks. `portals`: the screen's rings, if any. */
-export function windowScore(lx, ly, blocks, xs, lamps = null, portals = null, mirrors = null, hollow = false) {
+export function windowScore(lx, ly, blocks, xs, lamps = null, portals = null, mirrors = null, hollow = false, upper = null) {
   // hollow: your own shadow is drawn as not solid, so it counts for nothing
   const spans = blocks.map((b) => (!hollow && castsShadow(b, lx, ly) ? groundSpan(lx, ly, b) : null)); // ghosts it has noticed
   let worst = MARGIN_CAP;
   for (let i = 0; i < xs.length; i++) {
     let m = portals && portals.length ? marginPortal(spans, xs[i], portals) : margin(spans, xs[i]);
+    if (upper) m = Math.min(m, margin(blocks.map((b) => (castsShadow(b, lx, ly) ? groundSpan(lx, ly, b, upper.y) : null)), xs[i])); // the walker above needs it too
     // a second lamp: lit ground is plain to see (an orange strip), so it counts as no shadow at all;
     // a helper lamp's shadow is a bridge. `lamps[i]` is what the bot expects at the moment it reaches xs[i].
     if (lamps && lamps[i] && lamps[i].length) {

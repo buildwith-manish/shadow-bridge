@@ -68,6 +68,10 @@ export function mirrorStates(screen, walkerX, clock = 0) {
   if (!ms || !ms.length) return NO_MIRRORS;
   const wx = Number.isFinite(walkerX) ? walkerX : screen.spawnX;
   return ms.map((m) => {
+    if (m.twin) { // the boss's copy of your light (level 30): dark until a silver flash after its mark
+      const on = m.at == null || (wx - m.at) / CONFIG.WALK_SPEED - m.warn > 0;
+      return { x: m.x, twin: true, spread: m.spread, helps: false, broken: false, on, warn: !on && wx > m.at };
+    }
     const broken = !!m.brk && (wx - m.brk.at) / CONFIG.WALK_SPEED - m.brk.warn > 0;
     const state = { x: m.x, y0: m.y0, y1: m.y1, helps: m.helps, broken, warn: !!m.brk && !broken && wx > m.brk.at };
     if (!m.turn) return state;
@@ -88,6 +92,10 @@ export function reflections(mirrors, lx, ly) {
   const out = [];
   for (const m of mirrors) {
     if (m.broken) continue;
+    if (m.twin) { // your light copied left to right about m.x: an ordinary erasing light, no glass
+      if (m.on) out.push({ x: 2 * m.x - lx, y: ly, aim: Math.PI / 2, spread: m.spread * DEG, on: true, warn: false, helps: false, twin: true });
+      continue;
+    }
     if (!m.tilt) {
       if (lx >= m.x) continue;
       out.push({ x: 2 * m.x - lx, y: ly, on: true, warn: false, helps: m.helps, mirror: m });

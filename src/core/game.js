@@ -308,6 +308,14 @@ function refreshBlocks(g) {
   }
   g.blocks.mirrors = mirrorStates(s, g.walker.x, g.clock);
   g.blocks.mirrors.forEach((m, i) => { // the crack is the warning; the break is when the reflection goes out
+    if (m.twin) { // the silver flash
+      const id = `${g.level.id}:${g.screen}:mirror${i}`;
+      if ((m.warn || (m.on && s.mirrors[i].at != null)) && !g.fired.has(id)) {
+        g.fired.add(id);
+        emit(g, 'trap', { id, kind: 'twin', screen: g.screen, index: i });
+      }
+      return;
+    }
     for (const [went, kind] of [[m.warn || m.broken, 'mirror'], [m.broken, 'shatter']]) {
       const id = `${g.level.id}:${g.screen}:${kind}${i}`;
       if (went && !g.fired.has(id)) {
@@ -531,6 +539,7 @@ export function isSupported(g, x) {
   let own = probe(x);
   if (!own && s.portals.length) own = portalFold(s, x).some(probe);
   if (s.hollow) own = false;
+  if (s.upper && own) own = isFeetOnAnyShadow(x, s.upper.y, g.shadows, CONFIG.SHADOW_TOLERANCE);
   const lamps = otherLights(g.blocks.lamps, g.blocks.reflections);
   return lamps.length ? lampsAllow(lamps, g.blocks, x, own) : own;
 }
@@ -556,17 +565,18 @@ export function probeBlocks(g, screenIndex, clock, walkerX = -Infinity) {
 export function supportedWith(g, screenIndex, blocks, wlx, wly, x) {
   const s = g.level.screens[screenIndex];
   if (x <= s.gap.x0 + CONFIG.EDGE_MARGIN || x >= s.gap.x1 - CONFIG.EDGE_MARGIN) return true;
-  const ownAt = (px) => {
+  const ownAt = (px, py = CONFIG.BRIDGE_Y) => {
     for (let i = 0; i < blocks.length; i++) {
       if (!castsShadow(blocks[i], wlx, wly)) continue;
       const poly = buildBlockShadowPolygon(wlx, wly, blocks[i], 0);
-      if (poly && isPointInPolygonWithTolerance(px, CONFIG.BRIDGE_Y, poly, CONFIG.SHADOW_TOLERANCE)) return true;
+      if (poly && isPointInPolygonWithTolerance(px, py, poly, CONFIG.SHADOW_TOLERANCE)) return true;
     }
     return false;
   };
   let own = ownAt(x);
-  if (!own && s.portals.length) own = portalFold(s, x).some(ownAt);
+  if (!own && s.portals.length) own = portalFold(s, x).some((px) => ownAt(px));
   if (s.hollow) own = false;
+  if (s.upper && own) own = ownAt(x, s.upper.y);
   const lamps = otherLights(blocks.lamps, reflections(blocks.mirrors, wlx, wly));
   return lamps.length ? lampsAllow(lamps, blocks, x, own) : own;
 }
@@ -589,7 +599,8 @@ export function analyzeBridge(g, stepPx = CONFIG.BRIDGE_SAMPLE_STEP) {
   let prev = null;
   for (let x = x0; ; x = Math.min(x1, x + stepPx)) {
     const probe = (px) => isFeetOnAnyShadow(px, CONFIG.BRIDGE_Y, g.shadows, CONFIG.SHADOW_TOLERANCE);
-    const own = !s.hollow && (probe(x) || (s.portals.length > 0 && portalFold(s, x).some(probe)));
+    const own = !s.hollow && (probe(x) || (s.portals.length > 0 && portalFold(s, x).some(probe))) &&
+      (!s.upper || isFeetOnAnyShadow(x, s.upper.y, g.shadows, CONFIG.SHADOW_TOLERANCE));
     const lamps = otherLights(g.blocks.lamps, g.blocks.reflections);
     const ok = lamps.length ? lampsAllow(lamps, g.blocks, x, own) : own;
     const list = ok ? segments : gaps;

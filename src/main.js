@@ -67,6 +67,7 @@ function handleEvent(ev) {
       else if (ev.kind === 'lamp') sfxLampOn();
       else if (ev.kind === 'mirror') sfxCrack();
       else if (ev.kind === 'shatter') sfxShatter();
+      else if (ev.kind === 'twin') { sfxLampOn(); state.alert.symbol = '!'; state.alert.t = 0.7; }
       else if (ev.kind === 'cue') { sfxCue(); state.alert.symbol = '⇆'; state.alert.t = 0.8; } // the alert is the cue for a muted phone
       else if (ev.kind === 'moth' && !ev.silent) sfxMoth(); // the wing sound; the moth flying in is the visible twin
       break;

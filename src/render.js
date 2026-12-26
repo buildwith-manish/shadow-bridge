@@ -223,6 +223,60 @@ function drawMirrorZone(s) {
   ctx.restore();
 }
 
+/* The twin above: it copies your steps, and needs the same shadow under its feet. */
+function drawUpperWalker(g, s, k) {
+  const y = s.upper.y;
+  const x = k === g.screen ? Math.max(s.spawnX, g.walker.x) : s.spawnX;
+  ctx.save();
+  ctx.setLineDash([3, 7]);
+  ctx.strokeStyle = 'rgba(226, 232, 240, 0.45)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(s.gap.x0, y);
+  ctx.lineTo(s.gap.x1, y);
+  ctx.stroke();
+  ctx.restore();
+  ctx.save();
+  ctx.globalAlpha = 0.75;
+  upright(x, y + (k === g.screen ? g.walker.y - CONFIG.BRIDGE_Y : 0), () => drawCharacter({ x, y: y + (k === g.screen ? g.walker.y - CONFIG.BRIDGE_Y : 0) }), true);
+  ctx.restore();
+}
+
+/* The boss of chapter 6: your evil twin. Before and while a trap goes off it points at the block it is attacking. */
+function drawReflectionBoss(s, walkerX) {
+  const { x, y } = s.boss;
+  ctx.save();
+  ctx.fillStyle = 'rgba(30, 27, 75, 0.95)';
+  ctx.strokeStyle = 'rgba(226, 232, 240, 0.9)';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(x - 20, y + 34);
+  ctx.lineTo(x - 12, y - 6);
+  ctx.lineTo(x + 12, y - 6);
+  ctx.lineTo(x + 20, y + 34);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(x, y - 16, 11, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  const lead = CONFIG.WALK_SPEED * 0.9;
+  const next = s.traps.find((t) => t.at != null && walkerX > t.at - lead && walkerX < t.at + (t.warn || 0.7) * CONFIG.WALK_SPEED);
+  if (next) {
+    const b = s.blocks[next.block];
+    ctx.setLineDash([8, 6]);
+    ctx.strokeStyle = 'rgba(248, 113, 113, 0.95)';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(b.x + b.w / 2, b.y + b.h / 2);
+    ctx.stroke();
+    ctx.strokeRect(b.x - 4, b.y - 4, b.w + 8, b.h + 8);
+  }
+  ctx.restore();
+}
+
 export function drawScene() {
   const g = state.game;
   if (!g) return;
@@ -369,7 +423,8 @@ export function drawScene() {
   const tmp = { x: 0, y: 0 };
   for (let k = first; k <= lastIdx; k++) {
     const s = L.screens[k];
-    if (s.boss) (s.boss.kind === 'shepherd' ? drawShepherd : drawMimic)(s, k === g.screen ? g.walker.x : -Infinity);
+    if (s.upper) drawUpperWalker(g, s, k);
+    if (s.boss) (s.boss.kind === 'reflection' ? drawReflectionBoss : s.boss.kind === 'shepherd' ? drawShepherd : drawMimic)(s, k === g.screen ? g.walker.x : -Infinity);
     const rest = applyTraps(s, s.blocks.map((b) => ({ ...b })), -Infinity); // how a waiting screen looks
     for (let i = 0; i < s.blocks.length; i++) {
       const src = s.blocks[i];
@@ -397,6 +452,7 @@ export function drawScene() {
       if (!solidNow) ctx.setLineDash([11, 4]); // still visible with reduced motion
       drawBlock({ x: tmp.x, y: tmp.y, angle: tmp.angle, w: src.w, h: src.h, baseX: src.x, baseY: src.y, cracked: src.cracked && !mothHidesCrack(g, s, i, k) }, src.motion, ly);
       ctx.restore();
+      if (src.twinBody) upright(tmp.x + src.w / 2, tmp.y, () => drawFace(tmp.x + src.w / 2, tmp.y + src.h / 2, src.w / 3, true)); // the twin's own body
       if (src.mothBody) drawMothBody(tmp.x, tmp.y, src.w, src.h); // level 25: the block is a giant moth
       if (src.slide) drawSliderMark(tmp, src, g, k === g.screen);
       if (src.shy && src.shy.bold) drawBoldEye(tmp.x + src.w / 2, tmp.y + src.h / 2, g.light.x);
@@ -740,9 +796,9 @@ export function drawExitPortal(ex, ey) {
   ctx.fill();
 }
 
-export function drawCharacter() {
+export function drawCharacter(at = null) {
   const g = state.game;
-  const ch = { ...g.walker, mode: g.mode };
+  const ch = { ...g.walker, ...at, mode: g.mode };
   if (ch.mode === 'VICTORY') return;
 
   ctx.save();
@@ -791,6 +847,23 @@ export function drawCharacter() {
     ctx.lineTo(-3, -11);
     ctx.lineTo(3, -7);
     ctx.stroke();
+  }
+
+  // the Reflection's reward: a mirrored cloak once level 30 has been cleared (worn over the others)
+  if (bestStars[ALL_LEVELS.findIndex((l) => l.id === 30)] > 0) {
+    const sheen = ctx.createLinearGradient(-9, -22, 8, -6);
+    sheen.addColorStop(0, '#f8fafc');
+    sheen.addColorStop(0.45, '#94a3b8');
+    sheen.addColorStop(0.55, '#f8fafc');
+    sheen.addColorStop(1, '#cbd5e1');
+    ctx.fillStyle = sheen;
+    ctx.beginPath();
+    ctx.moveTo(-10, -5);
+    ctx.lineTo(-6, -22);
+    ctx.lineTo(6, -22);
+    ctx.lineTo(9, -5);
+    ctx.closePath();
+    ctx.fill();
   }
 
   // Trailing scarf

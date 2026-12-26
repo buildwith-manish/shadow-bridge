@@ -33,6 +33,7 @@ export function drawReflections(g, first, lastIdx) {
   const s = g.level.screens[g.screen];
   if (g.screen < first || g.screen > lastIdx || !s.mirrors.length) return;
   for (const L of g.blocks.reflections || []) {
+    if (L.twin) { drawTwinLight(g, s, L); continue; }
     const m = L.mirror;
     const rgb = L.helps ? '45, 212, 191' : '251, 146, 60';
     // the ground the glass can throw light on, then the part of it no block shades
@@ -87,6 +88,29 @@ export function drawReflections(g, first, lastIdx) {
   }
 }
 
+/* The boss's copy of your light: a silver orb and the ground it wipes out. */
+function drawTwinLight(g, s, L) {
+  ctx.save();
+  ctx.fillStyle = 'rgba(226, 232, 240, 0.9)';
+  ctx.beginPath();
+  ctx.arc(L.x, L.y, CONFIG.LIGHT_RADIUS, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(251, 146, 60, 0.95)';
+  ctx.lineWidth = 7;
+  ctx.beginPath();
+  for (let x = s.gap.x0; x < s.gap.x1; x += SAMPLE) {
+    if (lampLit(L, g.blocks, x)) { ctx.moveTo(x, G + 4); ctx.lineTo(x + SAMPLE, G + 4); }
+  }
+  ctx.stroke();
+  ctx.restore();
+  upright(L.x, L.y + 26, () => {
+    ctx.font = `800 11px ${FONT}`;
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgb(226, 232, 240)';
+    ctx.fillText('ITS LIGHT', L.x, L.y + 30);
+  });
+}
+
 /** The glass on the wall, whole, cracking or broken. */
 export function drawMirrors(g, first, lastIdx) {
   for (let k = first; k <= lastIdx; k++) {
@@ -94,6 +118,13 @@ export function drawMirrors(g, first, lastIdx) {
     if (!s.mirrors.length) continue;
     const list = k === g.screen ? g.blocks.mirrors : mirrorStates(s, s.spawnX);
     for (const m of list) {
+      if (m.twin) { // nothing hangs on a wall: a silver flash across the screen says it has woken
+        if (m.warn && Math.sin(state.globalTime * 24) > 0) {
+          ctx.fillStyle = 'rgba(226, 232, 240, 0.35)';
+          ctx.fillRect(s.origin, 0, CONFIG.SCREEN_W, CONFIG.WORLD_H);
+        }
+        continue;
+      }
       const h = m.y1 - m.y0;
       const x = m.x - HALF;
       const flash = m.warn && Math.sin(state.globalTime * 30) > 0;

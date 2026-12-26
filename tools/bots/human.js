@@ -84,7 +84,7 @@ export function createHuman(seed, overrides = {}) {
   /* The mirror it expects at x. A break it has never seen is a surprise: until the crack shows, the glass is whole. */
   function mirrorList(o, s, x, dt = 0) { // a turning mirror can be read ahead, like a swinging lamp
     if (!s.mirrors.length) return null;
-    const brk = s.mirrors[0].brk;
+    const brk = s.mirrors[0].brk || (s.mirrors[0].twin && s.mirrors[0].at != null ? { at: s.mirrors[0].at } : null); // the twin's waking is a surprise too
     const known = !brk || o.wx > brk.at || memory.traps.has(`${levelRef.id}:${o.checkpoint}:mirror0`);
     return mirrorStates(s, known ? x : Math.min(x, brk.at), o.clock + dt);
   }
@@ -182,7 +182,7 @@ export function createHuman(seed, overrides = {}) {
         if (Math.abs(c.x - x) > 0.5 || Math.abs(c.y - y) > 0.5) continue;
         // a slider block drifts toward the light: expect it about half a second closer to where this light would pull it
         const wb = hasSlider ? worldBlocks.map((b) => (b.slide ? slid(b, c.x + o.camX) : b)) : worldBlocks;
-        let sc = windowScore(c.x + o.camX, c.y, wb, xs, lamps, portals, mirrors, g.level.screens[o.screen].hollow);
+        let sc = windowScore(c.x + o.camX, c.y, wb, xs, lamps, portals, mirrors, g.level.screens[o.screen].hollow, g.level.screens[o.screen].upper);
         if (around) sc -= 0.012 * Math.hypot(c.x - around.x, c.y - around.y);
         if (!top || sc > top.score) top = { x: c.x, y: c.y, score: sc };
       }
@@ -216,7 +216,7 @@ export function createHuman(seed, overrides = {}) {
         const bl0 = blocksAhead(o, age + t);
         const lx0 = Math.max(CONFIG.VIEW_X0 + 20, Math.min(CONFIG.VIEW_X1 - 20, o.lx + v.x * (age + t)));
         const ly0 = Math.max(26, Math.min(CONFIG.BRIDGE_Y - 58, o.ly + v.y * (age + t)));
-        const sc = windowScore(lx0 + o.camX, ly0, bl0.map((b) => ({ ...b, x: b.x + o.camX })), [xNow0 + sp0 * t], null, s.portals);
+        const sc = windowScore(lx0 + o.camX, ly0, bl0.map((b) => ({ ...b, x: b.x + o.camX })), [xNow0 + sp0 * t], null, s.portals, null, false, s.upper);
         worst = Math.min(worst, sc);
       }
       // it trusts the moth only when the shadow still looks safe where the moth takes it; after a death it does the other thing
@@ -263,7 +263,7 @@ export function createHuman(seed, overrides = {}) {
       // a turning mirror: it watches the sweep and sets off when the spot it chose will hold the whole way
       const turning = s.mirrors.some((m) => m.turn);
       const clear = (!clocked || !gapLamps || gapXs.every((x, i) => !(gapLamps[i] || []).some((L) => !L.helps && lampLit(L, worldBl, x)))) &&
-        (!turning || !plan || windowScore(plan.x + o.camX, plan.y, worldBl, gapXs, null, null, gapMirrors, s.hollow) >= 0);
+        (!turning || !plan || windowScore(plan.x + o.camX, plan.y, worldBl, gapXs, null, null, gapMirrors, s.hollow, s.upper) >= 0);
       if (plan) intent = { x: plan.x, y: plan.y };
       const near = intent && finger && Math.hypot(finger.x - intent.x, finger.y - intent.y) < 20;
       const waited = g.time - readySince;
@@ -286,7 +286,7 @@ export function createHuman(seed, overrides = {}) {
       const mirrorsW = s.mirrors.length ? xs.map((x, i) => mirrorList(o, s, x, age + WINDOW[i] * look)) : null;
       const bl = blocksAhead(o, age + 0.15);
       const cur = finger || { x: o.lx, y: o.ly };
-      const here = windowScore(cur.x + o.camX, cur.y, bl.map((b) => ({ ...b, x: b.x + o.camX })), xs, lampsW, s.portals, mirrorsW, s.hollow);
+      const here = windowScore(cur.x + o.camX, cur.y, bl.map((b) => ({ ...b, x: b.x + o.camX })), xs, lampsW, s.portals, mirrorsW, s.hollow, s.upper);
       if (here >= KEEP_MARGIN) { intent = { x: cur.x, y: cur.y }; return; }
       const plan = best(g, o, bl, xs, { around: cur, lamps: lampsW, mirrors: mirrorsW });
       if (plan && plan.score > here + 2) intent = { x: plan.x, y: plan.y };
