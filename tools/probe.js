@@ -21,6 +21,10 @@ import { runGame } from '../src/core/run.js';
 import { block, faller, level, runner, screen, withExit } from '../src/data/sections.js';
 
 const [mode = 'track', list = '1,2,3,4,5'] = process.argv.slice(2);
+if (mode === 'variants') { // level 30 screen 3 variants
+  await import('./c6variants.js');
+  process.exit(0);
+}
 if (mode === 'c6') { // chapter 6 layout search for levels 28-30
   await import('./c6search.js');
   process.exit(0);
