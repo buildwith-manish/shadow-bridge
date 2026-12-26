@@ -1,27 +1,89 @@
-# Bot CI results (run 51995122120, commit 97f592f)
+# Bot CI results (run 52008381902, commit c6184fc)
 
 Bots: strong / medium / weak = the human-like bot with a 30 / 80 / 250 ms reaction delay, through the same `step()` as the game. 60 runs each; levels that fail a bot rule or sit within 1 death of a limit are rerun with 300 runs (3 shards, own seed ranges) and the 300-run numbers replace the 60-run ones. Rules: solvable (solver), no soft-lock (any bot), safe timing window >= 150 ms (>= 300 ms where a hazard first appears), medium-bot median deaths inside the LEVELS.md chapter target. See `tools/level-rules.js`. Also: the medium bot's mean deaths must not drop from one level to the next by more than noise (`tools/monotonic-check.js`).
 
 | Level | Solvable | Soft-lock | Safe window | Median deaths (strong / medium / weak) | Target | Deaths rule | Clear % (strong / medium / weak) | Worst screen (medium, mean deaths) | Median time (s) | Runs | Result |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 28 Looking Glass | ok | ok | s2: 300 ms (need 150)<br>s3: 600 ms (need 150)<br>s5: 2950 ms (need 300) | 5 / 5 / 5 | 7-10 | **FAIL** | 100% / 100% / 100% | 4 (2.1) | 45.5 | 300 (confirmed) | **FAIL** |
+| 1 First Cast | ok | ok | no timed hazard | 2 / 2 / 2 | 2-4 | ok | 100% / 100% / 100% | 1 (1.6) | 14.1 | 300 (confirmed) | PASS |
+| 2 Loose Stone | ok | ok | s2: 300 ms (need 300) | 2 / 2 / 2 | 2-4 | ok | 100% / 100% / 100% | 2 (1.4) | 14.8 | 300 (confirmed) | PASS |
+| 3 Domino | ok | ok | s1: 300 ms (need 300)<br>s2: 150 ms (need 150)<br>s3: 150 ms (need 150)<br>s4: 150 ms (need 150) | 3 / 3 / 3 | 2-4 | ok | 100% / 100% / 100% | 3 (1.1) | 33.7 | 60 | PASS |
+| 4 Trust Issues | ok | ok | s1: 150 ms (need 150)<br>s2: 300 ms (need 150)<br>s3: 150 ms (need 150) | 3 / 4 / 3 | 4-6 | ok | 100% / 100% / 100% | 3 (1.9) | 26.7 | 300 (confirmed) | PASS |
+| 5 Rockfall Hall | ok | ok | s1: 600 ms (need 150)<br>s2: 150 ms (need 150)<br>s3: 600 ms (need 150) | 3 / 3 / 3 | 3-5 | ok | 100% / 100% / 100% | 1 (2.6) | 29.3 | 300 (confirmed) | PASS |
+| 6 See-Through | ok | ok | no timed hazard | 4 / 5 / 5 | 5-7 | ok | 100% / 100% / 100% | 2 (2.9) | 29.3 | 300 (confirmed) | PASS |
+| 7 Late Liar | ok | ok | s2: 600 ms (need 300)<br>s3: 600 ms (need 150) | 4 / 4 / 4 | 3-5 | ok | 100% / 100% / 100% | 1 (2.7) | 26.8 | 60 | PASS |
+| 8 Crack and Fade | ok | ok | s2: 150 ms (need 150)<br>s3: 600 ms (need 150)<br>s4: 300 ms (need 150) | 3 / 4 / 5 | 3-5 | ok | 99% / 99% / 100% | 3 (2.8) | 32.4 | 300 (confirmed) | PASS |
+| 9 Honest Ghost | ok | ok | no timed hazard | 5 / 4 / 5 | 3-5 | ok | 100% / 100% / 100% | 3 (3) | 27.6 | 60 | PASS |
+| 10 The Mimic | ok | ok | s1: 300 ms (need 150)<br>s2: 600 ms (need 150)<br>s3: 300 ms (need 300) | 5 / 5 / 3 | 3-5 | ok | 100% / 100% / 100% | 2 (4.2) | 34.1 | 300 (confirmed) | PASS |
+| 11 Company | ok | ok | s2: 600 ms (need 300) | 4 / 4 / 3 | 4-6 | ok | 100% / 100% / 100% | 2 (4) | 29.8 | 300 (confirmed) | PASS |
+| 12 Blink | ok | ok | s1: 1900 ms (need 300)<br>s2: 400 ms (need 150)<br>s3: 550 ms (need 150) | 4 / 4 / 4 | 4-6 | ok | 100% / 100% / 100% | 3 (3.6) | 34.8 | 300 (confirmed) | PASS |
+| 13 Umbrella | ok | ok | s1: 650 ms (need 300)<br>s2: unbounded (need 150)<br>s3: unbounded (need 150) | 4 / 4 / 3 | 4-6 | ok | 100% / 99% / 100% | 4 (4.2) | 46.2 | 300 (confirmed) | PASS |
+| 14 Friendly Fire | ok | ok | s1: 300 ms (need 150)<br>s2: 900 ms (need 300) | 5 / 5 / 4 | 4-6 | ok | 100% / 100% / 100% | 2 (2.2) | 33.3 | 60 | PASS |
+| 15 Noon | ok | ok | s1: 1225 ms (need 150)<br>s2: 1725 ms (need 150)<br>s3: 600 ms (need 150)<br>s4: 600 ms (need 300) | 4.5 / 5 / 5 | 4-6 | ok | 100% / 100% / 100% | 3 (4.3) | 40.7 | 60 | PASS |
+| 16 Don't Look | ok | ok | no timed hazard | 4 / 6 / 3 | 5-8 | ok | 100% / 100% / 100% | 3 (4.5) | 35.8 | 300 (confirmed) | PASS |
+| 17 Herding | ok | ok | no timed hazard | 5 / 5 / 6 | 5-8 | ok | 100% / 100% / 100% | 2 (3.2) | 37.8 | 300 (confirmed) | PASS |
+| 18 Nervous Bridge | ok | ok | s1: unbounded (need 300)<br>s2: unbounded (need 150)<br>s3: 150 ms (need 150) | 6 / 6 / 7 | 5-8 | ok | 100% / 100% / 100% | 3 (1.8) | 57.7 | 300 (confirmed) | PASS |
+| 19 Bold One | ok | ok | no timed hazard | 5 / 7 / 6 | 5-8 | ok | 100% / 98% / 98% | 2 (6.8) | 45.8 | 60 | PASS |
+| 20 The Shepherd | ok | ok | s1: 150 ms (need 150)<br>s2: 600 ms (need 150) | 4 / 6 / 8 | 5-8 | ok | 100% / 100% / 98% | 2 (2.8) | 36.9 | 300 (confirmed) | PASS |
+| 21 Visitor | ok | ok | s1: 600 ms (need 300)<br>s2: 600 ms (need 150)<br>s3: 450 ms (need 150)<br>s4: 150 ms (need 150) | 6 / 7 / 9.5 | 6-9 | ok | 100% / 100% / 98% | 3 (3.3) | 49.8 | 60 | PASS |
+| 22 Use the Moth | ok | ok | s1: 600 ms (need 150)<br>s2: 450 ms (need 150)<br>s3: 300 ms (need 150)<br>s4: 150 ms (need 150) | 5.5 / 7 / 9 | 6-9 | ok | 97% / 100% / 77% | 4 (3.1) | 45.6 | 60 | PASS |
+| 23 Flutter | ok | ok | s2: 300 ms (need 150)<br>s3: 600 ms (need 150)<br>s4: 1900 ms (need 150)<br>s5: 600 ms (need 150) | 8 / 9 / 16 | 6-9 | ok | 100% / 99% / 100% | 5 (4.7) | 58.9 | 300 (confirmed) | PASS |
+| 24 Harmless | ok | ok | s1: 600 ms (need 150)<br>s2: 150 ms (need 150)<br>s3: 600 ms (need 150)<br>s4: 150 ms (need 150) | 5 / 6 / 6 | 6-9 | ok | 100% / 100% / 99% | 3 (2.5) | 41.7 | 300 (confirmed) | PASS |
+| 25 Swarm | ok | ok | s1: 600 ms (need 150)<br>s2: 150 ms (need 150)<br>s3: 600 ms (need 150)<br>s4: unbounded (need 300) | 5 / 6 / 12 | 6-9 | ok | 100% / 99% / 89% | 4 (3.6) | 44.9 | 300 (confirmed) | PASS |
+| 26 Backwards | ok | ok | no timed hazard | 1.5 / 2 / 2 | 7-10 | **FAIL** | 100% / 100% / 100% | 4 (1.9) | 28.3 | 300 (confirmed) | **FAIL** |
+| 27 Bounce | ok | ok | s4: 600 ms (need 300) | 5 / 5 / 4 | 7-10 | **FAIL** | 100% / 100% / 100% | 2 (2.6) | 37.6 | 300 (confirmed) | **FAIL** |
+| 28 Looking Glass | ok | ok | s2: 150 ms (need 150)<br>s3: 600 ms (need 150)<br>s5: 2950 ms (need 300) | 6 / 6 / 7 | 7-10 | **FAIL** | 100% / 100% / 99% | 1 (1.9) | 51.3 | 300 (confirmed) | **FAIL** |
 | 29 Double Cross | ok | ok | s1: 300 ms (need 150)<br>s4: 600 ms (need 150) | 6 / 7 / 7 | 7-10 | ok | 100% / 100% / 100% | 3 (2.3) | 43.3 | 300 (confirmed) | PASS |
-| 30 The Reflection | ok | ok | s1: 600 ms (need 300)<br>s3: 600 ms (need 150) | 6 / 6 / 6 | 7-10 | **FAIL** | 97% / 97% / 93% | 1 (3.4) | 35.6 | 300 (confirmed) | **FAIL** |
+| 30 The Reflection | ok | ok | s1: 600 ms (need 300)<br>s3: 600 ms (need 150) | 6 / 5 / 5 | 7-10 | **FAIL** | 99% / 99% / 100% | 1 (3.4) | 35.3 | 300 (confirmed) | **FAIL** |
 | 99 Dev Corridor | ok | ok | no timed hazard | 0 / 0 / 0 | n/a | n/a | 100% / 100% / 100% | 2 (0.1) | 17.7 | 60 | PASS |
 
 ## Failures
 
-- level 28: deaths: medium bot median 5 deaths is below the target 7-10 (too easy)
-- level 30: deaths: medium bot median 6 deaths is below the target 7-10 (too easy)
+- level 26: deaths: medium bot median 2 deaths is below the target 7-10 (too easy)
+- level 27: deaths: medium bot median 5 deaths is below the target 7-10 (too easy)
+- level 28: deaths: medium bot median 6 deaths is below the target 7-10 (too easy)
+- level 30: deaths: medium bot median 5 deaths is below the target 7-10 (too easy)
+- level 24: monotonic: medium bot mean 6.48 deaths is easier than level 23 (10.10): drop 3.62, allowed 0.88
+- level 26: monotonic: medium bot mean 2.19 deaths is easier than level 25 (7.87): drop 5.69, allowed 0.80
 
 ## Notes (not failures)
 
+- level 2: strong bot gave up (30 deaths on one screen) in 1 of 300 runs
+- level 5: weak bot gave up (30 deaths on one screen) in 1 of 300 runs
+- level 8: strong bot gave up (30 deaths on one screen) in 2 of 300 runs
+- level 8: medium bot gave up (30 deaths on one screen) in 2 of 300 runs
+- level 10: strong bot (30 ms) has MORE median deaths than the weak bot (250 ms): check the bot
+- level 11: strong bot gave up (30 deaths on one screen) in 1 of 300 runs
+- level 11: medium bot gave up (30 deaths on one screen) in 1 of 300 runs
+- level 11: weak bot gave up (30 deaths on one screen) in 1 of 300 runs
+- level 11: strong bot (30 ms) has MORE median deaths than the weak bot (250 ms): check the bot
+- level 13: strong bot gave up (30 deaths on one screen) in 1 of 300 runs
+- level 13: medium bot gave up (30 deaths on one screen) in 2 of 300 runs
+- level 13: strong bot (30 ms) has MORE median deaths than the weak bot (250 ms): check the bot
+- level 14: strong bot (30 ms) has MORE median deaths than the weak bot (250 ms): check the bot
+- level 16: strong bot (30 ms) has MORE median deaths than the weak bot (250 ms): check the bot
+- level 19: medium bot gave up (30 deaths on one screen) in 1 of 60 runs
+- level 19: weak bot gave up (30 deaths on one screen) in 1 of 60 runs
+- level 20: weak bot gave up (30 deaths on one screen) in 5 of 300 runs
+- level 21: weak bot gave up (30 deaths on one screen) in 1 of 60 runs
+- level 22: strong bot gave up (30 deaths on one screen) in 2 of 60 runs
+- level 22: weak bot gave up (30 deaths on one screen) in 14 of 60 runs
+- level 23: medium bot gave up (30 deaths on one screen) in 3 of 300 runs
+- level 23: weak bot gave up (30 deaths on one screen) in 1 of 300 runs
+- level 24: medium bot gave up (30 deaths on one screen) in 1 of 300 runs
+- level 24: weak bot gave up (30 deaths on one screen) in 3 of 300 runs
+- level 25: strong bot gave up (30 deaths on one screen) in 1 of 300 runs
+- level 25: medium bot gave up (30 deaths on one screen) in 3 of 300 runs
+- level 25: weak bot gave up (30 deaths on one screen) in 34 of 300 runs
+- level 27: strong bot (30 ms) has MORE median deaths than the weak bot (250 ms): check the bot
+- level 28: medium bot gave up (30 deaths on one screen) in 1 of 300 runs
+- level 28: weak bot gave up (30 deaths on one screen) in 2 of 300 runs
 - level 29: medium bot gave up (30 deaths on one screen) in 1 of 300 runs
-- level 30: strong bot gave up (30 deaths on one screen) in 9 of 300 runs
-- level 30: medium bot gave up (30 deaths on one screen) in 9 of 300 runs
-- level 30: weak bot gave up (30 deaths on one screen) in 20 of 300 runs
+- level 30: strong bot gave up (30 deaths on one screen) in 2 of 300 runs
+- level 30: medium bot gave up (30 deaths on one screen) in 2 of 300 runs
+- level 30: weak bot gave up (30 deaths on one screen) in 1 of 300 runs
+- level 30: strong bot (30 ms) has MORE median deaths than the weak bot (250 ms): check the bot
 
-Status: **FAIL** (2 of 4 levels pass).
+Status: **FAIL** (27 of 31 levels pass).
 
 ### Level identity (layout hash at BASE_SHA vs HEAD)
 
@@ -56,9 +118,9 @@ Allowed to change: 26, 27, 28, 29, 30
 | 25 | 214cec80b1313b0d | 214cec80b1313b0d | identical |
 | 26 | - | bfecf46398e978d7 | added (allowed) |
 | 27 | - | db2330a7ca33fb83 | added (allowed) |
-| 28 | - | 6e3cb23f7a9b5c18 | added (allowed) |
+| 28 | - | a952e703b69e35b4 | added (allowed) |
 | 29 | - | d6ccfe2110560451 | added (allowed) |
-| 30 | - | 1ac4d64b70b07f82 | added (allowed) |
+| 30 | - | 42f70afcdfa001b0 | added (allowed) |
 | 99 | 37bbc364960df4fc | 37bbc364960df4fc | identical |
 
 Every level that was not meant to change has the same layout hash.
