@@ -182,7 +182,7 @@ export function createHuman(seed, overrides = {}) {
         if (Math.abs(c.x - x) > 0.5 || Math.abs(c.y - y) > 0.5) continue;
         // a slider block drifts toward the light: expect it about half a second closer to where this light would pull it
         const wb = hasSlider ? worldBlocks.map((b) => (b.slide ? slid(b, c.x + o.camX) : b)) : worldBlocks;
-        let sc = windowScore(c.x + o.camX, c.y, wb, xs, lamps, portals, mirrors);
+        let sc = windowScore(c.x + o.camX, c.y, wb, xs, lamps, portals, mirrors, g.level.screens[o.screen].hollow);
         if (around) sc -= 0.012 * Math.hypot(c.x - around.x, c.y - around.y);
         if (!top || sc > top.score) top = { x: c.x, y: c.y, score: sc };
       }
@@ -263,7 +263,7 @@ export function createHuman(seed, overrides = {}) {
       // a turning mirror: it watches the sweep and sets off when the spot it chose will hold the whole way
       const turning = s.mirrors.some((m) => m.turn);
       const clear = (!clocked || !gapLamps || gapXs.every((x, i) => !(gapLamps[i] || []).some((L) => !L.helps && lampLit(L, worldBl, x)))) &&
-        (!turning || !plan || windowScore(plan.x + o.camX, plan.y, worldBl, gapXs, null, null, gapMirrors) >= 0);
+        (!turning || !plan || windowScore(plan.x + o.camX, plan.y, worldBl, gapXs, null, null, gapMirrors, s.hollow) >= 0);
       if (plan) intent = { x: plan.x, y: plan.y };
       const near = intent && finger && Math.hypot(finger.x - intent.x, finger.y - intent.y) < 20;
       const waited = g.time - readySince;
@@ -286,7 +286,7 @@ export function createHuman(seed, overrides = {}) {
       const mirrorsW = s.mirrors.length ? xs.map((x, i) => mirrorList(o, s, x, age + WINDOW[i] * look)) : null;
       const bl = blocksAhead(o, age + 0.15);
       const cur = finger || { x: o.lx, y: o.ly };
-      const here = windowScore(cur.x + o.camX, cur.y, bl.map((b) => ({ ...b, x: b.x + o.camX })), xs, lampsW, s.portals, mirrorsW);
+      const here = windowScore(cur.x + o.camX, cur.y, bl.map((b) => ({ ...b, x: b.x + o.camX })), xs, lampsW, s.portals, mirrorsW, s.hollow);
       if (here >= KEEP_MARGIN) { intent = { x: cur.x, y: cur.y }; return; }
       const plan = best(g, o, bl, xs, { around: cur, lamps: lampsW, mirrors: mirrorsW });
       if (plan && plan.score > here + 2) intent = { x: plan.x, y: plan.y };
@@ -328,7 +328,8 @@ export function createHuman(seed, overrides = {}) {
         const sig = `${g.level.id}:${g.checkpoint}:${c.sx}:${c.sy}`;
         if (!turned || turned.sig !== sig) {
           const believed = turned && turned.screen === g.checkpoint ? turned : { sx: 1, sy: 1 };
-          const slip = memory.flips.has(sig) ? 0.15 : 0.6;
+          const unframed = !!(g.level.screens[g.checkpoint].flip && g.level.screens[g.checkpoint].flip.unframed);
+          const slip = memory.flips.has(sig) ? 0.15 : unframed ? 0.9 : 0.6; // with no frame it takes longer to see
           turned = { sig, screen: g.checkpoint, sx: c.sx, sy: c.sy, was: { sx: believed.sx, sy: believed.sy }, until: g.time + P.delayHi + slip };
           memory.flips.add(sig);
         }

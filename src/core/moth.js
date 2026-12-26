@@ -70,6 +70,7 @@ export function compileMoth(m, i, o, spawn = 0) {
     lure: m.lure ? { x: o + m.lure.x, y: m.lure.y } : null,
     harmless: m.harmless || null,
     perch: m.perch != null ? m.perch : null,
+    ...(m.mirrorAt != null ? { mirrorAt: m.mirrorAt } : {}), // screen-local x, like the light
     acts: !m.harmless
   };
 }
@@ -98,13 +99,15 @@ export function validateMoth(m, s, sp) {
     if (!b) errs.push('perch needs a block');
     else if (!(s.traps || []).some((t) => t.block === m.perch && t.kind === 'faller')) errs.push('perch: that block needs a Faller (the crack the moth hides)');
   }
+  if (m.mirrorAt != null && !(m.mirrorAt > CONFIG.VIEW_X0 + 40 && m.mirrorAt < CONFIG.VIEW_X1 - 40)) errs.push('mirrorAt is a light position inside the view');
   if (m.harmless !== 'perch' && m.perch != null) errs.push('perch is only for harmless: "perch"');
   return errs;
 }
 
 /** The pull [vx, vy] (units/s) of a landed moth, `t` seconds after it landed. Alternating and wobbling pulls are pure functions of t. */
-export function mothVelocity(m, t) {
-  const sg = m.flip ? (Math.floor(Math.max(0, t) / m.flip) % 2 === 0 ? 1 : -1) : 1;
+export function mothVelocity(m, t, lx) {
+  let sg = m.flip ? (Math.floor(Math.max(0, t) / m.flip) % 2 === 0 ? 1 : -1) : 1;
+  if (m.mirrorAt != null && lx >= m.mirrorAt) sg = -sg; // inside the mirror zone the pull is the other way round
   let vx = m.dir.x * m.speed * sg;
   let vy = m.dir.y * m.speed * sg;
   if (m.wobble) {

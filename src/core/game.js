@@ -299,6 +299,13 @@ function refreshBlocks(g) {
     }
   }
   g.blocks.lamps = s.lamps.length ? lampStates(s, g.clock, g.walker.x) : NO_LAMPS;
+  if (s.flip && s.flip.from != null) { // the sound cue: an unframed reversal is heard CUE_WARN seconds of walking before it starts
+    const id = `${g.level.id}:${g.screen}:cue`;
+    if (!g.fired.has(id) && g.walker.x >= s.flip.from - CONFIG.WALK_SPEED * CONFIG.CUE_WARN) {
+      g.fired.add(id);
+      emit(g, 'trap', { id, kind: 'cue', screen: g.screen });
+    }
+  }
   g.blocks.mirrors = mirrorStates(s, g.walker.x, g.clock);
   g.blocks.mirrors.forEach((m, i) => { // the crack is the warning; the break is when the reflection goes out
     for (const [went, kind] of [[m.warn || m.broken, 'mirror'], [m.broken, 'shatter']]) {
@@ -459,7 +466,7 @@ function updateMoths(g, input) {
   let cy = 0;
   for (let i = 0; i < live.length; i++) {
     if (live[i].gone || !s.moths[i].acts || !mothLanded(live[i].landAt, clock)) continue;
-    const v = mothVelocity(s.moths[i], clock - live[i].landAt);
+    const v = mothVelocity(s.moths[i], clock - live[i].landAt, g.light.lx);
     cx += v[0];
     cy += v[1];
   }
@@ -523,6 +530,7 @@ export function isSupported(g, x) {
   const probe = (px) => isFeetOnAnyShadow(px, CONFIG.BRIDGE_Y, g.shadows, CONFIG.SHADOW_TOLERANCE);
   let own = probe(x);
   if (!own && s.portals.length) own = portalFold(s, x).some(probe);
+  if (s.hollow) own = false;
   const lamps = otherLights(g.blocks.lamps, g.blocks.reflections);
   return lamps.length ? lampsAllow(lamps, g.blocks, x, own) : own;
 }
@@ -558,6 +566,7 @@ export function supportedWith(g, screenIndex, blocks, wlx, wly, x) {
   };
   let own = ownAt(x);
   if (!own && s.portals.length) own = portalFold(s, x).some(ownAt);
+  if (s.hollow) own = false;
   const lamps = otherLights(blocks.lamps, reflections(blocks.mirrors, wlx, wly));
   return lamps.length ? lampsAllow(lamps, blocks, x, own) : own;
 }
@@ -580,7 +589,7 @@ export function analyzeBridge(g, stepPx = CONFIG.BRIDGE_SAMPLE_STEP) {
   let prev = null;
   for (let x = x0; ; x = Math.min(x1, x + stepPx)) {
     const probe = (px) => isFeetOnAnyShadow(px, CONFIG.BRIDGE_Y, g.shadows, CONFIG.SHADOW_TOLERANCE);
-    const own = probe(x) || (s.portals.length > 0 && portalFold(s, x).some(probe));
+    const own = !s.hollow && (probe(x) || (s.portals.length > 0 && portalFold(s, x).some(probe)));
     const lamps = otherLights(g.blocks.lamps, g.blocks.reflections);
     const ok = lamps.length ? lampsAllow(lamps, g.blocks, x, own) : own;
     const list = ok ? segments : gaps;

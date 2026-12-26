@@ -11,7 +11,7 @@ export const viewY = (screen, y) => (screen && screen.ceil ? CONFIG.WORLD_H - y 
 /** Which axes are reversed for a walker at x on this compiled screen. */
 export function flipAt(screen, walkerX) {
   const f = screen.flip;
-  if (!f || (f.until != null && walkerX >= f.until)) return { sx: 1, sy: 1 };
+  if (!f || (f.until != null && walkerX >= f.until) || (f.from != null && walkerX < f.from)) return { sx: 1, sy: 1 };
   return { sx: f.x ? -1 : 1, sy: f.y ? -1 : 1 };
 }
 

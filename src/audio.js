@@ -97,6 +97,12 @@ export function sfxCrack() {
   playTone(1700, 0.05, 'square', 0.04, 0.1);
 }
 
+/* The cue before an unframed reversal: two clear falling bells. */
+export function sfxCue() {
+  playTone(1320, 0.22, 'sine', 0.09, 0);
+  playTone(660, 0.35, 'sine', 0.09, 0.2);
+}
+
 export function sfxShatter() {
   playTone(3100, 0.18, 'sawtooth', 0.04, 0, 900);
   playTone(2200, 0.24, 'triangle', 0.05, 0.03, 600);

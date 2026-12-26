@@ -185,7 +185,7 @@ function mothHolds(g, screenIndex, s, frames, walk, goClock, acting, px, py) {
       if (m.at != null && landAt[i] == null && walking && wx >= m.at) landAt[i] = clock - dt;
       if (landAt[i] == null || gone[i] || !mothLanded(landAt[i], clock)) continue;
       if (mothLeaves(m, landAt[i], clock, wx, walking)) { gone[i] = true; continue; }
-      const v = mothVelocity(m, clock - landAt[i]);
+      const v = mothVelocity(m, clock - landAt[i], lx);
       cx += v[0];
       cy += v[1];
       held = true;

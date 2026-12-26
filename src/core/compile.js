@@ -41,7 +41,10 @@ export function compileLevel(def) {
       id: s.id || `s${i + 1}`,
       hint: s.hint || '',
       ...(s.ceil ? { ceil: true } : {}), // gravity flip: drawn upside down
-      ...(s.flip ? { flip: { x: !!s.flip.x, y: !!s.flip.y, until: s.flip.until != null ? o + s.flip.until : null } } : {}), // chapter 6
+      ...(s.flip ? { flip: { x: !!s.flip.x, y: !!s.flip.y, until: s.flip.until != null ? o + s.flip.until : null,
+        ...(s.flip.from != null ? { from: o + s.flip.from, unframed: true } : {}) } } : {}), // chapter 6
+      ...(s.frame ? { frame: true } : {}), // a silver frame that means nothing
+      ...(s.hollow ? { hollow: true } : {}), // your own shadow is not solid
       gap: { x0: o + s.gap.x0, x1: o + s.gap.x1 },
       spawnX: o + (s.spawnX != null ? s.spawnX : s.gap.x0 - CONFIG.SPAWN_MARGIN),
       lightStart: { x: s.light.x, y: s.light.y },

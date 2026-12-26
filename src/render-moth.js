@@ -240,7 +240,7 @@ export function drawMoths(g) {
         return;
       }
       const landed = st.landAt != null && mothLanded(st.landAt, clock);
-      const [vx, vy] = mothVelocity(m, st.landAt != null ? Math.max(0, clock - st.landAt) : 0);
+      const [vx, vy] = mothVelocity(m, st.landAt != null ? Math.max(0, clock - st.landAt) : 0, g.light.lx);
       const off = i * 13;
       if (!landed) { // the warning: the moth flies in and a "!" shows over the light, with the way it will pull
         const e = p * p * (3 - 2 * p);

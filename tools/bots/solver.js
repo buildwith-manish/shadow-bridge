@@ -360,7 +360,7 @@ function searchRail({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, 
       const n = (k - 1) * SLICE_TICKS + j;
       let vx = 0, vy = 0;
       for (const q of present(n, it.kb)) {
-        const v = mothVelocity(q.m, goClock + n * CONFIG.DT - q.landClock);
+        const v = mothVelocity(q.m, goClock + n * CONFIG.DT - q.landClock, x);
         vx += v[0]; vy += v[1];
       }
       const c = clampLight(g, x + vx * CONFIG.DT, y + vy * CONFIG.DT, blocksAt[n]);

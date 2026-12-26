@@ -57,8 +57,9 @@ function marginPortal(spans, x, portals) {
 }
 
 /** Worst margin over a list of ground points for a light at (lx, ly) and these blocks. `portals`: the screen's rings, if any. */
-export function windowScore(lx, ly, blocks, xs, lamps = null, portals = null, mirrors = null) {
-  const spans = blocks.map((b) => (castsShadow(b, lx, ly) ? groundSpan(lx, ly, b) : null)); // ghosts it has noticed
+export function windowScore(lx, ly, blocks, xs, lamps = null, portals = null, mirrors = null, hollow = false) {
+  // hollow: your own shadow is drawn as not solid, so it counts for nothing
+  const spans = blocks.map((b) => (!hollow && castsShadow(b, lx, ly) ? groundSpan(lx, ly, b) : null)); // ghosts it has noticed
   let worst = MARGIN_CAP;
   for (let i = 0; i < xs.length; i++) {
     let m = portals && portals.length ? marginPortal(spans, xs[i], portals) : margin(spans, xs[i]);

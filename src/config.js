@@ -6,6 +6,7 @@ export const CONFIG = {
   WORLD_W: 960,
   WORLD_H: 540,
   BRIDGE_Y: 385,          // Top surface Y of left & right cliffs
+  CUE_WARN: 0.8,          // s of walking between the sound cue and an unframed reversal (chapter 6)
   WALK_SPEED: 175,        // Character horizontal walking speed (px/sec)
   SHADOW_TOLERANCE: 7,    // Forgiveness radius around shadow polygons (px)
   LIGHT_RANGE: 620,       // Max distance from light that shadows project (px)

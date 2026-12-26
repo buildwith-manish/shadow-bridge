@@ -183,8 +183,8 @@ function drawBlock(b, motion, lightY) {
 /* Chapter 6: a silver frame while the controls are reversed. It ends where control returns to normal, so the end can
  * be seen before the walker reaches it. The arrows say which way is turned round. */
 function drawMirrorFrame(s, walkerX) {
-  const f = s.flip;
-  if (f.until != null && walkerX >= f.until) return;
+  const f = s.flip || {};
+  if (f.unframed || (f.until != null && walkerX >= f.until)) return;
   const x0 = s.origin + 8;
   const x1 = f.until != null ? f.until : s.origin + CONFIG.SCREEN_W - 8;
   ctx.save();
@@ -197,7 +197,29 @@ function drawMirrorFrame(s, walkerX) {
   ctx.font = 'bold 30px sans-serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
-  upright(x0 + 40, 36, () => ctx.fillText(`${f.x ? '⇆' : ''}${f.y ? ' ⇅' : ''}`, x0 + 22, 24));
+  if (s.flip) upright(x0 + 40, 36, () => ctx.fillText(`${f.x ? '⇆' : ''}${f.y ? ' ⇅' : ''}`, x0 + 22, 24));
+  ctx.restore();
+}
+
+/* The moth's mirror zone: a pale band the light can be in, shown before any moth lands. */
+function drawMirrorZone(s) {
+  const m = s.moths.find((q) => q.mirrorAt != null);
+  if (!m) return;
+  const x = s.origin + m.mirrorAt;
+  ctx.save();
+  ctx.fillStyle = 'rgba(214, 228, 240, 0.09)';
+  ctx.fillRect(x, 26, s.origin + CONFIG.VIEW_X1 - x, CONFIG.BRIDGE_Y - 84);
+  ctx.setLineDash([10, 6]);
+  ctx.strokeStyle = 'rgba(214, 228, 240, 0.7)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(x, 26);
+  ctx.lineTo(x, CONFIG.BRIDGE_Y - 58);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(214, 228, 240, 0.85)';
+  ctx.font = `800 11px ${FONT}`;
+  ctx.textAlign = 'left';
+  upright(x + 8, 200, () => ctx.fillText('MIRROR ZONE ⇆', x + 8, 204));
   ctx.restore();
 }
 
@@ -244,12 +266,26 @@ export function drawScene() {
   for (let i = 0; i < g.blocks.length; i++) {
     const b = g.blocks[i];
     if (!castsShadow(b, lx, ly)) continue; // a ghost: the missing shadow is the clue
+    if (L.screens[g.screen].hollow) { // a hollow shadow: only its dashed outline, nothing to stand on
+      const poly = buildBlockShadowPolygon(lx, ly, b, 0);
+      ctx.save();
+      ctx.setLineDash([4, 8]);
+      ctx.strokeStyle = 'rgba(203, 213, 225, 0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      poly.forEach((p, k) => (k ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+      continue;
+    }
     fillPolygon(buildBlockShadowPolygon(lx, ly, b, CONFIG.PENUMBRA_OUTER), 'rgba(4, 6, 13, 0.24)');
     fillPolygon(buildBlockShadowPolygon(lx, ly, b, CONFIG.PENUMBRA_INNER), 'rgba(4, 6, 13, 0.38)');
     fillPolygon(buildBlockShadowPolygon(lx, ly, b, 0), 'rgba(4, 6, 13, 0.78)');
   }
 
   drawPortalShadows(g);
+  for (let k = first; k <= lastIdx; k++) drawMirrorZone(L.screens[k]);
   drawLampBeams(g, first, lastIdx);
   drawReflections(g, first, lastIdx);
 
@@ -382,7 +418,7 @@ export function drawScene() {
       if (t.kind === 'plate') drawPlate(t.at, k === g.screen && g.walker.x >= t.at);
     }
   }
-  for (let k = first; k <= lastIdx; k++) if (L.screens[k].flip) drawMirrorFrame(L.screens[k], k === g.screen ? g.walker.x : -Infinity);
+  for (let k = first; k <= lastIdx; k++) if (L.screens[k].flip || L.screens[k].frame) drawMirrorFrame(L.screens[k], k === g.screen ? g.walker.x : -Infinity);
   if (L.exitX != null) {
     const ex = liveDoorX(g, g.screen === L.screens.length - 1 ? g.walker.x : -Infinity);
     upright(ex, CONFIG.BRIDGE_Y, () => {
