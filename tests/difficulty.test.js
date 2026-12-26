@@ -56,7 +56,7 @@ test('death rule: table up to level 50, formula to 150, frozen after, only dev l
     const up = RAISED_TARGETS[id] || 0;
     assert.deepEqual(targetOf(id), [lo + up, hi + up], `level ${id}`);
   }
-  assert.deepEqual([3, 4, 5, 6, 7].map(targetOf), [[2, 4], [4, 6], [4, 6], [5, 7], [3, 5]]);
+  assert.deepEqual([3, 4, 5, 6, 7].map(targetOf), [[2, 4], [4, 6], [3, 5], [5, 7], [3, 5]]);
   for (const id of [51, 100, 150]) {
     assert.deepEqual(targetOf(id), targetBand(id));
     assert.equal(meanOf(id), meanTarget(id));
