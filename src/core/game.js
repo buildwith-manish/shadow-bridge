@@ -710,7 +710,11 @@ export function step(g, input = NO_INPUT) {
     }
     const caught = bitten(g.level.screens[g.screen], g.goClock, w.x);
     if (caught) emit(g, 'trap', { id: `${g.level.id}:${g.screen}:bite`, kind: 'bite', screen: g.screen });
-    if (caught || !isSupported(g, w.x)) {
+    const held = !caught && isSupported(g, w.x);
+    if (!held && !caught && inMouth(g.blocks.filter((b) => b.biter?.spit), g.light.x, g.light.y, w.x)) {
+      emit(g, 'spit', { screen: g.checkpoint, x: w.x }); // chapter 7: back to this screen's ledge, not a death
+      respawn(g);
+    } else if (caught || !held) {
       g.mode = 'FALLING';
       g.fallT = 0;
       w.vy = 25;
