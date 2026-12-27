@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, probeBlocks, supportedWith } from '../src/core/game.js';
 import { biterPhase } from '../src/core/biter.js';
-import { validateLevel } from '../src/core/compile.js';
+import { validateLevel, compileLevel } from '../src/core/compile.js';
 import { groundSpan } from '../tools/bots/mind.js';
 import { CONFIG } from '../src/config.js';
 import { block, level, screen, withExit } from '../src/data/sections.js';
@@ -65,6 +65,6 @@ test('a Ghost that falls in does not feed it', () => {
     traps: [{ kind: 'faller', block: 1, at: 320, warn: 0.6, rest: 224 }, { kind: 'biter', block: 0, bx: 50, bw: 60, jam: 0, ...T },
       ...(ghost ? [{ kind: 'ghost', block: 1 }] : [])]
   }), 825)]);
-  assert.ok(make(false).screens[0].traps[1].jamX > 320);
-  assert.equal(make(true).screens[0].traps[1].jamX, null);
+  assert.ok(compileLevel(make(false)).screens[0].traps[1].jamX > 320);
+  assert.equal(compileLevel(make(true)).screens[0].traps[1].jamX, null);
 });
