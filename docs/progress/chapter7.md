@@ -92,3 +92,4 @@ Round 1 only swept the screen in isolation; round 2 widened the lull window and 
 - Diag 52125940904, screens alone: tracker wins screen 2 only; fails 1, 3, 4. Whole level bot 15/20.
 - STOPPED: waiting for the owner (redesign screens 1, 3, 4, or approve a test change).
 - Owner approved redesign past the two-round limit: screen 1 lamp only (Shy stone dropped), screen 3 Biter wakes at 420, screen 4 smaller, slower mouths.
+- Verify 52129547057: unit tests fail (needs-movement brute force; whole-level tracker falls; screen 1 fade never matters at min 340). Unregistered again. Screen drafts still fail tests/level33-draft.test.js.

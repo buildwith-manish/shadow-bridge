@@ -4,7 +4,7 @@ import { block, lamp, screen } from '../sections.js';
 // 1. the Shrinking lamp alone: lower the light as the reach fades
 export const SHRINK_INTRO = {
   ...screen('bridge', { gap: [280, 680], light: [430, 70], blocks: [block(340, 250, 280, 28)] }),
-  shrink: { min: 340, over: 220, lanterns: [480] }
+  shrink: { min: 300, over: 220, lanterns: [480] }
 };
 
 // 4. three staggered Biters on one rhythm: same shut and period, marks 120 apart
