@@ -19,7 +19,7 @@ export function biterPhase(t, walkerX) {
 export const landingX = (f, y, rest) => f.at + (f.warn + Math.sqrt((2 * Math.max(0, rest - y)) / CONFIG.GRAVITY)) * CONFIG.WALK_SPEED;
 
 /** The section of block b that is the mouth. */
-export const mouthOf = (b) => ({ x: b.x + b.biter.bx, y: b.y, w: b.biter.bw, h: b.h });
+export const mouthOf = (b) => ({ x: b.x + b.biter.bx, y: b.y, w: b.biter.bw, h: b.h, range: b.range });
 
 /** Is the ground point (x, y) inside a shut mouth, for a light at (lx, ly)? */
 export function inMouth(blocks, lx, ly, x, y = CONFIG.BRIDGE_Y) {

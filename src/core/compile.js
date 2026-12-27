@@ -54,6 +54,7 @@ export function compileLevel(def) {
       exitX: s.exitX != null ? o + s.exitX : null,
       shyDoor: s.shyDoor && s.exitX != null ? (() => { const d = shyDoorOf(s); return { ...d, home: o + s.exitX, min: o + d.min, max: o + d.max }; })() : null,
       runner: s.runner ? { at: o + s.runner.at, to: o + s.runner.to, warn: s.runner.warn != null ? s.runner.warn : 0.2 } : null,
+      ...(s.shrink ? { shrink: { min: s.shrink.min, over: s.shrink.over, lanterns: (s.shrink.lanterns || []).map((x) => o + x) } } : {}),
       traps: (s.traps || []).map((t) => ({
         ...t,
         ...(t.at != null ? { at: o + t.at } : {}),

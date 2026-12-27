@@ -11,6 +11,7 @@ import { mothLanded, mothLeaves, mothVelocity } from './moth.js';
 export { lampStates, lampLit, lampShadows, lampReaches, lampShaded, lampsAllow, lampOnAt, clockPeriod, mirrorStates, reflections, mirrorHit } from './lamp.js';
 export { windSpeed, windTell, walkerPath, slowestSpeed } from './wind.js';
 export { shyDoorStep } from './door.js';
+import { lampReach } from './shrink.js';
 export { mothVelocity, mothLanded, mothLeaves } from './moth.js';
 
 /* =====================================================================
@@ -235,6 +236,11 @@ export function trapElapsed(t, walkerX) {
 }
 
 export function applyTraps(screen, blocks, walkerX, clock) {
+  if (screen.shrink) { // chapter 7: every block sees the same faded reach
+    const x = Math.max(screen.gap.x0, Math.min(screen.gap.x1, walkerX));
+    const range = lampReach(screen.shrink, CONFIG.LIGHT_RANGE, screen.gap.x0, x);
+    for (const b of blocks) b.range = range;
+  }
   for (const t of screen.traps) {
     if (t.kind === 'ghost') { // near: depends on the light. at: changes when passed. Neither: always a ghost.
       const b = blocks[t.block];

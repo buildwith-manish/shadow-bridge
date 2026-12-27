@@ -28,6 +28,7 @@ export function blockCorners(block) {
  */
 export function buildBlockShadowPolygon(lx, ly, block, farSpreadPx = 0) {
   const corners = blockCorners(block);
+  const reach = block.range ?? CONFIG.LIGHT_RANGE;
 
   let minCornerDist = Infinity;
   let maxCornerDist = 0;
@@ -36,7 +37,7 @@ export function buildBlockShadowPolygon(lx, ly, block, farSpreadPx = 0) {
     if (d < minCornerDist) minCornerDist = d;
     if (d > maxCornerDist) maxCornerDist = d;
   }
-  if (minCornerDist >= CONFIG.LIGHT_RANGE - 2) {
+  if (minCornerDist >= reach - 2) {
     return null;
   }
 
@@ -72,7 +73,7 @@ export function buildBlockShadowPolygon(lx, ly, block, farSpreadPx = 0) {
     }
   }
 
-  const range = Math.max(maxCornerDist + 2, CONFIG.LIGHT_RANGE + farSpreadPx * 0.5);
+  const range = Math.max(maxCornerDist + 2, reach + farSpreadPx * 0.5);
   const spreadAngle = farSpreadPx > 0 ? Math.atan2(farSpreadPx, CONFIG.LIGHT_RANGE) : 0;
   const a0 = centerAngle + minRel - spreadAngle;
   const a1 = centerAngle + maxRel + spreadAngle;
