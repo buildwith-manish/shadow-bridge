@@ -31,3 +31,6 @@ export function inMouth(blocks, lx, ly, x, y = CONFIG.BRIDGE_Y) {
   }
   return false;
 }
+
+/** A friendly Biter carries the walker: anywhere in its carry stretch the walker is held, whatever the light does. */
+export const riding = (blocks, x) => blocks.some((b) => b.biter?.carry && x >= b.biter.carry.from && x <= b.biter.carry.to);

@@ -58,6 +58,7 @@ export function compileLevel(def) {
       traps: (s.traps || []).map((t) => ({
         ...t,
         ...(t.at != null ? { at: o + t.at } : {}),
+        ...(t.kind === 'biter' && t.carry ? { carry: { from: o + t.carry.from, to: o + t.carry.to } } : {}),
         ...(t.kind === 'biter' && t.lull ? { lull: { from: o + t.lull.from, to: o + t.lull.to } } : {}),
         ...(t.kind === 'biter' && t.jam != null ? { jamX: jamXOf(s, t.jam, o) } : {}),
         ...(t.kind === 'ghost' && t.at != null ? { warn: t.warn != null ? t.warn : 0.9 } : {}),

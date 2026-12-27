@@ -101,4 +101,5 @@ Round 1 only swept the screen in isolation; round 2 widened the lull window and 
 
 ## Level 34 (started, BASE_SHA 22a5642)
 - 1 yawn (trap `yawn: true`, tests/yawn.test.js): done, drawn like a normal Biter.
-- Next: friendly carry, spit back one ledge (no death), plain shadow with teeth; then screens, routes, verify.
+- 2 friendly carry (trap `carry: {from, to}`, tests/carry.test.js): done, no carry drawing yet. Interpretation: the walker is held anywhere in the stretch.
+- Next: spit back one ledge (no death), plain shadow with teeth; then screens, routes, verify.

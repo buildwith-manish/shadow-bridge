@@ -12,6 +12,7 @@ export { lampStates, lampLit, lampShadows, lampReaches, lampShaded, lampsAllow, 
 export { windSpeed, windTell, walkerPath, slowestSpeed } from './wind.js';
 export { shyDoorStep } from './door.js';
 import { lampReach } from './shrink.js';
+import { riding } from './biter.js';
 import { lampOnAt as dozeLamp } from './lamp.js';
 export { mothVelocity, mothLanded, mothLeaves } from './moth.js';
 
@@ -554,6 +555,7 @@ export function isSupported(g, x) {
   if (s.hollow) own = false;
   if (s.upper && own) own = isFeetOnAnyShadow(x, s.upper.y, g.shadows, CONFIG.SHADOW_TOLERANCE);
   if (own && inMouth(g.blocks, g.light.x, g.light.y, x)) own = false;
+  if (riding(g.blocks, x)) return true;
   const lamps = otherLights(g.blocks.lamps, g.blocks.reflections);
   return lamps.length ? lampsAllow(lamps, g.blocks, x, own) : own;
 }
@@ -592,6 +594,7 @@ export function supportedWith(g, screenIndex, blocks, wlx, wly, x) {
   if (s.hollow) own = false;
   if (s.upper && own) own = ownAt(x, s.upper.y);
   if (own && inMouth(blocks, wlx, wly, x)) own = false;
+  if (riding(blocks, x)) return true;
   const lamps = otherLights(blocks.lamps, reflections(blocks.mirrors, wlx, wly));
   return lamps.length ? lampsAllow(lamps, blocks, x, own) : own;
 }
