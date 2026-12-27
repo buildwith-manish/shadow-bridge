@@ -1,4 +1,4 @@
-# Bot CI results (run 52075728777, commit cb1fa21)
+# Bot CI results (run 52084744024, commit 97eb57c)
 
 Bots: strong / medium / weak = the human-like bot with a 30 / 80 / 250 ms reaction delay, through the same `step()` as the game. 60 runs each; levels that fail a bot rule or sit within 1 death of a limit are rerun with 300 runs (3 shards, own seed ranges) and the 300-run numbers replace the 60-run ones. Rules: solvable (solver), no soft-lock (any bot), safe timing window >= 150 ms (>= 300 ms where a hazard first appears), medium-bot median deaths inside the LEVELS.md chapter target. See `tools/level-rules.js`. Also: the medium bot's mean deaths must not drop from one level to the next by more than noise (`tools/monotonic-check.js`).
 
@@ -34,6 +34,7 @@ Bots: strong / medium / weak = the human-like bot with a 30 / 80 / 250 ms reacti
 | 28 Looking Glass | ok | ok | s2: 150 ms (need 150)<br>s3: 600 ms (need 150)<br>s5: 2950 ms (need 300) | 6 / 6 / 7 | 7-10 | **FAIL** | 100% / 100% / 99% | 1 (1.9) | 51.3 | 300 (confirmed) | **FAIL** |
 | 29 Double Cross | ok | ok | s1: 300 ms (need 150)<br>s4: 600 ms (need 150) | 6 / 7 / 7 | 7-10 | ok | 100% / 100% / 100% | 3 (2.3) | 43.3 | 300 (confirmed) | PASS |
 | 30 The Reflection | ok | ok | s1: 600 ms (need 300)<br>s3: 600 ms (need 150)<br>s4: 600 ms (need 150) | 7 / 8 / 6 | 7-10 | ok | 98% / 100% / 100% | 1 (4.3) | 47.2 | 60 | PASS |
+| 31 Teeth | ok | ok | s1: 600 ms (need 300)<br>s2: 150 ms (need 150)<br>s3: 450 ms (need 150)<br>s4: 600 ms (need 150) | 10 / 9 / 9 | 8-12 | ok | 100% / 100% / 100% | 1 (3.7) | 46.7 | 60 | PASS |
 | 99 Dev Corridor | ok | ok | no timed hazard | 0 / 0 / 0 | n/a | n/a | 100% / 100% / 100% | 2 (0.1) | 17.7 | 60 | PASS |
 
 ## Failures
@@ -78,12 +79,13 @@ Bots: strong / medium / weak = the human-like bot with a 30 / 80 / 250 ms reacti
 - level 29: medium bot gave up (30 deaths on one screen) in 1 of 300 runs
 - level 30: strong bot gave up (30 deaths on one screen) in 1 of 60 runs
 - level 30: strong bot (30 ms) has MORE median deaths than the weak bot (250 ms): check the bot
+- level 31: strong bot (30 ms) has MORE median deaths than the weak bot (250 ms): check the bot
 
-Status: **FAIL** (29 of 31 levels pass).
+Status: **FAIL** (30 of 32 levels pass).
 
 ### Level identity (layout hash at BASE_SHA vs HEAD)
 
-Allowed to change: 26, 27, 28, 29, 30
+Allowed to change: 31
 
 | Level | Base | HEAD | Result |
 |---|---|---|---|
@@ -112,11 +114,12 @@ Allowed to change: 26, 27, 28, 29, 30
 | 23 | fa19dbdeefcfe64b | fa19dbdeefcfe64b | identical |
 | 24 | 70931907ca42fff6 | 70931907ca42fff6 | identical |
 | 25 | 214cec80b1313b0d | 214cec80b1313b0d | identical |
-| 26 | - | bfecf46398e978d7 | added (allowed) |
-| 27 | - | dfffa7b9e1acee9d | added (allowed) |
-| 28 | - | a952e703b69e35b4 | added (allowed) |
-| 29 | - | d6ccfe2110560451 | added (allowed) |
-| 30 | - | f0125d4b3a92fe28 | added (allowed) |
+| 26 | bfecf46398e978d7 | bfecf46398e978d7 | identical |
+| 27 | dfffa7b9e1acee9d | dfffa7b9e1acee9d | identical |
+| 28 | a952e703b69e35b4 | a952e703b69e35b4 | identical |
+| 29 | d6ccfe2110560451 | d6ccfe2110560451 | identical |
+| 30 | f0125d4b3a92fe28 | f0125d4b3a92fe28 | identical |
+| 31 | - | 5ad0c545353f1639 | added (allowed) |
 | 99 | 37bbc364960df4fc | 37bbc364960df4fc | identical |
 
 Every level that was not meant to change has the same layout hash.
