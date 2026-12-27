@@ -1,3 +1,4 @@
+import { inMouth } from '../src/core/biter.js';
 import { supportedWith as supportedWithLamps, slideStep as slideStepAny, walkerPath as walkerPathAny } from '../src/core/game.js';
 import { CONFIG } from '../src/config.js';
 import { lampsAllow } from '../src/core/lamp.js';
@@ -21,6 +22,7 @@ function covers(g, blocks, lx, ly, x) {
     const p = buildBlockShadowPolygon(wx, ly, b, 0);
     return p && isPointInPolygonWithTolerance(x, CONFIG.BRIDGE_Y, p, CONFIG.SHADOW_TOLERANCE - 3);
   });
+  if (own && inMouth(blocks, wx, ly, x)) return false; // chapter 7: a shut mouth is no ground (owner approved, 2026-12-27)
   // chapter 3: the game's own support rule, an erasing lamp that lights x always wins
   return blocks.lamps && blocks.lamps.length ? lampsAllow(blocks.lamps, blocks, x, own) : own;
 }
