@@ -99,3 +99,9 @@ BASE_SHA: 28dd5a9
 - Goal per level: medium median 7-10; mean not below the previous level's and at most 1.5 above; give-ups under 2% per bot; windows kept.
 - The gap rule is not applied to 26 -> 27: 26 (mean 2.19) stays a teaching level, and 27 cannot have median 7 under a mean of 3.69.
 - Level 29 stays (mean 7.90), so 27 <= 28 <= 7.90 <= 30 <= 9.40.
+
+### Level 28: round 2 failed, old version restored
+- Verify 52071394212 passed 27-30 on the bot rules, but Check failed: the tracker of tests/core.test.js falls on 28's screen 5 (the added Faller). The variant probe had not run that test; it does now.
+- Every round 2 version had that Faller (28F, 28G fail; probe 52073490306). Round 1 had no version that met the targets. So 28 is the old layout: medians 6/6/7, means 7.23/7.29/8.44.
+- Known misses: 28 median 6 (target 7-10), and its mean is 0.28 below 27's (7.57), inside the monotonic check's noise allowance.
+- Level 29 is restored too: it was only changed because the new 28 was above it.
