@@ -1,14 +1,14 @@
 /* Level 33 draft. Screens of level 33. NOT imported by the game until verify passes. */
 import { block, lamp, screen } from '../sections.js';
 
-// 1. the Shrinking lamp alone, then a Shy stone after the lantern: lower the light as the reach fades
+// 1. the Shrinking lamp alone: lower the light as the reach fades
 export const SHRINK_INTRO = {
-  ...screen('bridge', { gap: [240, 720], light: [380, 70], blocks: [block(280, 250, 220, 28), { ...block(520, 250, 160, 26), shy: {} }] }),
+  ...screen('bridge', { gap: [280, 680], light: [430, 70], blocks: [block(340, 250, 280, 28)] }),
   shrink: { min: 340, over: 220, lanterns: [480] }
 };
 
 // 4. three staggered Biters on one rhythm: same shut and period, marks 120 apart
-const bite = (block, at) => ({ kind: 'biter', block, bx: 50, bw: 70, at, warn: 0.6, shut: 0.8, period: 1.8 });
+const bite = (block, at) => ({ kind: 'biter', block, bx: 50, bw: 50, at, warn: 0.6, shut: 0.5, period: 2.4 });
 export const THREE_BITERS = screen('bridge', {
   gap: [240, 720], light: [330, 90], zone: { x: 130, y: 26, w: 700, h: 130 },
   blocks: [block(270, 240, 170, 26), block(420, 225, 170, 26), block(560, 240, 170, 26)],
@@ -27,5 +27,5 @@ export const MIRROR_BITER = screen('bridge', {
   gap: [310, 670], light: [460, 84], zone: { x: 380, y: 26, w: 340, h: 128 },
   blocks: [block(380, 242, 240, 26), block(610, 182, 160, 26)],
   mirror: { x: 810, y0: 160, y1: 300, turn: { amp: 22, period: 6 } },
-  traps: [{ kind: 'biter', block: 0, bx: 60, bw: 90, at: 330, warn: 0.6, shut: 0.9, period: 1.8 }]
+  traps: [{ kind: 'biter', block: 0, bx: 60, bw: 90, at: 420, warn: 0.6, shut: 0.9, period: 1.8 }]
 });

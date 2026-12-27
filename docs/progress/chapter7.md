@@ -91,3 +91,4 @@ Round 1 only swept the screen in isolation; round 2 widened the lull window and 
 - Verify 52121402848: median deaths 25/24/29 (target 8-12), clear 78/79/75%, screen 1 mean 13.2 deaths. FAIL.
 - Diag 52125940904, screens alone: tracker wins screen 2 only; fails 1, 3, 4. Whole level bot 15/20.
 - STOPPED: waiting for the owner (redesign screens 1, 3, 4, or approve a test change).
+- Owner approved redesign past the two-round limit: screen 1 lamp only (Shy stone dropped), screen 3 Biter wakes at 420, screen 4 smaller, slower mouths.
