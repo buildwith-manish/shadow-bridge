@@ -9,12 +9,15 @@ test('a spitting Biter puts the walker back on the ledge without a death', () =>
     traps: [{ kind: 'biter', block: 0, bx: 0, bw: 360, at: 300, shut: 1, period: 3, spit: true }]
   }), 825)]));
   let spat = false;
+  let types = [];
   step(g, { go: true });
   for (let i = 0; i < 1500 && !spat; i++) {
     step(g);
-    spat = drainEvents(g).some((e) => e.type === 'spit');
+    types = drainEvents(g).map((e) => e.type);
+    spat = types.includes('spit');
   }
   assert.ok(spat);
+  assert.ok(types.includes('respawn'));
   assert.equal(g.deaths, 0);
   assert.equal(g.mode, 'READY');
 });

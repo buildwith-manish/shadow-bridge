@@ -9,9 +9,9 @@ import { createHuman } from './bots/human.js';
 const run = (n, screens) => {
   const lv = level({ id: 34, title: n }, screens);
   const g = runGame(lv, tracker(), { maxSeconds: 90 });
-  let wins = 0; let deaths = 0;
-  for (let i = 1; i <= 20; i++) { const r = playBot(lv, createHuman(34000 + i)); if (r.won) wins++; deaths += r.deaths; }
-  return `${n}: tracker ${g.mode} screen ${g.checkpoint + 1} | bot ${wins}/20 mean ${(deaths / 20).toFixed(1)}`;
+  let wins = 0; let deaths = 0; const lost = [];
+  for (let i = 1; i <= 20; i++) { const r = playBot(lv, createHuman(34000 + i)); if (r.won) wins++; else lost.push(`${r.stuck ? 'stuck' : r.softlock ? 'idle' : 'timeout'}@${r.stuckScreen ?? r.furthest}`); deaths += r.deaths; }
+  return `${n}: tracker ${g.mode} screen ${g.checkpoint + 1} | bot ${wins}/20 mean ${(deaths / 20).toFixed(1)} lost ${lost.join(' ')}`;
 };
 const out = [run('spit', [withExit(D.SPIT, 825)]), run('plain', [withExit(D.PLAIN, 825)]),
   run('whole', [D.YAWN, D.CARRY, D.SPIT, withExit(D.PLAIN, 825)])];

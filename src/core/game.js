@@ -714,6 +714,7 @@ export function step(g, input = NO_INPUT) {
     if (!held && !caught && inMouth(g.blocks.filter((b) => b.biter?.spit), g.light.x, g.light.y, w.x)) {
       emit(g, 'spit', { screen: g.checkpoint, x: w.x }); // chapter 7: back to this screen's ledge, not a death
       respawn(g);
+      emit(g, 'respawn', { screen: g.checkpoint }); // bots and UI reset as after any respawn
     } else if (caught || !held) {
       g.mode = 'FALLING';
       g.fallT = 0;
