@@ -12,6 +12,7 @@ export { lampStates, lampLit, lampShadows, lampReaches, lampShaded, lampsAllow, 
 export { windSpeed, windTell, walkerPath, slowestSpeed } from './wind.js';
 export { shyDoorStep } from './door.js';
 import { lampReach } from './shrink.js';
+import { lampOnAt as dozeLamp } from './lamp.js';
 export { mothVelocity, mothLanded, mothLeaves } from './moth.js';
 
 /* =====================================================================
@@ -250,7 +251,8 @@ export function applyTraps(screen, blocks, walkerX, clock) {
       continue;
     }
     if (t.kind === 'biter') { // chapter 7: the block carries its mouth; whether it is shut depends on where the walker is
-      blocks[t.block].biter = t;
+      // doze: index of a second lamp; the Biter sleeps while that lamp is lit
+      blocks[t.block].biter = t.doze != null && dozeLamp(screen.lamps[t.doze], clock, walkerX).on ? { ...t, dozing: true } : t;
       continue;
     }
     if (t.kind === 'lunge') { // the Mimic: casts nothing, and leaps into the pit on its own timer

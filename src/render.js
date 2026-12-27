@@ -482,8 +482,9 @@ export function drawScene() {
     for (const t of s.traps) {
       if (t.kind !== 'biter') continue;
       const here = k === g.screen;
-      if (here && t.lull && !(g.walker.x >= t.lull.from && g.walker.x < t.lull.to)) { drawBiter(ctx, { ...t, lull: null }, g.blocks[t.block], biterPhase(t, g.walker.x), g.light.x, g.light.y); continue; }
-      drawBiter(ctx, t, here ? g.blocks[t.block] : s.blocks[t.block], here ? biterPhase(t, g.walker.x) : 'asleep', g.light.x, g.light.y);
+      const bt = (here && g.blocks[t.block].biter) || t; // carries `dozing`
+      if (here && t.lull && !(g.walker.x >= t.lull.from && g.walker.x < t.lull.to)) { drawBiter(ctx, { ...t, lull: null }, g.blocks[t.block], biterPhase(bt, g.walker.x), g.light.x, g.light.y); continue; }
+      drawBiter(ctx, t, here ? g.blocks[t.block] : s.blocks[t.block], here ? biterPhase(bt, g.walker.x) : 'asleep', g.light.x, g.light.y);
     }
   }
   for (let k = first; k <= lastIdx; k++) if (L.screens[k].flip || L.screens[k].frame) drawMirrorFrame(L.screens[k], k === g.screen ? g.walker.x : -Infinity);

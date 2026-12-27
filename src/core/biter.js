@@ -8,7 +8,7 @@ import { buildBlockShadowPolygon, isPointInPolygonWithTolerance } from '../geome
 export function biterPhase(t, walkerX) {
   const e = (walkerX - t.at) / CONFIG.WALK_SPEED - t.warn;
   if (t.jamX != null && walkerX >= t.jamX) return 'jammed'; // a falling block has landed in its mouth
-  if (walkerX < t.at || (t.lull && walkerX >= t.lull.from && walkerX < t.lull.to)) return 'asleep'; // lull: watching a moth
+  if (t.dozing || walkerX < t.at || (t.lull && walkerX >= t.lull.from && walkerX < t.lull.to)) return 'asleep'; // lull: watching a moth
   if (e < 0) return 'warn';
   const k = e % t.period;
   if (k < t.shut) return 'shut';
