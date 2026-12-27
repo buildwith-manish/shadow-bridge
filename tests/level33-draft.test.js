@@ -7,7 +7,7 @@ import { SHRINK_INTRO } from '../src/data/drafts/level33.js';
 test('screen 1: every step has a light spot, but a light left high fails once the reach fades', () => {
   const g = createGame(level({ id: 99, title: 't' }, [withExit(SHRINK_INTRO, 825)]));
   let highFails = false;
-  for (let x = 290; x < 680; x += 10) {
+  for (let x = 250; x < 720; x += 10) {
     const blocks = probeBlocks(g, 0, 0, x);
     let ok = false;
     for (let lx = 100; lx <= 860 && !ok; lx += 10) {
