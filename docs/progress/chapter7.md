@@ -9,16 +9,28 @@ Owner: build level 31 only, then stop for play-test. Levels 1-30 and existing te
 |---|---|
 | 1 Biter in the core, tools, bot + unit test | done |
 | 2 Biter drawing | done (src/render-biter.js) |
-| 3 Level 31 (4 screens) | helper change approved; tuning round 2 |
-| 4 Routes, verify, Check, Deploy | pending |
+| 3 Level 31 (4 screens) | done (two tuning rounds) |
+| 4 Routes, verify, Check, Deploy | done (verify 52084744024) |
 
 Design: trap { kind: biter, block, bx, bw, at, warn, shut, period }. The patch is the ground shadow of the block section [bx, bx+bw]; while shut it holds nobody. Shut state is a pure function of the walker x.
 
-## Blocked: the test player cannot see a mouth
+## Resolved: the test player now sees a mouth (owner approved the change)
 `covers()` in tests/helpers.js has its own support rule (block shadow and lamps only), so the tracker walks into shut mouths.
-Proposed one-line change, NOT made (owner's ok needed): in covers(), also require `!inMouth(blocks, wx, ly, x)`
+Change made in tests/helpers.js: in covers(), also require `!inMouth(blocks, wx, ly, x)`
 (import from src/core/biter.js). No assertion or threshold changes.
-Level 31 is not in the game until then: the four screens are in `git show aaa8383:src/data/levels.js`.
+No assertion or threshold changed.
 
 ## Tuning round 1 (probe 52081112457, screens alone, medium bot mean deaths)
 31.1 v4 3.62, no give-ups. 31.2 v0 1.98. 31.3 v1 3.33. 31.4 v3 1.00.  (variant numbers are in the order of the probe's list, v0 = first layout)
+
+## Level 31 result
+- Medians strong / medium / weak 9 / 8.5 / 10 (target 8-12), means 10.45 / 10.24 / 11.70, give-ups at most 1.0% (300-run probe 52084142321).
+- Verify 52084744024: level 31 PASS. Only the known failures (26 and 28 targets, 24 and 26 order).
+- Screen 4 stays easy (about 1 death); its stronger options were unbeatable.
+
+## Next
+Level 32 (Feed It): needs a Faller that jams a Biter, a moth that distracts it and a Ghost that does not feed it.
+
+## Play-test (31)
+- Are the dim eyes noticeable before the first bite? Is 0.6 s of warning enough?
+- Screen 2: is it clear that moving the light moves the teeth?
