@@ -78,3 +78,4 @@ Round 1 only swept the screen in isolation; round 2 widened the lull window and 
 | 1 Shrinking lamp rule `src/core/shrink.js` + `tests/shrink.test.js` | done (not wired into the game yet) |
 | 2 Wire reach into geometry, game, compile (bots share these) | done; drawing done (src/render-shrink.js, not yet seen on a phone) |
 | 3 Level 33 screens (mechanic alone first), tuning, routes, verify | screen 1 drafted in src/data/drafts/level33.js (not in the game); screen 4 drafted too; screens 2-3 not started. Owner agreed: screen 1 = lamp then Shy stone, 2 = second lamp, 3 = turning mirror, 4 = three Biters |
+- Merged into main without registering level 33 (owner asked to merge). Register it again before the next verify.
