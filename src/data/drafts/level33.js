@@ -8,7 +8,7 @@ export const SHRINK_INTRO = {
 };
 
 // 4. three staggered Biters on one rhythm: same shut and period, marks 120 apart
-const bite = (block, at) => ({ kind: 'biter', block, bx: 50, bw: 50, at, warn: 0.6, shut: 0.5, period: 2.4 });
+const bite = (block, at) => ({ kind: 'biter', block, bx: 50, bw: 60, at, warn: 0.6, shut: 0.7, period: 2.2 });
 export const THREE_BITERS = screen('bridge', {
   gap: [240, 720], light: [330, 90], zone: { x: 130, y: 26, w: 700, h: 130 },
   blocks: [block(270, 240, 170, 26), block(420, 225, 170, 26), block(560, 240, 170, 26)],
@@ -27,5 +27,5 @@ export const MIRROR_BITER = screen('bridge', {
   gap: [310, 670], light: [460, 84], zone: { x: 380, y: 26, w: 340, h: 128 },
   blocks: [block(380, 242, 240, 26), block(610, 182, 160, 26)],
   mirror: { x: 810, y0: 160, y1: 300, turn: { amp: 22, period: 6 } },
-  traps: [{ kind: 'biter', block: 0, bx: 60, bw: 90, at: 420, warn: 0.6, shut: 0.9, period: 1.8 }]
+  traps: [{ kind: 'biter', block: 0, bx: 60, bw: 60, at: 420, warn: 0.6, shut: 0.6, period: 2.4 }]
 });

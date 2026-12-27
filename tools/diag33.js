@@ -9,7 +9,7 @@ import { playBot } from './bots/play.js';
 import { createHuman } from './bots/human.js';
 
 const bite = (f) => ({ ...D.THREE_BITERS, traps: D.THREE_BITERS.traps.map((t) => ({ ...t, ...f })) });
-const V = { '4b': D.THREE_BITERS, '4d': bite({ shut: 0.7, period: 2.2, bw: 60 }), '4e': bite({ shut: 0.5, period: 2.4, bw: 90 }) };
+const V = { final: D.THREE_BITERS };
 const out = Object.entries(V).map(([n, s4]) => {
   const one = level({ id: 33, title: n }, [withExit(s4, 825)]);
   const clocks = goClocks(gameAtScreen(one, 0).level.screens[0]);
