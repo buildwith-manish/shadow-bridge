@@ -1,4 +1,4 @@
-/* Level 33 draft. NOT imported by the game: move into levels.js once all 4 screens are verified. */
+/* Level 33 draft. Screens of level 33, on branch level33 until verified. */
 import { block, lamp, screen } from '../sections.js';
 
 // 1. the Shrinking lamp alone, then a Shy stone after the lantern: lower the light as the reach fades
