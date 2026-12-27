@@ -41,13 +41,21 @@ BASE_SHA: 4984850. Biter gained `jam` (a Faller trap; a Ghost does not count) an
 | Step | Status |
 |---|---|
 | 1 jam and lull in the core + unit tests, first 4 screens | done |
-| 2 Tuning round 1 (screens alone), fix | done |
+| 2 Tuning round 1 (screens alone), fix; round 2 (whole-level variants), fix | done |
 | 3 Routes, verify, Check, Deploy | in progress |
 
 ## Tuning round 1 (probe 52087712836, screens alone, medium bot = 80ms)
 - 32.1 (jam): v0 (current) mean 3.41, window 600, clear 100%. No change.
 - 32.2 (lull): v0 (current, lull 360-430) mean **18.36**, clear only 53% — broken. v1 (440-500) mean 7.79 clear 87-93%, still risky. v2 (280-340) mean 3.50 clear 100%. v3 (360-400) mean 3.15 clear 100%, best. v4 (500-580) mean 10.65-14.76 clear 67-90%, broken.
-  **Fix:** narrowed the lull from `{360,430}` to `{360,400}` (v3). The 430 end let the mouth reopen and shut again before the walker crossed; ending it at 400 keeps it asleep through the crossing.
 - 32.3 (ghost): v0 (current) mean 3.4-3.7, window 600, clear 100%. No change.
 - 32.4 (choose which block to sacrifice): v0 (current) mean 3.1-3.2, window 150 (meets the 150 ms floor), clear 100%. No change.
-One tuning round was enough; no second round needed.
+
+The `{360,400}` fix (round 1's pick) still FAILED the whole-level Verify (52089962392): medium bot median 16 deaths (target 8-12), screen 2 alone averaging 8.74 deaths in context versus 3.15 isolated. `tools/probe.js mothtune` restarts fresh at the screen's own light start (`gameAtScreen` does a checkpoint + retry), so it does not see the light position and drag momentum the walker actually carries in from screen 1 — screen 2 played much harder for real than alone.
+
+## Tuning round 2 (whole-level variants, probe 52091441288, 300 runs each via `tools/variants.js`)
+Round 1 only swept the screen in isolation; round 2 widened the lull window and judged it on the WHOLE level (`tools/variant-defs.js`: `32B0`-`32B3`), matching verify's own methodology.
+- 32B0 (control, `{360,400}`): median 16/16/23.5 (30/80/250ms), giveup 9.7/9.7/25.7%. Confirms the break.
+- 32B1 (`{300,450}`): median 9/8.5/11, mean 10.69/10.07/12.54, giveup 0/0/0.3%, screen 2 mean deaths down to 0.40-0.44.
+- 32B2 (`{250,500}`): median 9/9/11, mean 10.77/10.35/12.88, giveup 0/0.3/0.3%.
+- 32B3 (`{320,480}`): median 9/8.5/11, mean 10.69/9.95/12.54, giveup 0/0/0%.
+**Fix:** widened the lull to `{300,450}` (32B1): best medium-bot numbers, 0% giveup at 30/80ms. Two tuning rounds used, as allowed.
