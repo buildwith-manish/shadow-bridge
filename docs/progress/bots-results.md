@@ -1,27 +1,28 @@
-# Bot CI results (run 52093070124, commit 51db2f2)
+# Bot CI results (run 52104197488, commit fcd3458)
 
 Bots: strong / medium / weak = the human-like bot with a 30 / 80 / 250 ms reaction delay, through the same `step()` as the game. 60 runs each; levels that fail a bot rule or sit within 1 death of a limit are rerun with 300 runs (3 shards, own seed ranges) and the 300-run numbers replace the 60-run ones. Rules: solvable (solver), no soft-lock (any bot), safe timing window >= 150 ms (>= 300 ms where a hazard first appears), medium-bot median deaths inside the LEVELS.md chapter target. See `tools/level-rules.js`. Also: the medium bot's mean deaths must not drop from one level to the next by more than noise (`tools/monotonic-check.js`).
 
 | Level | Solvable | Soft-lock | Safe window | Median deaths (strong / medium / weak) | Target | Deaths rule | Clear % (strong / medium / weak) | Worst screen (medium, mean deaths) | Median time (s) | Runs | Result |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 32 Feed It | ok | ok | s1: 600 ms (need 150)<br>s2: 450 ms (need 150)<br>s3: 600 ms (need 150)<br>s4: 150 ms (need 150) | 9 / 8.5 / 11 | 8-12 | ok | 100% / 100% / 100% | 3 (3.4) | 47.9 | 300 (confirmed) | PASS |
+| 33 | ok | **MISSING** | s2: unbounded (need 150)<br>s3: 900 ms (need 150)<br>s4: 300 ms (need 150) | - | 8-12 | **MISSING** | - | - | - | - | **FAIL** |
 | 99 | ok | **MISSING** | no timed hazard | - | n/a | **MISSING** | - | - | - | - | **FAIL** |
 
 ## Failures
 
+- level 33: softlock: no bot data
+- level 33: deaths: no bot data
 - level 99: softlock: no bot data
 - level 99: deaths: no bot data
 
 ## Notes (not failures)
 
-- level 32: weak bot gave up (30 deaths on one screen) in 1 of 300 runs
 - level 99: layout changed, no cached result and not in the `levels` input: NOT RUN
 
-Status: **FAIL** (1 of 2 levels pass).
+Status: **FAIL** (0 of 2 levels pass).
 
 ### Level identity (layout hash at BASE_SHA vs HEAD)
 
-Allowed to change: 32
+Allowed to change: 33
 
 | Level | Base | HEAD | Result |
 |---|---|---|---|
@@ -56,7 +57,8 @@ Allowed to change: 32
 | 29 | d6ccfe2110560451 | d6ccfe2110560451 | identical |
 | 30 | f0125d4b3a92fe28 | f0125d4b3a92fe28 | identical |
 | 31 | 5ad0c545353f1639 | 5ad0c545353f1639 | identical |
-| 32 | - | a3ec2bb9815d48ce | added (allowed) |
+| 32 | a3ec2bb9815d48ce | a3ec2bb9815d48ce | identical |
+| 33 | - | 1fa72109ecce35e8 | added (allowed) |
 | 99 | 37bbc364960df4fc | 37bbc364960df4fc | identical |
 
 Every level that was not meant to change has the same layout hash.

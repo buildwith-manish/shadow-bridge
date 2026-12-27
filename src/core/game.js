@@ -252,7 +252,7 @@ export function applyTraps(screen, blocks, walkerX, clock) {
     }
     if (t.kind === 'biter') { // chapter 7: the block carries its mouth; whether it is shut depends on where the walker is
       // doze: index of a second lamp; the Biter sleeps while that lamp is lit
-      blocks[t.block].biter = t.doze != null && dozeLamp(screen.lamps[t.doze], clock, walkerX).on ? { ...t, dozing: true } : t;
+      blocks[t.block].biter = t.doze != null && clock != null && screen.lamps && dozeLamp(screen.lamps[t.doze], clock, walkerX).on ? { ...t, dozing: true } : t;
       continue;
     }
     if (t.kind === 'lunge') { // the Mimic: casts nothing, and leaps into the pit on its own timer
