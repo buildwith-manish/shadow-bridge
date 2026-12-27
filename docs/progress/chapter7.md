@@ -71,3 +71,10 @@ Round 1 only swept the screen in isolation; round 2 widened the lull window and 
 - 32B2 (`{250,500}`): median 9/9/11, mean 10.77/10.35/12.88, giveup 0/0.3/0.3%.
 - 32B3 (`{320,480}`): median 9/8.5/11, mean 10.69/9.95/12.54, giveup 0/0/0%.
 **Fix:** widened the lull to `{300,450}` (32B1): best medium-bot numbers, 0% giveup at 30/80ms. Two tuning rounds used, as allowed.
+
+## Level 33 (started)
+| Step | Status |
+|---|---|
+| 1 Shrinking lamp rule `src/core/shrink.js` + `tests/shrink.test.js` | done (not wired into the game yet) |
+| 2 Wire reach into geometry, game, compile, bots; draw lamp fade and lantern | not started |
+| 3 Level 33 screens (mechanic alone first), tuning, routes, verify | not started |
