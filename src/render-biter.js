@@ -3,12 +3,23 @@ import { biterPhase, mouthOf } from './core/biter.js';
 
 /* Chapter 7: the Biter. Two dim eyes on its block show where it is before it has ever bitten; they light up for the
  * warning; the patch of ground it owns is outlined while it warns and shows teeth while it is shut. */
+/* The moth it is watching. */
+function drawMoth(ctx, x, y) {
+  ctx.fillStyle = '#e9dcc3';
+  for (const d of [-1, 1]) {
+    ctx.beginPath();
+    ctx.ellipse(x + d * 7, y, 8, 5, d * 0.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
 export function drawBiter(ctx, t, block, phase, lx, ly) {
   const m = mouthOf({ ...block, biter: t });
   const awake = phase === 'warn' || phase === 'shut';
   ctx.save();
   ctx.fillStyle = 'rgba(20, 8, 14, 0.75)';
   ctx.fillRect(m.x, m.y + m.h - 7, m.w, 7); // the mouth on the block
+  if (phase === 'asleep' && t.lull) drawMoth(ctx, m.x + m.w / 2, m.y - 22);
   ctx.fillStyle = awake ? '#ffd23f' : 'rgba(255, 210, 63, 0.35)';
   for (const f of [0.32, 0.68]) {
     ctx.beginPath();

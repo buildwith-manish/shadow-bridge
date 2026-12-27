@@ -51,3 +51,20 @@ test('a mouth outside its block, or with no time to warn, is rejected', () => {
   assert.ok(String(bad({ ...good, bx: 180 })).includes('mouth'));
   assert.ok(String(bad({ ...good, period: 0.8 })).includes('warn'));
 });
+
+test('a landed Faller jams a biter for good, and a lull puts it to sleep for a stretch', () => {
+  assert.equal(biterPhase({ ...T, jamX: at(0.7) }, at(0.8)), 'jammed');
+  assert.equal(biterPhase({ ...T, jamX: at(0.9) }, at(0.8)), 'shut');
+  assert.equal(biterPhase({ ...T, lull: { from: at(0.7), to: at(1.0) } }, at(0.8)), 'asleep');
+  assert.equal(biterPhase({ ...T, lull: { from: at(0.1), to: at(0.5) } }, at(0.8)), 'shut');
+});
+
+test('a Ghost that falls in does not feed it', () => {
+  const make = (ghost) => level({ id: 99, title: 't' }, [withExit(screen('bridge', {
+    gap: [280, 680], light: [300, 100], blocks: [block(350, 250, 200, 28), block(400, 150, 60, 26)],
+    traps: [{ kind: 'faller', block: 1, at: 320, warn: 0.6, rest: 224 }, { kind: 'biter', block: 0, bx: 50, bw: 60, jam: 0, ...T },
+      ...(ghost ? [{ kind: 'ghost', block: 1 }] : [])]
+  }), 825)]);
+  assert.ok(make(false).screens[0].traps[1].jamX > 320);
+  assert.equal(make(true).screens[0].traps[1].jamX, null);
+});

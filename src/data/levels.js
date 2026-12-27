@@ -967,6 +967,52 @@ const BASE_LEVELS = [
       blocks: [block(320, 245, 230, 28), block(580, 230, 110, 26)],
       traps: [{ kind: 'biter', block: 0, bx: 130, bw: 90, at: 390, warn: 0.6, shut: 1.0, period: 1.8 }]
     }), 825)
+  ]),
+
+  // 32. Feed It: jam it, distract it, do not trust a Ghost to feed it, choose what to spend.
+  level({
+    id: 32, title: 'Feed It',
+    hint: 'A full mouth cannot bite.'
+  }, [
+    // 1. a falling stone jams it
+    screen('bridge', {
+      gap: [280, 680], light: [430, 70],
+      blocks: [block(340, 250, 280, 28), block(400, 150, 60, 26)],
+      traps: [
+        {kind: 'faller', block: 1, at: 520, warn: 0.6, rest: 224},
+        {kind: 'biter', block: 0, bx: 60, bw: 140, at: 290, warn: 0.6, shut: 1.2, period: 2.4, jam: 0}
+      ]
+    }),
+    // 2. a moth distracts one
+    screen('bridge', {
+      gap: [240, 700], light: [330, 90], zone: { x: 130, y: 26, w: 700, h: 130 },
+      blocks: [block(300, 240, 210, 26), block(500, 225, 200, 26)],
+      traps: [
+        {kind: 'biter', block: 0, bx: 70, bw: 100, at: 250, warn: 0.6, shut: 0.9, period: 1.7, lull: {from: 360, to: 430}},
+        {kind: 'biter', block: 1, bx: 80, bw: 100, at: 400, warn: 0.6, shut: 0.9, period: 1.7}
+      ]
+    }),
+    // 3. a Ghost does not feed it
+    screen('bridge', {
+      gap: [280, 680], light: [430, 70],
+      blocks: [block(340, 250, 280, 28), block(400, 150, 60, 26), block(500, 120, 60, 26)],
+      traps: [
+        {kind: 'faller', block: 1, at: 480, warn: 0.6, rest: 224},
+        {kind: 'faller', block: 2, at: 520, warn: 0.6, rest: 224},
+        {kind: 'ghost', block: 1},
+        {kind: 'biter', block: 0, bx: 60, bw: 140, at: 290, warn: 0.6, shut: 1.2, period: 2.4, jam: 0}
+      ]
+    }),
+    // 4. one stone to spend
+    withExit(screen('bridge', {
+      gap: [240, 700], light: [330, 90], zone: { x: 130, y: 26, w: 700, h: 130 },
+      blocks: [block(300, 240, 210, 26), block(500, 225, 200, 26), block(390, 140, 60, 26)],
+      traps: [
+        {kind: 'faller', block: 2, at: 420, warn: 0.6, rest: 214},
+        {kind: 'biter', block: 0, bx: 70, bw: 100, at: 250, warn: 0.6, shut: 0.9, period: 1.7, jam: 0},
+        {kind: 'biter', block: 1, bx: 80, bw: 100, at: 400, warn: 0.6, shut: 0.9, period: 1.7}
+      ]
+    }), 825)
   ])
 ];
 

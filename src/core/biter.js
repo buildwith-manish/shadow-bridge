@@ -7,12 +7,16 @@ import { buildBlockShadowPolygon, isPointInPolygonWithTolerance } from '../geome
 
 export function biterPhase(t, walkerX) {
   const e = (walkerX - t.at) / CONFIG.WALK_SPEED - t.warn;
-  if (walkerX < t.at) return 'asleep';
+  if (t.jamX != null && walkerX >= t.jamX) return 'jammed'; // a falling block has landed in its mouth
+  if (walkerX < t.at || (t.lull && walkerX >= t.lull.from && walkerX < t.lull.to)) return 'asleep'; // lull: watching a moth
   if (e < 0) return 'warn';
   const k = e % t.period;
   if (k < t.shut) return 'shut';
   return k >= t.period - t.warn ? 'warn' : 'open';
 }
+
+/** The walker x at which the Faller `f` has landed: its warning, then the drop from y to its resting height. */
+export const landingX = (f, y, rest) => f.at + (f.warn + Math.sqrt((2 * Math.max(0, rest - y)) / CONFIG.GRAVITY)) * CONFIG.WALK_SPEED;
 
 /** The section of block b that is the mouth. */
 export const mouthOf = (b) => ({ x: b.x + b.biter.bx, y: b.y, w: b.biter.bw, h: b.h });

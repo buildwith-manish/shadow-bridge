@@ -1,3 +1,4 @@
+import { landingX } from './biter.js';
 import { CONFIG } from '../config.js';
 import { clockPeriod } from './lamp.js';
 import { shyDoorOf } from './door.js';
@@ -56,6 +57,8 @@ export function compileLevel(def) {
       traps: (s.traps || []).map((t) => ({
         ...t,
         ...(t.at != null ? { at: o + t.at } : {}),
+        ...(t.kind === 'biter' && t.lull ? { lull: { from: o + t.lull.from, to: o + t.lull.to } } : {}),
+        ...(t.kind === 'biter' && t.jam != null ? { jamX: jamXOf(s, t.jam, o) } : {}),
         ...(t.kind === 'ghost' && t.at != null ? { warn: t.warn != null ? t.warn : 0.9 } : {}),
         ...(t.kind === 'plate' ? { warn: t.warn != null ? t.warn : 0.1, speed: t.speed || 220 } : {}),
         ...(t.kind === 'biter' ? { warn: t.warn != null ? t.warn : 0.6 } : {}), // chapter 7
@@ -114,6 +117,14 @@ export function compileLevel(def) {
 }
 
 /** Returns a list of problems. Empty list means the level data is well formed. */
+/** Where Faller trap `i` jams a Biter, or null: a Ghost that falls in feeds it nothing. */
+function jamXOf(s, i, o) {
+  const f = s.traps[i];
+  const b = s.blocks[f.block];
+  if (b.ghost || s.traps.some((q) => q.kind === 'ghost' && q.block === f.block && q.at == null && q.near == null)) return null;
+  return landingX({ at: o + f.at, warn: f.warn }, b.y, f.rest);
+}
+
 export function validateLevel(def) {
   const W = CONFIG.SCREEN_W;
   const errs = [];
@@ -239,6 +250,8 @@ export function validateLevel(def) {
       if (t.kind === 'biter') {
         if (!(t.at > s.gap.x0 - CONFIG.SPAWN_MARGIN && t.at < s.gap.x1)) bad(`${q}: mark must be between spawn and the gap end`);
         if (!(t.bw > 0 && t.bx >= 0 && t.bx + t.bw <= b.w)) bad(`${q}: the mouth must be a section of its block`);
+        if (t.jam != null && !(s.traps[t.jam] && s.traps[t.jam].kind === 'faller' && s.traps[t.jam].block !== t.block && s.traps[t.jam].rest != null)) bad(`${q}: jam must name a Faller on another block, with its resting height`);
+        if (t.lull && !(t.lull.to > t.lull.from)) bad(`${q}: a lull needs a stretch`);
         if (!(t.shut > 0 && t.period >= t.shut + (t.warn != null ? t.warn : 0.6))) bad(`${q}: needs time to warn and to shut in each period`);
         return;
       }

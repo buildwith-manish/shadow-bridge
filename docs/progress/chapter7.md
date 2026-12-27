@@ -34,3 +34,6 @@ Level 32 (Feed It): needs a Faller that jams a Biter, a moth that distracts it a
 ## Play-test (31)
 - Are the dim eyes noticeable before the first bite? Is 0.6 s of warning enough?
 - Screen 2: is it clear that moving the light moves the teeth?
+
+## Level 32 (in progress)
+BASE_SHA: 4984850. Biter gained `jam` (a Faller trap; a Ghost does not count) and `lull` (scripted moth). Both are pure functions of the walker x.
