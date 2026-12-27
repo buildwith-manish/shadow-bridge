@@ -16,7 +16,7 @@ permissions:
   contents: read
 jobs:
   probe:
-    if: inputs.mode != 'fix' && inputs.mode != 'audit' && inputs.mode != 'harden' && inputs.mode != 'means' && inputs.mode != 'playtest' && inputs.mode != 'mothtune' && inputs.mode != 'mothlevel'
+    if: inputs.mode != 'fix' && inputs.mode != 'audit' && inputs.mode != 'harden' && inputs.mode != 'means' && inputs.mode != 'playtest' && inputs.mode != 'mothtune' && inputs.mode != 'mothlevel' && inputs.mode != 'variants'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -28,7 +28,7 @@ jobs:
           PATCH: ${{ inputs.seed }}
         run: node tools/probe.js "$MODE" "$LEVELS"
   list:
-    if: inputs.mode == 'fix' || inputs.mode == 'harden' || inputs.mode == 'mothtune'
+    if: inputs.mode == 'fix' || inputs.mode == 'harden' || inputs.mode == 'mothtune' || inputs.mode == 'variants'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -149,3 +149,17 @@ jobs:
           LEVEL: ${{ matrix.level }}
           PATCH: ${{ inputs.seed }}
         run: node tools/probe.js mothlevel "$LEVEL"
+  variants:
+    needs: [list]
+    if: inputs.mode == 'variants'
+    name: variant ${{ matrix.screen }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        screen: ${{ fromJSON(needs.list.outputs.screens) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/node-ci
+      - run: node tools/variants.js "${{ matrix.screen }}"

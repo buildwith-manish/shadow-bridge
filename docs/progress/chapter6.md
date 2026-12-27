@@ -85,3 +85,13 @@ Chapter 6 is complete. Wait for the phone play-test.
 - 29.2: can you hear the cue before the controls reverse (with sound on, and notice it with sound low)?
 - 29.3: is it clear that your own shadow is hollow?
 - 30.3: the mirror changes nothing for the bots. Does the boss need it at all, or should the phase require it?
+
+## Polish round (27, 28, 30)
+BASE_SHA: 28dd5a9
+| # | Step | Status |
+|---|---|---|
+| P1 | Variant probe (tools/variants.js, tools/variant-defs.js, probe.yml mode "variants") | done |
+
+- Goal per level: medium median 7-10; mean not below the previous level's and at most 1.5 above; give-ups under 2% per bot; windows kept.
+- The gap rule is not applied to 26 -> 27: 26 (mean 2.19) stays a teaching level, and 27 cannot have median 7 under a mean of 3.69.
+- Level 29 stays (mean 7.90), so 27 <= 28 <= 7.90 <= 30 <= 9.40.
