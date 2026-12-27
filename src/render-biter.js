@@ -16,6 +16,7 @@ function drawMoth(ctx, x, y) {
 export function drawBiter(ctx, t, block, phase, lx, ly) {
   const m = mouthOf({ ...block, biter: t });
   const awake = phase === 'warn' || phase === 'shut';
+  if (t.plain && !awake) return; // a plain-looking shadow: no eyes or mouth until it warns
   ctx.save();
   ctx.fillStyle = 'rgba(20, 8, 14, 0.75)';
   ctx.fillRect(m.x, m.y + m.h - 7, m.w, 7); // the mouth on the block
@@ -36,6 +37,16 @@ export function drawBiter(ctx, t, block, phase, lx, ly) {
       ctx.lineWidth = 3;
       ctx.setLineDash([8, 6]);
       ctx.strokeRect(a, G - 9, b - a, 18);
+      if (t.plain) { // faint teeth, so it is seen before it can hurt
+        ctx.fillStyle = 'rgba(244, 234, 216, 0.55)';
+        for (let x = a; x + 16 <= b; x += 16) {
+          ctx.beginPath();
+          ctx.moveTo(x, G - 9);
+          ctx.lineTo(x + 8, G + 1);
+          ctx.lineTo(x + 16, G - 9);
+          ctx.fill();
+        }
+      }
     } else {
       ctx.fillStyle = '#3a0712';
       ctx.fillRect(a, G - 9, b - a, 20);

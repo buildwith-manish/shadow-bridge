@@ -103,4 +103,5 @@ Round 1 only swept the screen in isolation; round 2 widened the lull window and 
 - 1 yawn (trap `yawn: true`, tests/yawn.test.js): done, drawn like a normal Biter.
 - 2 friendly carry (trap `carry: {from, to}`, tests/carry.test.js): done, no carry drawing yet. Interpretation: the walker is held anywhere in the stretch.
 - 3 spit back (trap `spit: true`, tests/spit.test.js): done, returns to the current screen ledge, no animation or sound.
-- Next: plain shadow with teeth; then screens, routes, verify.
+- 4 plain shadow with teeth (trap `plain: true`, tests/plain.test.js): done, drawing only.
+- Next: screens, routes, verify.
