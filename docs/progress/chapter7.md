@@ -108,3 +108,4 @@ Round 1 only swept the screen in isolation; round 2 widened the lull window and 
 - Round 1 (diag 52153044602): two-Biter screen 4 gives mean 4.0-4.7 deaths; two spitting Biters stall the bot (13/20, about 0 deaths). Counting a spit as a fall in human.js made it worse (7/20), reverted.
 - Next (round 2, the last): use screen 4 version B; make screen 3 one spit Biter plus one biting Biter; then routes, verify.
 - Round 2 (diag 52160242223): spit screen 13/20 (mean 0.5), plain 20/20 (4.7), whole 13/20 (4.2). STOPPED: waiting for the owner (over the 2% give-up limit).
+- Owner approved investigating the spit stall. All lost runs are timeouts on the spit screen. Fixed: a spit now emits `respawn` (13 -> 12/20, no real change). Counting a spit as a fall made it worse (6/20), reverted.
