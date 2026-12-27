@@ -1,4 +1,5 @@
 import { drawBiter } from './render-biter.js';
+import { drawShrink } from './render-shrink.js';
 import { biterPhase } from './core/biter.js';
 import { CONFIG } from './config.js';
 import { ctx } from './dom.js';
@@ -535,6 +536,8 @@ export function drawScene() {
     ctx.fill();
   }
   ctx.globalAlpha = 1;
+
+  if (L.screens[g.screen].shrink) drawShrink(ctx, L.screens[g.screen], CONFIG.BRIDGE_Y, g.walker.x, g.blocks[0]?.range, lx, ly);
 
   // 9. Character and light orb
   upright(g.walker.x, g.walker.y, drawCharacter, true);
