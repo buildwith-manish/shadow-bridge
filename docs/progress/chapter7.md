@@ -105,3 +105,5 @@ Round 1 only swept the screen in isolation; round 2 widened the lull window and 
 - 3 spit back (trap `spit: true`, tests/spit.test.js): done, returns to the current screen ledge, no animation or sound.
 - 4 plain shadow with teeth (trap `plain: true`, tests/plain.test.js): done, drawing only.
 - Next: screens, routes, verify.
+- Round 1 (diag 52153044602): two-Biter screen 4 gives mean 4.0-4.7 deaths; two spitting Biters stall the bot (13/20, about 0 deaths). Counting a spit as a fall in human.js made it worse (7/20), reverted.
+- Next (round 2, the last): use screen 4 version B; make screen 3 one spit Biter plus one biting Biter; then routes, verify.
