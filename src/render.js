@@ -1,3 +1,5 @@
+import { drawBiter } from './render-biter.js';
+import { biterPhase } from './core/biter.js';
 import { CONFIG } from './config.js';
 import { ctx } from './dom.js';
 import { state, bgStars, bgPillars } from './state.js';
@@ -472,6 +474,14 @@ export function drawScene() {
     drawCheckpointFlag(L.screens[k], g.checkpoint >= k);
     for (const t of L.screens[k].traps) {
       if (t.kind === 'plate') drawPlate(t.at, k === g.screen && g.walker.x >= t.at);
+    }
+  }
+  for (let k = first; k <= lastIdx; k++) { // chapter 7: Biters, after the ground so the teeth sit on it
+    const s = L.screens[k];
+    for (const t of s.traps) {
+      if (t.kind !== 'biter') continue;
+      const here = k === g.screen;
+      drawBiter(ctx, t, here ? g.blocks[t.block] : s.blocks[t.block], here ? biterPhase(t, g.walker.x) : 'asleep', g.light.x, g.light.y);
     }
   }
   for (let k = first; k <= lastIdx; k++) if (L.screens[k].flip || L.screens[k].frame) drawMirrorFrame(L.screens[k], k === g.screen ? g.walker.x : -Infinity);

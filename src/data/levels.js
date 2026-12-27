@@ -929,7 +929,45 @@ const BASE_LEVELS = [
       hint: 'It points before it strikes. Lead it to its mirror and cross its shadow.'
     }), 825)
   ])
+,
 
+  /* =====================================================================
+   * CHAPTER 7: LIVING DARK
+   * ===================================================================== */
+
+  // 31. Teeth: the Biter alone, then stretched away from the feet, then two in turn, then one that wakes late.
+  level({
+    id: 31, title: 'Teeth',
+    hint: 'Two dim eyes. The patch under them bites.'
+  }, [
+    // 1. one Biter on a slow cycle
+    screen('bridge', {
+      gap: [280, 680], light: [430, 70],
+      blocks: [block(340, 250, 280, 28)],
+      traps: [{ kind: 'biter', block: 0, bx: 110, bw: 70, at: 300, warn: 0.6, shut: 0.8, period: 3 }]
+    }),
+    // 2. stretch the patch away from your feet
+    screen('bridge', {
+      gap: [250, 700], light: [330, 90], zone: { x: 130, y: 26, w: 700, h: 130 },
+      blocks: [block(330, 240, 300, 28)],
+      traps: [{ kind: 'biter', block: 0, bx: 60, bw: 100, at: 280, warn: 0.6, shut: 1.0, period: 2.2 }]
+    }),
+    // 3. two Biters in turn
+    screen('bridge', {
+      gap: [240, 700], light: [330, 90], zone: { x: 130, y: 26, w: 700, h: 130 },
+      blocks: [block(300, 240, 210, 26), block(500, 225, 200, 26)],
+      traps: [
+        { kind: 'biter', block: 0, bx: 90, bw: 70, at: 250, warn: 0.6, shut: 0.7, period: 1.8 },
+        { kind: 'biter', block: 1, bx: 60, bw: 70, at: 400, warn: 0.6, shut: 0.7, period: 1.8 }
+      ]
+    }),
+    // 4. it wakes only when stepped near
+    withExit(screen('bridge', {
+      gap: [250, 690], light: [330, 90], zone: { x: 130, y: 26, w: 700, h: 130 },
+      blocks: [block(320, 245, 230, 28), block(560, 230, 130, 26)],
+      traps: [{ kind: 'biter', block: 0, bx: 130, bw: 90, at: 390, warn: 0.6, shut: 1.0, period: 2 }]
+    }), 825)
+  ])
 ];
 
 
