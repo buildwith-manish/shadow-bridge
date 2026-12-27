@@ -345,7 +345,7 @@ export function createHuman(seed, overrides = {}) {
     },
     onEvents(evs, g) {
       for (const e of evs) {
-        if (e.type === 'fall') {
+        if (e.type === 'fall' || e.type === 'spit') { // a spit teaches what a fall does
           memory.falls.push({ screen: e.screen, x: e.x });
           if (heldLife) memory.mothFail.set(e.screen, lastAction);
         }
