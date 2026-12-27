@@ -25,7 +25,7 @@ export const mouthOf = (b) => ({ x: b.x + b.biter.bx, y: b.y, w: b.biter.bw, h: 
 export function inMouth(blocks, lx, ly, x, y = CONFIG.BRIDGE_Y) {
   for (let i = 0; i < blocks.length; i++) {
     const b = blocks[i];
-    if (!b.biter || biterPhase(b.biter, x) !== 'shut') continue;
+    if (!b.biter || b.biter.yawn || biterPhase(b.biter, x) !== 'shut') continue; // a yawner never bites
     const poly = buildBlockShadowPolygon(lx, ly, mouthOf(b), 0);
     if (poly && isPointInPolygonWithTolerance(x, y, poly, 0)) return true;
   }

@@ -98,3 +98,7 @@ Round 1 only swept the screen in isolation; round 2 widened the lull window and 
 - Verify 52140330649: level 33 PASS. Median 13 / 11 / 13.5 (rule uses medium), clear 100 / 98 / 98% (60 runs). The run is red only because dev level 99 was not in the levels list.
 - Misses against LEVELS.md: Shy stone screen dropped (tracker could not finish it). Strong and weak medians above 12.
 - Next: level 34.
+
+## Level 34 (started, BASE_SHA 22a5642)
+- 1 yawn (trap `yawn: true`, tests/yawn.test.js): done, drawn like a normal Biter.
+- Next: friendly carry, spit back one ledge (no death), plain shadow with teeth; then screens, routes, verify.
