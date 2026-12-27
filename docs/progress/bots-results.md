@@ -1,26 +1,22 @@
-# Bot CI results (run 52121402848, commit afdb630)
+# Bot CI results (run 52129547057, commit 362170d)
 
 Bots: strong / medium / weak = the human-like bot with a 30 / 80 / 250 ms reaction delay, through the same `step()` as the game. 60 runs each; levels that fail a bot rule or sit within 1 death of a limit are rerun with 300 runs (3 shards, own seed ranges) and the 300-run numbers replace the 60-run ones. Rules: solvable (solver), no soft-lock (any bot), safe timing window >= 150 ms (>= 300 ms where a hazard first appears), medium-bot median deaths inside the LEVELS.md chapter target. See `tools/level-rules.js`. Also: the medium bot's mean deaths must not drop from one level to the next by more than noise (`tools/monotonic-check.js`).
 
 | Level | Solvable | Soft-lock | Safe window | Median deaths (strong / medium / weak) | Target | Deaths rule | Clear % (strong / medium / weak) | Worst screen (medium, mean deaths) | Median time (s) | Runs | Result |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 33 Night Garden | ok | ok | s2: unbounded (need 150)<br>s3: 900 ms (need 150)<br>s4: 300 ms (need 150) | 25 / 24 / 29 | 8-12 | **FAIL** | 78% / 79% / 75% | 1 (13.2) | 99.4 | 300 (confirmed) | **FAIL** |
+| 33 Night Garden | ok | ok | s2: unbounded (need 150)<br>s3: 1400 ms (need 150)<br>s4: 300 ms (need 150) | 10 / 10 / 11 | 8-12 | ok | 100% / 100% / 100% | 3 (4.1) | 60.1 | 60 | PASS |
 | 99 | ok | **MISSING** | no timed hazard | - | n/a | **MISSING** | - | - | - | - | **FAIL** |
 
 ## Failures
 
-- level 33: deaths: medium bot median 24 deaths is above the target 8-12 (too hard)
 - level 99: softlock: no bot data
 - level 99: deaths: no bot data
 
 ## Notes (not failures)
 
-- level 33: strong bot gave up (30 deaths on one screen) in 66 of 300 runs
-- level 33: medium bot gave up (30 deaths on one screen) in 64 of 300 runs
-- level 33: weak bot gave up (30 deaths on one screen) in 75 of 300 runs
 - level 99: layout changed, no cached result and not in the `levels` input: NOT RUN
 
-Status: **FAIL** (0 of 2 levels pass).
+Status: **FAIL** (1 of 2 levels pass).
 
 ### Level identity (layout hash at BASE_SHA vs HEAD)
 
@@ -60,7 +56,7 @@ Allowed to change: 33
 | 30 | f0125d4b3a92fe28 | f0125d4b3a92fe28 | identical |
 | 31 | 5ad0c545353f1639 | 5ad0c545353f1639 | identical |
 | 32 | a3ec2bb9815d48ce | a3ec2bb9815d48ce | identical |
-| 33 | - | 4ce580b897d34a2b | added (allowed) |
+| 33 | - | fb95bdb6d4426559 | added (allowed) |
 | 99 | 37bbc364960df4fc | 37bbc364960df4fc | identical |
 
 Every level that was not meant to change has the same layout hash.
