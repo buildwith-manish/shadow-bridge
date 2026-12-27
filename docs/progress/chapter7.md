@@ -83,3 +83,6 @@ Round 1 only swept the screen in isolation; round 2 widened the lull window and 
 ### Level 33 on branch `level33` (NOT passing)
 - Verify 52105323452: bot test 2/20 wins and the tracker test fails. Saved route is stale after the lamp change.
 - Next: find the failing screen, tuning round 1, rerun Routes, then Verify.
+- Branches `ci-shy-stone` (213ea44) and `level33` (39c8459) deleted at owner request; work continues on main only.
+- Tuning round 1 (diag run 52116725147): only screen 1 failed (2/20). shrink min 260 -> 340 gives 19/20; screens 2-4 were 20, 20, 19 of 20.
+- Next: register level 33 in levels.js, set identity base, run Routes then Verify.
