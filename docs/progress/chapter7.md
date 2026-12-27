@@ -93,3 +93,8 @@ Round 1 only swept the screen in isolation; round 2 widened the lull window and 
 - STOPPED: waiting for the owner (redesign screens 1, 3, 4, or approve a test change).
 - Owner approved redesign past the two-round limit: screen 1 lamp only (Shy stone dropped), screen 3 Biter wakes at 420, screen 4 smaller, slower mouths.
 - Verify 52129547057: unit tests fail (needs-movement brute force; whole-level tracker falls; screen 1 fade never matters at min 340). Unregistered again. Screen drafts still fail tests/level33-draft.test.js.
+
+## Level 33 result (verified)
+- Verify 52140330649: level 33 PASS. Median 13 / 11 / 13.5 (rule uses medium), clear 100 / 98 / 98% (60 runs). The run is red only because dev level 99 was not in the levels list.
+- Misses against LEVELS.md: Shy stone screen dropped (tracker could not finish it). Strong and weak medians above 12.
+- Next: level 34.
