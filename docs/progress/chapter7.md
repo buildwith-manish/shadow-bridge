@@ -77,4 +77,4 @@ Round 1 only swept the screen in isolation; round 2 widened the lull window and 
 |---|---|
 | 1 Shrinking lamp rule `src/core/shrink.js` + `tests/shrink.test.js` | done (not wired into the game yet) |
 | 2 Wire reach into geometry, game, compile (bots share these) | done; drawing done (src/render-shrink.js, not yet seen on a phone) |
-| 3 Level 33 screens (mechanic alone first), tuning, routes, verify | screen 1 drafted in src/data/drafts/level33.js (not in the game); screens 2-4 not started |
+| 3 Level 33 screens (mechanic alone first), tuning, routes, verify | screen 1 drafted in src/data/drafts/level33.js (not in the game); screen 4 drafted too; screens 2-3 not started |
