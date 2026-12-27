@@ -826,8 +826,8 @@ const BASE_LEVELS = [
       gap: [260, 710], light: [280, 86], zone: { x: 130, y: 26, w: 700, h: 138 },
       blocks: [block(270, 284, 130, 26), block(460, 284, 140, 26)],
       ceil: true, flip: { x: true },
-      traps: [faller(1, 395, 0.7, 310)],
-      hint: 'Silver frame and a cracked block.'
+      traps: [faller(1, 395, 0.7, 310), faller(0, 470, 0.7, 300)],
+      hint: 'Silver frame and two cracked blocks.'
     }),
     // 3. a helping reflection and a Ghost
     screen('bridge', {
@@ -845,10 +845,11 @@ const BASE_LEVELS = [
       ceil: true, flip: { x: true },
       hint: 'The stone is shy, and your hand is turned around.'
     }),
-    // 5. the turning mirror alone, on the floor again
+    // 5. the turning mirror on the floor again, with a cracked block
     withExit(screen('bridge', {
       gap: [310, 670], light: [460, 84], zone: { x: 380, y: 26, w: 340, h: 128 },
       blocks: [block(380, 242, 240, 26), block(610, 182, 160, 26)],
+      traps: [faller(0, 440, 0.7, 300)],
       mirror: { x: 810, y0: 160, y1: 300, turn: { amp: 22, period: 6 } },
       hint: 'The mirror turns. Watch where its light sweeps.'
     }), 825)

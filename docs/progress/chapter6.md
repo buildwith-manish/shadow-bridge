@@ -92,6 +92,7 @@ BASE_SHA: 28dd5a9
 |---|---|---|
 | P1 | Variant probe (tools/variants.js, tools/variant-defs.js, probe.yml mode "variants") | done |
 | P2 | Level 27: new screen 4 (helping mirror + Ghost, variant 27C) | done; variant 27C medium median 7, mean 7.57, give-ups 0% (probe 52065887124) |
+| P3 | Level 28: second Faller on screen 2, Faller on screen 5 (variant 28F, round 2) | done; medium median 7, mean 8.13, give-ups at most 0.7% (probe 52067517098). Above 29 (7.90), so 29 is retuned |
 
 - Goal per level: medium median 7-10; mean not below the previous level's and at most 1.5 above; give-ups under 2% per bot; windows kept.
 - The gap rule is not applied to 26 -> 27: 26 (mean 2.19) stays a teaching level, and 27 cannot have median 7 under a mean of 3.69.
