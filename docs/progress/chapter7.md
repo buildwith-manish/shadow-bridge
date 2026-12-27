@@ -8,8 +8,8 @@ Owner: build level 31 only, then stop for play-test. Levels 1-30 and existing te
 | Step | Status |
 |---|---|
 | 1 Biter in the core, tools, bot + unit test | done |
-| 2 Biter drawing | pending |
-| 3 Level 31 (4 screens) | pending |
+| 2 Biter drawing | done (src/render-biter.js) |
+| 3 Level 31 (4 screens) | in tuning |
 | 4 Routes, verify, Check, Deploy | pending |
 
 Design: trap { kind: biter, block, bx, bw, at, warn, shut, period }. The patch is the ground shadow of the block section [bx, bx+bw]; while shut it holds nobody. Shut state is a pure function of the walker x.
