@@ -176,3 +176,7 @@ Death target 7-10 median deaths (medium bot). Verify run 52008381902 (scope=all)
 | 30 The Reflection | 6 / 5 / 5 (miss) | 1 |
 
 Check on a phone: the items under "Play-test" in docs/progress/chapter6.md. Does 30 feel at least as hard as 29? Its medium bot mean is 7.69 against 7.90.
+
+## Chapter 6 polish (verify 52075728777)
+Medians strong / medium / weak (300 runs): 26 1.5/2/2, 27 7/7/5, 28 6/6/7 (miss), 29 6/7/7, 30 7/7/6.
+Check on a phone: 27 screen 4, 30 screen 3, and 30 screen 1 (most bot deaths).

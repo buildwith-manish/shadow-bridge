@@ -105,3 +105,20 @@ BASE_SHA: 28dd5a9
 - Every round 2 version had that Faller (28F, 28G fail; probe 52073490306). Round 1 had no version that met the targets. So 28 is the old layout: medians 6/6/7, means 7.23/7.29/8.44.
 - Known misses: 28 median 6 (target 7-10), and its mean is 0.28 below 27's (7.57), inside the monotonic check's noise allowance.
 - Level 29 is restored too: it was only changed because the new 28 was above it.
+
+## Polish result (verify 52075728777, scope=all; 300-run figures from probe 52077769461)
+| Level | Medians strong/medium/weak | Means | Give-ups | Target 7-10 |
+|---|---|---|---|---|
+| 26 | 1.5 / 2 / 2 | 2.13 / 2.19 / 2.26 | 0% | miss (teaching level) |
+| 27 | 7 / 7 / 5 | 7.41 / 7.57 / 6.10 | 0% | pass |
+| 28 | 6 / 6 / 7 | 7.23 / 7.29 / 8.44 | at most 0.7% | miss (old version kept) |
+| 29 | 6 / 7 / 7 | 7.37 / 7.90 / 8.39 | at most 0.3% | pass |
+| 30 | 7 / 7 / 6 | 9.21 / 9.33 / 8.20 | at most 0.7% | pass |
+
+- Level 30 has 4 screens now; LEVELS.md describes 3 phases.
+- Possible next step for 28 (needs the owner's ok, both rounds used): 28F or 28G without the screen 5 Faller, not yet measured.
+
+### Play-test
+- 27.4 (new): is it clear which block is the Ghost, with the mirror helping?
+- 30.3 (new): does the boss's mirror plus the Ghost read as a finale step?
+- 30 as a whole: four screens, and screen 1 costs the bots the most (mean 3.4). Is it fair?
