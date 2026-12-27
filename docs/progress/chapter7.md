@@ -44,6 +44,9 @@ BASE_SHA: 4984850. Biter gained `jam` (a Faller trap; a Ghost does not count) an
 | 2 Tuning round 1 (screens alone), fix; round 2 (whole-level variants), fix | done |
 | 3 Routes, verify, Check, Deploy | done (verify 52093070124: level 32 PASS, median 9/8.5/11, target 8-12, clear 100%. Level 99 reported FAIL/MISSING only because scope=32 excluded it, not a real miss) |
 
+## Known issues to check in the final step (resolved)
+- `tests/biter.test.js` "a Ghost that falls in does not feed it" checked `.jamX` on an uncompiled level (compiled fields like `jamX` only exist after `compileLevel`). The step-1 commit had `[skip ci]`, so Check never ran it. Fixed by compiling the level in the test (commit 904ede6); Check is green (52094221181).
+
 ## Level 32 result
 - Medians strong / medium / weak 9 / 8.5 / 11 (target 8-12), means 10.69 / 10.07 / 12.54, give-ups at most 0.3% (300-run probe/verify).
 - Verify 52093070124: level 32 PASS.
