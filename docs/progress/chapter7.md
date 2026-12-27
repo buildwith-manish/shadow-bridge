@@ -29,7 +29,7 @@ No assertion or threshold changed.
 - Screen 4 stays easy (about 1 death); its stronger options were unbeatable.
 
 ## Next
-Level 32 (Feed It): needs a Faller that jams a Biter, a moth that distracts it and a Ghost that does not feed it.
+Level 33 (Night Garden): new world feature, Shrinking lamp (reach fades until passing a lantern), plus Biter + Shy stone, Biter + second lamp, Biters under a turning mirror, three staggered Biters.
 
 ## Play-test (31)
 - Are the dim eyes noticeable before the first bite? Is 0.6 s of warning enough?
@@ -42,7 +42,16 @@ BASE_SHA: 4984850. Biter gained `jam` (a Faller trap; a Ghost does not count) an
 |---|---|
 | 1 jam and lull in the core + unit tests, first 4 screens | done |
 | 2 Tuning round 1 (screens alone), fix; round 2 (whole-level variants), fix | done |
-| 3 Routes, verify, Check, Deploy | in progress |
+| 3 Routes, verify, Check, Deploy | done (verify 52093070124: level 32 PASS, median 9/8.5/11, target 8-12, clear 100%. Level 99 reported FAIL/MISSING only because scope=32 excluded it, not a real miss) |
+
+## Level 32 result
+- Medians strong / medium / weak 9 / 8.5 / 11 (target 8-12), means 10.69 / 10.07 / 12.54, give-ups at most 0.3% (300-run probe/verify).
+- Verify 52093070124: level 32 PASS.
+
+## Play-test (32)
+- Does the Faller landing in the mouth read clearly as "fed" (safe to cross), without a death to teach it?
+- Screen 2: is the moth's distraction readable as the reason the Biter is asleep, not just luck?
+- Screen 4: is the choice of which block to sacrifice a real choice, or does one option look obviously better?
 
 ## Tuning round 1 (probe 52087712836, screens alone, medium bot = 80ms)
 - 32.1 (jam): v0 (current) mean 3.41, window 600, clear 100%. No change.
