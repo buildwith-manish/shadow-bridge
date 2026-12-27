@@ -2,7 +2,7 @@
 
 Task: pulse-anchor style bot CI for shadow-bridge. Resume point: read this file first and continue from the first step not marked done.
 
-BASE_SHA: dc30c5b
+BASE_SHA: 1c1d3db
 
 Changed levels: 33
 
