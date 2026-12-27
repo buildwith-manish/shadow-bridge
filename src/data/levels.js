@@ -912,7 +912,15 @@ const BASE_LEVELS = [
       boss: { x: 860, y: 90, kind: 'reflection' },
       hint: 'It walks above you. Keep the shadow under both.'
     }),
-    // 3. it attacks your blocks, pointing first; its own body casts a shadow, and its mirror helps
+    // 3. it turns your hand around, with no frame to warn you: only the sound
+    screen('bridge', {
+      gap: [270, 690], light: [530, 70], zone: { x: 130, y: 26, w: 700, h: 112 },
+      blocks: [block(270, 204, 100, 26), block(500, 284, 210, 26), block(570, 200, 60, 26)],
+      flip: { x: true, from: 410 },
+      boss: { x: 860, y: 90, kind: 'reflection' },
+      hint: 'It turns your hand around. Listen.'
+    }),
+    // 4. it attacks your blocks, pointing first; its own body casts a shadow, and its mirror helps
     withExit(screen('bridge', {
       gap: [320, 730], light: [340, 104], zone: { x: 130, y: 26, w: 650, h: 128 },
       blocks: [block(280, 234, 140, 26), block(500, 210, 130, 26), { ...slider(420, 224, 140, 30, 420, 560), twinBody: true }],
