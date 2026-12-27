@@ -94,7 +94,7 @@ BASE_SHA: 28dd5a9
 | P2 | Level 27: new screen 4 (helping mirror + Ghost, variant 27C) | done; variant 27C medium median 7, mean 7.57, give-ups 0% (probe 52065887124) |
 | P3 | Level 28: second Faller on screen 2, Faller on screen 5 (variant 28F, round 2) | done; medium median 7, mean 8.13, give-ups at most 0.7% (probe 52067517098). Above 29 (7.90), so 29 is retuned |
 | P4 | Level 29: Faller on screen 4 (variant 29B, round 1) | done; medium median 7, mean 8.33, give-ups at most 0.3% (probe 52068353604) |
-| P5 | Level 30: new screen 3, unframed reversal before the final strike (variant 30J, round 2) | done; medium median 8, mean 9.64, give-ups at most 0.7% (probe 52070011697). Round 1 (Fallers on screens 1-2) failed: screen 1 became nearly impossible, screen 2 easier |
+| P5 | Level 30: new screen 3, mirror + Ghost before the final strike (variant 30G, round 2; replaces 30J, which fit only above the restored 29) | done; medium median 7, mean 9.33, give-ups at most 0.7% (probe 52074349575). Round 1 (Fallers on screens 1-2) failed |
 
 - Goal per level: medium median 7-10; mean not below the previous level's and at most 1.5 above; give-ups under 2% per bot; windows kept.
 - The gap rule is not applied to 26 -> 27: 26 (mean 2.19) stays a teaching level, and 27 cannot have median 7 under a mean of 3.69.

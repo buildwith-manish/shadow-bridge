@@ -910,13 +910,14 @@ const BASE_LEVELS = [
       boss: { x: 860, y: 90, kind: 'reflection' },
       hint: 'It walks above you. Keep the shadow under both.'
     }),
-    // 3. it turns your hand around, with no frame to warn you: only the sound
+    // 3. it holds up a mirror, and one of your blocks is a Ghost
     screen('bridge', {
-      gap: [270, 690], light: [530, 70], zone: { x: 130, y: 26, w: 700, h: 112 },
-      blocks: [block(270, 204, 100, 26), block(500, 284, 210, 26), block(570, 200, 60, 26)],
-      flip: { x: true, from: 410 },
+      gap: [300, 680], light: [610, 76], zone: { x: 370, y: 26, w: 400, h: 128 },
+      blocks: [block(290, 226, 90, 26), block(460, 190, 210, 26), block(610, 214, 90, 26)],
+      traps: [ghost(1, { at: 310, warn: 0.7 })],
+      mirror: { x: 810, y0: 140, y1: 280, helps: true },
       boss: { x: 860, y: 90, kind: 'reflection' },
-      hint: 'It turns your hand around. Listen.'
+      hint: 'It holds up a mirror. One block is not there to stay.'
     }),
     // 4. it attacks your blocks, pointing first; its own body casts a shadow, and its mirror helps
     withExit(screen('bridge', {
