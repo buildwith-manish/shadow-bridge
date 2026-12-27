@@ -1,3 +1,4 @@
+import { inMouth } from './biter.js';
 import { startControls, syncControls, toTarget } from './controls.js';
 import { CONFIG } from '../config.js';
 import { buildBlockShadowPolygon, isFeetOnAnyShadow, isPointInPolygonWithTolerance } from '../geometry.js';
@@ -240,6 +241,10 @@ export function applyTraps(screen, blocks, walkerX, clock) {
       if (t.near != null) b.near = t.near;
       else if (t.at == null) b.ghost = true;
       else b.ghost = trapElapsed(t, walkerX) > 0 ? !t.solid : !!t.solid;
+      continue;
+    }
+    if (t.kind === 'biter') { // chapter 7: the block carries its mouth; whether it is shut depends on where the walker is
+      blocks[t.block].biter = t;
       continue;
     }
     if (t.kind === 'lunge') { // the Mimic: casts nothing, and leaps into the pit on its own timer
@@ -540,6 +545,7 @@ export function isSupported(g, x) {
   if (!own && s.portals.length) own = portalFold(s, x).some(probe);
   if (s.hollow) own = false;
   if (s.upper && own) own = isFeetOnAnyShadow(x, s.upper.y, g.shadows, CONFIG.SHADOW_TOLERANCE);
+  if (own && inMouth(g.blocks, g.light.x, g.light.y, x)) own = false;
   const lamps = otherLights(g.blocks.lamps, g.blocks.reflections);
   return lamps.length ? lampsAllow(lamps, g.blocks, x, own) : own;
 }
@@ -577,6 +583,7 @@ export function supportedWith(g, screenIndex, blocks, wlx, wly, x) {
   if (!own && s.portals.length) own = portalFold(s, x).some((px) => ownAt(px));
   if (s.hollow) own = false;
   if (s.upper && own) own = ownAt(x, s.upper.y);
+  if (own && inMouth(blocks, wlx, wly, x)) own = false;
   const lamps = otherLights(blocks.lamps, reflections(blocks.mirrors, wlx, wly));
   return lamps.length ? lampsAllow(lamps, blocks, x, own) : own;
 }
@@ -600,7 +607,7 @@ export function analyzeBridge(g, stepPx = CONFIG.BRIDGE_SAMPLE_STEP) {
   for (let x = x0; ; x = Math.min(x1, x + stepPx)) {
     const probe = (px) => isFeetOnAnyShadow(px, CONFIG.BRIDGE_Y, g.shadows, CONFIG.SHADOW_TOLERANCE);
     const own = !s.hollow && (probe(x) || (s.portals.length > 0 && portalFold(s, x).some(probe))) &&
-      (!s.upper || isFeetOnAnyShadow(x, s.upper.y, g.shadows, CONFIG.SHADOW_TOLERANCE));
+      (!s.upper || isFeetOnAnyShadow(x, s.upper.y, g.shadows, CONFIG.SHADOW_TOLERANCE)) && !inMouth(g.blocks, g.light.x, g.light.y, x);
     const lamps = otherLights(g.blocks.lamps, g.blocks.reflections);
     const ok = lamps.length ? lampsAllow(lamps, g.blocks, x, own) : own;
     const list = ok ? segments : gaps;

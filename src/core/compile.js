@@ -58,6 +58,7 @@ export function compileLevel(def) {
         ...(t.at != null ? { at: o + t.at } : {}),
         ...(t.kind === 'ghost' && t.at != null ? { warn: t.warn != null ? t.warn : 0.9 } : {}),
         ...(t.kind === 'plate' ? { warn: t.warn != null ? t.warn : 0.1, speed: t.speed || 220 } : {}),
+        ...(t.kind === 'biter' ? { warn: t.warn != null ? t.warn : 0.6 } : {}), // chapter 7
         rest: t.rest != null ? t.rest : CONFIG.BRIDGE_Y - s.blocks[t.block].h - 1
       })),
       wind: s.wind ? { period: s.wind.period, gusts: s.wind.gusts.map((q) => ({ from: q.from, to: q.to, speed: q.speed })) } : null,
@@ -229,10 +230,16 @@ export function validateLevel(def) {
     (s.traps || []).forEach((t, j) => {
       const q = `${p} trap ${j + 1}`;
       const b = s.blocks && s.blocks[t.block];
-      if (!['faller', 'plate', 'ghost', 'lunge'].includes(t.kind)) bad(`${q}: unknown kind "${t.kind}"`);
+      if (!['faller', 'plate', 'ghost', 'lunge', 'biter'].includes(t.kind)) bad(`${q}: unknown kind "${t.kind}"`);
       if (!b) { bad(`${q}: no such block`); return; }
       if (t.kind === 'lunge') {
         if (!(t.clock > 0 && t.at > s.gap.x0 && t.at < s.gap.x1)) bad(`${q}: a lunge needs a time and a mark in the gap`);
+        return;
+      }
+      if (t.kind === 'biter') {
+        if (!(t.at > s.gap.x0 - CONFIG.SPAWN_MARGIN && t.at < s.gap.x1)) bad(`${q}: mark must be between spawn and the gap end`);
+        if (!(t.bw > 0 && t.bx >= 0 && t.bx + t.bw <= b.w)) bad(`${q}: the mouth must be a section of its block`);
+        if (!(t.shut > 0 && t.period >= t.shut + (t.warn != null ? t.warn : 0.6))) bad(`${q}: needs time to warn and to shut in each period`);
         return;
       }
       if (t.kind === 'ghost') {
