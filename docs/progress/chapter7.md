@@ -88,3 +88,6 @@ Round 1 only swept the screen in isolation; round 2 widened the lull window and 
 - Next: register level 33 in levels.js, set identity base, run Routes then Verify.
 - Verify 52121402848 (level 33 registered): bot test 15/20 (needs 16), tracker test fails. Level unregistered again.
 - One tuning round left for level 33 (round 2): find why the tracker fails, per screen.
+- Verify 52121402848: median deaths 25/24/29 (target 8-12), clear 78/79/75%, screen 1 mean 13.2 deaths. FAIL.
+- Diag 52125940904, screens alone: tracker wins screen 2 only; fails 1, 3, 4. Whole level bot 15/20.
+- STOPPED: waiting for the owner (redesign screens 1, 3, 4, or approve a test change).
