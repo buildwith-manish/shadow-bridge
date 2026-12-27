@@ -7,5 +7,10 @@ const one = (trap) => screen('bridge', {
 });
 export const YAWN = one({ yawn: true });
 export const CARRY = one({ yawn: true, carry: { from: 380, to: 600 } });
-export const SPIT = one({ spit: true });
-export const PLAIN = one({ plain: true, warn: 1 });
+const two = (first, second) => screen('bridge', {
+  gap: [240, 700], light: [330, 90], zone: { x: 130, y: 26, w: 700, h: 130 },
+  blocks: [block(300, 240, 210, 26), block(500, 225, 200, 26)],
+  traps: [[0, 70, 250, first], [1, 80, 400, second]].map(([b, bx, at, f]) => ({ kind: 'biter', block: b, bx, bw: 100, at, warn: 0.6, shut: 1.1, period: 2, ...f }))
+});
+export const SPIT = two({ spit: true }, {});
+export const PLAIN = two({ plain: true, warn: 0.8 }, { plain: true, warn: 0.8 });
