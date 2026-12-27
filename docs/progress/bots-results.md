@@ -1,4 +1,4 @@
-# Bot CI results (run 52008381902, commit c6184fc)
+# Bot CI results (run 52071394212, commit f3880b8)
 
 Bots: strong / medium / weak = the human-like bot with a 30 / 80 / 250 ms reaction delay, through the same `step()` as the game. 60 runs each; levels that fail a bot rule or sit within 1 death of a limit are rerun with 300 runs (3 shards, own seed ranges) and the 300-run numbers replace the 60-run ones. Rules: solvable (solver), no soft-lock (any bot), safe timing window >= 150 ms (>= 300 ms where a hazard first appears), medium-bot median deaths inside the LEVELS.md chapter target. See `tools/level-rules.js`. Also: the medium bot's mean deaths must not drop from one level to the next by more than noise (`tools/monotonic-check.js`).
 
@@ -30,18 +30,15 @@ Bots: strong / medium / weak = the human-like bot with a 30 / 80 / 250 ms reacti
 | 24 Harmless | ok | ok | s1: 600 ms (need 150)<br>s2: 150 ms (need 150)<br>s3: 600 ms (need 150)<br>s4: 150 ms (need 150) | 5 / 6 / 6 | 6-9 | ok | 100% / 100% / 99% | 3 (2.5) | 41.7 | 300 (confirmed) | PASS |
 | 25 Swarm | ok | ok | s1: 600 ms (need 150)<br>s2: 150 ms (need 150)<br>s3: 600 ms (need 150)<br>s4: unbounded (need 300) | 5 / 6 / 12 | 6-9 | ok | 100% / 99% / 89% | 4 (3.6) | 44.9 | 300 (confirmed) | PASS |
 | 26 Backwards | ok | ok | no timed hazard | 1.5 / 2 / 2 | 7-10 | **FAIL** | 100% / 100% / 100% | 4 (1.9) | 28.3 | 300 (confirmed) | **FAIL** |
-| 27 Bounce | ok | ok | s4: 600 ms (need 300) | 5 / 5 / 4 | 7-10 | **FAIL** | 100% / 100% / 100% | 2 (2.6) | 37.6 | 300 (confirmed) | **FAIL** |
-| 28 Looking Glass | ok | ok | s2: 150 ms (need 150)<br>s3: 600 ms (need 150)<br>s5: 2950 ms (need 300) | 6 / 6 / 7 | 7-10 | **FAIL** | 100% / 100% / 99% | 1 (1.9) | 51.3 | 300 (confirmed) | **FAIL** |
-| 29 Double Cross | ok | ok | s1: 300 ms (need 150)<br>s4: 600 ms (need 150) | 6 / 7 / 7 | 7-10 | ok | 100% / 100% / 100% | 3 (2.3) | 43.3 | 300 (confirmed) | PASS |
-| 30 The Reflection | ok | ok | s1: 600 ms (need 300)<br>s3: 600 ms (need 150) | 6 / 5 / 5 | 7-10 | **FAIL** | 99% / 99% / 100% | 1 (3.4) | 35.3 | 300 (confirmed) | **FAIL** |
+| 27 Bounce | ok | ok | s4: 300 ms (need 150)<br>s5: 600 ms (need 300) | 7 / 7 / 5 | 7-10 | ok | 100% / 100% / 100% | 2 (2.6) | 47.6 | 300 (confirmed) | PASS |
+| 28 Looking Glass | ok | ok | s2: 150 ms (need 150)<br>s3: 600 ms (need 150)<br>s5: 2950 ms (need 300) | 6 / 7 / 7 | 7-10 | ok | 100% / 100% / 99% | 4 (2.1) | 55 | 300 (confirmed) | PASS |
+| 29 Double Cross | ok | ok | s1: 300 ms (need 150)<br>s4: 600 ms (need 150) | 6 / 7 / 7 | 7-10 | ok | 100% / 100% / 100% | 3 (2.3) | 44.6 | 300 (confirmed) | PASS |
+| 30 The Reflection | ok | ok | s1: 600 ms (need 300)<br>s4: 600 ms (need 150) | 8 / 8 / 7 | 7-10 | ok | 99% / 99% / 100% | 1 (3.4) | 45.4 | 300 (confirmed) | PASS |
 | 99 Dev Corridor | ok | ok | no timed hazard | 0 / 0 / 0 | n/a | n/a | 100% / 100% / 100% | 2 (0.1) | 17.7 | 60 | PASS |
 
 ## Failures
 
 - level 26: deaths: medium bot median 2 deaths is below the target 7-10 (too easy)
-- level 27: deaths: medium bot median 5 deaths is below the target 7-10 (too easy)
-- level 28: deaths: medium bot median 6 deaths is below the target 7-10 (too easy)
-- level 30: deaths: medium bot median 5 deaths is below the target 7-10 (too easy)
 - level 24: monotonic: medium bot mean 6.48 deaths is easier than level 23 (10.10): drop 3.62, allowed 0.88
 - level 26: monotonic: medium bot mean 2.19 deaths is easier than level 25 (7.87): drop 5.69, allowed 0.80
 
@@ -83,7 +80,7 @@ Bots: strong / medium / weak = the human-like bot with a 30 / 80 / 250 ms reacti
 - level 30: weak bot gave up (30 deaths on one screen) in 1 of 300 runs
 - level 30: strong bot (30 ms) has MORE median deaths than the weak bot (250 ms): check the bot
 
-Status: **FAIL** (27 of 31 levels pass).
+Status: **FAIL** (30 of 31 levels pass).
 
 ### Level identity (layout hash at BASE_SHA vs HEAD)
 
@@ -117,10 +114,10 @@ Allowed to change: 26, 27, 28, 29, 30
 | 24 | 70931907ca42fff6 | 70931907ca42fff6 | identical |
 | 25 | 214cec80b1313b0d | 214cec80b1313b0d | identical |
 | 26 | - | bfecf46398e978d7 | added (allowed) |
-| 27 | - | db2330a7ca33fb83 | added (allowed) |
-| 28 | - | a952e703b69e35b4 | added (allowed) |
-| 29 | - | d6ccfe2110560451 | added (allowed) |
-| 30 | - | 42f70afcdfa001b0 | added (allowed) |
+| 27 | - | dfffa7b9e1acee9d | added (allowed) |
+| 28 | - | 52ee997152e349c3 | added (allowed) |
+| 29 | - | 265f279f80284fdc | added (allowed) |
+| 30 | - | d3147f1caa6c2038 | added (allowed) |
 | 99 | 37bbc364960df4fc | 37bbc364960df4fc | identical |
 
 Every level that was not meant to change has the same layout hash.
