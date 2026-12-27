@@ -2,13 +2,13 @@
 import { level, withExit } from '../src/data/sections.js';
 import * as D from '../src/data/drafts/level33.js';
 import { tracker } from '../tests/helpers.js';
-import * as H from '../tests/helpers.js';
+import { runGame } from '../src/core/run.js';
 import { playBot } from './bots/play.js';
 import { createHuman } from './bots/human.js';
 
 const names = ['SHRINK_INTRO', 'DOZE', 'MIRROR_BITER', 'THREE_BITERS'];
 const out = names.map((n) => {
-  const g = H.runGame(level({ id: 33, title: n }, [withExit(D[n], 825)]), tracker(), { maxSeconds: 90 });
+  const g = runGame(level({ id: 33, title: n }, [withExit(D[n], 825)]), tracker(), { maxSeconds: 90 });
   return `${n}: ${g.mode} deaths=${g.deaths} x=${Math.round(g.walker.x)}`;
 });
 const whole = level({ id: 33, title: 'all' }, [D.SHRINK_INTRO, D.DOZE, D.MIRROR_BITER, withExit(D.THREE_BITERS, 825)]);
