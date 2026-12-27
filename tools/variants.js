@@ -6,7 +6,7 @@ import { playBot } from './bots/play.js';
 import { makeCiBot, ciSeed, REACTS } from './bots/ci-bots.js';
 import { validateLevel } from '../src/core/compile.js';
 import { runGame } from '../src/core/run.js';
-import { holdStill } from '../tests/helpers.js';
+import { holdStill, tracker } from '../tests/helpers.js';
 import { solveScreen } from './bots/solver.js';
 import { measureWindow } from './bots/window.js';
 import { VARIANTS } from './variant-defs.js';
@@ -22,6 +22,12 @@ const errs = validateLevel(def);
 if (errs.length) {
   say(`INVALID ${errs.join('; ')}`);
   process.exit(0);
+}
+
+// tests/core.test.js: a tracker that drags while walking wins the level (moth levels replay the saved routes instead)
+if (!def.screens.some((x) => (x.moths || []).some((m) => !m.harmless))) {
+  const g = runGame(def, tracker(), { maxSeconds: 90 });
+  say(`tracker ${g.mode === 'VICTORY' ? 'wins' : `FAILS on screen ${g.screen + 1} (${g.mode})`}`);
 }
 
 const out = REACTS.map((r) => {
