@@ -988,7 +988,7 @@ const BASE_LEVELS = [
       gap: [240, 700], light: [330, 90], zone: { x: 130, y: 26, w: 700, h: 130 },
       blocks: [block(300, 240, 210, 26), block(500, 225, 200, 26)],
       traps: [
-        {kind: 'biter', block: 0, bx: 70, bw: 100, at: 250, warn: 0.6, shut: 0.9, period: 1.7, lull: {from: 360, to: 430}},
+        {kind: 'biter', block: 0, bx: 70, bw: 100, at: 250, warn: 0.6, shut: 0.9, period: 1.7, lull: {from: 360, to: 400}},
         {kind: 'biter', block: 1, bx: 80, bw: 100, at: 400, warn: 0.6, shut: 0.9, period: 1.7}
       ]
     }),

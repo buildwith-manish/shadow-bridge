@@ -36,4 +36,18 @@ Level 32 (Feed It): needs a Faller that jams a Biter, a moth that distracts it a
 - Screen 2: is it clear that moving the light moves the teeth?
 
 ## Level 32 (in progress)
-BASE_SHA: 4984850. Biter gained `jam` (a Faller trap; a Ghost does not count) and `lull` (scripted moth). Both are pure functions of the walker x.
+BASE_SHA: 4984850. Biter gained `jam` (a Faller trap; a Ghost does not count) and `lull` (scripted moth, screen 2 only: no real moth entity, a pure function of the walker x like `jam`). The owner reads "a moth distracts it" as this scripted lull.
+
+| Step | Status |
+|---|---|
+| 1 jam and lull in the core + unit tests, first 4 screens | done |
+| 2 Tuning round 1 (screens alone), fix | done |
+| 3 Routes, verify, Check, Deploy | in progress |
+
+## Tuning round 1 (probe 52087712836, screens alone, medium bot = 80ms)
+- 32.1 (jam): v0 (current) mean 3.41, window 600, clear 100%. No change.
+- 32.2 (lull): v0 (current, lull 360-430) mean **18.36**, clear only 53% — broken. v1 (440-500) mean 7.79 clear 87-93%, still risky. v2 (280-340) mean 3.50 clear 100%. v3 (360-400) mean 3.15 clear 100%, best. v4 (500-580) mean 10.65-14.76 clear 67-90%, broken.
+  **Fix:** narrowed the lull from `{360,430}` to `{360,400}` (v3). The 430 end let the mouth reopen and shut again before the walker crossed; ending it at 400 keeps it asleep through the crossing.
+- 32.3 (ghost): v0 (current) mean 3.4-3.7, window 600, clear 100%. No change.
+- 32.4 (choose which block to sacrifice): v0 (current) mean 3.1-3.2, window 150 (meets the 150 ms floor), clear 100%. No change.
+One tuning round was enough; no second round needed.
