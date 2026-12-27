@@ -882,11 +882,12 @@ const BASE_LEVELS = [
       hollow: true,
       hint: 'Your own shadow is hollow. The reflected one holds.'
     }),
-    // 4. a moth whose pull turns round inside the mirror zone
+    // 4. a moth whose pull turns round inside the mirror zone, over a cracked block
     withExit(screen('bridge', {
       gap: [250, 660], light: [220, 80], zone: { x: 130, y: 26, w: 700, h: 140 },
       blocks: [block(350, 248, 130, 26), block(450, 230, 190, 26)],
       moths: [moth({ at: 450, dir: 'left', speed: 90, mirrorAt: 360 })],
+      traps: [faller(1, 480, 0.7, 300)],
       hint: 'Past the silver glass, the moth pulls the other way.'
     }), 825)
   ]),
