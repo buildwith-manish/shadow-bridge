@@ -793,7 +793,15 @@ const BASE_LEVELS = [
       mirror: { x: 810, y0: 150, y1: 310, helps: true },
       hint: 'This glass helps. Aim the reflection to make the bridge.'
     }),
-    // 4. the helping glass cracks and breaks as the walker reaches the middle
+    // 4. the glass still helps, but one block is a Ghost
+    screen('bridge', {
+      gap: [300, 700], light: [550, 76], zone: { x: 370, y: 26, w: 410, h: 110 },
+      blocks: [block(380, 276, 220, 26), block(440, 226, 90, 26), block(650, 194, 140, 26)],
+      traps: [ghost(0, { at: 325, warn: 0.7 })],
+      mirror: { x: 810, y0: 170, y1: 280, helps: true },
+      hint: 'Glass and ghost: one block is not there to stay.'
+    }),
+    // 5. the helping glass cracks and breaks as the walker reaches the middle
     withExit(screen('bridge', {
       gap: [240, 720], light: [560, 70], zone: { x: 360, y: 26, w: 400, h: 120 },
       blocks: [block(630, 190, 250, 26), block(310, 260, 170, 26), block(280, 190, 130, 26)],
