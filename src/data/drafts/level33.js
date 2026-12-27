@@ -18,7 +18,7 @@ export const THREE_BITERS = screen('bridge', {
 // 2. a second lamp blinks briefly; the Biter sleeps while it is lit
 export const DOZE = screen('bridge', {
   gap: [280, 680], light: [430, 70], blocks: [block(340, 250, 280, 28)],
-  lamps: [lamp(900, 60, { aim: 0, spread: 5, blink: { on: 0.8, off: 2, phase: 0 } })],
+  lamps: [lamp(900, 60, { aim: 0, spread: 10, blink: { on: 0.8, off: 2, phase: 0 } })],
   traps: [{ kind: 'biter', block: 0, bx: 60, bw: 140, at: 290, warn: 0.6, shut: 1.4, period: 2, doze: 0 }]
 });
 

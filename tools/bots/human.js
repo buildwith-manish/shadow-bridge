@@ -136,7 +136,7 @@ export function createHuman(seed, overrides = {}) {
       .map((m) => ({ ...m.t, at: m.t.at + m.off }));
     if (!traps.length) return blocks;
     const wx = o.mode === 'WALKING' ? o.wx + CONFIG.WALK_SPEED * (T + 0.2) : o.wx;
-    return applyTraps({ traps }, blocks, wx);
+    return applyTraps({ ...levelRef.screens[si], traps }, blocks, wx);
   }
 
   function guess(o, T) {
