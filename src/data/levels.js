@@ -1,5 +1,6 @@
 import { screen, withExit, level, block, faller, plate, runner, ghost, lunge, lamp, slider, wind, gust, stone, boldStone, looksShy, shyDoor, spinner, sneezer, moth, mothBody, portal } from './sections.js';
 import { SHRINK_INTRO, DOZE, MIRROR_BITER, THREE_BITERS } from './drafts/level33.js';
+import { YAWN, CARRY, SPIT, PLAIN } from './drafts/level34.js';
 import { HARDENED } from './hardened.js';
 
 /* =====================================================================
@@ -1018,7 +1019,11 @@ const BASE_LEVELS = [
   level({
     id: 33, title: 'Night Garden',
     hint: 'Your light tires. Lanterns wake it.'
-  }, [SHRINK_INTRO, DOZE, MIRROR_BITER, withExit(THREE_BITERS, 825)])
+  }, [SHRINK_INTRO, DOZE, MIRROR_BITER, withExit(THREE_BITERS, 825)]),
+  level({
+    id: 34, title: 'Good Dog',
+    hint: 'Not every mouth means to eat you.'
+  }, [YAWN, CARRY, SPIT, withExit(PLAIN, 825)])
 ];
 
 
