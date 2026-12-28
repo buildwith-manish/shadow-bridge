@@ -125,3 +125,8 @@ Round 1 only swept the screen in isolation; round 2 widened the lull window and 
 - Round 2, the last (diag 52276580354): no version passed median 8-12, under 2% give-ups, windows and tracker together.
 - Nearest: screen 2 fade 345, screen 3 mouths 100, screen 4 mouths 120: median 9, windows ok, tracker wins, give-ups 10/13/11 of 300 (3.3-4.3%).
 - Restored level 34 and its route to db27ada (the live version, median 3 / 3.5 / 5, recorded miss).
+
+## Level 35 (started, BASE_SHA 8db9859)
+- 1 mechanics in the core + tests/belly.test.js: breathing bridge (existing block drift), teeth left to right (existing Biter marks), sneeze ride (new, `sneeze: {near, from, to}` on a Biter). Not in the game, not drawn.
+- Interpretation: the sneeze carries the walker only while the light stays near the Biter.
+- Waiting for the owner: screen 2's rule ("the light is the only dry thing"), and a change to covers() in tests/helpers.js so the tracker sees the new rules.

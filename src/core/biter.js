@@ -34,3 +34,13 @@ export function inMouth(blocks, lx, ly, x, y = CONFIG.BRIDGE_Y) {
 
 /** A friendly Biter carries the walker: anywhere in its carry stretch the walker is held, whatever the light does. */
 export const riding = (blocks, x) => blocks.some((b) => b.biter?.carry && x >= b.biter.carry.from && x <= b.biter.carry.to);
+
+/** Level 35: a tickled Biter sneezes and carries the walker. It holds them in its stretch [from, to] only while the light
+ * is within `near` of its block: take the light away and the ride stops. No history, so the game and the bots agree. */
+export function sneezeRide(blocks, lx, ly, x) {
+  return blocks.some((b) => {
+    const s = b.biter?.sneeze;
+    if (!s || x < s.from || x > s.to) return false;
+    return Math.hypot(Math.max(b.x - lx, 0, lx - b.x - b.w), Math.max(b.y - ly, 0, ly - b.y - b.h)) <= s.near;
+  });
+}

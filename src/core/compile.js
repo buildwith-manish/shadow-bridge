@@ -59,6 +59,7 @@ export function compileLevel(def) {
         ...t,
         ...(t.at != null ? { at: o + t.at } : {}),
         ...(t.kind === 'biter' && t.carry ? { carry: { from: o + t.carry.from, to: o + t.carry.to } } : {}),
+        ...(t.kind === 'biter' && t.sneeze ? { sneeze: { near: t.sneeze.near, from: o + t.sneeze.from, to: o + t.sneeze.to } } : {}),
         ...(t.kind === 'biter' && t.lull ? { lull: { from: o + t.lull.from, to: o + t.lull.to } } : {}),
         ...(t.kind === 'biter' && t.jam != null ? { jamX: jamXOf(s, t.jam, o) } : {}),
         ...(t.kind === 'ghost' && t.at != null ? { warn: t.warn != null ? t.warn : 0.9 } : {}),
@@ -253,6 +254,7 @@ export function validateLevel(def) {
         if (!(t.at > s.gap.x0 - CONFIG.SPAWN_MARGIN && t.at < s.gap.x1)) bad(`${q}: mark must be between spawn and the gap end`);
         if (!(t.bw > 0 && t.bx >= 0 && t.bx + t.bw <= b.w)) bad(`${q}: the mouth must be a section of its block`);
         if (t.jam != null && !(s.traps[t.jam] && s.traps[t.jam].kind === 'faller' && s.traps[t.jam].block !== t.block && s.traps[t.jam].rest != null)) bad(`${q}: jam must name a Faller on another block, with its resting height`);
+        if (t.sneeze && !(t.sneeze.near > CONFIG.LIGHT_RADIUS + 4 && t.sneeze.to > t.sneeze.from)) bad(`${q}: a sneeze needs a reachable distance and a stretch`);
         if (t.lull && !(t.lull.to > t.lull.from)) bad(`${q}: a lull needs a stretch`);
         if (!(t.shut > 0 && t.period >= t.shut + (t.warn != null ? t.warn : 0.6))) bad(`${q}: needs time to warn and to shut in each period`);
         return;
