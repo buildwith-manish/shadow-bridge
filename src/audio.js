@@ -148,3 +148,33 @@ export function toggleSound() {
   if (soundEnabled) { ensureAudio(); sfxClick(); }
   return soundEnabled;
 }
+
+/* Chapter 8 */
+export function sfxSputter() {
+  for (let i = 0; i < 5; i++) playTone(900 + (i % 2) * 500, 0.05, 'square', 0.04, i * 0.09);
+}
+
+let hum = null;
+/** The hum of the block above a blind light. level < 0 = off; 0..1 = pitch and loudness. */
+export function blindHum(level) {
+  if (level < 0) {
+    if (hum) { try { hum.gain.gain.setTargetAtTime(0.0001, hum.ac.currentTime, 0.05); } catch (_) {} }
+    return;
+  }
+  const ac = ensureAudio();
+  if (!ac) return;
+  try {
+    if (!hum) {
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = 'triangle';
+      gain.gain.value = 0.0001;
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start();
+      hum = { ac, osc, gain };
+    }
+    hum.osc.frequency.setTargetAtTime(150 + 330 * level, ac.currentTime, 0.04);
+    hum.gain.gain.setTargetAtTime(0.01 + 0.07 * level, ac.currentTime, 0.04);
+  } catch (_) {}
+}

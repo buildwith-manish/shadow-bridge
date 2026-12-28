@@ -197,6 +197,10 @@ export function searchScreen(base, screenIndex, goClock, opts = {}) {
     return true;
   };
 
+  // chapter 8: a layer that overlaps a locked blackout window keeps the light where it is
+  const locks = (s.dark || []).filter((w) => w.lock);
+  const STILL = [[0, 0]];
+  const lockedLayer = (k) => locks.length > 0 && locks.some((w) => walkerX((k - 1) * SLICE_TICKS) < w.to && walkerX(k * SLICE_TICKS) >= w.from);
   const state = new Uint8Array(L * NC);     // 0 new, 1 reached, 2 dead, 3 node ok / edge pending
   const parent = new Int32Array(L * NC).fill(-1);
   let frontier = [];
@@ -212,7 +216,7 @@ export function searchScreen(base, screenIndex, goClock, opts = {}) {
     const cand = [];
     for (const p of frontier) {
       const pi = p % NX, pj = Math.floor(p / NX);
-      for (const [dx, dy] of offsets) {
+      for (const [dx, dy] of lockedLayer(k) ? STILL : offsets) {
         const ci = pi + dx, cj = pj + dy;
         if (ci < 0 || ci >= NX || cj < 0 || cj >= NY) continue;
         const c = cj * NX + ci;
@@ -224,7 +228,7 @@ export function searchScreen(base, screenIndex, goClock, opts = {}) {
       if (!nodeOk(k, c)) { state[base_ + c] = 2; continue; }
       const ci = c % NX, cj = Math.floor(c / NX);
       let done = false;
-      for (const [dx, dy] of pull) {
+      for (const [dx, dy] of lockedLayer(k) ? STILL : pull) {
         const pi = ci - dx, pj = cj - dy;
         if (pi < 0 || pi >= NX || pj < 0 || pj >= NY) continue;
         const p = pj * NX + pi;

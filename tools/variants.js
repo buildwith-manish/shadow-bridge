@@ -14,9 +14,10 @@ import { VARIANTS } from './variant-defs.js';
 const name = process.argv[2];
 const v = VARIANTS[name];
 if (!v) throw new Error(`unknown variant ${name}`);
-const lv = (await loadLevels()).find((l) => l.id === v.level);
-const before = lv.def.screens.map((s) => JSON.stringify(s));
-const def = { ...lv.def, screens: v.screens(lv.def.screens) };
+// v.def: a whole level (a draft not registered yet); every screen counts as new
+const lv = v.def ? { def: v.def() } : (await loadLevels()).find((l) => l.id === v.level);
+const before = v.def ? [] : lv.def.screens.map((s) => JSON.stringify(s));
+const def = v.def ? lv.def : { ...lv.def, screens: v.screens(lv.def.screens) };
 const say = (text) => console.log(`::notice title=variant ${name}::${text}`);
 const errs = validateLevel(def);
 if (errs.length) {

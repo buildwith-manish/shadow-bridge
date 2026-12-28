@@ -14,6 +14,7 @@ export { shyDoorStep } from './door.js';
 import { lampReach } from './shrink.js';
 import { riding, sneezeRide } from './biter.js';
 import { dripStates, wet } from './drip.js';
+import { blackoutAt, eaterStates, eaten, lockedAt } from './dark.js';
 import { lampOnAt as dozeLamp } from './lamp.js';
 export { mothVelocity, mothLanded, mothLeaves } from './moth.js';
 
@@ -111,6 +112,7 @@ export function portalFold(screen, x) {
 export function castsShadow(b, lx, ly) {
   if (b.ghost || b.gone) return false;
   if (b.drips && wet(b.drips, lx, ly)) return false; // level 35: a wet light is out
+  if (b.eats && eaten(b.eats, lx, ly)) return false; // level 40: the Lamp Eater has the light
   if (b.near) {
     const dx = Math.max(b.x - lx, 0, lx - b.x - b.w);
     const dy = Math.max(b.y - ly, 0, ly - b.y - b.h);
@@ -249,7 +251,15 @@ export function applyTraps(screen, blocks, walkerX, clock) {
     const drips = dripStates(screen.drips, clock);
     for (const b of blocks) b.drips = drips;
   }
+  if (screen.eater && clock != null) { // level 40: every block carries the eater's state, like the drips
+    const eats = eaterStates(screen.eater, clock);
+    for (const b of blocks) b.eats = eats;
+  }
   for (const t of screen.traps) {
+    if (t.kind === 'ghost' && t.dark) { // level 37: a Ghost only while the lights are out (a real blackout window)
+      blocks[t.block].ghost = blackoutAt(screen, walkerX);
+      continue;
+    }
     if (t.kind === 'ghost') { // near: depends on the light. at: changes when passed. Neither: always a ghost.
       const b = blocks[t.block];
       if (t.near != null) b.near = t.near;
@@ -352,6 +362,28 @@ function refreshBlocks(g) {
       emit(g, 'trap', { id, kind: 'lamp', screen: g.screen, index: i });
     }
   }
+  chapter8Cues(g, s);
+}
+
+/** Chapter 8 cues, once per life, no `id` (the bots ignore them): the sputter before a blackout, a creak from a Faller or a
+ * plate hidden in one, the fake card. */
+function chapter8Cues(g, s) {
+  const once = (key, data) => {
+    const id = `${g.level.id}:${g.screen}:${key}`;
+    if (g.fired.has(id)) return;
+    g.fired.add(id);
+    emit(g, 'trap', { kind: data.kind, screen: g.screen, ...data });
+  };
+  const x = g.walker.x;
+  if (s.dark) {
+    s.dark.forEach((w, i) => {
+      if (!w.silent && x >= w.from - w.warn * CONFIG.WALK_SPEED) once(`sputter${i}`, { kind: 'sputter', fake: w.fake });
+    });
+    s.traps.forEach((t, i) => {
+      if ((t.kind === 'faller' || t.kind === 'plate') && x >= t.at) once(`creak${i}`, { kind: 'creak' });
+    });
+  }
+  if (s.card && x >= s.card.at) once('card', { kind: 'card', text: s.card.text });
 }
 
 function refreshShadows(g) {
@@ -514,6 +546,11 @@ function updateLight(g, input, dt) {
     L.lx = nx;
     L.ly = ny;
   } else {
+    if (g.mode === 'WALKING' && lockedAt(g.level.screens[g.checkpoint], g.walker.x)) { // chapter 8: the light is locked in a blackout
+      L.x = g.cam.x + L.lx;
+      L.y = L.ly;
+      return;
+    }
     let t = input.target;
     let mv = input.move;
     const c6 = g.controls; // chapter 6: reversed controls
@@ -554,6 +591,12 @@ function updateLight(g, input, dt) {
 
 export function isSupported(g, x) {
   const s = g.level.screens[g.screen];
+  // level 38: the companion follows `back` behind and needs shadow underfoot too (the ledge is always ground)
+  return supportedHere(g, x) && (!s.companion || x - s.companion.back <= s.gap.x0 + CONFIG.EDGE_MARGIN || supportedHere(g, x - s.companion.back));
+}
+
+function supportedHere(g, x) {
+  const s = g.level.screens[g.screen];
   if (x <= s.gap.x0 + CONFIG.EDGE_MARGIN || x >= s.gap.x1 - CONFIG.EDGE_MARGIN) return true;
   const probe = (px) => isFeetOnAnyShadow(px, CONFIG.BRIDGE_Y, g.shadows, CONFIG.SHADOW_TOLERANCE);
   let own = probe(x);
@@ -585,6 +628,12 @@ export function probeBlocks(g, screenIndex, clock, walkerX = -Infinity) {
 
 /** Would a walker at world x be supported, for a light at world (wlx, wly) and these blocks? */
 export function supportedWith(g, screenIndex, blocks, wlx, wly, x) {
+  const s = g.level.screens[screenIndex];
+  if (s.companion && x - s.companion.back > s.gap.x0 + CONFIG.EDGE_MARGIN && !supportedOne(g, screenIndex, blocks, wlx, wly, x - s.companion.back)) return false;
+  return supportedOne(g, screenIndex, blocks, wlx, wly, x);
+}
+
+function supportedOne(g, screenIndex, blocks, wlx, wly, x) {
   const s = g.level.screens[screenIndex];
   if (x <= s.gap.x0 + CONFIG.EDGE_MARGIN || x >= s.gap.x1 - CONFIG.EDGE_MARGIN) return true;
   const ownAt = (px, py = CONFIG.BRIDGE_Y) => {

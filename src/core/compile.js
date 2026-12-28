@@ -1,5 +1,6 @@
 import { landingX } from './biter.js';
 import { DRIP } from './drip.js';
+import { DARK_WARN } from './dark.js';
 import { CONFIG } from '../config.js';
 import { clockPeriod } from './lamp.js';
 import { shyDoorOf } from './door.js';
@@ -56,6 +57,14 @@ export function compileLevel(def) {
       shyDoor: s.shyDoor && s.exitX != null ? (() => { const d = shyDoorOf(s); return { ...d, home: o + s.exitX, min: o + d.min, max: o + d.max }; })() : null,
       runner: s.runner ? { at: o + s.runner.at, to: o + s.runner.to, warn: s.runner.warn != null ? s.runner.warn : 0.2 } : null,
       ...(s.shrink ? { shrink: { min: s.shrink.min, over: s.shrink.over, lanterns: (s.shrink.lanterns || []).map((x) => o + x) } } : {}),
+      ...(s.dark ? { dark: s.dark.map((w) => ({ from: o + w.from, to: o + w.to, lock: !!w.lock, blind: !!w.blind, fake: !!w.fake, silent: !!w.silent, warn: w.warn != null ? w.warn : DARK_WARN })) } : {}), // chapter 8
+      ...(s.dim ? { dim: { after: s.dim.after, flash: s.dim.flash ? { period: s.dim.flash.period, len: s.dim.flash.len, delay: s.dim.flash.delay || 0 } : null } } : {}),
+      ...(s.card ? { card: { at: o + s.card.at, text: s.card.text || 'LEVEL COMPLETE' } } : {}),
+      ...(s.companion ? { companion: { back: s.companion.back } } : {}),
+      ...(s.eater ? { eater: s.eater.map((e) => ({ x: o + e.x, y: e.y, r: e.r, mode: e.mode || 'avoid', period: e.period, delay: e.delay || 0, warn: e.warn != null ? e.warn : DARK_WARN, hold: e.hold != null ? e.hold : 0.3 })) } : {}),
+      ...(s.glow ? { glow: { x: o + s.glow.x, y: s.glow.y } } : {}), // drawing only: the glowing moth's guide spot
+      ...(s.fakeLedge ? { fakeLedge: { from: o + s.fakeLedge.from, to: o + s.fakeLedge.to } } : {}), // drawing only
+      ...(s.decoys ? { decoys: s.decoys.map((d) => ({ x: o + d.x, y: d.y })) } : {}), // drawing only: loose lamps
       ...(s.drips ? { drips: s.drips.map((d) => ({ x: o + d.x, period: d.period, delay: d.delay || 0, warn: d.warn != null ? d.warn : 0.6 })) } : {}),
       traps: (s.traps || []).map((t) => ({
         ...t,
@@ -245,6 +254,23 @@ export function validateLevel(def) {
           if (j > 0 && q.from < gs[j - 1].to) bad(`${p} gust ${j + 1}: gusts overlap`);
         });
       }
+    }
+    (s.dark || []).forEach((w, j) => { // chapter 8
+      const q = `${p} dark window ${j + 1}`;
+      if (!(w.to > w.from && w.from > sp)) bad(`${q}: needs a stretch past the spawn point`);
+      if (w.warn != null && w.warn < 0.6 && !w.silent) bad(`${q}: the sputter warns at least 0.6 s ahead`);
+      if (!w.silent && w.from - (w.warn != null ? w.warn : DARK_WARN) * CONFIG.WALK_SPEED < sp - 1e-6) bad(`${q}: the sputter needs its full warning after the spawn point`);
+      if (w.silent && (w.lock || (s.traps || []).some((t) => t.kind === 'ghost' && t.dark))) bad(`${q}: a silent blackout must change nothing`);
+      if (w.fake && w.lock) bad(`${q}: a fake blackout locks nothing`);
+      if (j > 0 && w.from < s.dark[j - 1].to + 40) bad(`${q}: windows must be apart`);
+    });
+    if (s.dark && (s.moths || []).some((m) => !m.harmless)) bad(`${p}: a blackout screen has no real moth`);
+    if (s.dim && !(s.dim.after >= 0 && (!s.dim.flash || (s.dim.flash.period > s.dim.flash.len && s.dim.flash.len > 0)))) bad(`${p}: bad dim`);
+    if (s.companion && !(s.companion.back > 0 && s.companion.back < 200)) bad(`${p}: the companion needs a distance behind`);
+    for (const [j, e] of (s.eater || []).entries()) {
+      const warn = e.warn != null ? e.warn : DARK_WARN;
+      const hold = e.hold != null ? e.hold : 0.3;
+      if (!(e.r > 0 && e.period > warn + hold && warn >= 0.6 && hold > 0 && ['avoid', 'lure', undefined].includes(e.mode))) bad(`${p} eater ${j + 1}: needs a reach, a warning of at least 0.6 s and a period that fits it`);
     }
     if (clockPeriod(s) > 24) bad(`${p}: the clock-driven parts have no common period of 24 s or less`);
     (s.traps || []).forEach((t, j) => {

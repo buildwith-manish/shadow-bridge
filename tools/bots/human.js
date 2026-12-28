@@ -1,5 +1,6 @@
 import { toFinger } from '../../src/core/controls.js';
 import { dripStates, wet } from '../../src/core/drip.js';
+import { eaterStates, eaten } from '../../src/core/dark.js';
 import { CONFIG } from '../../src/config.js';
 import { applyTraps, castsShadow, clampLight, clockPeriod, lampLit, lampStates, mirrorStates, windSpeed } from '../../src/core/game.js';
 import { makeRng } from './rng.js';
@@ -44,7 +45,10 @@ const CALM_SPEED = 220; // once a moth has come to a fast drag it keeps its fing
 
 /** Level 35: what a player reads off the screen. The drip rhythm (like a lamp's beat), and the drawn ring in which the light
  * makes the Biter sneeze: ground the sneeze carries them over needs no shadow. Other screens: windowScore, unchanged. */
-function mouthScore(s, clock, times, lx, ly, blocks, xs, ...rest) {
+function mouthScore(s, clock, times, lx, ly, blocks, xs0, ...rest) {
+  // level 38: the companion walks behind and needs shadow too; level 40: a light the Lamp Eater has is out
+  const xs = s.companion ? xs0.concat(xs0.map((x) => x - s.companion.back).filter((x) => x > s.gap.x0 + 2)) : xs0;
+  if (s.eater && times.some((t) => eaten(eaterStates(s.eater, clock + t), lx, ly))) return -40;
   const sn = s.traps.find((t) => t.sneeze);
   if (!sn && !s.drips) return windowScore(lx, ly, blocks, xs, ...rest);
   const b = sn && blocks[sn.block];

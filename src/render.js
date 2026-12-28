@@ -2,6 +2,7 @@ import { drawBiter, drawRide, drawSpit } from './render-biter.js';
 import { riding, sneezeRide } from './core/biter.js';
 import { drawShrink } from './render-shrink.js';
 import { drawDrips } from './render-drip.js';
+import { drawDark } from './render-dark.js';
 import { dripStates } from './core/drip.js';
 import { biterPhase } from './core/biter.js';
 import { CONFIG } from './config.js';
@@ -554,6 +555,7 @@ export function drawScene() {
   upright(g.walker.x, g.walker.y, drawCharacter, true);
   upright(lx, ly, () => drawLightOrb(lx, ly));
   drawMoths(g);
+  drawDark(ctx, g, state.globalTime); // chapter 8
 
   ctx.restore();
 }

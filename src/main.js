@@ -3,6 +3,7 @@ import { CONFIG } from './config.js';
 import { loadLevel, syncControlsUI, showVictoryModal } from './flow.js';
 import { keyboardMove, releaseDrag, reanchorDrag } from './input.js';
 import { step, drainEvents, analyzeBridge, windTell } from './core/game.js';
+import { darkTick } from './dark-ui.js';
 import { state } from './state.js';
 import { calm, sfxGo, sfxFall, sfxWin, sfxAha, sfxCheckpoint, sfxCrunch, sfxClick, sfxGhost, sfxRail, sfxBite, sfxLampOn, sfxLampWarn, sfxWind, sfxMoth, sfxMothOff, sfxPortal, sfxCrack, sfxShatter, sfxCue } from './audio.js';
 import { spawnBridgeAhaParticles, spawnVictoryParticles, spawnFootPuff } from './particles.js';
@@ -105,6 +106,7 @@ function frame(now) {
   const events = drainEvents(g);
   for (let i = 0; i < events.length; i++) handleEvent(events[i]);
   watchTells(g);
+  darkTick(g, events);
 
   updateEffects(real);
   syncControlsUI();

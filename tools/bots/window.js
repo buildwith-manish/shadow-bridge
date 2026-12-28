@@ -9,7 +9,7 @@ import { replayScreen } from './route.js';
 export const TRAP_WINDOWS = [600, 450, 300, 150];
 export const TIMED_TRAPS = ['faller', 'plate', 'ghost', 'lunge', 'biter'];
 /** A ghost with no mark never changes, so it has no timing. */
-export const isTimed = (t) => !(t.kind === 'ghost' && t.at == null);
+export const isTimed = (t) => !(t.kind === 'ghost' && t.at == null && !t.dark);
 
 export function measureTrapWindow(levelDef, screenIndex) {
   const base = gameAtScreen(levelDef, screenIndex);
@@ -89,6 +89,7 @@ export function hazardsOf(screenDef) {
   if (screenDef.twin && screenDef.twin.at != null) kinds.add('twin');
   if (screenDef.wind) kinds.add('wind');
   if (screenDef.drips && screenDef.drips.length) kinds.add('drip'); // level 35
+  if (screenDef.eater && screenDef.eater.length) kinds.add('eater'); // level 40
   if (screenDef.traps && screenDef.traps.length) {
     for (const t of screenDef.traps) {
       if (t && TIMED_TRAPS.includes(t.kind)) { if (isTimed(t)) kinds.add(t.kind); }

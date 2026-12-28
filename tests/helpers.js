@@ -2,6 +2,7 @@ import { inMouth, sneezeRide } from '../src/core/biter.js';
 import { supportedWith as supportedWithLamps, slideStep as slideStepAny, walkerPath as walkerPathAny } from '../src/core/game.js';
 import { CONFIG } from '../src/config.js';
 import { lampsAllow } from '../src/core/lamp.js';
+import { lockedAt } from '../src/core/dark.js';
 import { buildBlockShadowPolygon, isPointInPolygonWithTolerance } from '../src/geometry.js';
 import { mothLanded, mothLeaves, mothVelocity } from '../src/core/moth.js';
 import { castsShadow, clampLight, createGame, lungeClock, probeBlocks, railStep, step } from '../src/core/game.js';
@@ -16,6 +17,13 @@ function blocksWhen(g, x) {
 }
 
 function covers(g, blocks, lx, ly, x) {
+  // chapter 8, level 38: the companion walks `back` behind and needs shadow too (taught to the test player, owner allowed)
+  const comp = g.level.screens[g.screen].companion;
+  if (comp && x - comp.back > g.level.screens[g.screen].gap.x0 + CONFIG.EDGE_MARGIN && !coversOne(g, blocks, lx, ly, x - comp.back)) return false;
+  return coversOne(g, blocks, lx, ly, x);
+}
+
+function coversOne(g, blocks, lx, ly, x) {
   const wx = g.cam.x + lx;
   if (sneezeRide(blocks, wx, ly, x)) return true; // level 35: a sneezing Biter carries the walker (owner approved, 2026-12-28)
   const own = blocks.some((b) => {
@@ -141,7 +149,12 @@ export function tracker({ goDelay = 0.3 } = {}) {
     if (g.mode !== 'WALKING') return {};
     const x = g.walker.x;
     if (x < s.gap.x0 - 40 || x > s.gap.x1 + 10) return {};
+    if (lockedAt(s, x)) return {}; // chapter 8: the light cannot move in a locked blackout
     const xs = AHEAD.map((d) => x + d);
+    for (const w of s.dark || []) { // plan for the whole locked window once it is near: the light freezes where it is then
+      if (w.lock && w.to > x && w.from <= x + 160) for (let q = Math.max(x, w.from); q < w.to; q += 12) xs.push(q);
+    }
+    xs.sort((a, b) => a - b);
     const spot = bestSpot(g, xs, { travel: true }) || bestSpot(g, xs);
     return spot ? { target: spot } : {};
   };
