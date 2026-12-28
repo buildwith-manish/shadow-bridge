@@ -15,7 +15,7 @@ const run = (n, screens) => {
 };
 const out = [];
 for (const [x, y] of [[180, 60], [480, 60], [640, 60], [800, 120]]) {
-  const spit = { ...D.SPIT, light: [x, y] };
+  const spit = { ...D.SPIT, light: { x, y } };
   const n = `light ${x},${y}`;
   out.push(run(`${n} alone`, [withExit(spit, 825)]), run(`${n} whole`, [D.YAWN, D.CARRY, spit, withExit(D.PLAIN, 825)]));
 }
