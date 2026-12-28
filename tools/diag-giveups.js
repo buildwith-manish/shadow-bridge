@@ -15,8 +15,12 @@ const PATCH = {
   nomem: [["const failed = memory.mothFail.get(o.checkpoint);", "const failed = undefined;"]],
   // remember it only when the moth was still on the light at the fall
   atfall: [["if (heldLife) memory.mothFail.set(e.screen, lastAction);", "if (heldLife && ring[ring.length - 1].held) memory.mothFail.set(e.screen, lastAction);"]]
+  // after dying while shaking, do not let go on purpose: decide from what it sees
+  noflip: [["shaking = failed === 'letgo' ? true : failed === 'shake' ? false : worst < 4;", "shaking = failed === 'letgo' ? true : worst < 4;"]],
+  always: [["shaking = failed === 'letgo' ? true : failed === 'shake' ? false : worst < 4;", "shaking = true;"]]
 }[patch];
 let src = fs.readFileSync(new URL('./bots/human.js', import.meta.url), 'utf8');
+PATCH.push(["memory.falls.push({ screen: e.screen, x: e.x });", "memory.falls.push({ screen: e.screen, x: e.x }); memory.log = memory.log || []; memory.log.push(e.screen + ':' + (heldLife ? (lastAction === 'shake' ? 'S' : 'L') : '-'));"]);
 for (const [a, b] of PATCH) { if (!src.includes(a)) throw new Error('patch miss'); src = src.replace(a, b); }
 const file = new URL('./bots/human-diag.js', import.meta.url);
 fs.writeFileSync(file, src);
@@ -30,6 +34,7 @@ const out = [];
 for (const [set, bases] of [['verify', [200000, 300000, 400000]], ['old', [100000]]]) {
   const deaths = []; const by = def.screens.map(() => 0); const lostBy = def.screens.map(() => 0);
   const tr = def.screens.map(() => ({ n: 0, held: 0, afterShake: 0, noMoth: 0, x: {} }));
+  const acts = {}; const samples = [];
   for (const base of bases) {
     for (let i = 0; i < 300 / bases.length; i++) {
       const bot = createHuman(ciSeed(id, base, i), { delayLo: react / 1000, delayHi: react / 1000 });
@@ -51,6 +56,9 @@ for (const [set, bases] of [['verify', [200000, 300000, 400000]], ['old', [10000
       if (r.won) continue;
       const s = r.stuckScreen ?? r.deathsByScreen.indexOf(Math.max(...r.deathsByScreen));
       lostBy[s]++;
+      const seq = (bot.memory.log || []).filter((q) => q.startsWith(s + ':')).map((q) => q.split(':')[1]).join('');
+      for (const c of seq) acts[c] = (acts[c] || 0) + 1;
+      if (samples.length < 3) samples.push(`s${s + 1}=${seq}`);
       for (const f of falls.filter((q) => q.s === s)) {
         const t = tr[s]; t.n++;
         if (f.held) t.held++; else if (f.shook) t.afterShake++; else if (!f.landed) t.noMoth++;
@@ -60,6 +68,6 @@ for (const [set, bases] of [['verify', [200000, 300000, 400000]], ['old', [10000
   }
   deaths.sort((a, b) => a - b);
   const trace = tr.map((t, k) => (t.n ? `s${k + 1} falls ${t.n}: held ${pct(t.held, t.n)}% afterShake ${pct(t.afterShake, t.n)}% beforeMoth ${pct(t.noMoth, t.n)}% x ${Object.entries(t.x).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([x, c]) => x + ':' + c).join(' ')}` : null)).filter(Boolean);
-  out.push(`[${set}] lost ${lostBy.reduce((a, b) => a + b, 0)}/300 by screen ${lostBy.join('/')} median ${(deaths[149] + deaths[150]) / 2} mean ${(deaths.reduce((a, b) => a + b, 0) / 300).toFixed(2)} deathsByScreen ${by.map((d) => (d / 300).toFixed(2)).join('/')} ${trace.join('; ')}`);
+  out.push(`[${set}] lost ${lostBy.reduce((a, b) => a + b, 0)}/300 by screen ${lostBy.join('/')} median ${(deaths[149] + deaths[150]) / 2} mean ${(deaths.reduce((a, b) => a + b, 0) / 300).toFixed(2)} deathsByScreen ${by.map((d) => (d / 300).toFixed(2)).join('/')} ${trace.join('; ')} acts ${JSON.stringify(acts)} ${samples.join(' ')}`);
 }
 console.log(`::notice title=L${id} r${react} ${variant} ${patch}::${out.join(' || ')}`);
