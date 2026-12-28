@@ -7,11 +7,11 @@ Owner: build levels 36-40 (mechanics first, then one level at a time). Levels 1-
 
 | Step | Status |
 |---|---|
-| 1 Mechanics in the core + unit tests (tests/blackout.test.js), renderer, sounds, card | pushed, Check pending |
-| 2 Drafts of 36-40 (src/data/drafts/chapter8.js), variants A/B/C in tools/variant-defs.js | in progress |
-| 3 Probe round 1 (all 15 variants) | todo |
-| 4 Routes for the chosen drafts (Routes workflow, CH8_DRAFTS=1), register 36-40, Check + Deploy green | todo |
-| 5 Verify scope=36-40, tuning round 2 if needed | todo |
+| 1 Mechanics in the core + unit tests (tests/blackout.test.js), renderer, sounds, card | done (825cbdf); eater test made independent of the eater period (cdba5e3) |
+| 2 Drafts of 36-40 (src/data/drafts/chapter8.js), variants in tools/variant-defs.js | done |
+| 3 Tuning: round 1 (probe 52355735821) and round 2 (probes 52357043443, 52357677301) | done, see "Tuning record" |
+| 4 Routes for the chosen drafts (Routes workflow, CH8_DRAFTS=1), register 36-40, Check + Deploy green | in progress (final knobs 27abe18, Routes dispatched) |
+| 5 Verify scope=36-40 | todo |
 | 6 Verify scope=all, final table, play-test list | todo |
 
 ## Mechanics (src/core/dark.js, wired in game.js / compile.js)
@@ -33,5 +33,16 @@ Owner: build levels 36-40 (mechanics first, then one level at a time). Levels 1-
 - Silent blackout (39.4) changes nothing, so it is not a hazard that fires without a warning.
 - Eye light only draws a small lit circle round the walker; it does not erase shadow.
 
+## Tuning record (medium bot = 80 ms, whole level, 300 runs; target median 9-14 for every level of chapter 8)
+Two rounds used on every level. Variants live in tools/variant-defs.js.
+| Level | Round 1 | Round 2 | Kept |
+|---|---|---|---|
+| 36 | D median 6 / mean 7.0, give-up 0.3%. E and F break screen 2 (give-up 22-40%) | H, I, J (lock width, second Faller): no change, median 6 | D (knobs unchanged). MISS: median 6 under 9 |
+| 37 | G median 7 / mean 8.1, give-up 0-0.3%. E and F: a Biter on screen 4 with the dark Ghost gives up 14-19% | H, K (soft Biter on screen 4): give-up 16-18%; I (harder Biters): tracker FAILS screen 3 | G (knobs unchanged). MISS: median 7 under 9 |
+| 38 | A median 3 / mean 3.25, give-up 0% for all bots. B, C, D: give-up 9-45% | E, F, G, H: give-up 2-24%; H also fails the tracker on screen 3 | A (knobs unchanged). MISS: median 3 under 9 |
+| 39 | D median 9 / mean 10.2, give-up 0%. E, F lower | H (second Biter on screen 2) median 11 / mean 12.6, give-up 0% for all bots; G, I give up 4-9% | H. Meets the target |
+| 40 | A (first knobs) median 3, too easy | A, C: screen 3 gives up 32-54%. B (reach 70, near 100): median 6 / mean 8.8, give-up 1.7 / 2.3 / 1.7% | B. MISS: median 6 under 9 and the medium bot gives up 2.3% (limit 2%) |
+
 ## Known issues to check in the final step
-(none yet)
+- Monotonic (verify report): means 36 about 7, 37 about 8, 38 about 3.3, 39 about 12.6, 40 about 8.8. Levels 38 and 40 are easier than the level before; 38 because every harder version made the bots give up.
+- Level 35 mean is not known here; level 36 may also read as a drop.
