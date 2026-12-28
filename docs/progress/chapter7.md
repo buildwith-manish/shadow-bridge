@@ -113,4 +113,4 @@ Round 1 only swept the screen in isolation; round 2 widened the lull window and 
 
 ## Level 34 result
 - Verify 52242683819: all rules pass except median deaths 3 / 3.5 / 5 (target 8-12). Clear 100/100/100%. NEW miss, recorded after the tuning limit.
-- Still missing: carry drawing, spit animation. Next: level 35.
+- Carry drawing and spit droplets added (render-biter.js), not yet seen on screen. Next: level 35.

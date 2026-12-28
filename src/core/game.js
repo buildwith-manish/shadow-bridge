@@ -713,6 +713,7 @@ export function step(g, input = NO_INPUT) {
     const held = !caught && isSupported(g, w.x);
     if (!held && !caught && inMouth(g.blocks.filter((b) => b.biter?.spit), g.light.x, g.light.y, w.x)) {
       emit(g, 'spit', { screen: g.checkpoint, x: w.x }); // chapter 7: back to this screen's ledge, not a death
+      g.spat = { x: w.x, time: g.time }; // for the drawing only
       respawn(g);
       emit(g, 'respawn', { screen: g.checkpoint }); // bots and UI reset as after any respawn
     } else if (caught || !held) {

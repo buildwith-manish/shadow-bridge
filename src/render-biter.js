@@ -65,3 +65,28 @@ export function drawBiter(ctx, t, block, phase, lx, ly) {
   ctx.restore();
 }
 
+
+/** The friendly Biter under the walker's feet while it carries them. */
+export function drawRide(ctx, x, G) {
+  ctx.fillStyle = '#141018';
+  ctx.beginPath();
+  ctx.ellipse(x, G + 14, 34, 14, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(150, 230, 170, 0.95)'; // green eyes: a friend
+  for (const dx of [8, 22]) {
+    ctx.beginPath();
+    ctx.ellipse(x + dx, G + 11, 3.5, 3.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+/** "Ptoo": droplets arcing back to the ledge for a moment after a spit. k runs 0..1. */
+export function drawSpit(ctx, fromX, toX, G, k) {
+  ctx.fillStyle = `rgba(244, 234, 216, ${0.9 * (1 - k)})`;
+  for (let i = 0; i < 6; i++) {
+    const p = Math.max(0, Math.min(1, k * 1.6 - i * 0.1));
+    ctx.beginPath();
+    ctx.arc(fromX + (toX - fromX) * p, G - 90 * Math.sin(Math.PI * p), 6 - i * 0.6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
