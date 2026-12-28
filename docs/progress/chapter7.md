@@ -118,3 +118,10 @@ Round 1 only swept the screen in isolation; round 2 widened the lull window and 
 - Retune measurements (diag, default bot; level 33 = median 17): fade on screens 1-2 min 360 w130 -> 11.5, 20/20; min 345 w130 -> 14.5, 19/20; both finish with the tracker. Waiting for owner choice.
 - Owner approved: ease level 33 (screen 4 mouths 55, shut 0.65), raise level 34 (fade 345 on screens 1-2, mouths 120/130). Verifying both.
 - Owner chose the faster path: level 33 restored to live; level 34 fade 360, mouths 120/130; solve and verify 34 only.
+
+## Level 34 second retune: no passing version, live version restored
+- Handed-over version (99dce3a, verify 52267199534) failed two ways: screen 1 window 0 ms, and `level 34 "Good Dog": a tracker that drags while walking wins`.
+- Round 1 (diag 52274133773): screen 1 needs its fade removed to get a 150 ms window.
+- Round 2, the last (diag 52276580354): no version passed median 8-12, under 2% give-ups, windows and tracker together.
+- Nearest: screen 2 fade 345, screen 3 mouths 100, screen 4 mouths 120: median 9, windows ok, tracker wins, give-ups 10/13/11 of 300 (3.3-4.3%).
+- Restored level 34 and its route to db27ada (the live version, median 3 / 3.5 / 5, recorded miss).
