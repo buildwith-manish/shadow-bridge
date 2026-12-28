@@ -8,11 +8,26 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        level: [22, 25]
-        react: [30, 80, 250]
+        include:
+          - { level: 21, react: 30, variant: 'base' }
+          - { level: 21, react: 80, variant: 'base' }
+          - { level: 21, react: 250, variant: 'base' }
+          - { level: 24, react: 30, variant: 'base' }
+          - { level: 24, react: 80, variant: 'base' }
+          - { level: 24, react: 250, variant: 'base' }
+          - { level: 22, react: 250, variant: '22a' }
+          - { level: 22, react: 250, variant: '22b' }
+          - { level: 22, react: 250, variant: '22c' }
+          - { level: 22, react: 250, variant: '22d' }
+          - { level: 22, react: 250, variant: '22e' }
+          - { level: 25, react: 250, variant: '25a' }
+          - { level: 25, react: 250, variant: '25b' }
+          - { level: 25, react: 250, variant: '25c' }
+          - { level: 25, react: 250, variant: '25d' }
+          - { level: 25, react: 250, variant: '25e' }
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/node-ci
-      - run: node tools/diag-giveups.js ${{ matrix.level }} ${{ matrix.react }}
+      - run: node tools/diag-giveups.js ${{ matrix.level }} ${{ matrix.react }} ${{ matrix.variant }}
