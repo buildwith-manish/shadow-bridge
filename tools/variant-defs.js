@@ -46,3 +46,13 @@ ch8(38, 'H', { ...MID, s3b: true });
 ch8(40, 'A', {}, { nocheck: true });
 ch8(40, 'B', { reach: 70, near: 100 }, { nocheck: true });
 ch8(40, 'C', { reach: 110, near: 70 }, { nocheck: true });
+
+// round 2 for levels 37 and 39 (probe after 8da4b36)
+const SOFT = { bw: 80, shut: 0.7, period: 1.7 };
+ch8(37, 'H', { s4b: true, s4k: SOFT });
+ch8(37, 'I', { ...MID });
+ch8(37, 'J', { ...MID, s4b: true, s4k: SOFT });
+ch8(37, 'K', { s4b: true, s4k: { bw: 90, shut: 0.8, period: 1.7 } });
+ch8(39, 'G', { bw: 115, shut: 1.05, period: 1.8 });
+ch8(39, 'H', { ...MID, s2b: true });
+ch8(39, 'I', { bw: 115, shut: 1.05, period: 1.8, s2b: true });

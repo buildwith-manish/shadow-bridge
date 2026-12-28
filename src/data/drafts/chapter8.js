@@ -41,7 +41,7 @@ const l37 = (k) => [
   // 3. one block moves between flashes
   { ...screen('bridge', { ...LONG, traps: [biter(0, 250, k), ...(k.s3b ? [biter(1, 400, k, 80)] : []), { kind: 'plate', block: 1, at: k.plateAt, rest: k.plateRest, warn: 0.6 }] }), dim: { after: 0.6, flash: { period: k.fperiod, len: 0.3, delay: 0.9 } } },
   // 4. a Ghost only in the dark
-  withExit({ ...screen('bridge', { ...LONG, traps: [{ kind: 'ghost', block: 0, dark: true, at: k.gfrom - 105, warn: 0.6 }, ...(k.s4b === false ? [] : [biter(1, 400, k, 80)])] }), dark: [{ from: k.gfrom, to: k.gfrom + k.gw }] }, 825)
+  withExit({ ...screen('bridge', { ...LONG, traps: [{ kind: 'ghost', block: 0, dark: true, at: k.gfrom - 105, warn: 0.6 }, ...(k.s4b === false ? [] : [biter(1, 400, { ...k, ...k.s4k }, 80)])] }), dark: [{ from: k.gfrom, to: k.gfrom + k.gw }] }, 825)
 ];
 
 /* ---------- 38 Glow ---------- */
@@ -61,7 +61,7 @@ const l39 = (k) => [
   // 1. the screen goes dark, the game is unchanged
   { ...screen('bridge', { gap: [280, 680], light: [430, 70], blocks: [block(340, 250, 280, 28), block(400, 150, 60, 26)], traps: [faller(1, 520, 0.6, 224)] }), dark: [{ from: 400, to: 400 + k.dw }] },
   // 2. a fake "level complete" card over a live gap
-  { ...screen('bridge', { ...LONG, traps: [biter(0, 250, k)] }), card: { at: 380 } },
+  { ...screen('bridge', { ...LONG, traps: [biter(0, 250, k), ...(k.s2b ? [biter(1, 400, k, 80)] : [])] }), card: { at: 380 } },
   // 3. the lights sputter and do not go out
   { ...screen('bridge', { ...LONG, traps: [biter(0, 250, k), biter(1, 400, k, 80)] }), dark: [{ from: 360, to: 520, fake: true }] },
   // 4. a silent blackout with no sputter
