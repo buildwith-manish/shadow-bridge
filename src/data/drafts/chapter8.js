@@ -86,7 +86,7 @@ const l40 = (k) => [
 export const KNOBS = {
   36: { short: 70, lockw: 160, blind: 230, hide: 140, bw: 100, shut: 0.9, period: 1.7, b2: {}, fb: 1 },
   37: { after: 2.5, fperiod: 3, plateAt: 380, plateRest: 270, gfrom: 360, gw: 100, s4b: false, s3b: true, bw: 100, shut: 0.9, period: 1.7 },
-  38: { back: 50, lockw: 160, bw: 100, shut: 0.9, period: 1.7 },
+  38: { back: 50, lockw: 160, bw: 120, shut: 1.1, period: 1.8, long: true },
   39: { dw: 220, bw: 110, shut: 1.0, period: 1.8, s2b: true },
   40: { reach: 70, near: 100, eperiod: 2.4, stagger: 0.8, bw: 100, shut: 0.9, period: 1.7 }
 };
