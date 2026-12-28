@@ -1,5 +1,5 @@
 // Level 34 retune: harder variants, measured against level 33 as the yardstick.
-import { level, withExit, block } from '../src/data/sections.js';
+import { level, withExit } from '../src/data/sections.js';
 import * as D from '../src/data/drafts/level34.js';
 import { tracker } from '../tests/helpers.js';
 import { runGame } from '../src/core/run.js';
@@ -16,14 +16,11 @@ const run = (n, lv) => {
 };
 const whole = (c, s, p) => level({ id: 34, title: 'v' }, [D.YAWN, c, s, withExit(p, 825)]);
 const w = (s, bw) => mod(s, { bw });
-const three = (bw) => ({ ...D.PLAIN, blocks: [...D.PLAIN.blocks, block(600, 240, 100, 26)],
-  traps: [...D.PLAIN.traps, { ...D.PLAIN.traps[1], block: 2, bx: 20, bw: 60, at: 500 }].map((t, i) => (i < 2 ? { ...t, bw } : t)) });
+const pair = (a, b, bw) => ({ ...D.PLAIN, traps: D.PLAIN.traps.map((t, i) => ({ ...t, plain: false, warn: 0.6, bw, ...(i ? b : a) })) });
 const out = [];
-for (const [n, s, p] of [
-  ['E plain140', D.SPIT, w(D.PLAIN, 140)],
-  ['F both120', w(D.SPIT, 120), w(D.PLAIN, 120)],
-  ['G spit120 plain150', w(D.SPIT, 120), w(D.PLAIN, 150)],
-  ['H three100', D.SPIT, three(100)],
-  ['I spit120 three130', w(D.SPIT, 120), three(130)]
-]) out.push(run(n, whole(D.CARRY, s, p)));
+for (const [n, bw, sbw, pbw] of [['J 100', 100, 100, 100], ['K 120', 120, 120, 120], ['L 140', 140, 120, 140], ['M 130/150', 130, 120, 150]]) {
+  const s1 = pair({ yawn: true }, {}, bw);
+  const s2 = pair({ yawn: true, carry: { from: 320, to: 470 } }, {}, bw);
+  out.push(run(n, level({ id: 34, title: 'v' }, [s1, s2, w(D.SPIT, sbw), withExit(w(D.PLAIN, pbw), 825)])));
+}
 console.log(`::notice title=level 34 retune::${out.join('%0A')}`);
