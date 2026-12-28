@@ -594,7 +594,7 @@ const BASE_LEVELS = [
     withExit(screen('bridge', {
       gap: [280, 680], light: [490, 112], zone: { x: 130, y: 26, w: 700, h: 150 },
       blocks: [block(350, 250, 280, 28)],
-      moths: [moth({ at: 420, dir: 'right', speed: 70 }), moth({ at: 540, dir: 'upright', speed: 60 })],
+      moths: [moth({ at: 420, dir: 'right', speed: 70 }), moth({ at: 600, dir: 'upright', speed: 45 })],
       hint: 'Two visits in one gap.'
     }), 825)
   ])
