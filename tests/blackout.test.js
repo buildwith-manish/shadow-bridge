@@ -110,14 +110,28 @@ test('blind drag: the hum rises as the light comes over a block and is silent wh
 });
 
 test('companion: shadow is needed `back` behind the walker too', () => {
-  const o = CONFIG.SCREEN_W; // screen 2 starts one screen along in world x
+  // Scans lights and walker positions on the real screen 2 of level 38, so it does not depend on where its blocks sit.
   const withC = createGame(lvl(38));
-  assert.ok(withC.level.screens[1].companion);
-  const at = (g, x) => supportedWith(g, 1, probeBlocks(g, 1, 0, o + x), o + 330, 90, o + x);
-  assert.equal(at(withC, 360), false, 'the companion at 310 stands in the gap');
+  const s = withC.level.screens[1];
+  assert.ok(s.companion && s.companion.back > 0);
   const noC = createGame({ ...lvl(38), screens: lvl(38).screens.map((x, i) => (i === 1 ? { ...x, companion: undefined } : x)) });
-  assert.equal(at(noC, 360), true, 'the walker alone is on shadow');
-  assert.equal(at(withC, 400), true, 'both on shadow');
+  assert.ok(!noC.level.screens[1].companion);
+  const o = CONFIG.SCREEN_W;
+  let held = 0; // walker alone on shadow, companion in the gap: refused
+  let both = 0; // walker and companion both on shadow: allowed
+  for (let x = s.gap.x0 + 20; x < s.gap.x1 - 20; x += 5) {
+    const bc = probeBlocks(withC, 1, 0, x);
+    const bn = probeBlocks(noC, 1, 0, x);
+    for (let lx = o + 80; lx <= o + 880; lx += 10) {
+      const a = supportedWith(withC, 1, bc, lx, 90, x);
+      const b = supportedWith(noC, 1, bn, lx, 90, x);
+      assert.ok(!a || b, `the companion never makes it easier (light ${lx}, walker ${x})`);
+      if (b && !a) held++;
+      if (a) both++;
+    }
+  }
+  assert.ok(held > 0, 'somewhere the walker is on shadow but the companion stands in the gap');
+  assert.ok(both > 0, 'both can stand on shadow');
 });
 
 test('the Lamp Eater: eyes brighten for 0.6 s, then the light is eaten in its reach (avoid) or away from the decoy (lure)', () => {

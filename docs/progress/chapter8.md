@@ -10,9 +10,13 @@ Owner: build levels 36-40 (mechanics first, then one level at a time). Levels 1-
 | 1 Mechanics in the core + unit tests (tests/blackout.test.js), renderer, sounds, card | done (825cbdf); eater test made independent of the eater period (cdba5e3) |
 | 2 Drafts of 36-40 (src/data/drafts/chapter8.js), variants in tools/variant-defs.js | done |
 | 3 Tuning: round 1 (probe 52355735821) and round 2 (probes 52357043443, 52357677301) | done, see "Tuning record" |
-| 4 Routes for the chosen drafts (Routes workflow, CH8_DRAFTS=1), register 36-40, Check + Deploy green | in progress (final knobs 27abe18, Routes dispatched) |
+| 4 Routes for the chosen drafts (Routes workflow, CH8_DRAFTS=1), register 36-40, Check + Deploy green | routes saved and 36-40 registered (4655627). Check and Deploy were red on one unit test (companion test hard-coded old level 38 screen 2 positions); test now scans the real screen (resume session) |
 | 5 Verify scope=36-40 | todo |
 | 6 Verify scope=all, final table, play-test list | todo |
+
+## Resume notes
+- Resume from step 5. Order: Check + Deploy green on main, then Verify scope=36-40 (one Verify at a time), then scope=all at the end.
+- Test change (not an assertion weakening): `companion: shadow is needed back behind the walker too` used fixed x=360/400 and light 330 from an older layout of level 38 screen 2. It now scans lights and walker x on the real screen and asserts: companion never makes support easier, it does refuse somewhere the walker alone is on shadow, and both-on-shadow still passes.
 
 ## Mechanics (src/core/dark.js, wired in game.js / compile.js)
 - Blackout: screen `dark: [{from, to, lock, blind, fake, silent, warn}]` in walker x. World drawn dark inside; the bridge stays; `lock` freezes the light; sputter (flicker + sound) `warn` = 0.6 s of walking before. Validation refuses a window with a shorter warning, a silent lock, or a silent window next to a dark Ghost.
