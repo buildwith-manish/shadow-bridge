@@ -1,30 +1,27 @@
-# Bot CI results (run 52267199534, commit d385a81)
+# Bot CI results (run 52309059720, commit 8d7a8a4)
 
 Bots: strong / medium / weak = the human-like bot with a 30 / 80 / 250 ms reaction delay, through the same `step()` as the game. 60 runs each; levels that fail a bot rule or sit within 1 death of a limit are rerun with 300 runs (3 shards, own seed ranges) and the 300-run numbers replace the 60-run ones. Rules: solvable (solver), no soft-lock (any bot), safe timing window >= 150 ms (>= 300 ms where a hazard first appears), medium-bot median deaths inside the LEVELS.md chapter target. See `tools/level-rules.js`. Also: the medium bot's mean deaths must not drop from one level to the next by more than noise (`tools/monotonic-check.js`).
 
 | Level | Solvable | Soft-lock | Safe window | Median deaths (strong / medium / weak) | Target | Deaths rule | Clear % (strong / medium / weak) | Worst screen (medium, mean deaths) | Median time (s) | Runs | Result |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 34 Good Dog | ok | ok | s1: 0 ms (need 150) **TIGHT**<br>s2: 150 ms (need 150)<br>s3: 150 ms (need 150)<br>s4: 600 ms (need 150) | 10 / 9 / 10 | 8-12 | ok | 99% / 99% / 99% | 4 (7.7) | 57 | 300 (confirmed) | **FAIL** |
-| 99 | ok | **MISSING** | no timed hazard | - | n/a | **MISSING** | - | - | - | - | **FAIL** |
+| 35 The Belly | ok | ok | s1: unbounded (need 150)<br>s2: unbounded (need 300)<br>s3: 150 ms (need 150)<br>s4: 1575 ms (need 150) | 7 / 7 / 6 | 8-12 | **FAIL** | 100% / 100% / 100% | 3 (3.9) | 45 | 300 (confirmed) | **FAIL** |
+| 99 Dev Corridor | ok | ok | no timed hazard | 0 / 0 / 0 | n/a | n/a | 100% / 100% / 100% | 2 (0.1) | 17.7 | 60 | PASS |
 
 ## Failures
 
-- level 34: window: screen 1: window 0 ms, needs 150 ms
-- level 99: softlock: no bot data
-- level 99: deaths: no bot data
+- level 35: deaths: medium bot median 7 deaths is below the target 8-12 (too easy)
 
 ## Notes (not failures)
 
-- level 34: strong bot gave up (30 deaths on one screen) in 3 of 300 runs
-- level 34: medium bot gave up (30 deaths on one screen) in 4 of 300 runs
-- level 34: weak bot gave up (30 deaths on one screen) in 4 of 300 runs
-- level 99: layout changed, no cached result and not in the `levels` input: NOT RUN
+- level 35: strong bot gave up (30 deaths on one screen) in 1 of 300 runs
+- level 35: weak bot gave up (30 deaths on one screen) in 1 of 300 runs
+- level 35: strong bot (30 ms) has MORE median deaths than the weak bot (250 ms): check the bot
 
-Status: **FAIL** (0 of 2 levels pass).
+Status: **FAIL** (1 of 2 levels pass).
 
 ### Level identity (layout hash at BASE_SHA vs HEAD)
 
-Allowed to change: 34
+Allowed to change: 35
 
 | Level | Base | HEAD | Result |
 |---|---|---|---|
@@ -61,7 +58,8 @@ Allowed to change: 34
 | 31 | 5ad0c545353f1639 | 5ad0c545353f1639 | identical |
 | 32 | a3ec2bb9815d48ce | a3ec2bb9815d48ce | identical |
 | 33 | ca7e031ffa97e78d | ca7e031ffa97e78d | identical |
-| 34 | 6feb3c42e394d2fc | 4f2542be22817202 | CHANGED (allowed) |
+| 34 | 6feb3c42e394d2fc | 6feb3c42e394d2fc | identical |
+| 35 | - | eb2a503f9118a5e4 | added (allowed) |
 | 99 | 37bbc364960df4fc | 37bbc364960df4fc | identical |
 
 Every level that was not meant to change has the same layout hash.
