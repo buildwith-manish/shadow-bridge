@@ -29,7 +29,7 @@ const l36 = (k) => [
   // 3. drag blind: the block above the light hums
   { ...screen('bridge', { ...LONG, traps: [biter(0, 250, k), ...(k.b2 ? [biter(1, 400, { ...k, ...k.b2 }, 80)] : [])] }), dark: [{ from: 340, to: 340 + k.blind, blind: true }] },
   // 4. the blackout hides a Faller
-  withExit({ ...screen('bridge', { ...withBlocks(LONG, [block(390, 140, 60, 26)]), traps: k.fb === 1 ? [faller(1, 420, 0.6), biter(0, 250, k)] : [faller(2, 420, 0.6, 214), biter(1, 400, k, 80)] }), dark: [{ from: 380, to: 380 + k.hide }] }, 825)
+  withExit({ ...screen('bridge', { ...withBlocks(LONG, [block(390, 140, 60, 26)]), traps: k.f2 ? [faller(1, 420, 0.6), faller(2, 380, 0.6, 214), biter(0, 250, k)] : k.fb === 1 ? [faller(1, 420, 0.6), biter(0, 250, k)] : [faller(2, 420, 0.6, 214), biter(1, 400, k, 80)] }), dark: [{ from: 380, to: 380 + k.hide }] }, 825)
 ];
 
 /* ---------- 37 Memory ---------- */
@@ -51,7 +51,7 @@ const l38 = (k) => [
   // 2. the glowing moth is the only guide
   { ...screen('bridge', { ...SLAB_Z, traps: [biter(0, 280, k, 60)] }), companion: { back: k.back }, dark: [{ from: 420, to: 420 + k.lockw, blind: true }], glow: { x: 380, y: 84 } },
   // 3. a second lamp switches on during the blackout
-  { ...screen('bridge', { gap: [280, 680], light: [215, 112], zone: { x: 130, y: 26, w: 700, h: 110 }, blocks: [block(350, 250, 260, 28)], lamps: [{ x: 480, y: 44, spread: 75, at: 400, warn: 0.6 }] }), dark: [{ from: 400, to: 520 }] },
+  { ...screen('bridge', { gap: [280, 680], light: [215, 112], zone: { x: 130, y: 26, w: 700, h: 110 }, blocks: [block(350, 250, 260, 28)], lamps: [{ x: 480, y: 44, spread: 75, at: 400, warn: 0.6 }], traps: k.s3b ? [biter(0, 300, k, 40)] : [] }), dark: [{ from: 400, to: 520 }] },
   // 4. Biter eyes mark where not to step
   withExit({ ...screen('bridge', { ...SLAB_Z, traps: [biter(0, 280, k, 60)] }), companion: { back: k.back }, dark: [{ from: 360, to: 650 }] }, 825)
 ];
@@ -81,11 +81,11 @@ const l40 = (k) => [
 ];
 
 export const KNOBS = {
-  36: { short: 70, lockw: 140, blind: 230, hide: 140, bw: 100, shut: 0.9, period: 1.7 },
-  37: { after: 2.5, fperiod: 2.6, plateAt: 380, plateRest: 262, gfrom: 360, gw: 130, bw: 100, shut: 0.9, period: 1.7 },
+  36: { short: 70, lockw: 160, blind: 230, hide: 140, bw: 100, shut: 0.9, period: 1.7, b2: {}, fb: 1 },
+  37: { after: 2.5, fperiod: 3, plateAt: 380, plateRest: 270, gfrom: 360, gw: 100, s4b: false, s3b: true, bw: 100, shut: 0.9, period: 1.7 },
   38: { back: 50, lockw: 160, bw: 100, shut: 0.9, period: 1.7 },
-  39: { dw: 220, bw: 100, shut: 0.9, period: 1.7 },
-  40: { reach: 90, near: 80, eperiod: 3.6, stagger: 1.2, bw: 100, shut: 0.9, period: 1.7 }
+  39: { dw: 220, bw: 110, shut: 1.0, period: 1.8 },
+  40: { reach: 90, near: 80, eperiod: 2.4, stagger: 0.8, bw: 100, shut: 0.9, period: 1.7 }
 };
 
 export const build = (id, k = KNOBS[id]) => {

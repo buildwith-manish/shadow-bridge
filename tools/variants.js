@@ -48,6 +48,7 @@ const out = REACTS.map((r) => {
 });
 say(out.join(' | '));
 
+if (v.nocheck) { say('checks skipped (nocheck: the eater windows are slow to measure)'); process.exit(0); }
 const checks = [];
 def.screens.forEach((s, i) => {
   if (before.includes(JSON.stringify(s))) return;
