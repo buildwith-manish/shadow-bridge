@@ -14,10 +14,18 @@ const PATCH = {
   // forget what it did with the moth when it died
   nomem: [["const failed = memory.mothFail.get(o.checkpoint);", "const failed = undefined;"]],
   // remember it only when the moth was still on the light at the fall
-  atfall: [["if (heldLife) memory.mothFail.set(e.screen, lastAction);", "if (heldLife && ring[ring.length - 1].held) memory.mothFail.set(e.screen, lastAction);"]]
+  atfall: [["if (heldLife) memory.mothFail.set(e.screen, lastAction);", "if (heldLife && ring[ring.length - 1].held) memory.mothFail.set(e.screen, lastAction);"]],
   // after dying while shaking, do not let go on purpose: decide from what it sees
   noflip: [["shaking = failed === 'letgo' ? true : failed === 'shake' ? false : worst < 4;", "shaking = failed === 'letgo' ? true : worst < 4;"]],
-  always: [["shaking = failed === 'letgo' ? true : failed === 'shake' ? false : worst < 4;", "shaking = true;"]]
+  // remember it per moth (the latest one to land), not per screen
+  permoth: [
+    ["function mothIncoming(g) {", "function latestMoth(g) {\n  const s = g.level.screens[g.checkpoint];\n  let k = -1;\n  g.moths.forEach((st, i) => { if (s.moths[i].acts && !st.gone && st.landAt != null && g.clock - st.landAt > 1e-6 && (k < 0 || st.landAt >= g.moths[k].landAt)) k = i; });\n  return k;\n}\nfunction mothIncoming(g) {"],
+    ["held: g.mothHeld, carry:", "held: g.mothHeld, moth: latestMoth(g), carry:"],
+    ["memory.mothFail.get(o.checkpoint)", "memory.mothFail.get(`${o.checkpoint}:${o.moth}`)"],
+    ["let lastAction = 'letgo';", "let lastAction = 'letgo';\n  let lastMoth = -1;"],
+    ["heldLife = true;\n", "heldLife = true;\n        lastMoth = latestMoth(g);\n"],
+    ["memory.mothFail.set(e.screen, lastAction)", "memory.mothFail.set(`${e.screen}:${lastMoth}`, lastAction)"]
+  ]
 }[patch];
 let src = fs.readFileSync(new URL('./bots/human.js', import.meta.url), 'utf8');
 PATCH.push(["memory.falls.push({ screen: e.screen, x: e.x });", "memory.falls.push({ screen: e.screen, x: e.x }); memory.log = memory.log || []; memory.log.push(e.screen + ':' + (heldLife ? (lastAction === 'shake' ? 'S' : 'L') : '-'));"]);

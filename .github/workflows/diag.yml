@@ -9,24 +9,24 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { level: 25, react: 30, variant: 'base', patch: 'none' }
-          - { level: 25, react: 80, variant: 'base', patch: 'none' }
-          - { level: 25, react: 250, variant: 'base', patch: 'none' }
-          - { level: 25, react: 30, variant: 'base', patch: 'noflip' }
-          - { level: 25, react: 80, variant: 'base', patch: 'noflip' }
-          - { level: 25, react: 250, variant: 'base', patch: 'noflip' }
-          - { level: 25, react: 30, variant: 'base', patch: 'always' }
-          - { level: 25, react: 80, variant: 'base', patch: 'always' }
-          - { level: 25, react: 250, variant: 'base', patch: 'always' }
           - { level: 21, react: 30, variant: 'base', patch: 'none' }
-          - { level: 21, react: 80, variant: 'base', patch: 'none' }
-          - { level: 21, react: 250, variant: 'base', patch: 'none' }
           - { level: 21, react: 30, variant: 'base', patch: 'noflip' }
+          - { level: 21, react: 30, variant: 'base', patch: 'permoth' }
+          - { level: 21, react: 80, variant: 'base', patch: 'none' }
           - { level: 21, react: 80, variant: 'base', patch: 'noflip' }
+          - { level: 21, react: 80, variant: 'base', patch: 'permoth' }
+          - { level: 21, react: 250, variant: 'base', patch: 'none' }
           - { level: 21, react: 250, variant: 'base', patch: 'noflip' }
-          - { level: 21, react: 30, variant: 'base', patch: 'always' }
-          - { level: 21, react: 80, variant: 'base', patch: 'always' }
-          - { level: 21, react: 250, variant: 'base', patch: 'always' }
+          - { level: 21, react: 250, variant: 'base', patch: 'permoth' }
+          - { level: 25, react: 30, variant: 'base', patch: 'none' }
+          - { level: 25, react: 30, variant: 'base', patch: 'noflip' }
+          - { level: 25, react: 30, variant: 'base', patch: 'permoth' }
+          - { level: 25, react: 80, variant: 'base', patch: 'none' }
+          - { level: 25, react: 80, variant: 'base', patch: 'noflip' }
+          - { level: 25, react: 80, variant: 'base', patch: 'permoth' }
+          - { level: 25, react: 250, variant: 'base', patch: 'none' }
+          - { level: 25, react: 250, variant: 'base', patch: 'noflip' }
+          - { level: 25, react: 250, variant: 'base', patch: 'permoth' }
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
