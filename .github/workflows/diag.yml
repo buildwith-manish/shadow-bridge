@@ -9,21 +9,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { level: 22, react: 30, variant: '22f' }
-          - { level: 22, react: 80, variant: '22f' }
-          - { level: 22, react: 250, variant: '22f' }
-          - { level: 22, react: 30, variant: '22g' }
-          - { level: 22, react: 80, variant: '22g' }
-          - { level: 22, react: 250, variant: '22g' }
-          - { level: 22, react: 30, variant: '22h' }
-          - { level: 22, react: 80, variant: '22h' }
-          - { level: 22, react: 250, variant: '22h' }
-          - { level: 22, react: 30, variant: '22i' }
-          - { level: 22, react: 80, variant: '22i' }
-          - { level: 22, react: 250, variant: '22i' }
-          - { level: 22, react: 30, variant: '22j' }
-          - { level: 22, react: 80, variant: '22j' }
-          - { level: 22, react: 250, variant: '22j' }
+          - { level: 22, react: 30, variant: '22e' }
+          - { level: 22, react: 80, variant: '22e' }
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
