@@ -1,4 +1,4 @@
-# Bot CI results (run 52310186244, commit 7af017d)
+# Bot CI results (run 52320732871, commit b18522b)
 
 Bots: strong / medium / weak = the human-like bot with a 30 / 80 / 250 ms reaction delay, through the same `step()` as the game. 60 runs each; levels that fail a bot rule or sit within 1 death of a limit are rerun with 300 runs (3 shards, own seed ranges) and the 300-run numbers replace the 60-run ones. Rules: solvable (solver), no soft-lock (any bot), safe timing window >= 150 ms (>= 300 ms where a hazard first appears), medium-bot median deaths inside the LEVELS.md chapter target. See `tools/level-rules.js`. Also: the medium bot's mean deaths must not drop from one level to the next by more than noise (`tools/monotonic-check.js`).
 
@@ -25,7 +25,7 @@ Bots: strong / medium / weak = the human-like bot with a 30 / 80 / 250 ms reacti
 | 19 Bold One | ok | ok | no timed hazard | 5 / 7 / 6 | 5-8 | ok | 100% / 98% / 98% | 2 (6.8) | 45.8 | 60 | PASS |
 | 20 The Shepherd | ok | ok | s1: 150 ms (need 150)<br>s2: 600 ms (need 150) | 4 / 6 / 8 | 5-8 | ok | 100% / 100% / 98% | 2 (2.8) | 36.9 | 300 (confirmed) | PASS |
 | 21 Visitor | ok | ok | s1: 600 ms (need 300)<br>s2: 600 ms (need 150)<br>s3: 450 ms (need 150)<br>s4: 150 ms (need 150) | 6 / 7 / 9.5 | 6-9 | ok | 100% / 100% / 98% | 3 (3.3) | 49.8 | 60 | PASS |
-| 22 Use the Moth | ok | ok | s1: 600 ms (need 150)<br>s2: 450 ms (need 150)<br>s3: 300 ms (need 150)<br>s4: 150 ms (need 150) | 5.5 / 7 / 9 | 6-9 | ok | 97% / 100% / 77% | 4 (3.1) | 45.6 | 60 | PASS |
+| 22 Use the Moth | ok | ok | s1: 600 ms (need 150)<br>s2: 450 ms (need 150)<br>s3: 300 ms (need 150)<br>s4: 600 ms (need 150) | 5.5 / 7 / 6.5 | 6-9 | ok | 98% / 100% / 98% | 4 (2.8) | 45.9 | 60 | PASS |
 | 23 Flutter | ok | ok | s2: 300 ms (need 150)<br>s3: 600 ms (need 150)<br>s4: 1900 ms (need 150)<br>s5: 600 ms (need 150) | 8 / 9 / 16 | 6-9 | ok | 100% / 99% / 100% | 5 (4.7) | 58.9 | 300 (confirmed) | PASS |
 | 24 Harmless | ok | ok | s1: 600 ms (need 150)<br>s2: 150 ms (need 150)<br>s3: 600 ms (need 150)<br>s4: 150 ms (need 150) | 5 / 6 / 6 | 6-9 | ok | 100% / 100% / 99% | 3 (2.5) | 41.7 | 300 (confirmed) | PASS |
 | 25 Swarm | ok | ok | s1: 600 ms (need 150)<br>s2: 150 ms (need 150)<br>s3: 600 ms (need 150)<br>s4: unbounded (need 300) | 5 / 6 / 12 | 6-9 | ok | 100% / 99% / 89% | 4 (3.6) | 44.9 | 300 (confirmed) | PASS |
@@ -71,8 +71,8 @@ Bots: strong / medium / weak = the human-like bot with a 30 / 80 / 250 ms reacti
 - level 19: weak bot gave up (30 deaths on one screen) in 1 of 60 runs
 - level 20: weak bot gave up (30 deaths on one screen) in 5 of 300 runs
 - level 21: weak bot gave up (30 deaths on one screen) in 1 of 60 runs
-- level 22: strong bot gave up (30 deaths on one screen) in 2 of 60 runs
-- level 22: weak bot gave up (30 deaths on one screen) in 14 of 60 runs
+- level 22: strong bot gave up (30 deaths on one screen) in 1 of 60 runs
+- level 22: weak bot gave up (30 deaths on one screen) in 1 of 60 runs
 - level 23: medium bot gave up (30 deaths on one screen) in 3 of 300 runs
 - level 23: weak bot gave up (30 deaths on one screen) in 1 of 300 runs
 - level 24: medium bot gave up (30 deaths on one screen) in 1 of 300 runs
@@ -98,7 +98,7 @@ Status: **FAIL** (32 of 36 levels pass).
 
 ### Level identity (layout hash at BASE_SHA vs HEAD)
 
-Allowed to change: 35
+Allowed to change: 22
 
 | Level | Base | HEAD | Result |
 |---|---|---|---|
@@ -123,7 +123,7 @@ Allowed to change: 35
 | 19 | 037abb00c65fd19b | 037abb00c65fd19b | identical |
 | 20 | 0bf6c1d503797659 | 0bf6c1d503797659 | identical |
 | 21 | 7a49fc47beb52a4d | 7a49fc47beb52a4d | identical |
-| 22 | a582c4fa272fcdbb | a582c4fa272fcdbb | identical |
+| 22 | a582c4fa272fcdbb | 3a32ca184f80378f | CHANGED (allowed) |
 | 23 | fa19dbdeefcfe64b | fa19dbdeefcfe64b | identical |
 | 24 | 70931907ca42fff6 | 70931907ca42fff6 | identical |
 | 25 | 214cec80b1313b0d | 214cec80b1313b0d | identical |
@@ -136,7 +136,7 @@ Allowed to change: 35
 | 32 | a3ec2bb9815d48ce | a3ec2bb9815d48ce | identical |
 | 33 | ca7e031ffa97e78d | ca7e031ffa97e78d | identical |
 | 34 | 6feb3c42e394d2fc | 6feb3c42e394d2fc | identical |
-| 35 | - | eb2a503f9118a5e4 | added (allowed) |
+| 35 | eb2a503f9118a5e4 | eb2a503f9118a5e4 | identical |
 | 99 | 37bbc364960df4fc | 37bbc364960df4fc | identical |
 
 Every level that was not meant to change has the same layout hash.
