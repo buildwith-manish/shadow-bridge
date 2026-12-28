@@ -9,16 +9,16 @@ import { createHuman } from './bots/human.js';
 const mod = (s, f) => ({ ...s, traps: s.traps.map((t) => ({ ...t, ...f })) });
 const run = (n, lv) => {
   const g = runGame(lv, tracker(), { maxSeconds: 120 });
-  const d = []; let wins = 0;
-  for (let i = 1; i <= 20; i++) { const r = playBot(lv, createHuman(34000 + i), { maxSeconds: 300 }); if (r.won) wins++; d.push(r.deaths); }
+  const d = []; let wins = 0; const at = {};
+  for (let i = 1; i <= 20; i++) { const r = playBot(lv, createHuman(34000 + i), { maxSeconds: 300 }); if (r.won) wins++; else at[r.stuckScreen ?? r.furthest] = (at[r.stuckScreen ?? r.furthest] || 0) + 1; d.push(r.deaths); }
   d.sort((a, b) => a - b);
-  return `${n}: tracker ${g.mode} | ${wins}/20 median ${(d[9] + d[10]) / 2}`;
+  return `${n}: tracker ${g.mode} | ${wins}/20 median ${(d[9] + d[10]) / 2} lost@${JSON.stringify(at)}`;
 };
 const whole = (c, s, p) => level({ id: 34, title: 'v' }, [D.YAWN, c, s, withExit(p, 825)]);
 const w = (s, bw) => mod(s, { bw });
 const fade = (s, min) => ({ ...s, shrink: { min, over: 220, lanterns: [480] } });
 const out = [];
-for (const [n, min, sbw, pbw] of [['S 310', 310, 100, 100], ['T 300', 300, 100, 100], ['U 300 w120', 300, 120, 120], ['V 290 w120', 290, 120, 120], ['W 290 w140', 290, 120, 140]]) {
-  out.push(run(n, level({ id: 34, title: 'v' }, [fade(D.YAWN, min), fade(D.CARRY, min), w(D.SPIT, sbw), withExit(w(D.PLAIN, pbw), 825)])));
+for (const [n, min, bw] of [['340 w100', 340, 100], ['340 w130', 340, 130], ['360 w120', 360, 120], ['360 w130', 360, 130], ['330 w130', 330, 130]]) {
+  out.push(run(n, level({ id: 34, title: 'v' }, [fade(D.YAWN, min), fade(D.CARRY, min), w(D.SPIT, Math.min(bw, 120)), withExit(w(D.PLAIN, bw), 825)])));
 }
 console.log(`::notice title=level 34 retune::${out.join('%0A')}`);
