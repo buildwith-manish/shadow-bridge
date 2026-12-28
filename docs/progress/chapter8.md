@@ -10,13 +10,14 @@ Owner: build levels 36-40 (mechanics first, then one level at a time). Levels 1-
 | 1 Mechanics in the core + unit tests (tests/blackout.test.js), renderer, sounds, card | done (825cbdf); eater test made independent of the eater period (cdba5e3) |
 | 2 Drafts of 36-40 (src/data/drafts/chapter8.js), variants in tools/variant-defs.js | done |
 | 3 Tuning: round 1 (probe 52355735821) and round 2 (probes 52357043443, 52357677301) | done, see "Tuning record" |
-| 4 Routes for the chosen drafts (Routes workflow, CH8_DRAFTS=1), register 36-40, Check + Deploy green | routes saved and 36-40 registered (4655627). Check and Deploy were red on one unit test (companion test hard-coded old level 38 screen 2 positions); test now scans the real screen (resume session) |
-| 5 Verify scope=36-40 | todo |
-| 6 Verify scope=all, final table, play-test list | todo |
+| 4 Routes for the chosen drafts, register 36-40, Check + Deploy green | done: routes saved, 36-40 registered (4655627); Check red on one stale companion test, fixed in 9636dee |
+| 5 Verify scope=36-40 | done: run 52365509031 (commit 9636dee) |
+| 6 Verify scope=all, final table, play-test list | done: run 52368068522 (commit 420ceae), 32 of 41 levels pass; see "Final results" |
 
 ## Resume notes
-- Resume from step 5. Order: Check + Deploy green on main, then Verify scope=36-40 (one Verify at a time), then scope=all at the end.
-- Test change (not an assertion weakening): `companion: shadow is needed back behind the walker too` used fixed x=360/400 and light 330 from an older layout of level 38 screen 2. It now scans lights and walker x on the real screen and asserts: companion never makes support easier, it does refuse somewhere the walker alone is on shadow, and both-on-shadow still passes.
+- Everything in the plan is done. Nothing is left to resume except the owner's play-test and, if wanted, a new tuning pass for the misses below (each level has already used its two rounds).
+- Test change (not an assertion weakening): `companion: shadow is needed back behind the walker too` used fixed x=360/400 and light 330 from an older layout of level 38 screen 2. It now scans lights and walker x on the real screen and asserts: the companion never makes support easier, it does refuse somewhere the walker alone is on shadow, and both-on-shadow still passes.
+- Deploy: the push run for 9636dee had tests and build green but deploy-pages said "Found 0 artifact(s)" on the first run and on two re-runs of it (an artifact-lookup problem on GitHub's side; the artifact was uploaded). A fresh workflow_dispatch of Deploy (52368065159, commit 420ceae) succeeded.
 
 ## Mechanics (src/core/dark.js, wired in game.js / compile.js)
 - Blackout: screen `dark: [{from, to, lock, blind, fake, silent, warn}]` in walker x. World drawn dark inside; the bridge stays; `lock` freezes the light; sputter (flicker + sound) `warn` = 0.6 s of walking before. Validation refuses a window with a shorter warning, a silent lock, or a silent window next to a dark Ghost.
@@ -49,4 +50,35 @@ Two rounds used on every level. Variants live in tools/variant-defs.js.
 
 ## Known issues to check in the final step
 - Monotonic (verify report): means 36 about 7, 37 about 8, 38 about 3.3, 39 about 12.6, 40 about 8.8. Levels 38 and 40 are easier than the level before; 38 because every harder version made the bots give up.
-- Level 35 mean is not known here; level 36 may also read as a drop.
+- Level 35 medium-bot mean is 8.25, so level 36 (7.03) is a monotonic miss too (drop 1.23, allowed 0.73). Confirmed in the scope=all run; see "Final results".
+
+## Final results (Verify scope=all 52368068522, 300 runs per bot, level 39 60 runs; strong 30 ms / medium 80 ms / weak 250 ms)
+Target deaths for chapter 8: 9-14 (LEVELS.md). Levels 1-35 layout hashes unchanged (identity job green).
+| Level | Median (strong / medium / weak) | Mean (strong / medium / weak) | Give-up % (strong / medium / weak) | Death target 9-14 | Not easier than the level before | Under 2% give-up | Hard rules (solvable, no soft-lock, windows) |
+|---|---|---|---|---|---|---|---|
+| 36 Lights Out | 6 / 6 / 7 | 6.52 / 7.03 / 8.03 | 0.3 / 0.3 / 0.7 | MISS (6) | MISS (7.03 vs 35: 8.25, allowed drop 0.73) | ok | ok |
+| 37 Memory | 7 / 7 / 7 | 8.02 / 8.06 / 8.13 | 0.0 / 0.0 / 0.3 | MISS (7) | ok | ok | ok |
+| 38 Glow | 2 / 2 / 2 | 2.66 / 2.64 / 2.76 | 0.0 / 0.0 / 0.0 | MISS (2) | MISS (2.64 vs 37: 8.06) | ok | ok |
+| 39 False Night | 12 / 12 / 11 | 13.02 / 12.97 / 11.82 | 0 / 0 / 0 | pass | ok | ok | ok |
+| 40 BOSS: The Lamp Eater | 5 / 6 / 6 | 7.98 / 8.77 / 7.66 | 1.7 / 2.3 / 1.7 | MISS (6) | MISS (8.77 vs 39: 12.97) | MISS (medium 2.3%) | ok |
+
+Other levels in the same run: the failures outside this chapter (24, 25, 26, 28, 34, 35) are the misses already on record from earlier chapters; no level changed outside 36-40.
+
+### Misses, recorded (no more tuning: two rounds were used on every level)
+- 36, 37: too easy by 3 and 2 deaths. Making screens harder made the bots give up (see the tuning record).
+- 38: far too easy (median 2). Every harder version either made the bots give up (9-45%) or failed the tracker. The companion rule alone does not cost the medium bot many deaths. Biggest miss of the chapter.
+- 40: median 6 and medium-bot give-up 2.3% (7 of 300). Screen 3 (three Eater lunges) is the cause: the medium bot gives up there.
+- 39: meets everything.
+
+## Bots cannot judge these: PLAY-TEST ON A PHONE
+The bots and the solver see no darkness and hear no sound; they only measure the shadows, timings and traps. Their numbers above say nothing about how hard the blackouts feel. Please play these screens:
+- 36.1, 36.2, 36.4: the flicker and sputter warning (0.6 s of walking) is visible and loud enough, and the world is readable after it goes dark. 36.2: you can tell the light is locked. 36.4: the Faller is announced before the dark.
+- 36.3 (blind drag): the hum of the block above the light can be followed by ear; check it with the phone speaker, on silent with vibration, and with headphones.
+- 37.1: the dim before GO (how much of the layout can you still remember, is it fair).
+- 37.2 and 37.3: lightning flashes (0.3 s on, 3 s period). Can you read the layout, and can you see the moving block's warning when it slides between flashes. Flicker or flash comfort (photosensitive players).
+- 37.4: the Ghost that casts no shadow in the dark: is its warning clear, and is it fair.
+- 38.1 and 38.2: the companion (small creature 50 behind you): is it visible, and is it clear it needs shadow too. 38.1: the eye light. 38.2: the glowing moth guide in the dark.
+- 38.3: the second lamp that switches on in the blackout: is it announced. 38.4: Biter eyes in the dark.
+- 39.1: dark with nothing changed; does it feel like a bluff. 39.2: the fake level-complete card over a live gap; the close button is easy to hit and the game keeps running. 39.3: sputter without darkness. 39.4: the silent blackout (nothing warns, nothing changes, so it is a bluff, not a hazard). 39.5: the fake ledge; is the lit/dark difference between ledge and shadow readable.
+- 40 (boss): eyes brighten for 0.6 s before a lunge (phase 1), loose lamps and the lure (phase 2), the three-support lure (phase 3). Is it understandable without text that dragging the light away or beside the lamp is the move? Is the boss's end clear (phase 3 is simplified: the lunges are fixed spots, no perch drop). Tune screen 3 if it feels unfair; the medium bot gives up there 2.3% of the time.
+- Overall: hints on all five levels are missing by design (owner adds them).
