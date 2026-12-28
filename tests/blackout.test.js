@@ -131,7 +131,8 @@ test('the Lamp Eater: eyes brighten for 0.6 s, then the light is eaten in its re
   assert.ok(!eaten(lure, 560, 100) && !eaten(lure, 600, 110) && eaten(lure, 330, 90));
   // through the game: a block casts no shadow for an eaten light
   const g = createGame(lvl(40));
-  const b = probeBlocks(g, 0, 3.9, -Infinity)[0];
+  const e0 = g.level.screens[0].eater[0]; // the moment of its lunge follows the level's own period, not a fixed second
+  const b = probeBlocks(g, 0, e0.delay + e0.period - e0.hold / 2, -Infinity)[0];
   assert.ok(!castsShadow(b, 330, 95) && castsShadow(b, 700, 95));
 });
 
