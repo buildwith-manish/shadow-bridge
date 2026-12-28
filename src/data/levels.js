@@ -553,13 +553,13 @@ const BASE_LEVELS = [
     screen('bridge', {
       gap: [240, 760], light: [165, 100], zone: { x: 130, y: 26, w: 980, h: 96 },
       blocks: [stone(240, 284, 160, 26, { max: 500 })],
-      moths: [moth({ at: 420, dir: 'down', speed: 45, stay: 1.6 })],
+      moths: [moth({ at: 420, dir: 'down', speed: 40, stay: 1.6 })],
       hint: 'This one pulls the light down, over a shy stone.'
     }),
     // 4. toward a corner: up and to the right
     withExit(screen('bridge', {
       gap: [280, 680], light: [490, 112], zone: { x: 130, y: 26, w: 700, h: 150 },
-      blocks: [block(350, 250, 260, 28)],
+      blocks: [block(350, 250, 270, 28)],
       moths: [moth({ at: 420, dir: 'upright', speed: 80 })],
       hint: 'And this one drags it toward a corner.'
     }), 825)
@@ -695,7 +695,7 @@ const BASE_LEVELS = [
     // 1. three small moths land one after another (the 21.2 high block), each with a wobble; one shake sends them all away
     screen('bridge', {
       gap: [290, 670], light: [475, 140], zone: { x: 130, y: 26, w: 740, h: 170 },
-      blocks: [block(400, 215, 150, 24)],
+      blocks: [block(400, 215, 164, 24)],
       moths: [
         moth({ at: 410, dir: 'up', speed: 38, size: 'small', wobble: { amp: 25, period: 1.4 } }),
         moth({ at: 450, dir: 'up', speed: 38, size: 'small', wobble: { amp: 25, period: 1.4 } }),
@@ -727,7 +727,7 @@ const BASE_LEVELS = [
     withExit(screen('bridge', {
       gap: [280, 680], light: [215, 112], zone: { x: 130, y: 26, w: 700, h: 110 },
       blocks: [mothBody(343, 236, 272, 34, { axis: 'y', amp: 20, speed: 1.1, phase: 0 })],
-      moths: [moth({ at: 440, dir: 'right', speed: 90, size: 'small' })],
+      moths: [moth({ at: 440, dir: 'right', speed: 78, size: 'small' })],
       hint: 'The giant moth casts its own shadow. Walk across it.'
     }), 825)
   ]),
