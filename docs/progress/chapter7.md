@@ -117,3 +117,4 @@ Round 1 only swept the screen in isolation; round 2 widened the lull window and 
 - Owner asked (28 Dec) to retune level 34 past the limit: it must be harder than level 33.
 - Retune measurements (diag, default bot; level 33 = median 17): fade on screens 1-2 min 360 w130 -> 11.5, 20/20; min 345 w130 -> 14.5, 19/20; both finish with the tracker. Waiting for owner choice.
 - Owner approved: ease level 33 (screen 4 mouths 55, shut 0.65), raise level 34 (fade 345 on screens 1-2, mouths 120/130). Verifying both.
+- Owner chose the faster path: level 33 restored to live; level 34 fade 360, mouths 120/130; solve and verify 34 only.
