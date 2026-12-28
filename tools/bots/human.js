@@ -345,6 +345,12 @@ export function createHuman(seed, overrides = {}) {
     },
     onEvents(evs, g) {
       for (const e of evs) {
+        if (e.type === 'spit' && levelRef) { // spat back: it now expects that mouth, as it would a trap it has seen
+          levelRef.screens[e.screen].traps.forEach((t, i) => {
+            const key = `${levelRef.id}:${e.screen}:${i}`;
+            if (t.spit && !memory.marks.has(key)) memory.marks.set(key, rng.range(-MARK_ERROR, MARK_ERROR));
+          });
+        }
         if (e.type === 'fall') {
           memory.falls.push({ screen: e.screen, x: e.x });
           if (heldLife) memory.mothFail.set(e.screen, lastAction);

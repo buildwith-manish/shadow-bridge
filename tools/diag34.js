@@ -14,7 +14,7 @@ const run = (n, screens) => {
   return `${n}: tracker ${g.mode} | bot ${wins}/20 mean ${(deaths / 20).toFixed(1)}`;
 };
 const out = [];
-for (const [x, y] of [[180, 60], [480, 60], [640, 60], [800, 120]]) {
+for (const [x, y] of [[330, 90]]) {
   const spit = { ...D.SPIT, light: { x, y } };
   const n = `light ${x},${y}`;
   out.push(run(`${n} alone`, [withExit(spit, 825)]), run(`${n} whole`, [D.YAWN, D.CARRY, spit, withExit(D.PLAIN, 825)]));
