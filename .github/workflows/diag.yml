@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        v: [A, B, C, D, E, F, G, H]
+        v: [a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, L33]
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/node-ci
