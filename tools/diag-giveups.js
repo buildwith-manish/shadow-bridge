@@ -8,6 +8,11 @@ const name = process.argv[4] || 'base';
 const runs = 300;
 const lv = (await loadLevels()).find((l) => l.id === id);
 const V = {
+  '22f': (s) => { s[3].moths[0].speed = 64; s[3].moths[1].speed = 54; },
+  '22g': (s) => { s[3].moths[0].speed = 62; s[3].moths[1].speed = 52; },
+  '22h': (s) => { s[3].moths[0].speed = 66; s[3].moths[1].speed = 50; },
+  '22i': (s) => { s[3].moths[0].speed = 60; s[3].moths[1].speed = 55; },
+  '22j': (s) => { s[3].moths[0].speed = 70; s[3].moths[1].speed = 48; },
   '22a': (s) => { s[3].moths[0].speed = 58; s[3].moths[1].speed = 48; },
   '22b': (s) => { s[3].moths[0].speed = 45; s[3].moths[1].speed = 40; },
   '22c': (s) => { s[3].blocks[0].w = 310; },
