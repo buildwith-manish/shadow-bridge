@@ -1,4 +1,5 @@
 import { toFinger } from '../../src/core/controls.js';
+import { dripStates, wet } from '../../src/core/drip.js';
 import { CONFIG } from '../../src/config.js';
 import { applyTraps, castsShadow, clampLight, clockPeriod, lampLit, lampStates, mirrorStates, windSpeed } from '../../src/core/game.js';
 import { makeRng } from './rng.js';
@@ -40,6 +41,18 @@ function mothIncoming(g) {
 const SHAKE_SWING = 20;
 const SHAKE_PERIOD_TICKS = 8;
 const CALM_SPEED = 220; // once a moth has come to a fast drag it keeps its finger under this (units/s)
+
+/** Level 35: what a player reads off the screen. The drip rhythm (like a lamp's beat), and the drawn ring in which the light
+ * makes the Biter sneeze: ground the sneeze carries them over needs no shadow. Other screens: windowScore, unchanged. */
+function mouthScore(s, clock, times, lx, ly, blocks, xs, ...rest) {
+  const sn = s.traps.find((t) => t.sneeze);
+  if (!sn && !s.drips) return windowScore(lx, ly, blocks, xs, ...rest);
+  const b = sn && blocks[sn.block];
+  const held = sn && Math.hypot(Math.max(b.x - lx, 0, lx - b.x - b.w), Math.max(b.y - ly, 0, ly - b.y - b.h)) <= sn.sneeze.near - 6;
+  const need = held ? xs.filter((x) => x < sn.sneeze.from || x > sn.sneeze.to) : xs;
+  const score = need.length ? windowScore(lx, ly, blocks, need, ...rest) : MARGIN_CAP;
+  return s.drips && times.some((t) => wet(dripStates(s.drips, clock + t), lx, ly)) ? Math.min(score, -40) : score;
+}
 
 export function createHuman(seed, overrides = {}) {
   const rng = makeRng(seed);
@@ -161,7 +174,7 @@ export function createHuman(seed, overrides = {}) {
   }
 
   /** Grid search for the light spot with the best worst-case margin over xs (world ground points). */
-  function best(g, o, blocks, xs, { around = null, radius = 170, step = 16, lamps = null, mirrors = null } = {}) {
+  function best(g, o, blocks, xs, { around = null, radius = 170, step = 16, lamps = null, mirrors = null, times = [] } = {}) {
     const fake = { level: g.level, screen: o.screen, cam: { x: o.camX } };
     const portals = g.level.screens[o.screen].portals;
     const worldBlocks = blocks.map((b) => ({ ...b, x: b.x + o.camX }));
@@ -182,7 +195,7 @@ export function createHuman(seed, overrides = {}) {
         if (Math.abs(c.x - x) > 0.5 || Math.abs(c.y - y) > 0.5) continue;
         // a slider block drifts toward the light: expect it about half a second closer to where this light would pull it
         const wb = hasSlider ? worldBlocks.map((b) => (b.slide ? slid(b, c.x + o.camX) : b)) : worldBlocks;
-        let sc = windowScore(c.x + o.camX, c.y, wb, xs, lamps, portals, mirrors, g.level.screens[o.screen].hollow, g.level.screens[o.screen].upper);
+        let sc = mouthScore(g.level.screens[o.screen], o.clock, times, c.x + o.camX, c.y, wb, xs, lamps, portals, mirrors, g.level.screens[o.screen].hollow, g.level.screens[o.screen].upper);
         if (around) sc -= 0.012 * Math.hypot(c.x - around.x, c.y - around.y);
         if (!top || sc > top.score) top = { x: c.x, y: c.y, score: sc };
       }
@@ -252,11 +265,11 @@ export function createHuman(seed, overrides = {}) {
       const startMirrors = s.mirrors.length ? startXs.map((x, i) => mirrorList(o, s, x, tGo + WINDOW[i])) : null;
       let plan = null;
       if (still) {
-        plan = best(g, o, bl, gapXs, { lamps: gapLamps, mirrors: gapMirrors });
+        plan = best(g, o, bl, gapXs, { lamps: gapLamps, mirrors: gapMirrors, times: [age, age + 0.3] });
         mode = 'static';
         if (!plan || plan.score < 8) plan = null;
       }
-      if (!plan) { plan = best(g, o, bl, startXs, { lamps: startLamps, mirrors: startMirrors }); mode = 'dynamic'; }
+      if (!plan) { plan = best(g, o, bl, startXs, { lamps: startLamps, mirrors: startMirrors, times: [age, age + 0.3] }); mode = 'dynamic'; }
       // on a screen with a beat to wait for, it only sets off when no lit patch is on its way (it can see the lamp's cycle)
       const worldBl = bl.map((b) => ({ ...b, x: b.x + o.camX }));
       const clocked = clockPeriod(s) > 0;
@@ -286,9 +299,10 @@ export function createHuman(seed, overrides = {}) {
       const mirrorsW = s.mirrors.length ? xs.map((x, i) => mirrorList(o, s, x, age + WINDOW[i] * look)) : null;
       const bl = blocksAhead(o, age + 0.15);
       const cur = finger || { x: o.lx, y: o.ly };
-      const here = windowScore(cur.x + o.camX, cur.y, bl.map((b) => ({ ...b, x: b.x + o.camX })), xs, lampsW, s.portals, mirrorsW, s.hollow, s.upper);
+      const times = [age, age + 0.15, age + 0.3, age + 0.45];
+      const here = mouthScore(s, o.clock, times, cur.x + o.camX, cur.y, bl.map((b) => ({ ...b, x: b.x + o.camX })), xs, lampsW, s.portals, mirrorsW, s.hollow, s.upper);
       if (here >= KEEP_MARGIN) { intent = { x: cur.x, y: cur.y }; return; }
-      const plan = best(g, o, bl, xs, { around: cur, lamps: lampsW, mirrors: mirrorsW });
+      const plan = best(g, o, bl, xs, { around: cur, lamps: lampsW, mirrors: mirrorsW, times });
       if (plan && plan.score > here + 2) intent = { x: plan.x, y: plan.y };
     }
   }
