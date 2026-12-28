@@ -1,6 +1,7 @@
 import { screen, withExit, level, block, faller, plate, runner, ghost, lunge, lamp, slider, wind, gust, stone, boldStone, looksShy, shyDoor, spinner, sneezer, moth, mothBody, portal } from './sections.js';
 import { SHRINK_INTRO, DOZE, MIRROR_BITER, THREE_BITERS } from './drafts/level33.js';
 import { YAWN, CARRY, SPIT, PLAIN } from './drafts/level34.js';
+import { BREATHE, MOUTH_WET, TEETH, SNEEZE_RIDE } from './drafts/level35.js';
 import { HARDENED } from './hardened.js';
 
 /* =====================================================================
@@ -1023,7 +1024,10 @@ const BASE_LEVELS = [
   level({
     id: 34, title: 'Good Dog',
     hint: 'Not every mouth means to eat you.'
-  }, [YAWN, CARRY, SPIT, withExit(PLAIN, 825)])
+  }, [YAWN, CARRY, SPIT, withExit(PLAIN, 825)]),
+  level({
+    id: 35, title: 'The Belly'
+  }, [BREATHE, MOUTH_WET, TEETH, withExit(SNEEZE_RIDE, 825)])
 ];
 
 

@@ -137,3 +137,9 @@ Round 1 only swept the screen in isolation; round 2 widened the lull window and 
 - Teeth window 0 diagnosed (diag 52286973995, 52287379013): it stays 0 with a mouth that never bites, so the three-block layout is the cause, not the Biters. Fix the blocks in round 2 (level 34's two long blocks measured 150).
 - 3 owner approved (28 Dec): drips on screen 2, the sneeze ride is required on screen 4, covers() may learn the new rules.
   Drips: src/core/drip.js + drawing. The wet rule sits in castsShadow(), so covers() needed no drip change; it got one line for the sneeze ride. No assertion or threshold changed.
+
+## Level 35: tuning round 2 (the last) and registration (28 Dec)
+- Diag 52293882316 (300 runs per bot, 16 variants). The teeth screen window is now 150 ms in every variant (two long blocks, mouth width 115 or 130). Give-ups 0-2 of 300 (at most 0.7%). Medians 5-8 (target 8-12), so a death-target miss.
+- Mouth width 130 made the tracker stop on screen 3 (the whole-level tracker test would fail); 115 lets it win.
+- Picked v14: drips [360, 480, 580] at 2.4 s on screen 2, mouths 115, drip [340, 400] at 3 s and tickle distance 115 on screen 4. Medians 7 / 7 / 7, means 8.0 / 8.0 / 7.8, give-ups 1 / 0 / 0 of 300, windows ok / ok / 150 / 1575 ms, solver solves all four, the ride is required (crossable without it: false), tracker VICTORY.
+- Registered in src/data/levels.js (no hint; the owner adds hints). BASE_SHA in bots.md is 8db9859, Changed levels: 35. Next: Routes, Verify scope=35 (dev level 99 is always included), Verify scope=all, Check and Deploy.

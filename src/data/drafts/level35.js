@@ -1,4 +1,4 @@
-/* Level 35 draft, "The Belly". NOT imported by the game until verify passes. */
+/* Level 35, "The Belly". Final layout = tuning round 2 variant v14 (diag 52293882316). */
 import { block, drift, screen } from '../sections.js';
 
 const breath = drift('y', 24, 1.8); // one breath for the whole bridge
@@ -22,3 +22,8 @@ export const sneeze = (spots, period, near = 70) => ({
   }),
   drips: drips(spots, period)
 });
+
+/* Final screens (round 2, variant v14): three drips at 2.4 s, mouths 115 wide, one drip at 3 s and tickle distance 115 on the ride. */
+export const MOUTH_WET = wetScreen([360, 480, 580], 2.4);
+export const TEETH = teeth(115);
+export const SNEEZE_RIDE = sneeze([340, 400], 3, 115);
