@@ -134,3 +134,4 @@ Round 1 only swept the screen in isolation; round 2 widened the lull window and 
 - Screens alone (diag 52282438688): breathing solvable, tracker wins, about 0 deaths. Sneeze solvable, window 300, tracker wins WITHOUT the ride (the gap can be bridged by shadow). Three-mouth teeth: window 0.
 - Tuning round 1 (diag 52284374038): breathing variants stay at 0.1-0.3 deaths. Teeth variants all window 0, including a two-mouth one.
 - Known issues: teeth window 0 (suspect the three-block layout, not confirmed). One tuning round left.
+- Teeth window 0 diagnosed (diag 52286973995, 52287379013): it stays 0 with a mouth that never bites, so the three-block layout is the cause, not the Biters. Fix the blocks in round 2 (level 34's two long blocks measured 150).
