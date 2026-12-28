@@ -13,11 +13,11 @@ const V = {
   '22c': (s) => { s[3].blocks[0].w = 310; },
   '22d': (s) => { s[3].blocks[0].w = 300; s[3].moths[0].speed = 58; s[3].moths[1].speed = 48; },
   '22e': (s) => { s[3].moths[1].at = 600; s[3].moths[1].speed = 45; },
-  '25a': (s) => { s[3].moths[0].speed = 65; s[0].moths.forEach((m) => { m.speed = 32; }); },
-  '25b': (s) => { s[3].moths[0].speed = 50; s[0].moths.forEach((m) => { m.wobble.amp = 14; }); },
-  '25c': (s) => { s[3].blocks[0].w = 295; s[0].blocks[0].w = 170; },
-  '25d': (s) => { s[3].blocks[0].w = 290; s[3].moths[0].speed = 65; s[0].moths.forEach((m) => { m.speed = 32; m.wobble.amp = 18; }); },
-  '25e': (s) => { s[3].moths[0].at = 500; s[3].moths[0].speed = 65; s[0].moths.forEach((m, i) => { m.at = 420 + 60 * i; }); }
+  '25f': (s) => { s[3].moths[0].speed = 65; s[0].blocks[0].w = 160; },
+  '25g': (s) => { s[3].moths[0].speed = 65; s[0].moths.forEach((q) => { q.speed = 30; }); },
+  '25h': (s) => { s[3].moths[0].speed = 65; s[0].moths.forEach((q) => { q.speed = 34; q.wobble.amp = 14; }); },
+  '25i': (s) => { s[3].moths[0].speed = 75; s[0].blocks[0].w = 165; },
+  '25j': (s) => { s[3].moths[0].speed = 65; s[0].blocks[0].w = 165; s[0].moths.forEach((q) => { q.speed = 35; }); }
 };
 if (V[name]) V[name](lv.def.screens);
 const gave = {}; const spots = {}; const deaths = []; const by = lv.def.screens.map(() => 0);

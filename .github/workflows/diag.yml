@@ -9,22 +9,23 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { level: 21, react: 30, variant: 'base' }
-          - { level: 21, react: 80, variant: 'base' }
-          - { level: 21, react: 250, variant: 'base' }
-          - { level: 24, react: 30, variant: 'base' }
-          - { level: 24, react: 80, variant: 'base' }
-          - { level: 24, react: 250, variant: 'base' }
-          - { level: 22, react: 250, variant: '22a' }
-          - { level: 22, react: 250, variant: '22b' }
-          - { level: 22, react: 250, variant: '22c' }
-          - { level: 22, react: 250, variant: '22d' }
-          - { level: 22, react: 250, variant: '22e' }
-          - { level: 25, react: 250, variant: '25a' }
-          - { level: 25, react: 250, variant: '25b' }
-          - { level: 25, react: 250, variant: '25c' }
-          - { level: 25, react: 250, variant: '25d' }
-          - { level: 25, react: 250, variant: '25e' }
+          - { level: 22, react: 30, variant: '22a' }
+          - { level: 22, react: 80, variant: '22a' }
+          - { level: 25, react: 30, variant: '25f' }
+          - { level: 25, react: 80, variant: '25f' }
+          - { level: 25, react: 250, variant: '25f' }
+          - { level: 25, react: 30, variant: '25g' }
+          - { level: 25, react: 80, variant: '25g' }
+          - { level: 25, react: 250, variant: '25g' }
+          - { level: 25, react: 30, variant: '25h' }
+          - { level: 25, react: 80, variant: '25h' }
+          - { level: 25, react: 250, variant: '25h' }
+          - { level: 25, react: 30, variant: '25i' }
+          - { level: 25, react: 80, variant: '25i' }
+          - { level: 25, react: 250, variant: '25i' }
+          - { level: 25, react: 30, variant: '25j' }
+          - { level: 25, react: 80, variant: '25j' }
+          - { level: 25, react: 250, variant: '25j' }
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
