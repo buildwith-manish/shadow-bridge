@@ -13,6 +13,7 @@ export { windSpeed, windTell, walkerPath, slowestSpeed } from './wind.js';
 export { shyDoorStep } from './door.js';
 import { lampReach } from './shrink.js';
 import { riding, sneezeRide } from './biter.js';
+import { dripStates, wet } from './drip.js';
 import { lampOnAt as dozeLamp } from './lamp.js';
 export { mothVelocity, mothLanded, mothLeaves } from './moth.js';
 
@@ -109,6 +110,7 @@ export function portalFold(screen, x) {
  * `near` is a ghost only while the light is closer than that to it. */
 export function castsShadow(b, lx, ly) {
   if (b.ghost || b.gone) return false;
+  if (b.drips && wet(b.drips, lx, ly)) return false; // level 35: a wet light is out
   if (b.near) {
     const dx = Math.max(b.x - lx, 0, lx - b.x - b.w);
     const dy = Math.max(b.y - ly, 0, ly - b.y - b.h);
@@ -242,6 +244,10 @@ export function applyTraps(screen, blocks, walkerX, clock) {
     const x = Math.max(screen.gap.x0, Math.min(screen.gap.x1, walkerX));
     const range = lampReach(screen.shrink, CONFIG.LIGHT_RANGE, screen.gap.x0, x);
     for (const b of blocks) b.range = range;
+  }
+  if (screen.drips && clock != null) { // level 35: every block carries the drips, like the faded reach
+    const drips = dripStates(screen.drips, clock);
+    for (const b of blocks) b.drips = drips;
   }
   for (const t of screen.traps) {
     if (t.kind === 'ghost') { // near: depends on the light. at: changes when passed. Neither: always a ghost.

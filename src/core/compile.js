@@ -1,4 +1,5 @@
 import { landingX } from './biter.js';
+import { DRIP } from './drip.js';
 import { CONFIG } from '../config.js';
 import { clockPeriod } from './lamp.js';
 import { shyDoorOf } from './door.js';
@@ -55,6 +56,7 @@ export function compileLevel(def) {
       shyDoor: s.shyDoor && s.exitX != null ? (() => { const d = shyDoorOf(s); return { ...d, home: o + s.exitX, min: o + d.min, max: o + d.max }; })() : null,
       runner: s.runner ? { at: o + s.runner.at, to: o + s.runner.to, warn: s.runner.warn != null ? s.runner.warn : 0.2 } : null,
       ...(s.shrink ? { shrink: { min: s.shrink.min, over: s.shrink.over, lanterns: (s.shrink.lanterns || []).map((x) => o + x) } } : {}),
+      ...(s.drips ? { drips: s.drips.map((d) => ({ x: o + d.x, period: d.period, delay: d.delay || 0, warn: d.warn != null ? d.warn : 0.6 })) } : {}),
       traps: (s.traps || []).map((t) => ({
         ...t,
         ...(t.at != null ? { at: o + t.at } : {}),
@@ -227,6 +229,10 @@ export function validateLevel(def) {
     if (s.upper) {
       if (!(s.upper.y > 100 && s.upper.y < CONFIG.BRIDGE_Y - 40)) bad(`${p} upper walker: walks above the ground`);
       if ((s.blocks || []).some((b) => b.y + b.h >= s.upper.y - 10)) bad(`${p} upper walker: every block hangs above its path`);
+    }
+    for (const [j, d] of (s.drips || []).entries()) { // level 35: it must be seen, then fall clear, in every period
+      const warn = d.warn != null ? d.warn : 0.6;
+      if (!(d.x > CONFIG.VIEW_X0 + 10 && d.x < CONFIG.VIEW_X1 - 10 && warn > 0 && (d.delay || 0) >= 0 && d.period >= warn + (CONFIG.BRIDGE_Y + DRIP.LEN) / DRIP.SPEED)) bad(`${p} drip ${j + 1}: needs a spot in view, a warning, and a period long enough to fall`);
     }
     if (s.wind) {
       const w = s.wind;

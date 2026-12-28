@@ -1,4 +1,4 @@
-import { inMouth } from '../src/core/biter.js';
+import { inMouth, sneezeRide } from '../src/core/biter.js';
 import { supportedWith as supportedWithLamps, slideStep as slideStepAny, walkerPath as walkerPathAny } from '../src/core/game.js';
 import { CONFIG } from '../src/config.js';
 import { lampsAllow } from '../src/core/lamp.js';
@@ -17,6 +17,7 @@ function blocksWhen(g, x) {
 
 function covers(g, blocks, lx, ly, x) {
   const wx = g.cam.x + lx;
+  if (sneezeRide(blocks, wx, ly, x)) return true; // level 35: a sneezing Biter carries the walker (owner approved, 2026-12-28)
   const own = blocks.some((b) => {
     if (!castsShadow(b, wx, ly)) return false;
     const p = buildBlockShadowPolygon(wx, ly, b, 0);

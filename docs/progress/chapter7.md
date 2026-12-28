@@ -135,3 +135,5 @@ Round 1 only swept the screen in isolation; round 2 widened the lull window and 
 - Tuning round 1 (diag 52284374038): breathing variants stay at 0.1-0.3 deaths. Teeth variants all window 0, including a two-mouth one.
 - Known issues: teeth window 0 (suspect the three-block layout, not confirmed). One tuning round left.
 - Teeth window 0 diagnosed (diag 52286973995, 52287379013): it stays 0 with a mouth that never bites, so the three-block layout is the cause, not the Biters. Fix the blocks in round 2 (level 34's two long blocks measured 150).
+- 3 owner approved (28 Dec): drips on screen 2, the sneeze ride is required on screen 4, covers() may learn the new rules.
+  Drips: src/core/drip.js + drawing. The wet rule sits in castsShadow(), so covers() needed no drip change; it got one line for the sneeze ride. No assertion or threshold changed.

@@ -1,6 +1,8 @@
 import { drawBiter, drawRide, drawSpit } from './render-biter.js';
 import { riding, sneezeRide } from './core/biter.js';
 import { drawShrink } from './render-shrink.js';
+import { drawDrips } from './render-drip.js';
+import { dripStates } from './core/drip.js';
 import { biterPhase } from './core/biter.js';
 import { CONFIG } from './config.js';
 import { ctx } from './dom.js';
@@ -489,6 +491,10 @@ export function drawScene() {
     }
   }
   for (let k = first; k <= lastIdx; k++) if (L.screens[k].flip || L.screens[k].frame) drawMirrorFrame(L.screens[k], k === g.screen ? g.walker.x : -Infinity);
+  for (let k = first; k <= lastIdx; k++) { // level 35
+    const s = L.screens[k];
+    if (s.drips) drawDrips(ctx, dripStates(s.drips, k === g.screen ? g.clock : 0), CONFIG.BRIDGE_Y);
+  }
   if (L.exitX != null) {
     const ex = liveDoorX(g, g.screen === L.screens.length - 1 ? g.walker.x : -Infinity);
     upright(ex, CONFIG.BRIDGE_Y, () => {

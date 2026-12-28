@@ -1,4 +1,5 @@
 import { CONFIG } from '../config.js';
+import { wet } from './drip.js';
 import { buildBlockShadowPolygon, isPointInPolygonWithTolerance } from '../geometry.js';
 
 /* Chapter 7: the Biter. It lives in a section [bx, bx + bw] of a block. The ground shadow of that section is its mouth:
@@ -38,6 +39,7 @@ export const riding = (blocks, x) => blocks.some((b) => b.biter?.carry && x >= b
 /** Level 35: a tickled Biter sneezes and carries the walker. It holds them in its stretch [from, to] only while the light
  * is within `near` of its block: take the light away and the ride stops. No history, so the game and the bots agree. */
 export function sneezeRide(blocks, lx, ly, x) {
+  if (blocks[0]?.drips && wet(blocks[0].drips, lx, ly)) return false; // a wet light tickles nobody
   return blocks.some((b) => {
     const s = b.biter?.sneeze;
     if (!s || x < s.from || x > s.to) return false;

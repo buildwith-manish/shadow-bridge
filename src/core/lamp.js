@@ -186,6 +186,7 @@ export function clockPeriod(s) {
     if (l.sweep) ms.push(Math.round(l.sweep.period * 1000));
   }
   if (s.wind) ms.push(Math.round(s.wind.period * 1000));
+  for (const d of s.drips || []) ms.push(Math.round(d.period * 1000)); // level 35
   for (const m of s.mirrors || (s.mirror ? [s.mirror] : [])) if (m.turn) ms.push(Math.round(m.turn.period * 1000));
   for (const b of s.blocks || []) { // a turning rectangle looks the same again after half a turn
     if (b.spin) ms.push(Math.round((b.spin.period || CONFIG.SPIN_PERIOD) * 500));

@@ -88,6 +88,7 @@ export function hazardsOf(screenDef) {
   if (screenDef.mirror && screenDef.mirror.turn) kinds.add('mirror-turn');
   if (screenDef.twin && screenDef.twin.at != null) kinds.add('twin');
   if (screenDef.wind) kinds.add('wind');
+  if (screenDef.drips && screenDef.drips.length) kinds.add('drip'); // level 35
   if (screenDef.traps && screenDef.traps.length) {
     for (const t of screenDef.traps) {
       if (t && TIMED_TRAPS.includes(t.kind)) { if (isTimed(t)) kinds.add(t.kind); }

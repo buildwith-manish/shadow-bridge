@@ -46,3 +46,43 @@ test('sneeze ride: the validator wants a distance the light can reach', () => {
   assert.deepEqual(validateLevel(sneeze()), []);
   assert.match(validateLevel(sneeze(CONFIG.LIGHT_RADIUS))[0], /sneeze needs a reachable distance/);
 });
+
+import { dripStates, wet, DRIP } from '../src/core/drip.js';
+import { clockPeriod, castsShadow } from '../src/core/game.js';
+
+const drip = { x: 400, period: 3, delay: 0, warn: 0.6 };
+
+test('drips: the drop is seen hanging before it can put the light out', () => {
+  for (let t = 0; t < drip.warn; t += 0.05) {
+    const s = dripStates([drip], t);
+    assert.ok(s[0].hang);
+    assert.ok(!wet(s, 400, 30), `wet while still hanging at ${t}`);
+  }
+});
+
+test('drips: a falling drop wets only a light in its column, for a moment', () => {
+  const t = drip.warn + 130 / DRIP.SPEED; // lower end at y = 130
+  const s = dripStates([drip], t);
+  assert.ok(wet(s, 400, 100));
+  assert.ok(!wet(s, 400 + DRIP.R + 1, 100), 'beside the column');
+  assert.ok(!wet(s, 400, 140), 'below the drop');
+  assert.ok(!wet(dripStates([drip], t + 0.5), 400, 100), 'it has passed');
+  assert.ok(wet(dripStates([drip], t + drip.period), 400, 100), 'it comes again');
+});
+
+test('drips: a wet light casts no shadow, and the drips set the clock period', () => {
+  const b = { x: 300, y: 230, w: 100, h: 26, drips: dripStates([drip], drip.warn + 130 / DRIP.SPEED) };
+  assert.ok(!castsShadow(b, 400, 100));
+  assert.ok(castsShadow(b, 340, 100));
+  assert.equal(clockPeriod({ drips: [drip], blocks: [] }), 3);
+});
+
+test('drips: the validator wants time to warn and fall', () => {
+  const def = (period) => {
+    const d = lv([block(330, 240, 200, 28)], []);
+    d.screens[0] = { ...d.screens[0], drips: [{ x: 400, period }] };
+    return d;
+  };
+  assert.deepEqual(validateLevel(def(3)), []);
+  assert.match(validateLevel(def(1))[0], /long enough to fall/);
+});
