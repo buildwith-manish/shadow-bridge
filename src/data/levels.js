@@ -3,7 +3,6 @@ import { SHRINK_INTRO, DOZE, MIRROR_BITER, THREE_BITERS } from './drafts/level33
 import { YAWN, CARRY, SPIT, PLAIN } from './drafts/level34.js';
 import { BREATHE, MOUTH_WET, TEETH, SNEEZE_RIDE } from './drafts/level35.js';
 import { HARDENED } from './hardened.js';
-import { DRAFT_LEVELS } from './drafts/chapter8.js';
 
 /* =====================================================================
  * LEVELS (data). Each level is a list of screens built from sections.
@@ -1032,8 +1031,7 @@ const BASE_LEVELS = [
 ];
 
 
-// Chapter 8 (levels 36-40) is built in drafts/chapter8.js; it is registered here once its routes are saved.
-export const LEVELS = [...BASE_LEVELS, ...DRAFT_LEVELS].map((l) => ({
+export const LEVELS = BASE_LEVELS.map((l) => ({
   ...l,
   screens: l.screens.map((s, i) => HARDENED[`${l.id}.${i + 1}`] ?? s)
 }));
