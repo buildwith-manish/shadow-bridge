@@ -63,3 +63,9 @@ ch8(38, 'M', { long: true, two: true });
 ch8(38, 'N', { bw: 70, back: 40 });
 ch8(38, 'O', { long: true, two: true, back: 35 });
 ch8(38, 'P', { long: true, two: true, bw: 110, shut: 1.0, period: 1.8 });
+
+// level 38, one more probe on the layout that the solver can solve (two blocks, one Biter per screen)
+ch8(38, 'Q', { long: true, bw: 110, shut: 1.0, period: 1.8 });
+ch8(38, 'R', { long: true, bw: 120, shut: 1.1, period: 1.8 });
+ch8(38, 'S', { long: true, bw: 120, shut: 1.1, period: 1.8, back: 35, lockw: 220 });
+ch8(38, 'T', { bw: 80, shut: 0.8, period: 1.7, back: 40 });
