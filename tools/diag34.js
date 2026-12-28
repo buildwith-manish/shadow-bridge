@@ -18,11 +18,7 @@ const whole = (c, s, p) => level({ id: 34, title: 'v' }, [D.YAWN, c, s, withExit
 const w = (s, bw) => mod(s, { bw });
 const fade = (s, min) => ({ ...s, shrink: { min, over: 220, lanterns: [480] } });
 const out = [];
-for (const [n, min, a, b, c, d] of [
-  ['N fade plain', 310, 0, 0, 0, 1], ['O fade spit+plain', 310, 0, 0, 1, 1], ['P fade all 310', 310, 1, 1, 1, 1],
-  ['Q fade all 290', 290, 1, 1, 1, 1], ['R fade all 270', 270, 1, 1, 1, 1]
-]) {
-  const f = (on, s) => (on ? fade(s, min) : s);
-  out.push(run(n, level({ id: 34, title: 'v' }, [f(a, D.YAWN), f(b, D.CARRY), f(c, D.SPIT), withExit(f(d, D.PLAIN), 825)])));
+for (const [n, min, sbw, pbw] of [['S 310', 310, 100, 100], ['T 300', 300, 100, 100], ['U 300 w120', 300, 120, 120], ['V 290 w120', 290, 120, 120], ['W 290 w140', 290, 120, 140]]) {
+  out.push(run(n, level({ id: 34, title: 'v' }, [fade(D.YAWN, min), fade(D.CARRY, min), w(D.SPIT, sbw), withExit(w(D.PLAIN, pbw), 825)])));
 }
 console.log(`::notice title=level 34 retune::${out.join('%0A')}`);
