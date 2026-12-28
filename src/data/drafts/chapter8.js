@@ -45,15 +45,18 @@ const l37 = (k) => [
 ];
 
 /* ---------- 38 Glow ---------- */
+// screens 2 and 4: one slab (k.long unset) leaves the walker and the companion no room; k.long uses two blocks like levels 36 and 37
+const base38 = (k) => (k.long ? LONG : SLAB_Z);
+const biters38 = (k) => (k.long ? [biter(0, 250, k), ...(k.two ? [biter(1, 400, k, 80)] : [])] : [biter(0, 280, k, 60)]);
 const l38 = (k) => [
   // 1. the companion alone; the eyes give a little light in the dark
   { ...screen('bridge', { ...SLAB }), companion: { back: k.back }, dark: [{ from: 420, to: 480 }] },
   // 2. the glowing moth is the only guide
-  { ...screen('bridge', { ...SLAB_Z, traps: [biter(0, 280, k, 60)] }), companion: { back: k.back }, dark: [{ from: 420, to: 420 + k.lockw, blind: true }], glow: { x: 380, y: 84 } },
+  { ...screen('bridge', { ...base38(k), traps: biters38(k) }), companion: { back: k.back }, dark: [{ from: 420, to: 420 + k.lockw, blind: true }], glow: { x: 380, y: 84 } },
   // 3. a second lamp switches on during the blackout
   { ...screen('bridge', { gap: [280, 680], light: [215, 112], zone: { x: 130, y: 26, w: 700, h: 110 }, blocks: [block(350, 250, 260, 28)], lamps: [{ x: 480, y: 44, spread: 75, at: 400, warn: 0.6 }], traps: k.s3b ? [biter(0, 300, k, 40)] : [] }), dark: [{ from: 400, to: 520 }] },
   // 4. Biter eyes mark where not to step
-  withExit({ ...screen('bridge', { ...SLAB_Z, traps: [biter(0, 280, k, 60)] }), companion: { back: k.back }, dark: [{ from: 360, to: 650 }] }, 825)
+  withExit({ ...screen('bridge', { ...base38(k), traps: biters38(k) }), companion: { back: k.back }, dark: [{ from: 360, to: 650 }] }, 825)
 ];
 
 /* ---------- 39 False Night ---------- */

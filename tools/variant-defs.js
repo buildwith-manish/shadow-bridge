@@ -56,3 +56,10 @@ ch8(37, 'K', { s4b: true, s4k: { bw: 90, shut: 0.8, period: 1.7 } });
 ch8(39, 'G', { bw: 115, shut: 1.05, period: 1.8 });
 ch8(39, 'H', { ...MID, s2b: true });
 ch8(39, 'I', { bw: 115, shut: 1.05, period: 1.8, s2b: true });
+
+// level 38: screens 2 and 4 could not be solved (solver NOT SOLVED, slack10 NO in every earlier variant): a layout that can
+ch8(38, 'L', { long: true });
+ch8(38, 'M', { long: true, two: true });
+ch8(38, 'N', { bw: 70, back: 40 });
+ch8(38, 'O', { long: true, two: true, back: 35 });
+ch8(38, 'P', { long: true, two: true, bw: 110, shut: 1.0, period: 1.8 });
