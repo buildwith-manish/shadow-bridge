@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        v: [breathe14, breathe18, breathe24, teeth60, teeth70, teeth90, sneeze70, sneeze50]
+        v: [b1, b2, b3, b4, t1, t2, t3, t4, t5, t6]
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/node-ci
