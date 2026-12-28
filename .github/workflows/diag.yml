@@ -5,14 +5,14 @@ permissions:
   contents: read
 jobs:
   diag:
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        v: [v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16]
-        runs: [300]
+        level: [22, 25]
+        react: [30, 80, 250]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/node-ci
-      - run: node tools/diag35.js ${{ matrix.v }} ${{ matrix.runs }}
+      - run: node tools/diag-giveups.js ${{ matrix.level }} ${{ matrix.react }}
