@@ -18,6 +18,14 @@ export function drawBiter(ctx, t, block, phase, lx, ly) {
   const awake = phase === 'warn' || phase === 'shut';
   if (t.plain && !awake) return; // a plain-looking shadow: no eyes or mouth until it warns
   ctx.save();
+  if (t.sneeze) { // level 35: how close the light must come to tickle it, shown from the start
+    const n = t.sneeze.near;
+    ctx.strokeStyle = 'rgba(150, 230, 170, 0.45)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 8]);
+    ctx.strokeRect(block.x - n, block.y - n, block.w + 2 * n, block.h + 2 * n);
+    ctx.setLineDash([]);
+  }
   ctx.fillStyle = 'rgba(20, 8, 14, 0.75)';
   ctx.fillRect(m.x, m.y + m.h - 7, m.w, 7); // the mouth on the block
   if (phase === 'asleep' && t.lull) drawMoth(ctx, m.x + m.w / 2, m.y - 22);

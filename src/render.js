@@ -1,5 +1,5 @@
 import { drawBiter, drawRide, drawSpit } from './render-biter.js';
-import { riding } from './core/biter.js';
+import { riding, sneezeRide } from './core/biter.js';
 import { drawShrink } from './render-shrink.js';
 import { biterPhase } from './core/biter.js';
 import { CONFIG } from './config.js';
@@ -541,7 +541,7 @@ export function drawScene() {
 
   if (L.screens[g.screen].shrink) drawShrink(ctx, L.screens[g.screen], CONFIG.BRIDGE_Y, g.walker.x, g.blocks[0]?.range, lx, ly);
 
-  if (riding(g.blocks, g.walker.x)) drawRide(ctx, g.walker.x, CONFIG.BRIDGE_Y);
+  if ((riding(g.blocks, g.walker.x) || sneezeRide(g.blocks, g.light.x, g.light.y, g.walker.x))) drawRide(ctx, g.walker.x, CONFIG.BRIDGE_Y);
   if (g.spat && g.time - g.spat.time < 0.7) drawSpit(ctx, g.spat.x, g.walker.x, CONFIG.BRIDGE_Y, (g.time - g.spat.time) / 0.7);
 
   // 9. Character and light orb
