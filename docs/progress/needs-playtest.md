@@ -180,3 +180,21 @@ Check on a phone: the items under "Play-test" in docs/progress/chapter6.md. Does
 ## Chapter 6 polish (verify 52075728777)
 Medians strong / medium / weak (300 runs): 26 1.5/2/2, 27 7/7/5, 28 6/6/7 (miss), 29 6/7/7, 30 7/7/6.
 Check on a phone: 27 screen 4, 30 screen 3, and 30 screen 1 (most bot deaths).
+
+# Needs play-test: level 35 The Belly (chapter 7 boss)
+
+Death target 8-12 median deaths (medium bot). Verify 52309059720 (scope=35, 300-run rerun). A miss is recorded, not chased: the two tuning rounds are used.
+
+| Level | Median (strong / medium / weak) | Target | Result |
+|---|---|---|---|
+| 35 The Belly | 7 / 7 / 6 | 8-12 | **MISS** (too easy by one death). Medium mean about 8.0; worst screen is 3 (teeth), mean 3.9 |
+
+Everything else passes: solvable, no soft-lock, clear 100 / 100 / 100%, bot give-ups 1 of 300 (strong) and 1 of 300 (weak), windows s3 150 ms (the floor), s4 1575 ms, s1 and s2 unbounded. The hint is empty on purpose (hints come later).
+
+Check on a phone:
+- Screen 3 (teeth): the window is exactly 150 ms. Do the left-to-right mouths read clearly before the first one closes? Is the 0.6 s warning enough on a thumb?
+- Screen 2: do the three drips read as "the light is the only dry thing" before the first one lands? Can you tell which drip is next?
+- Screen 4: is the sneeze ride clear as the only way across (the gap cannot be bridged by shadow)? Is keeping the light within 115 of the mouth natural, or does it feel like guessing? Was the yawn visible before the sneeze?
+- Screen 1: the breathing bridge has almost no deaths (about 0.2). Is it a fair opener, or too gentle for a boss?
+- Does the level feel like a boss, harder than 34 (Good Dog, median 3 / 3.5 / 5)? A median of 7 is under the chapter target.
+- Length: bots finish in about 45 s; LEVELS.md asks 1-2 minutes for a boss run.

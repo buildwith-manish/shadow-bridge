@@ -143,3 +143,7 @@ Round 1 only swept the screen in isolation; round 2 widened the lull window and 
 - Mouth width 130 made the tracker stop on screen 3 (the whole-level tracker test would fail); 115 lets it win.
 - Picked v14: drips [360, 480, 580] at 2.4 s on screen 2, mouths 115, drip [340, 400] at 3 s and tickle distance 115 on screen 4. Medians 7 / 7 / 7, means 8.0 / 8.0 / 7.8, give-ups 1 / 0 / 0 of 300, windows ok / ok / 150 / 1575 ms, solver solves all four, the ride is required (crossable without it: false), tracker VICTORY.
 - Registered in src/data/levels.js (no hint; the owner adds hints). BASE_SHA in bots.md is 8db9859, Changed levels: 35. Next: Routes, Verify scope=35 (dev level 99 is always included), Verify scope=all, Check and Deploy.
+
+## Level 35 result
+- Verify 52309059720 (scope=35, level 99 included): level 35 solved (routes saved, Routes 52308406269), windows ok (s3 150 ms), clear 100 / 100 / 100%, give-ups 1 / 0 / 1 of 300, median 7 / 7 / 6. Only the death target (8-12) fails: a recorded miss in docs/progress/needs-playtest.md. Level 99 PASS. Levels 1-34 identical to BASE_SHA.
+- Next: Verify scope=all, then Check and Deploy.
