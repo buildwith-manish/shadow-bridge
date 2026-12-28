@@ -32,12 +32,19 @@ export const VARIANTS = {
   '30F': { level: 30, screens: third({"id": "bridge", "gap": {"x0": 270, "x1": 690}, "light": {"x": 560, "y": 104}, "zone": {"x": 130, "y": 26, "w": 700, "h": 126}, "blocks": [{"x": 310, "y": 274, "w": 200, "h": 26}, {"x": 590, "y": 252, "w": 220, "h": 26}], "hint": "Once more it walks above you. Keep both in the shadow.", "upper": {"y": 325}, "boss": {"x": 860, "y": 90, "kind": "reflection"}}) }
 };
 
-// Chapter 8 (levels 36-40): whole-level drafts. A = the draft, B = easier, C = harder. Judged by tools/variants.js on the WHOLE level.
+// Chapter 8 (levels 36-40): whole-level drafts, judged by tools/variants.js on the WHOLE level. Round 1 (design A/B/C was the first probe).
 const ch8 = (id, name, over) => { VARIANTS[`${id}${name}`] = { level: id, def: () => build(id, { ...KNOBS[id], ...over }) }; };
-const EASY = { bw: 80, shut: 0.7 };
 const HARD = { bw: 120, shut: 1.1, period: 1.8 };
-ch8(36, 'A', {}); ch8(36, 'B', { ...EASY, lockw: 100, blind: 180, hide: 110 }); ch8(36, 'C', { ...HARD, lockw: 180, hide: 170 });
-ch8(37, 'A', {}); ch8(37, 'B', { ...EASY, plateRest: 250 }); ch8(37, 'C', { ...HARD, plateRest: 270, gw: 150 });
-ch8(38, 'A', {}); ch8(38, 'B', { ...EASY, back: 40 }); ch8(38, 'C', { ...HARD, back: 60 });
-ch8(39, 'A', {}); ch8(39, 'B', { ...EASY }); ch8(39, 'C', { ...HARD });
-ch8(40, 'A', {}); ch8(40, 'B', { ...EASY, reach: 70, eperiod: 4 }); ch8(40, 'C', { ...HARD, reach: 110, near: 70, eperiod: 3.2 });
+const MID = { bw: 110, shut: 1.0, period: 1.8 };
+ch8(36, 'D', { lockw: 160, b2: {}, fb: 1 });
+ch8(36, 'E', { lockw: 140, lb: HARD, b2: {}, fb: 1 });
+ch8(36, 'F', { lockw: 150, lb: MID, b2: {}, fb: 1 });
+ch8(36, 'G', { lockw: 160, b2: HARD, fb: 1 });
+ch8(37, 'D', { gw: 70, s4b: false, plateRest: 270 });
+ch8(37, 'E', { gw: 90, plateRest: 270, s3b: true });
+ch8(37, 'F', { gw: 60, plateRest: 270, fperiod: 3 });
+ch8(37, 'G', { gw: 100, s4b: false, plateRest: 270, fperiod: 3, s3b: true });
+ch8(38, 'A', {}); ch8(38, 'B', { bw: 80, shut: 0.7, back: 40 }); ch8(38, 'C', { ...HARD, back: 60 }); ch8(38, 'D', { ...MID, back: 60, lockw: 200 });
+ch8(39, 'D', MID);
+ch8(39, 'E', { bw: 100, shut: 0.9, period: 1.8, dw: 300 });
+ch8(39, 'F', { bw: 105, shut: 0.95, period: 1.8 });

@@ -25,11 +25,11 @@ const l36 = (k) => [
   // 1. a short blackout; the bridge stays
   { ...screen('bridge', { ...SLAB, hint: 'The lights flicker, then go out. The bridge stays.' }), dark: [{ from: 430, to: 430 + k.short }] },
   // 2. a longer blackout with the light locked
-  { ...screen('bridge', { ...SLAB_Z, traps: [biter(0, 280, k, 60)] }), dark: [{ from: 430, to: 430 + k.lockw, lock: true }] },
+  { ...screen('bridge', { ...SLAB_Z, traps: [biter(0, 280, { ...k, ...k.lb }, 60)] }), dark: [{ from: 430, to: 430 + k.lockw, lock: true }] },
   // 3. drag blind: the block above the light hums
-  { ...screen('bridge', { ...LONG, traps: [biter(0, 250, k)] }), dark: [{ from: 340, to: 340 + k.blind, blind: true }] },
+  { ...screen('bridge', { ...LONG, traps: [biter(0, 250, k), ...(k.b2 ? [biter(1, 400, { ...k, ...k.b2 }, 80)] : [])] }), dark: [{ from: 340, to: 340 + k.blind, blind: true }] },
   // 4. the blackout hides a Faller
-  withExit({ ...screen('bridge', { ...withBlocks(LONG, [block(390, 140, 60, 26)]), traps: [faller(2, 420, 0.6, 214), biter(1, 400, k, 80)] }), dark: [{ from: 380, to: 380 + k.hide }] }, 825)
+  withExit({ ...screen('bridge', { ...withBlocks(LONG, [block(390, 140, 60, 26)]), traps: k.fb === 1 ? [faller(1, 420, 0.6), biter(0, 250, k)] : [faller(2, 420, 0.6, 214), biter(1, 400, k, 80)] }), dark: [{ from: 380, to: 380 + k.hide }] }, 825)
 ];
 
 /* ---------- 37 Memory ---------- */
@@ -39,9 +39,9 @@ const l37 = (k) => [
   // 2. lightning shows it in flashes
   { ...screen('bridge', { ...LONG, traps: [biter(0, 250, k), biter(1, 400, k, 80)] }), dim: { after: 0.6, flash: { period: k.fperiod, len: 0.3, delay: 0.9 } } },
   // 3. one block moves between flashes
-  { ...screen('bridge', { ...LONG, traps: [biter(0, 250, k), { kind: 'plate', block: 1, at: k.plateAt, rest: k.plateRest, warn: 0.6 }] }), dim: { after: 0.6, flash: { period: k.fperiod, len: 0.3, delay: 0.9 } } },
+  { ...screen('bridge', { ...LONG, traps: [biter(0, 250, k), ...(k.s3b ? [biter(1, 400, k, 80)] : []), { kind: 'plate', block: 1, at: k.plateAt, rest: k.plateRest, warn: 0.6 }] }), dim: { after: 0.6, flash: { period: k.fperiod, len: 0.3, delay: 0.9 } } },
   // 4. a Ghost only in the dark
-  withExit({ ...screen('bridge', { ...LONG, traps: [{ kind: 'ghost', block: 0, dark: true, at: k.gfrom - 105, warn: 0.6 }, biter(1, 400, k, 80)] }), dark: [{ from: k.gfrom, to: k.gfrom + k.gw }] }, 825)
+  withExit({ ...screen('bridge', { ...LONG, traps: [{ kind: 'ghost', block: 0, dark: true, at: k.gfrom - 105, warn: 0.6 }, ...(k.s4b === false ? [] : [biter(1, 400, k, 80)])] }), dark: [{ from: k.gfrom, to: k.gfrom + k.gw }] }, 825)
 ];
 
 /* ---------- 38 Glow ---------- */
@@ -53,7 +53,7 @@ const l38 = (k) => [
   // 3. a second lamp switches on during the blackout
   { ...screen('bridge', { gap: [280, 680], light: [215, 112], zone: { x: 130, y: 26, w: 700, h: 110 }, blocks: [block(350, 250, 260, 28)], lamps: [{ x: 480, y: 44, spread: 75, at: 400, warn: 0.6 }] }), dark: [{ from: 400, to: 520 }] },
   // 4. Biter eyes mark where not to step
-  withExit({ ...screen('bridge', { ...SLAB_Z, traps: [biter(0, 280, k, 60)] }), companion: { back: k.back }, dark: [{ from: 300, to: 650 }] }, 825)
+  withExit({ ...screen('bridge', { ...SLAB_Z, traps: [biter(0, 280, k, 60)] }), companion: { back: k.back }, dark: [{ from: 360, to: 650 }] }, 825)
 ];
 
 /* ---------- 39 False Night ---------- */

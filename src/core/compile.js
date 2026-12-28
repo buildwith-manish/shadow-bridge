@@ -256,13 +256,13 @@ export function validateLevel(def) {
       }
     }
     (s.dark || []).forEach((w, j) => { // chapter 8
-      const q = `${p} dark window ${j + 1}`;
+      const q = `${p} blackout ${j + 1}`;
       if (!(w.to > w.from && w.from > sp)) bad(`${q}: needs a stretch past the spawn point`);
       if (w.warn != null && w.warn < 0.6 && !w.silent) bad(`${q}: the sputter warns at least 0.6 s ahead`);
       if (!w.silent && w.from - (w.warn != null ? w.warn : DARK_WARN) * CONFIG.WALK_SPEED < sp - 1e-6) bad(`${q}: the sputter needs its full warning after the spawn point`);
       if (w.silent && (w.lock || (s.traps || []).some((t) => t.kind === 'ghost' && t.dark))) bad(`${q}: a silent blackout must change nothing`);
       if (w.fake && w.lock) bad(`${q}: a fake blackout locks nothing`);
-      if (j > 0 && w.from < s.dark[j - 1].to + 40) bad(`${q}: windows must be apart`);
+      if (j > 0 && w.from < s.dark[j - 1].to + 40) bad(`${q}: blackouts must be apart`);
     });
     if (s.dark && (s.moths || []).some((m) => !m.harmless)) bad(`${p}: a blackout screen has no real moth`);
     if (s.dim && !(s.dim.after >= 0 && (!s.dim.flash || (s.dim.flash.period > s.dim.flash.len && s.dim.flash.len > 0)))) bad(`${p}: bad dim`);
