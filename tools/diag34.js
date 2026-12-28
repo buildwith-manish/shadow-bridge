@@ -16,11 +16,13 @@ const run = (n, lv) => {
 };
 const whole = (c, s, p) => level({ id: 34, title: 'v' }, [D.YAWN, c, s, withExit(p, 825)]);
 const w = (s, bw) => mod(s, { bw });
-const pair = (a, b, bw) => ({ ...D.PLAIN, traps: D.PLAIN.traps.map((t, i) => ({ ...t, plain: false, warn: 0.6, bw, ...(i ? b : a) })) });
+const fade = (s, min) => ({ ...s, shrink: { min, over: 220, lanterns: [480] } });
 const out = [];
-for (const [n, bw, sbw, pbw] of [['J 100', 100, 100, 100], ['K 120', 120, 120, 120], ['L 140', 140, 120, 140], ['M 130/150', 130, 120, 150]]) {
-  const s1 = pair({ yawn: true }, {}, bw);
-  const s2 = pair({ yawn: true, carry: { from: 320, to: 470 } }, {}, bw);
-  out.push(run(n, level({ id: 34, title: 'v' }, [s1, s2, w(D.SPIT, sbw), withExit(w(D.PLAIN, pbw), 825)])));
+for (const [n, min, a, b, c, d] of [
+  ['N fade plain', 310, 0, 0, 0, 1], ['O fade spit+plain', 310, 0, 0, 1, 1], ['P fade all 310', 310, 1, 1, 1, 1],
+  ['Q fade all 290', 290, 1, 1, 1, 1], ['R fade all 270', 270, 1, 1, 1, 1]
+]) {
+  const f = (on, s) => (on ? fade(s, min) : s);
+  out.push(run(n, level({ id: 34, title: 'v' }, [f(a, D.YAWN), f(b, D.CARRY), f(c, D.SPIT), withExit(f(d, D.PLAIN), 825)])));
 }
 console.log(`::notice title=level 34 retune::${out.join('%0A')}`);
