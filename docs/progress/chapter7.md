@@ -130,3 +130,7 @@ Round 1 only swept the screen in isolation; round 2 widened the lull window and 
 - 1 mechanics in the core + tests/belly.test.js: breathing bridge (existing block drift), teeth left to right (existing Biter marks), sneeze ride (new, `sneeze: {near, from, to}` on a Biter). Not in the game, not drawn.
 - Interpretation: the sneeze carries the walker only while the light stays near the Biter.
 - Waiting for the owner: screen 2's rule ("the light is the only dry thing"), and a change to covers() in tests/helpers.js so the tracker sees the new rules.
+- 2 drafts of screens 1, 3, 4 in src/data/drafts/level35.js (not imported) and the sneeze drawing. Not seen on screen.
+- Screens alone (diag 52282438688): breathing solvable, tracker wins, about 0 deaths. Sneeze solvable, window 300, tracker wins WITHOUT the ride (the gap can be bridged by shadow). Three-mouth teeth: window 0.
+- Tuning round 1 (diag 52284374038): breathing variants stay at 0.1-0.3 deaths. Teeth variants all window 0, including a two-mouth one.
+- Known issues: teeth window 0 (suspect the three-block layout, not confirmed). One tuning round left.
