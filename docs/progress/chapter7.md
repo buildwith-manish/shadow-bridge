@@ -116,3 +116,4 @@ Round 1 only swept the screen in isolation; round 2 widened the lull window and 
 - Carry drawing and spit droplets added (render-biter.js), not yet seen on screen. Next: level 35.
 - Owner asked (28 Dec) to retune level 34 past the limit: it must be harder than level 33.
 - Retune measurements (diag, default bot; level 33 = median 17): fade on screens 1-2 min 360 w130 -> 11.5, 20/20; min 345 w130 -> 14.5, 19/20; both finish with the tracker. Waiting for owner choice.
+- Owner approved: ease level 33 (screen 4 mouths 55, shut 0.65), raise level 34 (fade 345 on screens 1-2, mouths 120/130). Verifying both.
