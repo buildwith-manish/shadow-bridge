@@ -3,3 +3,4 @@
 - L22: screen 4 second moth at 540 -> 600, speed 60 -> 45 (22e): lost 1/2/3, median 6/6/7, mean 7.17/7.98/8.88.
 - L25: two rounds, no variant met give-ups, median 6-9 and the mean floor together. Kept as it is.
 - No solver or bot fault proven. Possible bot limit: it remembers shake / let go per screen, not per moth.
+- Verify 52320732871 scope=all: level 22 PASS (median 5.5/7/6.5, clear 98/100/98, 60 runs). 32/36; fails 26, 28, 34, 35 (known). Level 21 weak lost 11/300 in the diagnostic: not changed, reported to owner.
