@@ -147,3 +147,5 @@ Round 1 only swept the screen in isolation; round 2 widened the lull window and 
 ## Level 35 result
 - Verify 52309059720 (scope=35, level 99 included): level 35 solved (routes saved, Routes 52308406269), windows ok (s3 150 ms), clear 100 / 100 / 100%, give-ups 1 / 0 / 1 of 300, median 7 / 7 / 6. Only the death target (8-12) fails: a recorded miss in docs/progress/needs-playtest.md. Level 99 PASS. Levels 1-34 identical to BASE_SHA.
 - Next: Verify scope=all, then Check and Deploy.
+- Verify 52310186244 (scope=all, max_reruns 40, commit 7af017d): 32 of 36 levels pass. Failing: 24 (monotonic only), 26, 28, 34 (the known misses) and 35 (death target 7 vs 8-12, the recorded miss). No other level failed. Level 99 PASS. Levels 1-34 layout hashes identical to BASE_SHA.
+- Level 35 is registered. Final step: push without [skip ci] so Check and Deploy run on it.
