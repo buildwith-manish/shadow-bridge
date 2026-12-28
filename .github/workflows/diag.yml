@@ -1,0 +1,17 @@
+name: Diag
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        v: [A, B, C, D, E, F, G, H]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/node-ci
+      - run: node tools/diag34.js ${{ matrix.v }}
