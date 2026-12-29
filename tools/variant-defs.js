@@ -697,3 +697,5 @@ fa('Z35g', 35, { shut: 1.1, period: 1.75, bw: 105 });
 fa('Z35h', 35, { shut: 1.0, period: 1.55, bw: 110 });
 // 38 as registered (screens 6 and 7 now warn 0.6, as tests/blackout.test.js requires): whole level, and the two changed screens' windows are W38a6 / W38a7
 VARIANTS.V38z = { level: 38, nocheck: true, runs: 30, def: () => level({ id: 38, title: 'Glow' }, build(38).screens) };
+fa('Z35i', 35, { shut: 1.1, period: 1.9, bw: 110 });
+fa('Z35j', 35, { shut: 1.0, period: 1.9, bw: 110 });
