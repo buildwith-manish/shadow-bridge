@@ -288,3 +288,11 @@ changed again this session. Live data now: 25 = A25e (drift on 25.3 without a Fa
   Routes for 35 re-saved; the 300-run order check is Verify's job.
 - 26 stays a recorded MISS (median 4 against 7-10): U26*, X26*, P26* were six rounds, and every variant that raised the mean put a weak-bot give-up at 2% or more,
   while the ones under 2% give a median of 4. Live version P26g: windows 150/300/450, tracker wins, 26.1 has no trap. Not retuned further (rule: five rounds, then record and move on).
+
+### Final run status (session 14, 29 Dec)
+- Routes re-saved for 35 (f8509d0). Earlier routes for 25, 26, 28, 34, 36, 37, 38, 39, 40 were saved after each of their last layout changes (Check is green, so none is stale).
+- Check 52559184711 green on 2ecec5f. Deploy green on bd0f2b2.
+- **Verify scope=all, max_reruns=40: run 52560306409 on 2ecec5f, started 16:09 UTC.** Unit, identity, hashes, solve and 34 of 37 windows jobs were green within 10 minutes (most results come from the cache).
+  Still running when this session ended: windows L25 and windows L38 (38's eye lamp makes every sample slow; the job may take 160+ minutes, timeout 240), then plan, flagged reruns and report.
+  Read the verdict from that run's `report` job and docs/progress/bots-results.md when it finishes; the 300-run order check (34 to 35, 38 to 39, 39 to 40) is only decided there.
+- Not met / open: 26 median 4 (target 7-10, recorded miss, six rounds). 35 follows 34 by a drop of about 1.4 (allowed about 1.3, borderline). 24 to 23 is accepted.
