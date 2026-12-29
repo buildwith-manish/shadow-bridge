@@ -432,3 +432,6 @@ fa('Q34r', 34, { a: T34b, b: T34b, c: T34b, cw: 90 });
 ch8(38, 'M1', { eyeall: true }, { nocheck: true });
 ch8(38, 'M2', { eyeall: true, eon: 0.8, eoff: 2.2 }, { nocheck: true });
 ch8(38, 'M3', { eyeall: true, es: 26, off: 1.4 }, { nocheck: true });
+fa('Q35m', 35, { shut: 1.0, period: 1.7, bw: 110 });
+fa('Q35n', 35, { shut: 0.9, period: 1.6, bw: 120 });
+fa('Q35o', 35, { shut: 1.0, period: 1.7, bw: 120 });
