@@ -92,14 +92,18 @@ const l40 = (k) => [
 const EXTRA = {
   36: (k) => insNew(...n36(k)),
   37: (k) => app(...n37(k)),
-  38: (k) => (s) => app(...n38(k))(k.eyeall ? s.map((x) => ({ ...x, lamps: [...(x.lamps || []), eye({ ...k, eat: x.gap.x0 + 6, on: k.eon || k.on, off: k.eoff || k.off })] })) : s),
+  // eyeall: the eye also erases shadow on the ORIGINAL 4 screens (not only the dedicated eye screens appended after them). Those
+  // originals have no roof block built to shield an overhead follow-lamp, so their "off" window must on its own outlast a full,
+  // uninterrupted crossing of their gap (CONFIG.WALK_SPEED 175 px/s; the widest is a LONG screen, 460/175 = 2.63 s) -- eoffBase
+  // (default well above that) keeps them solvable; it is a separate knob from eoff/off, which still tune the dedicated eye screens.
+  38: (k) => (s) => app(...n38(k))(k.eyeall ? s.map((x) => ({ ...x, lamps: [...(x.lamps || []), eye({ ...k, eat: x.gap.x0 + 6, on: k.eon || k.on, off: k.eoffBase ?? k.eoff ?? k.off })] })) : s),
   40: (k) => (k.x40 ? insNew(x40(k)) : (s) => s)
 };
 
 export const KNOBS = {
-  36: { short: 70, lockw: 160, blind: 230, hide: 140, bw: 100, shut: 0.9, period: 1.7, b2: {}, fb: 1, nlock: 180, nblind: 150, mw: 60, fw: 0.7 },
+  36: { short: 70, lockw: 160, blind: 230, hide: 140, bw: 100, shut: 0.9, period: 1.7, b2: {}, fb: 1, nlock: 180, nblind: 150, mw: 60, fw: 0.6 },
   37: { after: 2.5, fperiod: 3, plateAt: 380, plateRest: 270, gfrom: 360, gw: 100, s4b: false, s3b: true, bw: 100, shut: 0.9, period: 1.7 },
-  38: { back: 50, lockw: 160, bw: 120, shut: 1.1, period: 1.8, long: true, es: 20, eat: 260, on: 0.9, off: 1.8, ph: 0, on2: 0.9, off2: 1.5, on3: 0.9, off3: 1.4, eyeall: true },
+  38: { back: 50, lockw: 160, bw: 120, shut: 1.1, period: 1.8, long: true, es: 20, eat: 260, on: 0.9, off: 1.8, ph: 0, on2: 0.9, off2: 1.5, on3: 0.9, off3: 1.4, eyeall: true, eoffBase: 3.4 },
   39: { dw: 220, bw: 110, shut: 1.0, period: 1.8, s2b: true },
   40: { reach: 70, near: 100, eperiod: 2.4, stagger: 0.8, bw: 100, shut: 0.9, period: 1.7, near3: 104, stagger3: 0.85, eperiod3: 2.5, dropAt: 400, dropLure: 420, dropBiter: 0 }
 };
