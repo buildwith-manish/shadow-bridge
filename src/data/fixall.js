@@ -34,6 +34,7 @@ export const RAMP = () => [block(270, 270, 160, 26), block(400, 235, 150, 26)]; 
 export const ISLES = () => [block(270, 255, 100, 26), block(350, 225, 100, 26), block(480, 255, 100, 26)]; // three small islands (34.3)
 export const ZIG = () => [block(280, 215, 110, 26), block(400, 275, 110, 26), block(480, 235, 120, 26)]; // high, low, mid (37.1)
 export const ARCH = () => [block(270, 255, 100, 26), block(350, 215, 230, 26)]; // a small low block under the start of a long high one (38.1)
+export const VALLEY = () => [block(260, 230, 100, 26), block(340, 262, 100, 26), block(420, 230, 150, 26)]; // high, low, high (28.6)
 export const RIGHT = () => [block(300, 230, 140, 26), block(420, 262, 180, 26), block(560, 215, 140, 26)]; // the light starts on the right (37.2)
 
 /* ---------- 25 Swarm: screens 3 and 4 only (1 and 2 are the cliff screens). A Faller under the fast-drag moths, and a firmer small
@@ -93,6 +94,16 @@ export const n28 = (k = K28) => [
     ceil: true, ...(k.fall ? { traps: [faller(1, k.fall[0], 0.7, k.fall[1])] } : {}),
     hint: 'The stone is bold. It comes to your light, upside down.'
   }),
+  ...(k.second === 'boldramp' ? [screen('bridge', { // the ceiling, your hand turned round, and the second step is a bold stone
+    gap: [240, 720], light: [330, 90], zone: ZONE, blocks: [block(270, 270, 160, 26), boldStone(400, 235, 150, 26)],
+    ceil: true, flip: { x: true },
+    hint: 'Upside down, your hand turned round. The upper step walks to your light.'
+  })] : []),
+  ...(k.second === 'valley' ? [screen('bridge', { // the ceiling, a valley of three steps, one of them a bold stone
+    gap: [240, 720], light: [330, 90], zone: ZONE, blocks: [...VALLEY().slice(0, 2), boldStone(420, 230, 150, 26)],
+    ceil: true, flip: { x: true },
+    hint: 'Upside down, your hand turned round. The last step is bold.'
+  })] : []),
   ...(k.second === 'ghost' ? [screen('bridge', { // the ceiling, two steps up, and the first one fades behind you
     gap: [240, 720], light: [330, 90], zone: ZONE, blocks: RAMP(), ceil: true,
     traps: [ghost(0, { at: k.ghostAt || 270, warn: 0.7 })],
@@ -128,15 +139,16 @@ export const K35 = { variant: 'two' };
 export const n35 = (k = K35) => [screen('bridge', {
   gap: [240, 720], light: [330, 90], zone: ZONE, blocks: STAIRS(),
   traps: [biter(0, 30, 100, 250, { shut: k.shut || 1.1, period: k.period || 2 }), biter(2, 30, k.bw || 100, 400, { shut: k.shut || 1.1, period: k.period || 2 })],
+  ...(k.drip ? { drips: [{ x: k.drip, period: k.dperiod || 2.8, delay: 0.6 }] } : {}),
   hint: 'The throat narrows. The teeth close one step after another.'
 })];
 
 export const ADDED = {
-  25: (s, k = K25) => n25(s, k),
-  26: (s, k = K26) => insNew(...n26(k))(s),
-  28: (s, k = K28) => insNew(...n28(k))(s),
-  34: (s, k = K34) => insNew(...n34(k))(s),
-  35: (s, k = K35) => insNew(...n35(k))(s)
+  25: (s, k = {}) => n25(s, { ...K25, ...k }),
+  26: (s, k = {}) => insNew(...n26({ ...K26, ...k }))(s),
+  28: (s, k = {}) => insNew(...n28({ ...K28, ...k }))(s),
+  34: (s, k = {}) => insNew(...n34({ ...K34, ...k }))(s),
+  35: (s, k = {}) => insNew(...n35({ ...K35, ...k }))(s)
 };
 
 /* ---------- Chapter 8 additions (used by drafts/chapter8.js) ---------- */
@@ -152,7 +164,7 @@ export const n36 = (k) => [
   }), dark: [{ from: 400, to: 400 + k.nlock, lock: true }] },
   { ...screen('bridge', {
     gap: [250, 700], light: [330, 90], zone: Z(130, 26, 700, 110), blocks: HILO(),
-    traps: [faller(0, 330, k.fw || 0.6, 330), B8(1, 20, 100, 400, k)],
+    traps: [faller(0, 330, k.fw || 0.6, 330), B8(1, 40, k.mw || 100, 400, k)],
     hint: 'Drag by ear. The slab is cracked.'
   }), dark: [{ from: 355, to: 355 + k.nblind, blind: true }] }
 ];
