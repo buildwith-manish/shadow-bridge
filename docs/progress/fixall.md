@@ -85,3 +85,55 @@ in this list is final.
 | 9 | FINAL: Verify scope=all, Routes for every changed level, Check+Deploy green, report table | pending | |
 
 (Decisions and round-by-round logs are appended below as each level is worked.)
+
+## Level 25 (Swarm): MISS, recorded, live version kept (both rounds used)
+Target: medium median 6-9, mean not below 24's 6.48 by more than 0.60 (need mean >= 5.88), give-up <2% every
+bot. Baseline (live): median 4/4/6, mean ~4.79 medium, give-up ok, monotonic FAIL (vs 24).
+
+Tool added: `tools/variant-defs.js` `l25(k)` (screens 1/2/4 parameterised: screen1 three-moth width/gap/speed,
+screen2 block width + flip speed/period, screen4 giant-moth hover amp + optional second small moth). Screen 3
+(the fast-drag pair) was never touched in either round (its own mean is already near 0, not a useful lever
+without separately risking the fast-drag cap).
+
+### Round 1 (probe 52456158586): 25A-25D, moderate-to-strong multi-screen tightening
+All four catastrophically overshot: give-ups 17-100% at every reaction speed, and 25B's screen 1 variant was
+not even solver-solvable at 10 units of slack (`s1 slack10 NO`). The carried-light (moth) mechanic is far more
+sensitive to geometry than a plain block/Faller screen: a ~15% narrower block plus a faster flip on screen 2
+alone drove its own screen's mean deaths above 14 per run (medium bot).
+
+| Variant | 30ms median/mean/giveup | 80ms | 250ms | By-screen (medium) |
+|---|---|---|---|---|
+| 25A | 17 / 20.94 / 33.7% | 23.5 / 24.12 / 40.7% | 30 / 35.03 / 95.0% | 8.21/14.52/0.09/1.30 |
+| 25B | 33 / 33.80 / 78.7% | 30 / 35.11 / 89.7% | 30 / 30.06 / 100.0% | 20.02/14.99/0.02/0.08 (s1 unsolvable at slack10) |
+| 25C | 16 / 20.21 / 33.7% | 22.5 / 23.52 / 40.7% | 30 / 34.89 / 95.0% | 8.21/14.52/0.09/0.70 |
+| 25D | 8 / 13.22 / 17.0% | 11 / 16.15 / 24.0% | 33 / 33.37 / 82.3% | 3.59/11.72/0.10/0.74 |
+
+### Round 2 (probe 52458388392): 25E-25I, much smaller deltas, screen-isolated
+- **25F** (screen 4 only: hover amp 20->23 + a second small moth): 0% give-up on every bot, but too easy
+  (mean 3.20/3.77/5.18) -- confirms screen 4 is a safe lever but not a strong enough one alone.
+- **25E** (screen 1 only: block 164->152, moth marks 6 units closer, speed 38->40): medium bot lands almost on
+  target (median 6, mean 6.95, give-up 0.7%), but the WEAK (250ms) bot blows up on screen 1 alone (mean there
+  12.23, overall give-up 16.7%). Screen 1's three-wobbling-moth screen is extremely nonlinear for a
+  slow-reacting bot: a 12px/6-unit nudge is enough to push it from near-zero to double digits.
+  **This is the closest any candidate came, and it still fails the "<2% every bot" rule.**
+- **25H** (screen 2 only: block 185->172, no speed/flip change): medium give-up already 5.7% (fails on its
+  own), weak give-up 56.3%. Confirms screen 2 cannot be touched at all, even by width alone.
+  25I (screens 1+2+4 together) and 25G (1+4 together) both inherit screen 1's and/or screen 2's blow-up
+  (weak give-up 15.3-59.7%).
+
+### Decision
+Two rounds used (9 variants total), as the task's limit allows. No candidate meets target median + mean floor
++ give-up <2% on every bot at once; the two screens with headroom (1 and 2) are both steep cliffs for the
+250ms bot, and the one screen that is safe to tighten (4) is not enough on its own. **Kept the live version of
+level 25 unchanged** (no commit to src/data/levels.js). Miss recorded here (superseding/confirming
+needs-playtest.md's existing level-25 entries): medium median 4 (target 6-9), mean 4.79 (needs >=5.88 to clear
+the monotonic floor against level 24). Not registering any variant, so Check/Deploy are unaffected by this
+level's work.
+
+### Note for the owner (play-test)
+Screens 1 and 2 of level 25 already sit right at a difficulty cliff for a slow/laggy player: the bot data
+says a real player with slow reactions could spike from "mostly fine" to "gives up repeatedly" from what
+looks like a tiny layout change. Worth checking by hand with a deliberately slow, hesitant play-through of
+25.1 and 25.2, since the bots cannot say *why* the cliff exists (only that it does).
+
+Moving on to level 28 per the fix order; level 25 stays exactly as the BASE_SHA version.
