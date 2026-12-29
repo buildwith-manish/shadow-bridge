@@ -280,3 +280,11 @@ fx(27, '0', (s) => s);
 fx(29, '0', (s) => s);
 fx(30, '0', (s) => s);
 fx(24, '0', (s) => s);
+
+// round 4: level 40, a harder drop screen (the lure, the cracking perch and a Biter on the first block: 3 hazards)
+const drop40b = () => ({ ...screen('bridge', { gap: [240, 700], light: [330, 90], zone: ZONE8, blocks: [block(300, 240, 210, 26), block(500, 225, 200, 26), block(380, 185, 200, 30)],
+  traps: [faller(2, 600, 0.6, 290), { kind: 'biter', block: 0, bx: 70, bw: 100, at: 250, warn: 0.6, shut: 0.9, period: 1.7 }] }), eater: [lure(480, 100, 2.4, 0.4)], decoys: [{ x: 480, y: 100 }], exitX: 825 });
+fx(40, 'e', (s) => [s[0], s[1], strip(s[1]), strip(s[1]), strip(eased(110, 0.9, 2.6)()), drop40b()]);
+fx(40, 'f', (s) => [s[0], s[1], strip(s[1]), strip(s[1]), strip(eased(104, 0.85, 2.5)()), drop40b()]);
+fx(40, 'g', (s) => [s[0], s[1], strip(s[0]), strip(s[1]), strip(s[1]), strip(eased(104, 0.85, 2.5)()), drop40b()]);
+fx(40, 'h', (s) => [s[0], s[1], strip(s[1]), strip(eased(100, 0.8, 2.4)()), drop40b()]);
