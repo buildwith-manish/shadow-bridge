@@ -240,20 +240,39 @@ src/data/levels.js. Miss recorded: medium median 6 (target 7-10).
 
 Moving on to level 34 per the fix order.
 
-## Session 13 (29 Dec): fresh 300-run numbers at HEAD (Probe mode=means, run 52542085466, same seeds as Verify's reruns)
-Live data since the Verify table above: 25 = A25e (drift on 25.3 without a Faller, windows unbounded), 34 = Z34q, 35 = Q35m, 37 = 37Y3,
-38 screens 6/7 = Faller (V38a), 40 = 40R1 (drop + extra screen). The Status table above is stale for these levels.
+## Session 13 (29 Dec): fresh 300-run numbers at HEAD (Probe mode=means/variants, same seeds as Verify's 300-run reruns)
+The Status table above (Verify 52503680111 on d772dc6) is STALE: since then 25, 34, 35, 37, 38, 40 took new probes (12a-12h) and 26/34/38 were
+changed again this session. Live data now: 25 = A25e (drift on 25.3 without a Faller, windows unbounded on 25.3 and 25.4), 26 = P26g,
+34 = Z34n, 35 = Q35m, 37 = 37Y3, 38 = Fallers on 38.6/38.7 (warn 0.6), 40 = 40R1 (real drop + extra screen).
 
 | Level | Median 30/80/250 ms | Mean 80 ms | Give-up 30/80/250 ms | Target | Verdict |
 |---|---|---|---|---|---|
-| 24 | 5 / 6 / 6 | 6.48 | 0.0 / 0.3 / 1.0 | 6-9 | ok |
-| 25 | 5 / 6 / 7 | 6.93 | 0.3 / 0.7 / 0.0 | 6-9 | ok (f07aaa8 run) |
-| 27 | 7 / 7 / 5 | 7.57 | 0 / 0 / 0 | 7-10 | ok at 300 runs (f07aaa8 run) |
+| 24 | 5 / 6 / 6 | 6.48 | 0.0 / 0.3 / 1.0 | 6-9 | ok (23 to 24 drop accepted) |
+| 25 | 5 / 6 / 7 | 6.93 | 0.3 / 0.7 / 0.0 | 6-9 | ok; windows unbounded; mean above 24's |
+| 26 | 3 / 4 / 4 | 4.17 | 0.0 / 0.0 / 0.3 | 7-10 | MISS recorded (below); windows 150/300/450/none/none, tracker wins |
+| 27 | 7 / 7 / 5 | 7.57 | 0 / 0 / 0 | 7-10 | ok at 300 runs, layout untouched |
 | 28 | 6 / 7 / 7 | 7.82 | 0.0 / 0.3 / 0.7 | 7-10 | ok |
-| 29 | 6 / 7 / 7 | 7.90 | 0.0 / 0.3 / 0.0 | 7-10 | ok at 300 runs |
-| 34 | 9 / 10 / 10 | 10.90 | 0.3 / 1.7 / 1.0 | 8-12 | ok |
-| 35 | 9 / 9 / 8 | 10.33 | 1.0 / 0.3 / 0.7 | 8-12 | ok |
-| 36 | 9 / 9 / 11 | 10.99 | 0.3 / 0.3 / 1.7 | 9-14 | ok (f07aaa8 run) |
-| 37 | 11 / 11 / 11 | 11.92 | 0.3 / 0.0 / 0.7 | 9-14 | ok |
-| 38 | 12 / 11 / 12 | 11.43 | 0 / 0 / 0 | 9-14 | ok (V38a, 90 runs, no window check yet: W38a1-8) |
+| 29 | 6 / 7 / 7 | 7.90 | 0.0 / 0.3 / 0.0 | 7-10 | ok at 300 runs, layout untouched |
+| 30 | 7 / 7 / 6 | 9.33 | 0.7 / 0.7 / 0.3 | 7-10 | ok |
+| 33 | 13 / 12 / 14 | 13.76 | 0.7 / 1.7 / 1.3 | 8-12 | not in scope; its mean is what 34 is ordered against |
+| 34 | 9 / 10 / 10 (Z34n) | 12.52 | 1.3 / 0.3 / 1.3 | 8-12 | ok; windows 600/300/150, tracker wins |
+| 35 | 9 / 9 / 8 | 10.33 | 1.0 / 0.3 / 0.7 | 8-12 | median ok; 34 to 35 order MISS (below) |
+| 36 | 9 / 9 / 11 | 10.99 | 0.3 / 0.3 / 1.7 | 9-14 | ok |
+| 37 | 11 / 11 / 11 | 11.92 | 0.3 / 0.0 / 0.7 | 9-14 | ok; 37.5 window 300 |
+| 38 | 12 / 11 / 12 | 11.47 | 0 / 0 / 0 | 9-14 | ok (90 runs per bot, V38z); windows 38.5-38.7: 1025/475/1075 |
 | 40 | 12 / 12 / 12 | 13.94 | 0.7 / 1.0 / 0.3 | 9-14 | ok |
+
+### What this session found
+- 38: tests/blackout.test.js requires warn 0.6 on every Faller in chapter 8, and 38.6/38.7 had 0.7 (that was the red Check on d0c7743). Both are 0.6 now;
+  the probes were re-run (median 11, 0% give-up, 38.6 window 475 ms).
+- 38: the Verify window job ran out of time because the eye lamp makes every GO-clock sample slow (one screen alone takes 7 to 30+ minutes in
+  Probe W38a1-8; 38.1 and 38.8 did not finish in 30 min). The windows job timeout is now 240 min (workflow only; no test, threshold or tool changed).
+  Expect Verify to take well over 95 minutes while level 38 is measured.
+- 26: the drifting last slab made the tracker fail; it is a plain slab now. U26c's give-ups came from the second Faller of 26.4 at rest 320: at 330 it is 0 to 0.3%.
+  26 stays below its 7-10 target: every variant that raised the mean (rest 320-325) put weak-bot give-ups at 2% or more; the ones that
+  kept give-ups under 2% give a median of 4. Six rounds used (U26*, X26*, P26*), so the miss is recorded and 26 is left at P26g.
+- 34: Z34q (mean 10.9) was 2.9 below 33's 13.76 at 300 runs, so the order check would fail. Z34n has median 10, mean 12.5, give-up at most 1.3%.
+- 35 cannot follow 34 at 12.5: Q35m's mean is 10.33. Probes Z35a-j (mouth shut/period/width) all land at 9.2 to 10.3; a drip knob changed nothing.
+  The 34 to 35 monotonic check is expected to fail by about 1 death (drop 2.2 against roughly 1.3 allowed). Next step if the owner wants it: a Faller or
+  a third mouth on an original 35 screen (the two-mouth screen V35a-c breaks the tracker and gives up 100%).
+- Dupes (run 52548442011): none of the added screens is a copy.
