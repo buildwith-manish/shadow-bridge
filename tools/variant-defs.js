@@ -465,3 +465,35 @@ fa('Q26x', 26, { a: [[1, 380, 0.7, 270]], b: [[1, 400, 0.7, 270]] });
 // 38: each eye screen alone (the whole level is slow to simulate, this shows which screen is the heavy one)
 import { n38 } from '../src/data/fixall.js';
 [0, 1, 2, 3].forEach((i) => { VARIANTS[`38S${i + 1}`] = { level: 38, nocheck: true, def: () => level({ id: 38, title: 'eye alone' }, [{ ...n38(KNOBS[38])[i], exitX: 825 }]) }; });
+
+/* ===== FIXALL round 8 (safety first): windows >= 150 ms on 26.4/26.5 and 37.5, a drop that is really needed on 40, 25 and 34 ===== */
+import { n26, K26, n37, ZIG, ZIGW, WAVE, FLAT2, biter as biter8, ZONE as ZONE8b } from '../src/data/fixall.js';
+const lab = (id, scr, extra = {}) => ({ level: id, ...extra, def: () => level({ id, title: 'lab' }, [{ ...scr(), exitX: 825 }]) });
+// 26: the controls must be back BEFORE the Faller's mark (the window search moves the finger 75 ms; a flip that ends after the mark makes that impossible)
+VARIANTS.L26a = lab(26, () => n26({ ...K26, ua: 360 })[0]);
+VARIANTS.L26b = lab(26, () => n26({ ...K26, ub: 380 })[1]);
+const FA8 = [[1, 380, 0.6, 330], [2, 520, 0.6, 320]];
+fa('R26a', 26, { ua: 360, ub: 380 });
+fa('R26b', 26, { ua: 360, ub: 380, d: [[0, 330, 0.7, 300]], dd: 0 });
+fa('R26c', 26, { ua: 360, ub: 380, a: FA8, d: [[0, 330, 0.7, 300]], dd: 0 });
+// 37.5: wide mouths like 37.2, on layouts that are not 37.2's
+const lab37 = (blocks, m0, m1, o = {}) => () => ({
+  ...screen('bridge', { gap: [240, 720], light: [330, 90], zone: ZONE8b, blocks, traps: [biter8(...m0, { shut: 0.9, period: 1.7, warn: 0.6, ...o }), biter8(...m1, { shut: 0.9, period: 1.7, warn: 0.6, ...o })] }),
+  dim: { after: 0.6, flash: { period: 2.4, len: 0.3, delay: 0.9 } }
+});
+VARIANTS.L37a = lab(37, lab37(FLAT2(), [0, 70, 100, 250], [1, 60, 100, 440]));
+VARIANTS.L37b = lab(37, lab37(WAVE(), [0, 40, 100, 250], [2, 40, 100, 440]));
+VARIANTS.L37c = lab(37, lab37(ZIGW(), [0, 25, 100, 250], [2, 20, 100, 440]));
+VARIANTS.L37d = lab(37, lab37(ZIG(), [0, 5, 100, 250], [2, 10, 100, 440]));
+VARIANTS.L37e = lab(37, lab37(FLAT2(), [0, 80, 80, 270], [1, 70, 80, 450]));
+// 40: the real drop, easier than 40De (wider first tread)
+VARIANTS['40Dg'] = { level: 40, def: solo40(K40H({ hat: 240, hrest: 100, b0w: 200 }), false) };
+VARIANTS['40Dh'] = { level: 40, def: solo40(K40H({ hat: 250, hrest: 100, b0w: 190 }), false) };
+VARIANTS['40Di'] = { level: 40, def: solo40(K40H({ hat: 230, hrest: 90, b0w: 200 }), false) };
+VARIANTS['40Zg'] = { level: 40, def: solo40(K40H({ hat: 240, hrest: 100, b0w: 200 }), true) };
+// 25: a small drift on the second block of the fast-drag screen
+const K25b = { f3: [[0, 330, 0.7, 300]], m4: { at: 440, speed: 78 }, amp: 20 };
+fa('R25a', 25, { ...K25b, w3: 140, d3: [1, 6, 0.8] });
+fa('R25b', 25, { ...K25b, w3: 140, d3: [1, 10, 0.8] });
+fa('R25c', 25, { ...K25b, d3: [1, 10, 0.8] });
+fa('R25d', 25, { ...K25b, d3: [1, 14, 0.9] });
