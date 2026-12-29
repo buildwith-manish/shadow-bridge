@@ -276,3 +276,7 @@ changed again this session. Live data now: 25 = A25e (drift on 25.3 without a Fa
   The 34 to 35 monotonic check is expected to fail by about 1 death (drop 2.2 against roughly 1.3 allowed). Next step if the owner wants it: a Faller or
   a third mouth on an original 35 screen (the two-mouth screen V35a-c breaks the tracker and gives up 100%).
 - Dupes (run 52548442011): none of the added screens is a copy.
+
+## Session 14 (29 Dec)
+- Probe 52549186065 (Z35p-t, a Faller on 35.2): mean 10.3 to 10.7, no real lift over Q35m (10.33); Z35p and Z35r fail the tracker. 35 to 34 order still open.
+- First step: push without [skip ci] so Check runs on HEAD (last Check was red on d0c7743, the warn-0.6 test, fixed in 2028c81).
