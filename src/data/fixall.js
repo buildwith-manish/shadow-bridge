@@ -3,7 +3,7 @@
  * mechanics the level (or an earlier chapter) already taught. `ins` puts screens before the last one (the finale stays last), `app`
  * appends screens after the original ones (a level whose tests pin its first screens) and moves the door to the new last screen.
  * See docs/progress/fixall.md for what each new screen asks of the player and for the probe numbers behind each knob. */
-import { block, boldStone, faller, ghost, lamp, screen, stone } from './sections.js';
+import { block, boldStone, drift, faller, ghost, lamp, screen, stone } from './sections.js';
 
 const strip = (scr) => { const o = { ...scr }; delete o.exitX; delete o.runner; return o; };
 
@@ -35,13 +35,18 @@ export const ISLES = () => [block(270, 255, 100, 26), block(350, 225, 100, 26), 
 export const ZIG = () => [block(280, 215, 110, 26), block(400, 275, 110, 26), block(480, 235, 120, 26)]; // high, low, mid (37.1)
 export const ARCH = () => [block(270, 255, 100, 26), block(350, 215, 230, 26)]; // a small low block under the start of a long high one (38.1)
 export const VALLEY = () => [block(260, 230, 100, 26), block(340, 262, 100, 26), block(420, 230, 150, 26)]; // high, low, high (28.6)
+export const PEAK = () => [block(270, 262, 150, 26), block(390, 222, 140, 26), block(510, 262, 150, 26)]; // low, high, low (34.3)
+export const DROP2 = () => [block(290, 205, 170, 26), block(450, 262, 190, 26)]; // a high shelf, then a long low slab (35.5)
 export const RIGHT = () => [block(300, 230, 140, 26), block(420, 262, 180, 26), block(560, 215, 140, 26)]; // the light starts on the right (37.2)
 
 /* ---------- 25 Swarm: screens 3 and 4 only (1 and 2 are the cliff screens). A Faller under the fast-drag moths, and a firmer small
  * moth on the giant moth's screen. No screen is added (a test pins the four screens). ---------- */
 export const K25 = { f3: [[0, 330, 0.7, 300]], m4: { at: 440, speed: 78 }, amp: 20 };
 export const n25 = (s, k = K25) => s.map((x, i) => {
-  if (i === 2) return { ...x, ...(k.w3 ? { blocks: x.blocks.map((b) => ({ ...b, w: k.w3 })) } : {}), traps: k.f3.map(([b, at, w, r]) => faller(b, at, w, r)) };
+  if (i === 2) {
+    const bl = x.blocks.map((b, j) => ({ ...b, ...(k.w3 ? { w: k.w3 } : {}), ...(k.d3 && j === k.d3[0] ? { motion: drift('x', k.d3[1], k.d3[2]) } : {}) }));
+    return { ...x, blocks: bl, traps: [...k.f3.map(([b, at, w, r]) => faller(b, at, w, r)), ...(k.g3 ? [ghost(k.g3[0], { at: k.g3[1], warn: k.g3[2] })] : [])] };
+  }
   if (i === 3) {
     return {
       ...x,
@@ -82,11 +87,18 @@ export const n26 = (k = K26) => [
     blocks: [block(330, 246, 90, 26), block(480, 226, 220, 26)],
     flip: { x: true, until: k.uc }, ...(k.c.length ? { traps: fl(k.c) } : {}),
     hint: 'The frame leaves early. Be ready for your hand to turn back.'
-  })
+  }),
+  // both ways reversed the whole way, a long slab and a shelf that drifts, and the slab cracks
+  ...(k.d ? [screen('bridge', {
+    gap: [250, 730], light: [320, 80], zone: Z(130, 26, 700, 110),
+    blocks: [block(280, 268, 230, 26), block(500, 222, 210, 26, drift('x', k.dd || 24, 1.0))],
+    flip: { x: true, y: true }, traps: fl(k.d),
+    hint: 'Both ways turned round, all the way. The shelf drifts. The slab cracks.'
+  })] : [])
 ];
 
 /* ---------- 28 Looking Glass ---------- */
-export const K28 = { second: null, bold: {}, fall: null };
+export const K28 = { second: 'valley', bold: {}, fall: null };
 export const n28 = (k = K28) => [
   screen('bridge', { // the ceiling and a bold stone that walks to your light
     gap: [260, 720], light: [330, 90], zone: Z(130, 26, 700, 118),
@@ -126,11 +138,11 @@ export const n34 = (k = K34) => [
     traps: [biter(0, 60, 100, 290, { yawn: true, carry: { from: 330, to: 470 }, shut: 1.2, period: 2.4 }), plain(1, 40, 110, 480, k.b)],
     hint: 'Ride the first mouth. The second one is not friendly.'
   }),
-  // three islands: the middle mouth only yawns, the outer two bite in plain shadow
+  // a peak: low, high, low. The outer mouths bite in plain shadow, the one on the peak only yawns
   screen('bridge', {
-    gap: [240, 720], light: [330, 90], zone: ZONE, blocks: ISLES(),
-    traps: [plain(0, 30, 40, 250, k.c), biter(1, 30, 40, 330, { yawn: true, shut: 1.0, period: 2 }), ...(k.c2 ? [plain(2, 30, 40, 440, k.c)] : [])],
-    hint: 'Three islands. One mouth only yawns. Which?'
+    gap: [240, 730], light: [330, 90], zone: ZONE, blocks: PEAK(),
+    traps: [plain(0, 40, k.cw || 70, 250, k.c), biter(1, 40, 60, 340, { yawn: true, shut: 1.0, period: 2 }), plain(2, 40, k.cw || 70, 440, k.c)],
+    hint: 'A peak between two dips. The mouth on the peak only yawns.'
   })
 ];
 
@@ -141,7 +153,13 @@ export const n35 = (k = K35) => [screen('bridge', {
   traps: [biter(0, 30, 100, 250, { shut: k.shut || 1.1, period: k.period || 2 }), biter(2, 30, k.bw || 100, 400, { shut: k.shut || 1.1, period: k.period || 2 })],
   ...(k.drip ? { drips: [{ x: k.drip, period: k.dperiod || 2.8, delay: 0.6 }] } : {}),
   hint: 'The throat narrows. The teeth close one step after another.'
-})];
+}),
+// a high shelf over a long low slab: the first mouth closes on the shelf, the second on the slab, one step behind
+...(k.two ? [screen('bridge', {
+  gap: [250, 730], light: [330, 90], zone: Z(130, 26, 700, 120), blocks: DROP2(),
+  traps: [biter(0, 50, k.tw || 90, 255, { shut: k.tshut || 1.0, period: k.tperiod || 1.8 }), biter(1, 60, k.tw || 90, 430, { shut: k.tshut || 1.0, period: k.tperiod || 1.8 })],
+  hint: 'The first teeth are on the shelf. The next are waiting below.'
+})] : [])];
 
 export const ADDED = {
   25: (s, k = {}) => n25(s, { ...K25, ...k }),
@@ -173,12 +191,12 @@ export const n36 = (k) => [
 export const n37 = (k) => [
   { ...screen('bridge', {
     gap: [240, 720], light: [330, 90], zone: ZONE, blocks: ZIG(),
-    traps: [B8(0, 20, 50, 250, k), B8(2, 10, 55, 440, k)],
+    traps: [B8(0, 20, k.z0 || 50, 250, { ...k, ...(k.zk || {}) }), B8(2, 10, k.z1 || 55, 440, { ...k, ...(k.zk || {}) })],
     hint: 'Lightning shows the zigzag. Two mouths wait in it.'
-  }), dim: { after: 0.6, flash: { period: k.fperiod, len: 0.3, delay: 0.9 } } },
+  }), dim: { after: 0.6, flash: { period: k.zper || k.fperiod, len: k.zlen || 0.3, delay: 0.9 } } },
   { ...screen('bridge', {
     gap: [260, 700], light: [600, 80], zone: Z(330, 26, 480, 110), blocks: RIGHT(),
-    traps: [{ kind: 'ghost', block: 1, dark: true, at: k.gfrom - 105, warn: 0.6 }, B8(2, 20, 100, 440, k)],
+    traps: [{ kind: 'ghost', block: 1, dark: true, at: k.gfrom - 105, warn: 0.6 }, B8(2, 20, k.gm || 100, 440, k)],
     hint: 'The middle step is only a ghost in the dark.'
   }), dark: [{ from: k.gfrom, to: k.gfrom + k.gw }] }
 ];

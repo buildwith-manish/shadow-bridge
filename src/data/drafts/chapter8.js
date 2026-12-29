@@ -96,7 +96,7 @@ const EXTRA = {
 };
 
 export const KNOBS = {
-  36: { short: 70, lockw: 160, blind: 230, hide: 140, bw: 100, shut: 0.9, period: 1.7, b2: {}, fb: 1, nlock: 140, nblind: 200 },
+  36: { short: 70, lockw: 160, blind: 230, hide: 140, bw: 100, shut: 0.9, period: 1.7, b2: {}, fb: 1, nlock: 180, nblind: 150, mw: 60, fw: 0.7 },
   37: { after: 2.5, fperiod: 3, plateAt: 380, plateRest: 270, gfrom: 360, gw: 100, s4b: false, s3b: true, bw: 100, shut: 0.9, period: 1.7 },
   38: { back: 50, lockw: 160, bw: 120, shut: 1.1, period: 1.8, long: true, es: 20, eat: 260, on: 0.9, off: 1.8, ph: 0, on2: 0.9, off2: 1.5, on3: 0.9, off3: 1.4 },
   39: { dw: 220, bw: 110, shut: 1.0, period: 1.8, s2b: true },
