@@ -80,8 +80,11 @@ const l40 = (k) => [
   { ...screen('bridge', { ...LONG, traps: [biter(1, 400, k, 80)] }), eater: [{ x: 330, y: 95, r: k.reach, mode: 'avoid', period: k.eperiod, delay: 0.5 }] },
   // 2. a loose lamp: leave your light beside it and the Eater bites the wrong one
   { ...screen('bridge', { ...LONG, traps: [biter(0, 250, k)] }), eater: [{ x: 560, y: 100, r: k.near, mode: 'lure', period: k.eperiod, delay: 0.4 }], decoys: [{ x: 560, y: 100 }], dark: [{ from: 450, to: 520 }] },
-  // 3. lure it to the three supports in turn
-  withExit({ ...screen('bridge', LONG), eater: [330, 480, 630].map((x, i) => ({ x, y: 100, r: k.near, mode: 'lure', period: k.eperiod, delay: 0.4 + i * k.stagger })), decoys: [330, 480, 630].map((x) => ({ x, y: 100 })) }, 825)
+  // 3. phase 3a: lure it to the three supports of its perch in turn (its own knobs: this screen is the steepest one of the level)
+  { ...screen('bridge', LONG), eater: [330, 480, 630].map((x, i) => ({ x, y: 100, r: k.near3 ?? k.near, mode: 'lure', period: k.eperiod3 ?? k.eperiod, delay: 0.4 + i * (k.stagger3 ?? k.stagger) })), decoys: [330, 480, 630].map((x) => ({ x, y: 100 })) },
+  // 4. phase 3b, the drop: it has bitten through its own perch. The perch (the high block, the boss's body) cracks 0.6 s ahead and
+  // drops, and the fallen body casts the last bridge. One more lure and the Biter of the first block keep the walker busy meanwhile.
+  withExit({ ...screen('bridge', { ...LONG, blocks: [...LONG.blocks, block(380, 185, 200, 30)], traps: [faller(2, 600, 0.6, 290), biter(0, 250, k)] }), eater: [{ x: 480, y: 100, r: k.near, mode: 'lure', period: k.eperiod, delay: 0.4 }], decoys: [{ x: 480, y: 100 }] }, 825)
 ];
 
 /* ---------- Fixall: screens added after the originals (tests pin the first screens of 36-40) ---------- */
@@ -104,7 +107,7 @@ export const KNOBS = {
   37: { after: 2.5, fperiod: 3, plateAt: 380, plateRest: 270, gfrom: 360, gw: 100, s4b: false, s3b: true, bw: 100, shut: 0.9, period: 1.7 },
   38: { back: 50, lockw: 160, bw: 120, shut: 1.1, period: 1.8, long: true },
   39: { dw: 220, bw: 110, shut: 1.0, period: 1.8, s2b: true },
-  40: { reach: 70, near: 100, eperiod: 2.4, stagger: 0.8, bw: 100, shut: 0.9, period: 1.7 }
+  40: { reach: 70, near: 100, eperiod: 2.4, stagger: 0.8, bw: 100, shut: 0.9, period: 1.7, near3: 104, stagger3: 0.85, eperiod3: 2.5 }
 };
 
 export const build = (id, k = KNOBS[id]) => {
