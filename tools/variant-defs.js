@@ -403,3 +403,7 @@ ch8(37, 'S7', { zw: true, z0: 50, z1: 55, gm: 110 });
 ch8(37, 'S8', { zw: true, z0: 36, z1: 40, zk: { shut: 0.8 }, gm: 110 });
 ch8(40, 'E1', { x40: true, x40f: true }, { nocheck: true });
 ch8(40, 'E2', { x40: true, x40f: false, x40bw: 110 }, { nocheck: true });
+ch8(38, 'N0', {}, { nocheck: true });
+ch8(38, 'N1', { eyeall: true }, { nocheck: true });
+ch8(38, 'N2', { eyeall: true, eon: 0.8, eoff: 2.2 }, { nocheck: true });
+ch8(38, 'N3', { eyeall: true, es: 26, eoff: 1.4 }, { nocheck: true });
