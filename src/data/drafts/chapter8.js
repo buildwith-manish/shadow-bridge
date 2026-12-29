@@ -10,8 +10,8 @@
  * - "One block moves between flashes" is a plate trap (a block slides when the walker passes its mark, warned 0.6 s).
  * - "A Ghost only in the dark" is a Ghost that casts no shadow while the lights are out (trap `ghost` + `dark: true`).
  */
-import { block, faller, level, screen, withExit } from '../sections.js';
-import { ins } from '../fixall.js';
+import { block, faller, lamp, level, screen, stone, withExit } from '../sections.js';
+import { app, ins } from '../fixall.js';
 
 const ZONE = { x: 130, y: 26, w: 700, h: 130 };
 const LONG = { gap: [240, 700], light: [330, 90], zone: ZONE, blocks: [block(300, 240, 210, 26), block(500, 225, 200, 26)] };
@@ -84,6 +84,20 @@ const l40 = (k) => [
   withExit({ ...screen('bridge', LONG), eater: [330, 480, 630].map((x, i) => ({ x, y: 100, r: k.near, mode: 'lure', period: k.eperiod, delay: 0.4 + i * k.stagger })), decoys: [330, 480, 630].map((x) => ({ x, y: 100 })) }, 825)
 ];
 
+/* ---------- Fixall: screens added after the originals (tests pin the first screens of 36-40) ---------- */
+// 38, the eye light: a lamp that hangs over the walker (lamp `follow`, like 15.4) and ERASES shadow around the character, switching on
+// once the walker is `at` 330 (+0.6 s of flicker). A block overhead shields the walker from it (the same rule as every lamp), so the
+// walker has to stay under a roof: screen "eye alone" shows it with solid roofs, the second one hangs one roof on a shy stone that
+// slides away when the light comes near.
+const EYE = lamp(0, 200, { aim: 90, spread: 20, follow: { dx: 0 }, at: 330, warn: 0.6 });
+const eyeScreen = (blocks, hint) => screen('bridge', { gap: [240, 700], light: [330, 90], zone: ZONE, blocks, lamps: [EYE], hint });
+const EYE_ALONE = () => eyeScreen([block(300, 240, 210, 26), block(500, 225, 200, 26)], 'Your eyes glow and wipe out shadow around you. Stay under a roof.');
+const EYE_STONE = () => eyeScreen([stone(300, 240, 210, 26), block(500, 225, 200, 26)], 'The roof is a shy stone. Keep your light away from it.');
+const EXTRA = {
+  36: () => ins(1, 2),
+  38: (k) => app(EYE_ALONE(), EYE_STONE(), l36(KNOBS[36])[1], l36(KNOBS[36])[2], l37(KNOBS[37])[1])
+};
+
 export const KNOBS = {
   36: { short: 70, lockw: 160, blind: 230, hide: 140, bw: 100, shut: 0.9, period: 1.7, b2: {}, fb: 1 },
   37: { after: 2.5, fperiod: 3, plateAt: 380, plateRest: 270, gfrom: 360, gw: 100, s4b: false, s3b: true, bw: 100, shut: 0.9, period: 1.7 },
@@ -93,7 +107,7 @@ export const KNOBS = {
 };
 
 export const build = (id, k = KNOBS[id]) => {
-  const screens = ({ 36: ins(1, 2) }[id] || ((x) => x))({ 36: l36, 37: l37, 38: l38, 39: l39, 40: l40 }[id](k));
+  const screens = (EXTRA[id] ? EXTRA[id](k) : (x) => x)({ 36: l36, 37: l37, 38: l38, 39: l39, 40: l40 }[id](k));
   const meta = {
     36: { title: 'Lights Out', hint: 'The lights flicker before they go out.' },
     37: { title: 'Memory' },
