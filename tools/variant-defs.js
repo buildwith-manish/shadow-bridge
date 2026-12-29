@@ -373,3 +373,33 @@ ch8(38, 'Y', { off: 1.4, off2: 1.2, off3: 1.1 });
 ch8(39, 'X', {});
 ch8(40, 'X', {}, { nocheck: true });
 ch8(40, 'Y', { dropBiter: 100 }, { nocheck: true });
+fa('Q25l', 25, { ...B25, l3: [860, 100, { aim: 140, spread: 30, at: 420, warn: 0.6 }] });
+fa('Q25m', 25, { ...B25, l3: [860, 120, { aim: 140, spread: 30, blink: { on: 1.2, off: 3.2 } }] });
+// 40 phase 3: the drop screen alone, and the same screen WITHOUT the falling perch (must be impossible: the body is the bridge)
+import { level } from '../src/data/sections.js';
+import { drop40 } from '../src/data/fixall.js';
+const only40 = (strip) => () => { const d = drop40({ ...KNOBS[40] }); return level({ id: 40, title: 'drop alone' }, [strip ? { ...d, traps: [] } : d]); };
+VARIANTS['40D'] = { level: 40, def: only40(false) };
+VARIANTS['40Z'] = { level: 40, def: only40(true) };
+// round 3b: 26 fourth screen without drift (and a safe faller), 34 peak with legal periods
+const FA = [[1, 380, 0.6, 330], [2, 520, 0.6, 320]];
+fa('Q26k', 26, { a: FA, d: [[0, 330, 0.7, 300]], dd: 0 });
+fa('Q26l', 26, { a: FA, d: [[0, 330, 0.7, 300]], dd: 12 });
+fa('Q26m', 26, { a: FA, d: [[0, 330, 0.7, 300], [1, 520, 0.7, 300]], dd: 0, ua: 520, uc: 450 });
+const U34 = { shut: 0.9, period: 1.7 };
+fa('Q34k', 34, { a: U34, b: U34, cw: 80 });
+fa('Q34l', 34, { a: U34, b: U34, c: U34, cw: 80 });
+ch8(37, 'S5', { z0: 40, z1: 45, zper: 2.4, gm: 110 });
+// round 4
+const D25 = (amp, sp) => ({ ...B25, d3: [1, amp, sp] });
+fa('Q25n', 25, D25(10, 0.8));
+fa('Q25o', 25, D25(14, 0.9));
+fa('Q25p', 25, D25(18, 0.9));
+fa('Q35i', 35, { two: true });
+fa('Q35j', 35, { two: true, tw: 110, tshut: 1.1, tperiod: 2.0 });
+fa('Q35k', 35, { two: true, tw: 100, tshut: 0.9, tperiod: 1.7 });
+ch8(37, 'S6', { zw: true, z0: 40, z1: 45, zper: 2.4, gm: 110 });
+ch8(37, 'S7', { zw: true, z0: 50, z1: 55, gm: 110 });
+ch8(37, 'S8', { zw: true, z0: 36, z1: 40, zk: { shut: 0.8 }, gm: 110 });
+ch8(40, 'E1', { x40: true, x40f: true }, { nocheck: true });
+ch8(40, 'E2', { x40: true, x40f: false, x40bw: 110 }, { nocheck: true });

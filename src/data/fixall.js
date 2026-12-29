@@ -36,7 +36,9 @@ export const ZIG = () => [block(280, 215, 110, 26), block(400, 275, 110, 26), bl
 export const ARCH = () => [block(270, 255, 100, 26), block(350, 215, 230, 26)]; // a small low block under the start of a long high one (38.1)
 export const VALLEY = () => [block(260, 230, 100, 26), block(340, 262, 100, 26), block(420, 230, 150, 26)]; // high, low, high (28.6)
 export const PEAK = () => [block(270, 262, 150, 26), block(390, 222, 140, 26), block(510, 262, 150, 26)]; // low, high, low (34.3)
-export const DROP2 = () => [block(290, 205, 170, 26), block(450, 262, 190, 26)]; // a high shelf, then a long low slab (35.5)
+export const DROP2 = () => [block(280, 215, 190, 26), block(440, 262, 210, 26)]; // a high shelf, then a long low slab (35.5)
+export const ZIGW = () => [block(270, 215, 130, 26), block(380, 272, 130, 26), block(480, 232, 140, 26)]; // high, low, mid, wide enough to stand on (37.5)
+export const TERRACE = () => [block(270, 258, 200, 26), block(450, 232, 120, 26), block(550, 206, 150, 26)]; // three steps up, a long first tread (40.4)
 export const RIGHT = () => [block(300, 230, 140, 26), block(420, 262, 180, 26), block(560, 215, 140, 26)]; // the light starts on the right (37.2)
 
 /* ---------- 25 Swarm: screens 3 and 4 only (1 and 2 are the cliff screens). A Faller under the fast-drag moths, and a firmer small
@@ -45,7 +47,7 @@ export const K25 = { f3: [[0, 330, 0.7, 300]], m4: { at: 440, speed: 78 }, amp: 
 export const n25 = (s, k = K25) => s.map((x, i) => {
   if (i === 2) {
     const bl = x.blocks.map((b, j) => ({ ...b, ...(k.w3 ? { w: k.w3 } : {}), ...(k.d3 && j === k.d3[0] ? { motion: drift('x', k.d3[1], k.d3[2]) } : {}) }));
-    return { ...x, blocks: bl, traps: [...k.f3.map(([b, at, w, r]) => faller(b, at, w, r)), ...(k.g3 ? [ghost(k.g3[0], { at: k.g3[1], warn: k.g3[2] })] : [])] };
+    return { ...x, blocks: bl, ...(k.l3 ? { lamps: [lamp(k.l3[0], k.l3[1], k.l3[2])] } : {}), traps: [...k.f3.map(([b, at, w, r]) => faller(b, at, w, r)), ...(k.g3 ? [ghost(k.g3[0], { at: k.g3[1], warn: k.g3[2] })] : [])] };
   }
   if (i === 3) {
     return {
@@ -91,7 +93,7 @@ export const n26 = (k = K26) => [
   // both ways reversed the whole way, a long slab and a shelf that drifts, and the slab cracks
   ...(k.d ? [screen('bridge', {
     gap: [250, 730], light: [320, 80], zone: Z(130, 26, 700, 110),
-    blocks: [block(280, 268, 230, 26), block(500, 222, 210, 26, drift('x', k.dd || 24, 1.0))],
+    blocks: [block(280, 268, 230, 26), k.dd === 0 ? block(500, 222, 210, 26) : block(500, 222, 210, 26, drift('x', k.dd || 24, 1.0))],
     flip: { x: true, y: true }, traps: fl(k.d),
     hint: 'Both ways turned round, all the way. The shelf drifts. The slab cracks.'
   })] : [])
@@ -156,8 +158,8 @@ export const n35 = (k = K35) => [screen('bridge', {
 }),
 // a high shelf over a long low slab: the first mouth closes on the shelf, the second on the slab, one step behind
 ...(k.two ? [screen('bridge', {
-  gap: [250, 730], light: [330, 90], zone: Z(130, 26, 700, 120), blocks: DROP2(),
-  traps: [biter(0, 50, k.tw || 90, 255, { shut: k.tshut || 1.0, period: k.tperiod || 1.8 }), biter(1, 60, k.tw || 90, 430, { shut: k.tshut || 1.0, period: k.tperiod || 1.8 })],
+  gap: [250, 700], light: [330, 90], zone: Z(130, 26, 700, 120), blocks: DROP2(),
+  traps: [biter(0, 60, k.tw || 90, 255, { shut: k.tshut || 1.0, period: k.tperiod || 1.8 }), biter(1, 70, k.tw || 90, 420, { shut: k.tshut || 1.0, period: k.tperiod || 1.8 })],
   hint: 'The first teeth are on the shelf. The next are waiting below.'
 })] : [])];
 
@@ -190,8 +192,8 @@ export const n36 = (k) => [
 /** 37 Memory: lightning over two mouths on a zigzag; a dark Ghost under a right-hand light. */
 export const n37 = (k) => [
   { ...screen('bridge', {
-    gap: [240, 720], light: [330, 90], zone: ZONE, blocks: ZIG(),
-    traps: [B8(0, 20, k.z0 || 50, 250, { ...k, ...(k.zk || {}) }), B8(2, 10, k.z1 || 55, 440, { ...k, ...(k.zk || {}) })],
+    gap: [240, 720], light: [330, 90], zone: ZONE, blocks: k.zw ? ZIGW() : ZIG(),
+    traps: [B8(0, k.zw ? 45 : 20, k.z0 || 50, 250, { ...k, ...(k.zk || {}) }), B8(2, k.zw ? 40 : 10, k.z1 || 55, 440, { ...k, ...(k.zk || {}) })],
     hint: 'Lightning shows the zigzag. Two mouths wait in it.'
   }), dim: { after: 0.6, flash: { period: k.zper || k.fperiod, len: k.zlen || 0.3, delay: 0.9 } } },
   { ...screen('bridge', {
@@ -254,4 +256,15 @@ export const drop40 = (k) => ({
   }),
   ...(k.dropLure ? { eater: [{ x: k.dropLure, y: 60, r: 100, mode: 'lure', period: k.eperiod, delay: 0.4 }], decoys: [{ x: k.dropLure, y: 60 }] } : {}),
   exitX: 825
+});
+
+/** 40, before the drop: a long first tread and two steps up. The Eater lures to a loose lamp (phase 2's lesson), a mouth waits on the
+ * tread and the top step cracks: three hazards that all ask for a different thing from the light. */
+export const x40 = (k) => ({
+  ...screen('bridge', {
+    gap: [240, 720], light: [330, 90], zone: ZONE, blocks: TERRACE(),
+    traps: [B8(0, 70, k.x40bw || 100, 250, k), ...(k.x40f ? [faller(2, 520, 0.6, 290)] : [])],
+    hint: 'Three steps up. The loose lamp is bait, the tread has teeth, the top step will not hold.'
+  }),
+  eater: [{ x: 500, y: 100, r: k.near, mode: 'lure', period: k.eperiod, delay: 0.4 }], decoys: [{ x: 500, y: 100 }]
 });

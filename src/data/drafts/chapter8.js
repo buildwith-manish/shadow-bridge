@@ -11,7 +11,7 @@
  * - "A Ghost only in the dark" is a Ghost that casts no shadow while the lights are out (trap `ghost` + `dark: true`).
  */
 import { block, faller, level, screen, withExit } from '../sections.js';
-import { app, insNew, n36, n37, n38, s39_4, K39_4, drop40 } from '../fixall.js';
+import { app, insNew, n36, n37, n38, s39_4, K39_4, drop40, x40 } from '../fixall.js';
 
 const ZONE = { x: 130, y: 26, w: 700, h: 130 };
 const LONG = { gap: [240, 700], light: [330, 90], zone: ZONE, blocks: [block(300, 240, 210, 26), block(500, 225, 200, 26)] };
@@ -92,7 +92,8 @@ const l40 = (k) => [
 const EXTRA = {
   36: (k) => insNew(...n36(k)),
   37: (k) => app(...n37(k)),
-  38: (k) => app(...n38(k))
+  38: (k) => app(...n38(k)),
+  40: (k) => (k.x40 ? insNew(x40(k)) : (s) => s)
 };
 
 export const KNOBS = {
