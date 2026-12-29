@@ -79,6 +79,32 @@ raise the floor 36 must clear, which may raise what 37 and 38 must clear in turn
 25, 28, 34, 35, 36, 37, 38, 40 matters: each level's monotonic floor is only final once the level before it
 in this list is final.
 
+## Status (Verify 52503680111, commit d772dc6, 29 Dec)
+
+Unit job failed on stale solver routes (re-saved since). Level 39 passes its own rules.
+
+| Level | Result | Median s/m/w | Target | Clear % s/m/w | Runs | Next action |
+|---|---|---|---|---|---|---|
+| 24 Harmless | PASS | 5 / 6 / 6 | 6-9 | 100% / 100% / 99% | 300 (confirmed) | none (23->24 monotonic drop is accepted) |
+| 25 Swarm | FAIL | 3 / 4 / 6 | 6-9 | 100% / 100% / 98% | 60 | FIX FIRST: apply probe R25c (med median 6, give-up 0%) |
+| 26 Backwards | FAIL | 3.5 / 4 / 4 | 7-10 | 100% / 100% / 100% | 60 | fix s4/s5 window 0 ms; raise deaths (after 25) |
+| 27 Bounce | FAIL | 6 / 6 / 5 | 7-10 | 100% / 100% / 100% | 60 | layout unchanged, 60-run number: confirm at 300 runs, do not retune |
+| 28 Looking Glass | PASS | 7 / 7 / 8.5 | 7-10 | 100% / 100% / 100% | 60 | pass; recheck monotonic at end |
+| 29 Double Cross | FAIL | 6 / 6 / 6 | 7-10 | 100% / 100% / 100% | 60 | layout unchanged, 60-run number: confirm at 300 runs, do not retune |
+| 30 The Reflection | PASS | 7 / 8 / 6 | 7-10 | 98% / 100% / 100% | 60 | - |
+| 31 Teeth | PASS | 10 / 9 / 9 | 8-12 | 100% / 100% / 100% | 60 | - |
+| 32 Feed It | PASS | 8.5 / 8 / 10 | 8-12 | 98% / 100% / 98% | 60 | - |
+| 33 Night Garden | PASS | 13 / 11 / 13.5 | 8-12 | 100% / 98% / 98% | 60 | - |
+| 34 Good Dog | FAIL | 6 / 7 / 8 | 8-12 | 100% / 98% / 100% | 60 | raise deaths |
+| 35 The Belly | PASS | 7 / 8 / 9 | 8-12 | 98% / 100% / 100% | 60 | - |
+| 36 Lights Out | PASS | 8.5 / 9 / 11 | 9-14 | 100% / 100% / 100% | 60 | - |
+| 37 Memory | FAIL | 13 / 15.5 / 13 | 9-14 | 88% / 87% / 83% | 60 | fix s5 window 0 ms; lower deaths |
+| 38 Glow | FAIL | 39 / 37 / 39 | 9-14 | 0% / 0% / 0% | 60 | lower deaths a lot (window job ran out of 90 min) |
+| 39 False Night | PASS | 14.5 / 14 / 12 | 9-14 | 97% / 100% / 100% | 60 | - |
+| 40 BOSS: The Lamp Eater | FAIL | 7 / 7 / 8 | 9-14 | 100% / 100% / 98% | 60 | raise deaths |
+
+Monotonic (medium mean) fails: 24<23 (accepted), 25<24, 34<33, 39<38, 40<39.
+
 ## Steps
 | # | Level | Status | Commit(s) |
 |---|---|---|---|
