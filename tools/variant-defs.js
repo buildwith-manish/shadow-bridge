@@ -407,3 +407,7 @@ ch8(38, 'N0', {}, { nocheck: true });
 ch8(38, 'N1', { eyeall: true }, { nocheck: true });
 ch8(38, 'N2', { eyeall: true, eon: 0.8, eoff: 2.2 }, { nocheck: true });
 ch8(38, 'N3', { eyeall: true, es: 26, eoff: 1.4 }, { nocheck: true });
+fa('Q34m', 34, {});
+fa('Q34n', 34, { a: U34, b: U34, c: U34 });
+fa('Q34o', 34, { a: U34, b: U34, c: U34, cw: 90 });
+fa('Q34p', 34, { a: { shut: 1.0, period: 1.8 }, b: { shut: 1.0, period: 1.8 }, c: { shut: 1.0, period: 1.8 }, cw: 80 });

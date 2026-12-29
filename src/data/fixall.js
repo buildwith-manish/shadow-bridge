@@ -143,8 +143,8 @@ export const n34 = (k = K34) => [
   // a peak: low, high, low. The outer mouths bite in plain shadow, the one on the peak only yawns
   screen('bridge', {
     gap: [240, 730], light: [330, 90], zone: ZONE, blocks: PEAK(),
-    traps: [plain(0, 40, k.cw || 70, 250, k.c), biter(1, 40, 60, 340, { yawn: true, shut: 1.0, period: 2 }), plain(2, 40, k.cw || 70, 440, k.c)],
-    hint: 'A peak between two dips. The mouth on the peak only yawns.'
+    traps: [plain(0, 40, k.cw || 70, 250, k.c), ...(k.cy ? [biter(1, 40, 60, 340, { yawn: true, shut: 1.0, period: 2 })] : []), plain(2, 40, k.cw || 70, 440, k.c)],
+    hint: 'A peak between two dips. The shadow looks kind. Count.'
   })
 ];
 
