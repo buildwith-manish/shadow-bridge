@@ -266,3 +266,17 @@ fx(40, 'a', (s) => [s[0], s[1], strip(s[1]), strip(eased(110, 0.9, 2.6)()), { ..
 fx(40, 'b', (s) => [s[0], s[1], strip(s[0]), strip(s[1]), strip(eased(110, 0.9, 2.6)()), { ...drop40(), exitX: 825 }]);
 fx(40, 'c', (s) => [s[0], s[1], strip(s[1]), strip(eased(120, 1.0, 2.8)()), { ...drop40(), exitX: 825 }]);
 fx(40, 'd', (s) => [s[0], s[1], strip(eased(110, 0.9, 2.6)()), { ...drop40(), exitX: 825 }]);
+
+// round 3
+const fastv = (scr, f, extra = 0) => ({ ...fast3(scr, extra), moths: [...scr.moths, ...[moth({ fast: f, dir: 'up', speed: 70, size: 'small' })].slice(0, extra)].map((m) => ({ ...m, fast: f })) });
+fx(25, 'g', on25((q) => fastv(q, 260, 1)));
+fx(25, 'h', on25((q) => fastv(q, 220, 1)));
+fx(25, 'i', on25((q) => fastv(q, 260, 1), (q) => giant4(q, 0, 28)));
+fx(37, 'd', (s) => app(s[1], s[3])(s));
+fx(37, 'e', (s) => app(s[1], soft(s[1], 80, 0.7))(s));
+fx(37, 'f', (s) => app(s[2], s[3])(s));
+// controls (no change): the means of the neighbours, for the difficulty-order check
+fx(27, '0', (s) => s);
+fx(29, '0', (s) => s);
+fx(30, '0', (s) => s);
+fx(24, '0', (s) => s);
