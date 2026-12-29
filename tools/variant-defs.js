@@ -1,5 +1,5 @@
 // Variants judged by tools/variants.js. Each takes the level's screens and returns the new list.
-import { block, faller, ghost, moth, screen } from '../src/data/sections.js';
+import { block, faller, ghost, lamp, moth, screen, stone } from '../src/data/sections.js';
 import { build, KNOBS } from '../src/data/drafts/chapter8.js';
 
 // insert before the last screen
@@ -143,3 +143,71 @@ l28bknobs('G', { ...BASE28B, s4range: 190, s4speed: 160 });
 l28bknobs('H', { ...BASE28B, s4w1: 130, s4w2: 85 });
 l28bknobs('I', { ...BASE28B, s4range: 190, s4speed: 160, s5amp: 34, s5period: 3.4 });
 l28bknobs('J', { ...BASE28B, s4w1: 130, s4w2: 85, s5amp: 34, s5period: 3.4 });
+
+/* =====================================================================
+ * FIXALL round 3 (rules: no more nudging of cliff screens; difficulty comes from ADDED screens built from mechanics the
+ * level already taught). `ins(i, j, ...)` puts copies of screens i, j, ... before the last screen (a copy of the last
+ * screen loses its door). Names are `<level>x<n>`.
+ * ===================================================================== */
+const strip = (scr) => { const o = { ...scr }; delete o.exitX; delete o.runner; return o; };
+const ins = (...idx) => (s) => [...s.slice(0, -1), ...idx.map((i) => (i === s.length - 1 ? strip(s[i]) : s[i])), s[s.length - 1]];
+const fx = (id, name, screens, extra = {}) => { VARIANTS[`${id}x${name}`] = { level: id, screens, ...extra }; };
+
+// 25 Swarm: only the giant-moth screen (4) and a copy of screen 1 are used; screen 2 is the cliff and stays single
+const moreMoth = (scr) => ({ ...strip(scr), moths: [...scr.moths, moth({ at: 560, dir: 'left', speed: 50, size: 'small' })] });
+fx(25, 1, ins(3));
+fx(25, 2, ins(3, 3));
+fx(25, 3, ins(0, 3));
+fx(25, 4, (s) => [s[0], s[1], s[2], moreMoth(s[3]), s[3]]);
+
+// 26 Backwards: screen 1 keeps its no-trap rule; the hardest teaching screen (4, controls return halfway) is repeated
+const until = (scr, u) => ({ ...strip(scr), flip: { ...scr.flip, until: u } });
+fx(26, 1, ins(3, 3));
+fx(26, 2, ins(3, 3, 3));
+fx(26, 3, (s) => [s[0], s[1], s[2], until(s[3], 400), until(s[3], 520), until(s[3], 430), s[3]]);
+
+// 28 Looking Glass: copies of the two safe screens (4: shy stone under reversed controls, 5: turning mirror)
+fx(28, 1, ins(3));
+fx(28, 2, ins(4));
+
+// 34 Good Dog: the plain-shadow screen (the Biter that bites) and the spit screen are repeated
+fx(34, 1, ins(3, 3));
+fx(34, 2, ins(3, 3, 3));
+fx(34, 3, ins(2, 3, 3));
+
+// 35 The Belly: the mouth screens are repeated
+fx(35, 1, ins(2));
+fx(35, 2, ins(1, 2));
+fx(35, 3, ins(0, 1, 2));
+
+// 36 / 37: copies of their own blackout / lightning screens
+fx(36, 1, ins(2));
+fx(36, 2, ins(1, 2));
+fx(37, 1, ins(1));
+fx(37, 2, ins(1, 2));
+
+// 38 Glow: the eye light is a lamp that hangs over the walker (lamp `follow`) and erases shadow around the character.
+// Blocks overhead shade it (screen 3 of level 15 uses the same rule), so the walker has to stay under a roof.
+const P36 = () => build(36).screens;
+const P37 = () => build(37).screens;
+const EYE = lamp(0, 200, { aim: 90, spread: 20, follow: { dx: 0 }, at: 330, warn: 0.6 });
+const ZONE8 = { x: 130, y: 26, w: 700, h: 130 };
+const eyeScreen = (blocks, extra = {}) => screen('bridge', { gap: [240, 700], light: [330, 90], zone: ZONE8, blocks, lamps: [EYE], hint: 'Your eyes glow and wipe out shadow. Stay under a roof.', ...extra });
+const EYE1 = () => eyeScreen([block(300, 240, 210, 26), block(500, 225, 200, 26)]);
+const EYE4 = () => eyeScreen([stone(300, 240, 210, 26), block(500, 225, 200, 26)]);
+fx(38, 1, (s) => [s[0], EYE1(), s[1], P36()[2], s[2], P37()[1], s[3]]);
+fx(38, 2, (s) => [s[0], EYE4(), s[1], P36()[1], P36()[2], s[2], P37()[1], s[3]]);
+fx(38, 3, (s) => [s[0], EYE1(), EYE4(), s[1], P36()[1], P36()[2], s[2], P37()[1], P37()[2], s[3]]);
+
+// 39.4: the silent blackout also hides the light (the hum of the block under it guides the drag): nothing warns, the bridge stays
+fx(39, 1, (s) => s.map((x, i) => (i === 3 ? { ...x, dark: [{ ...x.dark[0], blind: true }] } : x)));
+
+// 40 Lamp Eater: phase 3 with a real drop. The perch (a high block) is the boss body: when the walker passes the third
+// support (x 600) it cracks and drops, and the fallen body casts the last bridge. The three lures stay.
+const SUP = [330, 480, 630];
+const phase3 = (body, at, rest) => withExit8({ ...screen('bridge', { gap: [240, 700], light: [330, 90], zone: ZONE8, blocks: [block(300, 240, 210, 26), block(500, 225, 200, 26), body], traps: [faller(2, at, 0.6, rest)] }),
+  eater: SUP.map((x, i) => ({ x, y: 100, r: 100, mode: 'lure', period: 2.4, delay: 0.4 + i * 0.8 })), decoys: SUP.map((x) => ({ x, y: 100 })) });
+const withExit8 = (scr) => ({ ...scr, exitX: 825 });
+fx(40, 1, ins(0, 1), { nocheck: true });
+fx(40, 2, (s) => [s[0], s[1], phase3(block(380, 185, 200, 30), 600, 290)]);
+fx(40, 3, (s) => [s[0], s[1], s[0], s[1], phase3(block(380, 185, 200, 30), 600, 290)], { nocheck: true });
