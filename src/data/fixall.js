@@ -43,9 +43,10 @@ export const FLAT2 = () => [block(270, 256, 250, 26), block(500, 256, 210, 26)];
 export const TERRACE = () => [block(270, 258, 200, 26), block(450, 232, 120, 26), block(550, 206, 150, 26)]; // three steps up, a long first tread (40.4)
 export const RIGHT = () => [block(300, 230, 140, 26), block(420, 262, 180, 26), block(560, 215, 140, 26)]; // the light starts on the right (37.2)
 
-/* ---------- 25 Swarm: screens 3 and 4 only (1 and 2 are the cliff screens). A Faller under the fast-drag moths, and a firmer small
- * moth on the giant moth's screen. No screen is added (a test pins the four screens). ---------- */
-export const K25 = { f3: [[0, 330, 0.7, 300]], m4: { at: 440, speed: 78 }, amp: 20 };
+/* ---------- 25 Swarm: screens 3 and 4 only (1 and 2 are the cliff screens). Screen 3: narrower blocks, a drifting second block and a
+ * third fast moth (no Faller: drift plus a trap measured a 0 ms window). Screen 4: a firmer giant moth and a wider hover.
+ * No screen is added (a test pins the four screens). Probe A25e. ---------- */
+export const K25 = { f3: [], d3: [1, 16, 0.9], w3: 130, xm: 90, m4: { at: 440, speed: 84 }, amp: 23 };
 export const n25 = (s, k = K25) => s.map((x, i) => {
   if (i === 2) {
     const bl = x.blocks.map((b, j) => ({ ...b, ...(k.w3 ? { w: k.w3 } : {}), ...(k.d3 && j === k.d3[0] ? { motion: drift('x', k.d3[1], k.d3[2]) } : {}) }));

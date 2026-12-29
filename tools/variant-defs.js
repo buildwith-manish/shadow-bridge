@@ -636,3 +636,22 @@ fa('Z34o', 34, { ...M34, a: U85, b: T34c, aw: 100, bw2: 140 });
 // 38: windows of the two changed screens (the eyes make this slow: one job each, and it times the check)
 VARIANTS.W38_6 = { level: 38, runs: 2, def: () => level({ id: 38, title: 'screen alone' }, [{ ...f38(1, F6)(), exitX: 825 }]) };
 VARIANTS.W38_7 = { level: 38, runs: 2, def: () => level({ id: 38, title: 'screen alone' }, [{ ...f38(2, F7)(), exitX: 825 }]) };
+
+/* ===== fixall 12: 26 windows, 35 and 37 for the difficulty order ===== */
+const U26 = { a: FA26, b: [[0, 330, 0.6, 330], [1, 500, 0.7, 320]], ub: 400 };
+const o26b = { 1: [[0, 300, 0.6, 300], [1, 420, 0.6, 290]], 2: [[2, 480, 0.6, 270]] };
+const o26a = { 1: [[1, 330, 0.6, 290]], 2: [[2, 480, 0.6, 270]] };
+fa('U26a', 26, { ...U26, o: o26b });
+fa('U26b', 26, { ...U26, o: o26b, d: [], dd: 16 });
+fa('U26c', 26, { a: FA26, s5: 'plain', o: o26b, d: [], dd: 16 });
+fa('U26d', 26, { a: [[1, 380, 0.7, 330], [2, 520, 0.7, 320]], s5: 'plain', o: o26b, d: [], dd: 16 });
+fa('U26e', 26, { a: [[1, 380, 0.6, 330]], s5: 'plain', o: o26b, d: [], dd: 16 });
+fa('V35a', 35, { two: true });
+fa('V35b', 35, { two: true, tw: 80 });
+fa('V35c', 35, { two: true, tw: 70 });
+fa('V35d', 35, { bw: 110, shut: 1.0, period: 1.8 });
+fa('Z34p', 34, { ...M34, a: U85, b: U85, aw: 80, cw: 95 });
+fa('Z34q', 34, { ...M34, a: U85, b: U85, aw: 82 });
+ch8(37, 'Y3', { ...Y37, zw: true, zbx0: 25, zbx1: 20, z0: 90, z1: 90 });
+ch8(37, 'Y4', { ...Y37, zw: true, zbx0: 25, zbx1: 20, z1: 90 });
+ch8(37, 'Y5', { ...Y37, zw: true, zbx0: 25, zbx1: 20, zper: 2.7 });
