@@ -689,3 +689,9 @@ fa('P26j', 26, { ...B26, a: [[1, 380, 0.6, 330], [2, 520, 0.6, 330]], d: [[0, 33
 fa('Z35a', 35, { shut: 0.95, period: 1.65, bw: 110 });
 fa('Z35b', 35, { shut: 1.0, period: 1.6, bw: 110 });
 fa('Z35c', 35, { shut: 0.9, period: 1.7, bw: 110 });
+// the mouth is open for (period - shut) seconds: a longer shut or a shorter period is the tighter one
+fa('Z35d', 35, { shut: 1.05, period: 1.7, bw: 110 });
+fa('Z35e', 35, { shut: 1.05, period: 1.65, bw: 110 });
+fa('Z35f', 35, { shut: 1.1, period: 1.7, bw: 110 });
+fa('Z35g', 35, { shut: 1.1, period: 1.75, bw: 105 });
+fa('Z35h', 35, { shut: 1.0, period: 1.55, bw: 110 });
