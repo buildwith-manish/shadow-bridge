@@ -31,6 +31,20 @@ if (!def.screens.some((x) => (x.moths || []).some((m) => !m.harmless))) {
   say(`tracker ${g.mode === 'VICTORY' ? 'wins' : `FAILS on screen ${g.screen + 1} (${g.mode})`}`);
 }
 
+if (v.nocheck) say('checks skipped (nocheck: the eater windows are slow to measure)');
+else {
+const checks = [];
+def.screens.forEach((s, i) => {
+  if (before.includes(JSON.stringify(s))) return;
+  const one = { id: def.id, title: 'alone', screens: [{ ...s, exitX: s.exitX ?? 825 }] };
+  const still = runGame(one, holdStill(), { maxSeconds: 20 }).mode === 'VICTORY';
+  const res = solveScreen(def, i, { quick: true, slackSteps: [10] });
+  const win = measureWindow(def, i);
+  checks.push(`s${i + 1} slack10 ${res.solved ? 'ok' : 'NO'} window ${win.timed ? (win.unbounded ? 'unbounded' : win.widthMs) : 'none'}${still ? ' STILL-WINS' : ''}`);
+});
+say(`checks ${checks.join(' | ')}`);
+}
+
 const out = REACTS.map((r) => {
   const d = [];
   const by = def.screens.map(() => 0);
@@ -48,14 +62,3 @@ const out = REACTS.map((r) => {
 });
 say(out.join(' | '));
 
-if (v.nocheck) { say('checks skipped (nocheck: the eater windows are slow to measure)'); process.exit(0); }
-const checks = [];
-def.screens.forEach((s, i) => {
-  if (before.includes(JSON.stringify(s))) return;
-  const one = { id: def.id, title: 'alone', screens: [{ ...s, exitX: s.exitX ?? 825 }] };
-  const still = runGame(one, holdStill(), { maxSeconds: 20 }).mode === 'VICTORY';
-  const res = solveScreen(def, i, { quick: true, slackSteps: [10] });
-  const win = measureWindow(def, i);
-  checks.push(`s${i + 1} slack10 ${res.solved ? 'ok' : 'NO'} window ${win.timed ? (win.unbounded ? 'unbounded' : win.widthMs) : 'none'}${still ? ' STILL-WINS' : ''}`);
-});
-say(`checks ${checks.join(' | ')}`);

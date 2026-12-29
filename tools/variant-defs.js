@@ -307,52 +307,38 @@ fx(25, 'n', on25(null, (q) => ({ ...q, moths: q.moths.map((m) => ({ ...m, speed:
 fx(25, 'o', on25(null, (q) => ({ ...q, moths: q.moths.map((m) => ({ ...m, at: 400, speed: 100 })) })));
 
 /* =====================================================================
- * FIXALL, round 1 of the replacement pass. Every earlier "copy" variant above is obsolete (screens that were copied are gone): the
- * names below start with R (levels 25-35, ADDED screens from src/data/fixall.js with knobs) or N (chapter 8, `build` with knobs).
+ * FIXALL, round 2 of the replacement pass (every older variant above is obsolete). Names: Q = levels 25-35 (ADDED screens from
+ * src/data/fixall.js with knobs), P = chapter 8 (`build` with knobs).
  * ===================================================================== */
 import { BASE_SCREENS } from '../src/data/levels.js';
-import { ADDED, K26, K34, K35, K28 } from '../src/data/fixall.js';
+import { ADDED } from '../src/data/fixall.js';
 
 const fa = (name, id, k) => { VARIANTS[name] = { level: id, screens: () => ADDED[id](BASE_SCREENS[id], k) }; };
-fa('R26a', 26, K26);
-fa('R26b', 26, { ua: 520, ga: 420, ub: 500, fb: 420, uc: 460 });
-fa('R26c', 26, { ua: 440, ga: 360, ub: 420, fb: 340, uc: 370 });
-fa('R28a', 28, { variant: 'bold' });
-fa('R28b', 28, { variant: 'ghost' });
-fa('R34a', 34, K34);
-fa('R34b', 34, { a: { shut: 1.2 }, b: { shut: 1.2 }, c: { shut: 1.2 } });
-fa('R34c', 34, { a: { shut: 1.2 }, b: {}, c: { shut: 1.2 } });
-fa('R35a', 35, K35);
-fa('R35b', 35, { variant: 'three' });
-
-// 25 Swarm (4 screens, pinned by a test; screens 1 and 2 are the cliff screens and stay as they are): screen 3 (fast-drag moths) and
-// screen 4 (the giant moth) are replaced by new layouts
-const zone25 = { x: 130, y: 26, w: 700, h: 90 };
-const s25_3 = (w, n = 3) => ({
-  ...screen('bridge', {
-    gap: [270, 690], light: [180, 90], zone: zone25, blocks: [block(290, 262, w, 26), block(430, 250, w, 26), block(570, 238, w, 26)],
-    moths: [moth({ fast: 330, dir: 'left', speed: 90, size: 'small' }), moth({ fast: 330, dir: 'upleft', speed: 80, size: 'small' }), moth({ fast: 330, dir: 'up', speed: 70, size: 'small' })].slice(0, n),
-    hint: 'The moths come when you drag fast. Three small steps: move slowly.'
-  })
-});
-const s25_4 = (scr, n, amp = 20) => ({
-  ...scr, blocks: [{ ...scr.blocks[0], motion: { ...scr.blocks[0].motion, amp } }],
-  moths: [...scr.moths, ...[moth({ at: 560, dir: 'left', speed: 50, size: 'small' }), moth({ at: 500, dir: 'up', speed: 45, size: 'small' })].slice(0, n)]
-});
-const f25 = (w, n4, amp) => (s) => { const b = BASE_SCREENS[25]; return [b[0], b[1], s25_3(w), n4 ? s25_4(b[3], n4, amp) : b[3]]; };
-VARIANTS['R25a'] = { level: 25, screens: f25(108, 0, 20) };
-VARIANTS['R25b'] = { level: 25, screens: f25(112, 1, 20) };
-VARIANTS['R25c'] = { level: 25, screens: f25(108, 1, 22) };
-
-// chapter 8
-const NEYE = { on: 1.0, off: 1.5, on2: 1.0, off2: 1.3, on3: 1.0, off3: 1.3 };
-ch8(36, 'N1', {});
-ch8(36, 'N2', { nlock: 180, nblind: 230 });
-ch8(37, 'N1', {});
-ch8(37, 'N2', { fperiod: 3.5, gw: 120 });
-ch8(38, 'N1', {});
-ch8(38, 'N2', NEYE);
-ch8(39, 'N1', {});
-ch8(40, 'N1', {});
-ch8(40, 'N2', { dropLure: 0 });
-ch8(40, 'N3', { dropBiter: 70 });
+const base25 = { f3: [[0, 330, 0.7, 300]], amp: 20 };
+fa('Q25a', 25, { ...base25, m4: { at: 440, speed: 78 } });
+fa('Q25b', 25, { f3: [[0, 330, 0.7, 300], [1, 450, 0.7, 250]], amp: 20, m4: { at: 440, speed: 90 } });
+fa('Q25c', 25, { ...base25, amp: 22, m4: { at: 430, speed: 92 } });
+fa('Q25d', 25, { f3: [[0, 330, 0.7, 300], [1, 450, 0.7, 250]], amp: 22, m4: { at: 420, speed: 95 } });
+fa('Q26a', 26, { ua: 470, ub: 450, uc: 400, a: [[1, 380, 0.7, 300]], b: [[1, 380, 0.7, 300]], c: [] });
+fa('Q26b', 26, { ua: 470, ub: 450, uc: 400, a: [[1, 380, 0.7, 300], [2, 540, 0.7, 320]], b: [[1, 380, 0.7, 300], [2, 520, 0.7, 330]], c: [[1, 420, 0.7, 300]] });
+fa('Q26c', 26, { ua: 470, ub: 450, uc: 400, a: [[0, 330, 0.7, 310]], b: [[0, 300, 0.7, 320], [1, 400, 0.7, 300]], c: [[0, 300, 0.7, 300]] });
+fa('Q28a', 28, { second: null });
+fa('Q28b', 28, { second: 'ghost', ghostAt: 270 });
+fa('Q28c', 28, { second: 'ghost', ghostAt: 250 });
+fa('Q34a', 34, { a: {}, b: {}, c: {}, c2: true });
+fa('Q34b', 34, { a: { shut: 1.2 }, b: { shut: 1.2 }, c: { shut: 1.2 }, c2: true });
+fa('Q34c', 34, { a: {}, b: {}, c: {}, c2: false });
+fa('Q35a', 35, { variant: 'two' });
+ch8(36, 'P1', {});
+ch8(36, 'P2', { nlock: 180, nblind: 230 });
+ch8(36, 'P3', { shut: 1.0, period: 1.8, nlock: 160 });
+ch8(37, 'P1', {});
+ch8(37, 'P2', { fperiod: 3.5, gw: 120 });
+ch8(37, 'P3', { gfrom: 380, gw: 110, shut: 1.0, period: 1.8 });
+ch8(38, 'P1', {});
+ch8(38, 'P2', { on: 1.0, off: 1.5, on2: 1.0, off2: 1.3, on3: 1.0, off3: 1.3 });
+ch8(38, 'P3', { on: 1.1, off: 1.5, on2: 1.1, off2: 1.4, on3: 1.1, off3: 1.3, shut: 1.0, period: 1.8 });
+ch8(39, 'P1', {});
+ch8(40, 'P1', { s1b: true });
+ch8(40, 'P2', { s1b: true, dropBiter: 70 });
+ch8(40, 'P3', { s1b: true, eperiod: 2.6, near: 96, near3: 100 });

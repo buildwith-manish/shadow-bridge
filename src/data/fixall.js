@@ -23,62 +23,85 @@ export const ZONE = Z(130, 26, 700, 130);
 export const biter = (b, bx, bw, at, o = {}) => ({ kind: 'biter', block: b, bx, bw, at, warn: 0.6, shut: 1.0, period: 1.8, ...o });
 const plain = (b, bx, bw, at, o = {}) => biter(b, bx, bw, at, { plain: true, warn: 0.8, shut: 1.1, period: 2, ...o });
 
-/* Layouts that exist nowhere else in the game (checked against every other level's blocks). */
-export const STAIRS = () => [block(290, 226, 150, 26), block(430, 246, 150, 26), block(570, 266, 150, 26)]; // three steps down, roofs overlap
-export const STAIRS_GAP = () => [block(290, 226, 140, 26), block(455, 246, 130, 26), block(610, 266, 120, 26)]; // the same steps, 25-wide holes between
-export const HILO = () => [block(280, 270, 260, 28), block(420, 180, 150, 26)]; // a wide low slab under a high shelf
-export const SLAB_ROOF = () => [block(290, 250, 200, 28), block(470, 215, 230, 26)]; // a slab, then a longer shelf above its end
+/* Layouts. Every one is its own shape (block count, heights and overlaps), computed so that a still light at (330, 90) bridges the
+ * gap with 25+ units of overlap between neighbouring shadows; each is used by ONE screen of the game (the base levels keep theirs). */
+export const STAIRS = () => [block(290, 226, 150, 26), block(430, 246, 150, 26), block(570, 266, 150, 26)]; // three steps down (35)
+export const STAIRS_GAP = () => [block(290, 226, 140, 26), block(455, 246, 130, 26), block(610, 266, 120, 26)]; // the same steps, 25-wide holes (38.2)
+export const HILO = () => [block(280, 270, 260, 28), block(420, 180, 150, 26)]; // a wide low slab under a high shelf (36.2)
+export const SLAB_ROOF = () => [block(290, 250, 200, 28), block(470, 215, 230, 26)]; // a slab, then a longer shelf above its end (34.2)
+export const TOWER = () => [block(290, 200, 70, 26), block(360, 262, 350, 26)]; // a narrow high tower, a long low slab (36.1)
+export const RAMP = () => [block(270, 270, 160, 26), block(400, 235, 150, 26)]; // two steps UP (34.1, 28.6)
+export const ISLES = () => [block(270, 255, 100, 26), block(350, 225, 100, 26), block(480, 255, 100, 26)]; // three small islands (34.3)
+export const ZIG = () => [block(280, 215, 110, 26), block(400, 275, 110, 26), block(480, 235, 120, 26)]; // high, low, mid (37.1)
+export const ARCH = () => [block(270, 255, 100, 26), block(350, 215, 230, 26)]; // a small low block under the start of a long high one (38.1)
+export const RIGHT = () => [block(300, 230, 140, 26), block(420, 262, 180, 26), block(560, 215, 140, 26)]; // the light starts on the right (37.2)
+
+/* ---------- 25 Swarm: screens 3 and 4 only (1 and 2 are the cliff screens). A Faller under the fast-drag moths, and a firmer small
+ * moth on the giant moth's screen. No screen is added (a test pins the four screens). ---------- */
+export const K25 = { f3: [[0, 330, 0.7, 300]], m4: { at: 440, speed: 78 }, amp: 20 };
+export const n25 = (s, k = K25) => s.map((x, i) => {
+  if (i === 2) return { ...x, traps: k.f3.map(([b, at, w, r]) => faller(b, at, w, r)) };
+  if (i === 3) {
+    return {
+      ...x,
+      blocks: x.blocks.map((b, j) => (j === 0 && b.motion ? { ...b, motion: { ...b.motion, amp: k.amp } } : b)),
+      moths: x.moths.map((m) => ({ ...m, ...k.m4 }))
+    };
+  }
+  return x;
+});
 
 /* ---------- 26 Backwards: controls that come back, three more ways (26.1 keeps its no-trap rule) ---------- */
-export const K26 = { ua: 470, ga: 380, ub: 450, fb: 380, uc: 400 };
+export const K26 = { ua: 470, ub: 450, uc: 400, a: [[1, 380, 0.7, 300]], b: [[1, 380, 0.7, 300]], c: [] };
+const fl = (list) => list.map(([b, at, w, r]) => faller(b, at, w, r));
 export const n26 = (k = K26) => [
-  // up is down until the frame ends, and the middle block stops casting a shadow
+  // up is down until the frame ends, and a block cracks
   screen('bridge', {
     gap: [250, 720], light: [300, 96], zone: Z(130, 26, 640, 120),
     blocks: [block(290, 262, 170, 26), block(440, 214, 150, 26), block(610, 252, 120, 26)],
-    flip: { y: true, until: k.ua }, traps: [ghost(1, { at: k.ga, warn: 0.7 })],
-    hint: 'Up is down until the frame ends. One block will not stay.'
+    flip: { y: true, until: k.ua }, traps: fl(k.a),
+    hint: 'Up is down until the frame ends. A block will crack.'
   }),
-  // everything reversed until the frame ends, and the middle block cracks and falls
+  // everything reversed until the frame ends, and a block cracks
   screen('bridge', {
     gap: [230, 700], light: [260, 100], zone: Z(130, 26, 700, 140),
     blocks: [block(260, 270, 120, 26), block(420, 236, 130, 26), block(590, 262, 140, 26)],
-    flip: { x: true, y: true, until: k.ub }, traps: [faller(1, k.fb, 0.7, 300)],
+    flip: { x: true, y: true, until: k.ub }, traps: fl(k.b),
     hint: 'Both ways at once, for a while. A cracked block.'
   }),
   // left and right reversed only for the first stretch: a narrow light zone, two blocks
   screen('bridge', {
     gap: [260, 700], light: [560, 70], zone: Z(300, 26, 480, 110),
     blocks: [block(330, 246, 90, 26), block(480, 226, 220, 26)],
-    flip: { x: true, until: k.uc },
+    flip: { x: true, until: k.uc }, ...(k.c.length ? { traps: fl(k.c) } : {}),
     hint: 'The frame leaves early. Be ready for your hand to turn back.'
   })
 ];
 
-/* ---------- 28 Looking Glass: one more gravity-flip screen ---------- */
-export const K28 = { variant: 'bold' };
-export const n28 = (k = K28) => (k.variant === 'ghost'
-  ? [screen('bridge', { // the ceiling, reversed controls and a block that fades: Faller-free, stone-free
-    gap: [250, 720], light: [300, 90], zone: Z(130, 26, 640, 118),
-    blocks: [block(280, 252, 150, 26), block(440, 212, 130, 26), block(600, 246, 130, 26)],
-    ceil: true, flip: { x: true }, traps: [ghost(1, { at: 400, warn: 0.7 })],
-    hint: 'Upside down, your hand turned round, and one block fades.'
-  })]
-  : [screen('bridge', { // the ceiling and a bold stone that walks to your light
+/* ---------- 28 Looking Glass ---------- */
+export const K28 = { second: null };
+export const n28 = (k = K28) => [
+  screen('bridge', { // the ceiling and a bold stone that walks to your light
     gap: [260, 720], light: [330, 90], zone: Z(130, 26, 700, 118),
     blocks: [boldStone(270, 250, 200, 26), block(540, 214, 150, 26)],
     ceil: true,
     hint: 'The stone is bold. It comes to your light, upside down.'
-  })]);
+  }),
+  ...(k.second === 'ghost' ? [screen('bridge', { // the ceiling, two steps up, and the first one fades behind you
+    gap: [240, 720], light: [330, 90], zone: ZONE, blocks: RAMP(), ceil: true,
+    traps: [ghost(0, { at: k.ghostAt || 270, warn: 0.7 })],
+    hint: 'Upside down. The first step does not stay.'
+  })] : [])
+];
 
 /* ---------- 34 Good Dog ---------- */
-export const K34 = { a: {}, b: {}, c: {} };
+export const K34 = { a: {}, b: {}, c: {}, c2: true };
 export const n34 = (k = K34) => [
-  // three steps down, two mouths that wear plain shadow
+  // two steps up, two mouths that wear plain shadow
   screen('bridge', {
-    gap: [240, 720], light: [330, 90], zone: ZONE, blocks: STAIRS(),
-    traps: [plain(0, 30, 100, 250, k.a), plain(2, 30, 100, 420, k.a)],
-    hint: 'Three steps down. The shadow looks kind. Count.'
+    gap: [240, 720], light: [330, 90], zone: ZONE, blocks: RAMP(),
+    traps: [plain(0, 30, 100, 250, k.a), plain(1, 20, 100, 400, k.a)],
+    hint: 'Two steps up. The shadow looks kind. Count.'
   }),
   // a friendly Biter carries you to the shelf, a plain mouth waits there
   screen('bridge', {
@@ -86,11 +109,11 @@ export const n34 = (k = K34) => [
     traps: [biter(0, 60, 100, 290, { yawn: true, carry: { from: 330, to: 470 }, shut: 1.2, period: 2.4 }), plain(1, 40, 110, 480, k.b)],
     hint: 'Ride the first mouth. The second one is not friendly.'
   }),
-  // a spit-back mouth under a high shelf, a plain mouth on the shelf
+  // three islands: the middle mouth only yawns, the outer two bite in plain shadow
   screen('bridge', {
-    gap: [250, 700], light: [330, 90], zone: Z(130, 26, 700, 110), blocks: HILO(),
-    traps: [biter(0, 60, 110, 270, { spit: true, shut: 1.1, period: 2 }), plain(1, 20, 100, 400, k.c)],
-    hint: 'One mouth only sends you back. The other bites.'
+    gap: [240, 720], light: [330, 90], zone: ZONE, blocks: ISLES(),
+    traps: [plain(0, 10, 80, 250, k.c), biter(1, 10, 80, 330, { yawn: true, shut: 1.0, period: 2 }), ...(k.c2 ? [plain(2, 10, 80, 440, k.c)] : [])],
+    hint: 'Three islands. One mouth only yawns. Which?'
   })
 ];
 
@@ -98,13 +121,12 @@ export const n34 = (k = K34) => [
 export const K35 = { variant: 'two' };
 export const n35 = (k = K35) => [screen('bridge', {
   gap: [240, 720], light: [330, 90], zone: ZONE, blocks: STAIRS(),
-  traps: k.variant === 'three'
-    ? [biter(0, 30, 90, 250, { shut: 1.1, period: 2 }), biter(1, 30, 90, 340, { shut: 1.1, period: 2 }), biter(2, 30, 90, 430, { shut: 1.1, period: 2 })]
-    : [biter(0, 30, 100, 250, { shut: 1.1, period: 2 }), biter(2, 30, 100, 400, { shut: 1.1, period: 2 })],
+  traps: [biter(0, 30, 100, 250, { shut: 1.1, period: 2 }), biter(2, 30, 100, 400, { shut: 1.1, period: 2 })],
   hint: 'The throat narrows. The teeth close one step after another.'
 })];
 
 export const ADDED = {
+  25: (s, k = K25) => n25(s, k),
   26: (s, k = K26) => insNew(...n26(k))(s),
   28: (s, k = K28) => insNew(...n28(k))(s),
   34: (s, k = K34) => insNew(...n34(k))(s),
@@ -115,31 +137,31 @@ export const ADDED = {
 const BS = (k) => ({ shut: k.shut, period: k.period });
 const B8 = (b, bx, bw, at, k) => biter(b, bx, bw, at, { ...BS(k), warn: 0.6 });
 
-/** 36 Lights Out: a locked blackout over two mouths on the steps, and a blind drag under a Faller and a mouth. */
+/** 36 Lights Out: a locked blackout over mouths on a tower-and-slab, and a blind drag under a Faller and a mouth. */
 export const n36 = (k) => [
   { ...screen('bridge', {
-    gap: [240, 720], light: [330, 90], zone: ZONE, blocks: STAIRS(),
-    traps: [B8(0, 30, 100, 250, k), B8(2, 30, 100, 440, k)],
+    gap: [240, 720], light: [330, 90], zone: ZONE, blocks: TOWER(),
+    traps: [B8(0, 5, 60, 250, k), B8(1, 100, 120, 430, k)],
     hint: 'The light sticks in the dark. Set it before the sputter.'
   }), dark: [{ from: 400, to: 400 + k.nlock, lock: true }] },
   { ...screen('bridge', {
     gap: [250, 700], light: [330, 90], zone: Z(130, 26, 700, 110), blocks: HILO(),
     traps: [faller(0, 330, 0.6, 330), B8(1, 20, 100, 400, k)],
     hint: 'Drag by ear. The slab is cracked.'
-  }), dark: [{ from: 340, to: 340 + k.nblind, blind: true }] }
+  }), dark: [{ from: 355, to: 355 + k.nblind, blind: true }] }
 ];
 
-/** 37 Memory: lightning over a Faller and a mouth on the steps; a dark Ghost on the shelf. */
+/** 37 Memory: lightning over two mouths on a zigzag; a dark Ghost under a right-hand light. */
 export const n37 = (k) => [
   { ...screen('bridge', {
-    gap: [240, 720], light: [330, 90], zone: ZONE, blocks: STAIRS_GAP(),
-    traps: [faller(1, 380, 0.6, 310), B8(0, 30, 90, 250, k)],
-    hint: 'Lightning shows the steps. One of them cracks.'
+    gap: [240, 720], light: [330, 90], zone: ZONE, blocks: ZIG(),
+    traps: [B8(0, 20, 90, 250, k), B8(2, 10, 100, 440, k)],
+    hint: 'Lightning shows the zigzag. Two mouths wait in it.'
   }), dim: { after: 0.6, flash: { period: k.fperiod, len: 0.3, delay: 0.9 } } },
   { ...screen('bridge', {
-    gap: [260, 700], light: [330, 90], zone: Z(130, 26, 700, 120), blocks: SLAB_ROOF(),
-    traps: [{ kind: 'ghost', block: 1, dark: true, at: k.gfrom - 105, warn: 0.6 }, B8(0, 60, 100, 280, k)],
-    hint: 'The shelf is only a ghost in the dark.'
+    gap: [260, 700], light: [600, 80], zone: Z(330, 26, 480, 110), blocks: RIGHT(),
+    traps: [{ kind: 'ghost', block: 1, dark: true, at: k.gfrom - 105, warn: 0.6 }, B8(2, 20, 100, 440, k)],
+    hint: 'The middle step is only a ghost in the dark.'
   }), dark: [{ from: k.gfrom, to: k.gfrom + k.gw }] }
 ];
 
@@ -148,12 +170,12 @@ export const n37 = (k) => [
  * while the eyes are shut. The warning is the flicker before they open. */
 export const eye = (k, y = 190) => lamp(0, y, { aim: 90, spread: k.es, follow: { dx: 0 }, at: k.eat, warn: 0.6, blink: { on: k.on, off: k.off, phase: k.ph } });
 export const n38 = (k) => [
-  // the eyes alone: two roofs, one hole between them
+  // the eyes alone: a small low roof, then a long high one; open stretches at both ends
   screen('bridge', {
-    gap: [240, 720], light: [330, 90], zone: ZONE, blocks: [block(290, 238, 190, 26), block(520, 232, 200, 26)],
+    gap: [240, 720], light: [330, 90], zone: ZONE, blocks: ARCH(),
     lamps: [eye(k)], hint: 'Your eyes glow and wipe out shadow. Cross the open stretch while they are shut.'
   }),
-  // two holes on the steps and two mouths
+  // two holes on the steps and a mouth
   screen('bridge', {
     gap: [240, 730], light: [330, 90], zone: ZONE, blocks: STAIRS_GAP(),
     lamps: [eye({ ...k, on: k.on2, off: k.off2 })], traps: [B8(0, 30, 90, 250, k)],
@@ -164,7 +186,7 @@ export const n38 = (k) => [
     gap: [250, 740], light: [330, 90], zone: ZONE, blocks: [block(280, 240, 300, 26), block(640, 230, 100, 26)],
     lamps: [eye({ ...k, on: k.on3, off: k.off3 })], traps: [B8(0, 60, 110, 260, k)],
     hint: 'A long open stretch. The dark hides your light; follow the hum.'
-  }), dark: [{ from: 340, to: 520, blind: true }] },
+  }), dark: [{ from: 350, to: 520, blind: true }] },
   // the roof is a shy stone that slides away from your light, and a mouth
   screen('bridge', {
     gap: [240, 700], light: [330, 90], zone: ZONE, blocks: [stone(300, 240, 210, 26), block(500, 225, 200, 26)],
@@ -179,7 +201,7 @@ export const K39_4 = { b0y: 250, b1x: 490, b1y: 228, b1w: 190 };
 export const s39_4 = (k = K39_4, mk = {}) => ({
   ...screen('bridge', {
     gap: [240, 700], light: [330, 90], zone: ZONE, blocks: [block(300, k.b0y, 210, 26), block(k.b1x, k.b1y, k.b1w, 26)],
-    traps: [biter(0, 70, 115, 250, { ...mk, shut: 1.0, period: 1.8 }), biter(1, 90, 115, 400, { ...mk, shut: 1.0, period: 1.8 })]
+    traps: [biter(0, 70, 115, 250, { ...mk, shut: 1.0, period: 1.8 }), biter(1, 75, 115, 400, { ...mk, shut: 1.0, period: 1.8 })]
   }),
   dark: [{ from: 380, to: 540, silent: true, blind: true }]
 });

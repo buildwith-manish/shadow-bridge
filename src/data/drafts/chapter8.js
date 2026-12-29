@@ -78,7 +78,7 @@ const l39 = (k) => [
 /* ---------- 40 BOSS: The Lamp Eater ---------- */
 const l40 = (k) => [
   // 1. it hunts your light: its eyes brighten, then it lunges; drag away, then cross while it chews
-  { ...screen('bridge', { ...LONG, traps: [biter(1, 400, k, 80)] }), eater: [{ x: 330, y: 95, r: k.reach, mode: 'avoid', period: k.eperiod, delay: 0.5 }] },
+  { ...screen('bridge', { ...LONG, traps: [biter(1, 400, k, 80), ...(k.s1b ? [biter(0, 250, k)] : [])] }), eater: [{ x: 330, y: 95, r: k.reach, mode: 'avoid', period: k.eperiod, delay: 0.5 }] },
   // 2. a loose lamp: leave your light beside it and the Eater bites the wrong one
   { ...screen('bridge', { ...LONG, traps: [biter(0, 250, k)] }), eater: [{ x: 560, y: 100, r: k.near, mode: 'lure', period: k.eperiod, delay: 0.4 }], decoys: [{ x: 560, y: 100 }], dark: [{ from: 450, to: 520 }] },
   // 3. phase 3a: lure it to the three supports of its perch in turn (its own knobs: this screen is the steepest one of the level)
