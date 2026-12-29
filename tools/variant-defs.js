@@ -300,3 +300,8 @@ fx(40, 'i', (s) => [s[0], s[1], strip(eased(104, 0.85, 2.5)()), drop40b()]);
 fx(40, 'j', (s) => [s[0], s[1], strip(eased(110, 0.9, 2.6)()), drop40b()]);
 fx(40, 'k', (s) => [s[0], s[1], strip(eased(100, 0.8, 2.4)()), drop40b()]);
 fx(40, 'l', (s) => [s[0], s[1], strip(s[0]), strip(eased(104, 0.85, 2.5)()), drop40b()]);
+
+// 25 round 5b: the giant-moth screen's own small moth (none / a stronger pull)
+fx(25, 'm', on25(null, (q) => ({ ...q, moths: [] })));
+fx(25, 'n', on25(null, (q) => ({ ...q, moths: q.moths.map((m) => ({ ...m, speed: 120 })) })));
+fx(25, 'o', on25(null, (q) => ({ ...q, moths: q.moths.map((m) => ({ ...m, at: 400, speed: 100 })) })));
