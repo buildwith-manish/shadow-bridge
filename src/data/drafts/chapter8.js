@@ -11,6 +11,7 @@
  * - "A Ghost only in the dark" is a Ghost that casts no shadow while the lights are out (trap `ghost` + `dark: true`).
  */
 import { block, faller, level, screen, withExit } from '../sections.js';
+import { ins } from '../fixall.js';
 
 const ZONE = { x: 130, y: 26, w: 700, h: 130 };
 const LONG = { gap: [240, 700], light: [330, 90], zone: ZONE, blocks: [block(300, 240, 210, 26), block(500, 225, 200, 26)] };
@@ -68,7 +69,7 @@ const l39 = (k) => [
   // 3. the lights sputter and do not go out
   { ...screen('bridge', { ...LONG, traps: [biter(0, 250, k), biter(1, 400, k, 80)] }), dark: [{ from: 360, to: 520, fake: true }] },
   // 4. a silent blackout with no sputter
-  { ...screen('bridge', { ...LONG, traps: [biter(0, 250, k), biter(1, 400, k, 80)] }), dark: [{ from: 380, to: 540, silent: true }] },
+  { ...screen('bridge', { ...LONG, traps: [biter(0, 250, k), biter(1, 400, k, 80)] }), dark: [{ from: 380, to: 540, silent: true, blind: true }] },
   // 5. the floor you thought was ledge is shadow
   withExit({ ...screen('bridge', { gap: [250, 690], light: [330, 90], zone: ZONE, blocks: [block(320, 245, 230, 28), block(580, 230, 110, 26)], traps: [biter(0, 390, k, 110)] }), dark: [{ from: 420, to: 690 }], fakeLedge: { from: 560, to: 688 } }, 825)
 ];
@@ -92,7 +93,7 @@ export const KNOBS = {
 };
 
 export const build = (id, k = KNOBS[id]) => {
-  const screens = { 36: l36, 37: l37, 38: l38, 39: l39, 40: l40 }[id](k);
+  const screens = ({ 36: ins(1, 2) }[id] || ((x) => x))({ 36: l36, 37: l37, 38: l38, 39: l39, 40: l40 }[id](k));
   const meta = {
     36: { title: 'Lights Out', hint: 'The lights flicker before they go out.' },
     37: { title: 'Memory' },
