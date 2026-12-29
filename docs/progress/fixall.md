@@ -280,3 +280,11 @@ changed again this session. Live data now: 25 = A25e (drift on 25.3 without a Fa
 ## Session 14 (29 Dec)
 - Probe 52549186065 (Z35p-t, a Faller on 35.2): mean 10.3 to 10.7, no real lift over Q35m (10.33); Z35p and Z35r fail the tracker. 35 to 34 order still open.
 - First step: push without [skip ci] so Check runs on HEAD (last Check was red on d0c7743, the warn-0.6 test, fixed in 2028c81).
+- Check 52554574862 and Deploy 52554574954 on bd0f2b2: both GREEN (first green since d8644ab).
+- 35 (rounds 12-14): Z35u-x (second shelf-and-slab screen with two mouths, width 120-150) are a cliff: give-up 76-100% on every bot, tracker fails
+  (140 and 150 are not even valid: the mouth must be a section of its block). Z35y-C (one mouth on the SLAB, 110-140) are cliffs too
+  (Z35B: give-up 69-76%, tracker fails). **Z35z (ONE mouth on the shelf, width 120, shut 1.0, period 1.8)** is the one: median 10/10/9, mean 11.87/11.15/11.12,
+  give-up 0.7/0.3/0.7%, s5 window 300 ms, tracker wins. It is now K35's default (34 12.5 to 35 11.15 is a drop of about 1.4; 35 to 36 (10.99) is in order).
+  Routes for 35 re-saved; the 300-run order check is Verify's job.
+- 26 stays a recorded MISS (median 4 against 7-10): U26*, X26*, P26* were six rounds, and every variant that raised the mean put a weak-bot give-up at 2% or more,
+  while the ones under 2% give a median of 4. Live version P26g: windows 150/300/450, tracker wins, 26.1 has no trap. Not retuned further (rule: five rounds, then record and move on).
