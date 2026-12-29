@@ -429,3 +429,6 @@ ch8(40, 'K2', { ...X40, hi: true, hat: 240, hrest: 100 }, { nocheck: true });
 const T34b = { shut: 0.9, period: 1.8 };
 fa('Q34q', 34, { a: T34b, b: T34b, c: T34b, cw: 80 });
 fa('Q34r', 34, { a: T34b, b: T34b, c: T34b, cw: 90 });
+ch8(38, 'M1', { eyeall: true }, { nocheck: true });
+ch8(38, 'M2', { eyeall: true, eon: 0.8, eoff: 2.2 }, { nocheck: true });
+ch8(38, 'M3', { eyeall: true, es: 26, off: 1.4 }, { nocheck: true });

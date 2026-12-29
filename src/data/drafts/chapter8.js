@@ -92,7 +92,7 @@ const l40 = (k) => [
 const EXTRA = {
   36: (k) => insNew(...n36(k)),
   37: (k) => app(...n37(k)),
-  38: (k) => (s) => app(...n38(k))(k.eyeall ? s.map((x) => ({ ...x, lamps: [...(x.lamps || []), eye({ ...k, on: k.eon || k.on, off: k.eoff || k.off })] })) : s),
+  38: (k) => (s) => app(...n38(k))(k.eyeall ? s.map((x) => ({ ...x, lamps: [...(x.lamps || []), eye({ ...k, eat: x.gap.x0 + 6, on: k.eon || k.on, off: k.eoff || k.off })] })) : s),
   40: (k) => (k.x40 ? insNew(x40(k)) : (s) => s)
 };
 
