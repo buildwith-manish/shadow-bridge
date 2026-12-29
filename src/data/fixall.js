@@ -49,7 +49,7 @@ export const K25 = { f3: [[0, 330, 0.7, 300]], m4: { at: 440, speed: 78 }, amp: 
 export const n25 = (s, k = K25) => s.map((x, i) => {
   if (i === 2) {
     const bl = x.blocks.map((b, j) => ({ ...b, ...(k.w3 ? { w: k.w3 } : {}), ...(k.d3 && j === k.d3[0] ? { motion: drift('x', k.d3[1], k.d3[2]) } : {}) }));
-    return { ...x, blocks: bl, ...(k.l3 ? { lamps: [lamp(k.l3[0], k.l3[1], k.l3[2])] } : {}), traps: [...k.f3.map(([b, at, w, r]) => faller(b, at, w, r)), ...(k.g3 ? [ghost(k.g3[0], { at: k.g3[1], warn: k.g3[2] })] : [])] };
+    return { ...x, blocks: bl, ...(k.xm ? { moths: [...x.moths, { fast: 330, dir: 'up', speed: k.xm, size: 'small' }] } : {}), ...(k.l3 ? { lamps: [lamp(k.l3[0], k.l3[1], k.l3[2])] } : {}), traps: [...k.f3.map(([b, at, w, r]) => faller(b, at, w, r)), ...(k.g3 ? [ghost(k.g3[0], { at: k.g3[1], warn: k.g3[2] })] : [])] };
   }
   if (i === 3) {
     return {
@@ -165,11 +165,14 @@ export const n35 = (k = K35) => [screen('bridge', {
   hint: 'The first teeth are on the shelf. The next are waiting below.'
 })] : [])];
 
+/** Extra Fallers on a level's ORIGINAL screens: { screenIndex: [[block, at, warn, rest], ...] }. */
+const withFallers = (s, o) => (o ? s.map((x, i) => (o[i] ? { ...x, traps: [...(x.traps || []), ...o[i].map(([b, at, w, r]) => faller(b, at, w, r))] } : x)) : s);
+
 export const ADDED = {
   25: (s, k = {}) => n25(s, { ...K25, ...k }),
-  26: (s, k = {}) => insNew(...n26({ ...K26, ...k }))(s),
+  26: (s, k = {}) => insNew(...n26({ ...K26, ...k }))(withFallers(s, k.o ?? K26.o)),
   28: (s, k = {}) => insNew(...n28({ ...K28, ...k }))(s),
-  34: (s, k = {}) => insNew(...n34({ ...K34, ...k }))(s),
+  34: (s, k = {}) => insNew(...n34({ ...K34, ...k }))(withFallers(s, k.o ?? K34.o)),
   35: (s, k = {}) => insNew(...n35({ ...K35, ...k }))(s)
 };
 

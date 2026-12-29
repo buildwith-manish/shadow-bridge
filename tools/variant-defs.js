@@ -551,3 +551,31 @@ VARIANTS.B38_7c = alone38(() => ({ ...n38({ ...k38, off3: 2.6 })[2], dark: [] })
 // 40: the extra screen that measured median 13 (40E2), this time with its checks; and is the drop still needed?
 ch8(40, 'M1', { x40: true, x40f: false, x40bw: 110 });
 ch8(40, 'M2', { x40: true, x40f: false, x40bw: 100 });
+
+// 25 round 4: drift without a Faller was too mild (screen 3 about 0.8); narrower blocks, a third fast moth, a firmer giant-moth screen
+const Z25 = (o) => ({ f3: [], amp: 20, m4: { at: 440, speed: 78 }, d3: [1, 16, 0.9], w3: 140, ...o });
+fa('Z25a', 25, Z25({ xm: 70 }));
+fa('Z25b', 25, Z25({ w3: 130 }));
+fa('Z25c', 25, Z25({ m4: { at: 440, speed: 82 } }));
+fa('Z25d', 25, Z25({ w3: 130, d3: [1, 14, 0.9], xm: 70, m4: { at: 440, speed: 82 } }));
+fa('Z25e', 25, Z25({ w3: 120, d3: [1, 14, 0.9] }));
+fa('Z25f', 25, Z25({ w3: 130, xm: 90, m4: { at: 440, speed: 82 } }));
+// 26 round 3: Fallers on the original screens 2 and 3 (screen 1 keeps no trap), and the second new screen with a 150 ms window
+const T26 = { a: FA26, b: [[1, 500, 0.7, 320]], ub: 400 };
+fa('T26a', 26, { ...T26, o: { 1: [[1, 330, 0.6, 290]], 2: [[2, 480, 0.6, 270]] } });
+fa('T26b', 26, { ...T26, o: { 1: [[0, 300, 0.6, 300], [1, 420, 0.6, 290]], 2: [[1, 360, 0.6, 300], [2, 480, 0.6, 270]] } });
+fa('T26c', 26, { ...T26, o: { 1: [[0, 300, 0.6, 300], [1, 420, 0.6, 290]], 2: [[2, 480, 0.6, 270]] }, c: [[0, 330, 0.6, 300], [1, 420, 0.7, 300]] });
+// 34 round 3: a cracking block on the first screen adds about one death without compounding the give-ups of the Biter screens
+const O34 = { 0: [[0, 400, 0.6, 290]] };
+fa('Z34d', 34, { a: T34c, b: T34c, c: { shut: 1.0, period: 1.8 }, cw: 95, o: O34 });
+fa('Z34e', 34, { a: T34c, b: T34c, c: T34c, cw: 85, o: O34 });
+// 40: the drop made really needed (the perch starts above the light zone) with the extra screen
+const H40 = { x40: true, x40f: false, x40bw: 110, hi: true, hat: 240, hrest: 100, b0w: 200 };
+ch8(40, 'R1', H40);
+ch8(40, 'R2', { ...H40, hat: 250, b0w: 190 });
+ch8(40, 'R3', { ...H40, x40bw: 100 });
+ch8(40, 'Z1', { ...H40, x40: false });
+// controls at 300 runs: medians to confirm (27, 29) and neighbours' means for the difficulty order
+fx(28, '0', (s) => s);
+fx(35, '0', (s) => s);
+fx(36, '0', (s) => s);
