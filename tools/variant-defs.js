@@ -499,3 +499,11 @@ fa('R25c', 25, { ...K25b, d3: [1, 10, 0.8] });
 fa('R25d', 25, { ...K25b, d3: [1, 14, 0.9] });
 // level 38 as registered: every screen alone (nocheck: the eye lamp makes the window search slow), to see which screens the bots cannot cross
 [0, 1, 2, 3, 4, 5, 6, 7].forEach((i) => { VARIANTS[`A38_${i + 1}`] = { level: 38, nocheck: true, def: () => level({ id: 38, title: 'screen alone' }, [{ ...build(38).screens[i], exitX: 825 }]) }; });
+
+// 25 round 9: no drifting block (R25a-d all measured a 0 ms window on screen 3); width and second faller only
+const K25c = { f3: [[0, 330, 0.7, 300]], m4: { at: 440, speed: 78 }, amp: 20 };
+fa('W25a', 25, { ...K25c, w3: 140 });
+fa('W25b', 25, { ...K25c, w3: 144 });
+fa('W25c', 25, { ...K25c, w3: 148 });
+fa('W25d', 25, { ...K25c, f3: [[0, 330, 0.7, 300], [1, 450, 0.7, 300]] });
+fa('W25e', 25, { ...K25c, m4: { at: 440, speed: 92 }, amp: 26 });
