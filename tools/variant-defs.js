@@ -1,5 +1,5 @@
 // Variants judged by tools/variants.js. Each takes the level's screens and returns the new list.
-import { block, faller, ghost, lamp, moth, screen, stone } from '../src/data/sections.js';
+import { block, drift, faller, ghost, lamp, moth, screen, stone } from '../src/data/sections.js';
 import { build, KNOBS } from '../src/data/drafts/chapter8.js';
 
 // insert before the last screen
@@ -211,3 +211,58 @@ const withExit8 = (scr) => ({ ...scr, exitX: 825 });
 fx(40, 1, ins(0, 1), { nocheck: true });
 fx(40, 2, (s) => [s[0], s[1], phase3(block(380, 185, 200, 30), 600, 290)]);
 fx(40, 3, (s) => [s[0], s[1], s[0], s[1], phase3(block(380, 185, 200, 30), 600, 290)], { nocheck: true });
+
+// 25 Swarm, round 3b: level 25 is pinned at 4 screens (tests/chapter5.test.js) and screens 1 and 2 are cliffs, so only the two
+// quiet screens change: 3 (the fast-drag pair gets a third moth / slightly narrower blocks) and 4 (the giant moth gets small moths).
+const fast3 = (scr, extra = 1, w = null) => ({
+  ...scr,
+  blocks: w ? [{ ...scr.blocks[0], w }, { ...scr.blocks[1], w }] : scr.blocks,
+  moths: [...scr.moths, ...[moth({ fast: 330, dir: 'up', speed: 70, size: 'small' }), moth({ fast: 330, dir: 'right', speed: 60, size: 'small' })].slice(0, extra)]
+});
+const giant4 = (scr, n = 1, amp = 20) => ({
+  ...scr,
+  blocks: [{ ...scr.blocks[0], motion: { ...scr.blocks[0].motion, amp } }],
+  moths: [...scr.moths, ...[moth({ at: 560, dir: 'left', speed: 50, size: 'small' }), moth({ at: 500, dir: 'up', speed: 45, size: 'small' })].slice(0, n)]
+});
+const on25 = (f3, f4) => (s) => [s[0], s[1], f3 ? f3(s[2]) : s[2], f4 ? f4(s[3]) : s[3]];
+fx(25, 'a', on25((q) => fast3(q, 1)));
+fx(25, 'b', on25((q) => fast3(q, 2, 150)));
+fx(25, 'c', on25(null, (q) => giant4(q, 0, 26)));
+fx(25, 'd', on25((q) => fast3(q, 1, 155), (q) => giant4(q, 0, 24)));
+fx(25, 'e', on25((q) => fast3(q, 2, 150), (q) => giant4(q, 0, 28)));
+fx(25, 'f', on25(null, (q) => giant4(q, 0, 32)));
+
+/* ---- round 2 (round 1: probe 52463780917). Added screens go AFTER the original ones (tests pin screen indexes), the door moves
+ * to the new last screen. ---- */
+const app = (...extra) => (s) => {
+  const last = s[s.length - 1];
+  const mid = extra.map(strip);
+  mid[mid.length - 1] = { ...mid[mid.length - 1], exitX: last.exitX };
+  return [...s.slice(0, -1), strip(last), ...mid];
+};
+// 26: the same "controls return halfway" screen, with the return point moved a little each time
+fx(26, 'a', (s) => app(until(s[3], 440), until(s[3], 500), until(s[3], 480))(s));
+fx(26, 'b', (s) => app(until(s[3], 450), until(s[3], 490), until(s[3], 470))(s));
+// 28: a second turning mirror, a little livelier
+const turn28 = (scr, amp, period) => ({ ...scr, mirror: { ...scr.mirror, turn: { ...scr.mirror.turn, amp, period } } });
+fx(28, 'a', (s) => app(turn28(s[4], 30, 4.5))(s));
+fx(28, 'b', (s) => app(turn28(s[4], 26, 5))(s));
+// 37: a softer copy of the lightning screen, so the level lands between 36 and 38
+const soft = (scr, bw, shut) => ({ ...scr, traps: scr.traps.map((t) => (t.kind === 'biter' ? { ...t, bw, shut } : t)) });
+fx(37, 'a', (s) => app(soft(s[1], 80, 0.7))(s));
+fx(37, 'b', (s) => app(soft(s[1], 90, 0.8))(s));
+fx(37, 'c', (s) => app(soft(s[2], 90, 0.8))(s));
+// 38: the eye screens (alone first), plus blackout screens borrowed from 36 and 37
+const EYE5 = () => eyeScreen([block(300, 240, 210, 26, drift('x', 30, 1.0)), block(500, 225, 200, 26)]);
+fx(38, 'a', (s) => app(EYE1(), EYE4(), P36()[1], P36()[2], P37()[1])(s));
+fx(38, 'b', (s) => app(EYE1(), EYE4(), EYE5(), P36()[1], P36()[2], P37()[1])(s));
+fx(38, 'c', (s) => app(EYE1(), EYE5(), P36()[1], P36()[2], P37()[1])(s));
+// 40: phase 3 in two screens: the three lures (as before, eased), then the drop (one lure, the perch cracks, its body casts the last bridge)
+const lure = (x, near, period, delay) => ({ x, y: 100, r: near, mode: 'lure', period, delay });
+const drop40 = () => ({ ...screen('bridge', { gap: [240, 700], light: [330, 90], zone: ZONE8, blocks: [block(300, 240, 210, 26), block(500, 225, 200, 26), block(380, 185, 200, 30)], traps: [faller(2, 600, 0.6, 290)] }),
+  eater: [lure(480, 100, 2.4, 0.4)], decoys: [{ x: 480, y: 100 }] });
+const eased = (near, stagger, per) => () => build(40, { ...KNOBS[40], near, stagger, eperiod: per }).screens[2];
+fx(40, 'a', (s) => [s[0], s[1], strip(s[1]), strip(eased(110, 0.9, 2.6)()), { ...drop40(), exitX: 825 }]);
+fx(40, 'b', (s) => [s[0], s[1], strip(s[0]), strip(s[1]), strip(eased(110, 0.9, 2.6)()), { ...drop40(), exitX: 825 }]);
+fx(40, 'c', (s) => [s[0], s[1], strip(s[1]), strip(eased(120, 1.0, 2.8)()), { ...drop40(), exitX: 825 }]);
+fx(40, 'd', (s) => [s[0], s[1], strip(eased(110, 0.9, 2.6)()), { ...drop40(), exitX: 825 }]);
