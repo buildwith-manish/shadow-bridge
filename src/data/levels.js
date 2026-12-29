@@ -1034,9 +1034,11 @@ const BASE_LEVELS = [
 
 
 // Chapter 8 (levels 36-40) is built in drafts/chapter8.js; registered here once its routes were saved.
+/** Every level's own screens (hardened ones in place), before any fixall screens are added: the probe variants start from these. */
+export const BASE_SCREENS = Object.fromEntries([...BASE_LEVELS, ...DRAFT_LEVELS].map((l) => [l.id, l.screens.map((s, i) => HARDENED[`${l.id}.${i + 1}`] ?? s)]));
 export const LEVELS = [...BASE_LEVELS, ...DRAFT_LEVELS].map((l) => ({
   ...l,
-  screens: (ADDED[l.id] || ((x) => x))(l.screens.map((s, i) => HARDENED[`${l.id}.${i + 1}`] ?? s))
+  screens: (ADDED[l.id] || ((x) => x))(BASE_SCREENS[l.id])
 }));
 
 export default LEVELS;

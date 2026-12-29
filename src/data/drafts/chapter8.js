@@ -10,8 +10,8 @@
  * - "One block moves between flashes" is a plate trap (a block slides when the walker passes its mark, warned 0.6 s).
  * - "A Ghost only in the dark" is a Ghost that casts no shadow while the lights are out (trap `ghost` + `dark: true`).
  */
-import { block, faller, lamp, level, screen, stone, withExit } from '../sections.js';
-import { app, ins } from '../fixall.js';
+import { block, faller, level, screen, withExit } from '../sections.js';
+import { app, insNew, n36, n37, n38, s39_4, K39_4, drop40 } from '../fixall.js';
 
 const ZONE = { x: 130, y: 26, w: 700, h: 130 };
 const LONG = { gap: [240, 700], light: [330, 90], zone: ZONE, blocks: [block(300, 240, 210, 26), block(500, 225, 200, 26)] };
@@ -68,8 +68,9 @@ const l39 = (k) => [
   { ...screen('bridge', { ...LONG, traps: [biter(0, 250, k), ...(k.s2b ? [biter(1, 400, k, 80)] : [])] }), card: { at: 380 } },
   // 3. the lights sputter and do not go out
   { ...screen('bridge', { ...LONG, traps: [biter(0, 250, k), biter(1, 400, k, 80)] }), dark: [{ from: 360, to: 520, fake: true }] },
-  // 4. a silent blackout with no sputter
-  { ...screen('bridge', { ...LONG, traps: [biter(0, 250, k), biter(1, 400, k, 80)] }), dark: [{ from: 380, to: 540, silent: true, blind: true }] },
+  // 4. a silent blackout with no sputter. The light is unseen and the layout cannot be crossed with the light held still through the
+  // window: the player must drag it by the hum, in the dark, with nothing warning them it is coming.
+  s39_4(k.s39 || K39_4),
   // 5. the floor you thought was ledge is shadow
   withExit({ ...screen('bridge', { gap: [250, 690], light: [330, 90], zone: ZONE, blocks: [block(320, 245, 230, 28), block(580, 230, 110, 26)], traps: [biter(0, 390, k, 110)] }), dark: [{ from: 420, to: 690 }], fakeLedge: { from: 560, to: 688 } }, 825)
 ];
@@ -82,32 +83,24 @@ const l40 = (k) => [
   { ...screen('bridge', { ...LONG, traps: [biter(0, 250, k)] }), eater: [{ x: 560, y: 100, r: k.near, mode: 'lure', period: k.eperiod, delay: 0.4 }], decoys: [{ x: 560, y: 100 }], dark: [{ from: 450, to: 520 }] },
   // 3. phase 3a: lure it to the three supports of its perch in turn (its own knobs: this screen is the steepest one of the level)
   { ...screen('bridge', LONG), eater: [330, 480, 630].map((x, i) => ({ x, y: 100, r: k.near3 ?? k.near, mode: 'lure', period: k.eperiod3 ?? k.eperiod, delay: 0.4 + i * (k.stagger3 ?? k.stagger) })), decoys: [330, 480, 630].map((x) => ({ x, y: 100 })) },
-  // 4. phase 3b, the drop: it has bitten through its own perch. The perch (the high block, the boss's body) cracks 0.6 s ahead and
-  // drops, and the fallen body casts the last bridge. One more lure and the Biter of the first block keep the walker busy meanwhile.
-  withExit({ ...screen('bridge', { ...LONG, blocks: [...LONG.blocks, block(380, 185, 200, 30)], traps: [faller(2, 600, 0.6, 290), biter(0, 250, k)] }), eater: [{ x: 480, y: 100, r: k.near, mode: 'lure', period: k.eperiod, delay: 0.4 }], decoys: [{ x: 480, y: 100 }] }, 825)
+  // 4. phase 3b, the drop: it has bitten through its own perch. The perch (the high block, the boss's body) cracks 0.6 s ahead and drops,
+  // and where it lands it casts the last bridge: the first block's shadow cannot reach that far (see docs/progress/fixall.md).
+  drop40(k)
 ];
 
-/* ---------- Fixall: screens added after the originals (tests pin the first screens of 36-40) ---------- */
-// 38, the eye light: a lamp that hangs over the walker (lamp `follow`, like 15.4) and ERASES shadow around the character, switching on
-// once the walker is `at` 330 (+0.6 s of flicker). A block overhead shields the walker from it (the same rule as every lamp), so the
-// walker has to stay under a roof: screen "eye alone" shows it with solid roofs, the second one hangs one roof on a shy stone that
-// slides away when the light comes near.
-const EYE = lamp(0, 200, { aim: 90, spread: 20, follow: { dx: 0 }, at: 330, warn: 0.6 });
-const eyeScreen = (blocks, hint) => screen('bridge', { gap: [240, 700], light: [330, 90], zone: ZONE, blocks, lamps: [EYE], hint });
-const EYE_ALONE = () => eyeScreen([block(300, 240, 210, 26), block(500, 225, 200, 26)], 'Your eyes glow and wipe out shadow around you. Stay under a roof.');
-const EYE_STONE = () => eyeScreen([stone(300, 240, 210, 26), block(500, 225, 200, 26)], 'The roof is a shy stone. Keep your light away from it.');
+/* ---------- Fixall: screens added to 36-38 (every one is new: its own layout, its own hazards; see src/data/fixall.js) ---------- */
 const EXTRA = {
-  36: () => ins(1, 2),
-  37: (k) => app(l37(k)[1], l37(k)[3]), // the lightning screen again, then the dark Ghost again
-  38: (k) => app(EYE_ALONE(), EYE_STONE(), l36(KNOBS[36])[1], l36(KNOBS[36])[2], l37(KNOBS[37])[1])
+  36: (k) => insNew(...n36(k)),
+  37: (k) => app(...n37(k)),
+  38: (k) => app(...n38(k))
 };
 
 export const KNOBS = {
-  36: { short: 70, lockw: 160, blind: 230, hide: 140, bw: 100, shut: 0.9, period: 1.7, b2: {}, fb: 1 },
+  36: { short: 70, lockw: 160, blind: 230, hide: 140, bw: 100, shut: 0.9, period: 1.7, b2: {}, fb: 1, nlock: 140, nblind: 200 },
   37: { after: 2.5, fperiod: 3, plateAt: 380, plateRest: 270, gfrom: 360, gw: 100, s4b: false, s3b: true, bw: 100, shut: 0.9, period: 1.7 },
-  38: { back: 50, lockw: 160, bw: 120, shut: 1.1, period: 1.8, long: true },
+  38: { back: 50, lockw: 160, bw: 120, shut: 1.1, period: 1.8, long: true, es: 20, eat: 260, on: 0.9, off: 1.8, ph: 0, on2: 0.9, off2: 1.5, on3: 0.9, off3: 1.4 },
   39: { dw: 220, bw: 110, shut: 1.0, period: 1.8, s2b: true },
-  40: { reach: 70, near: 100, eperiod: 2.4, stagger: 0.8, bw: 100, shut: 0.9, period: 1.7, near3: 104, stagger3: 0.85, eperiod3: 2.5 }
+  40: { reach: 70, near: 100, eperiod: 2.4, stagger: 0.8, bw: 100, shut: 0.9, period: 1.7, near3: 104, stagger3: 0.85, eperiod3: 2.5, dropAt: 400, dropLure: 420, dropBiter: 0 }
 };
 
 export const build = (id, k = KNOBS[id]) => {
