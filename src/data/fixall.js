@@ -129,7 +129,7 @@ export const n28 = (k = K28) => [
 ];
 
 /* ---------- 34 Good Dog ---------- */
-export const K34 = { a: {}, b: {}, c: {}, c2: true };
+export const K34 = { a: { shut: 0.85, period: 1.7 }, b: { shut: 0.85, period: 1.7 }, c: { shut: 1.0, period: 1.8 }, cw: 95, aw: 82, c2: true }; // probe Z34q
 export const n34 = (k = K34) => [
   // two steps up, two mouths that wear plain shadow
   screen('bridge', {
