@@ -63,7 +63,7 @@ export const n25 = (s, k = K25) => s.map((x, i) => {
 });
 
 /* ---------- 26 Backwards: controls that come back, three more ways (26.1 keeps its no-trap rule) ---------- */
-export const K26 = { ua: 470, ub: 450, uc: 400, a: [[1, 380, 0.7, 300]], b: [[1, 400, 0.7, 300]], c: [[1, 420, 0.7, 300]], s5: 'fall' };
+export const K26 = { ua: 470, ub: 450, uc: 400, a: [[1, 380, 0.6, 330], [2, 520, 0.6, 330]], b: [[1, 400, 0.7, 300]], c: [[1, 420, 0.7, 300]], s5: 'plain', d: [], dd: 0, o: { 1: [[0, 300, 0.6, 300], [1, 420, 0.6, 290]], 2: [[2, 480, 0.6, 270]] } }; // probe P26g
 const fl = (list) => list.map(([b, at, w, r]) => faller(b, at, w, r));
 export const n26 = (k = K26) => [
   // up is down until the frame ends, and a block cracks
@@ -129,7 +129,7 @@ export const n28 = (k = K28) => [
 ];
 
 /* ---------- 34 Good Dog ---------- */
-export const K34 = { a: { shut: 0.85, period: 1.7 }, b: { shut: 0.85, period: 1.7 }, c: { shut: 1.0, period: 1.8 }, cw: 95, aw: 82, c2: true }; // probe Z34q
+export const K34 = { a: { shut: 0.85, period: 1.7 }, b: { shut: 0.85, period: 1.7 }, c: { shut: 1.0, period: 1.8 }, cw: 90, aw: 85, c2: true }; // probe Z34n (mean 12.5: 33 to 34 stays in order)
 export const n34 = (k = K34) => [
   // two steps up, two mouths that wear plain shadow
   screen('bridge', {
