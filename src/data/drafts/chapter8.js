@@ -95,6 +95,7 @@ const EYE_ALONE = () => eyeScreen([block(300, 240, 210, 26), block(500, 225, 200
 const EYE_STONE = () => eyeScreen([stone(300, 240, 210, 26), block(500, 225, 200, 26)], 'The roof is a shy stone. Keep your light away from it.');
 const EXTRA = {
   36: () => ins(1, 2),
+  37: (k) => app(l37(k)[1], l37(k)[3]), // the lightning screen again, then the dark Ghost again
   38: (k) => app(EYE_ALONE(), EYE_STONE(), l36(KNOBS[36])[1], l36(KNOBS[36])[2], l37(KNOBS[37])[1])
 };
 

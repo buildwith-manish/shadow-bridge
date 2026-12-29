@@ -294,3 +294,9 @@ const withFaller = (scr, tr) => ({ ...scr, traps: [...(scr.traps || []), tr] });
 fx(25, 'j', on25((q) => withFaller(q, faller(1, 400, 0.7, 250))));
 fx(25, 'k', on25((q) => withFaller(q, faller(1, 450, 0.7, 235))));
 fx(25, 'l', on25((q) => withFaller(q, faller(0, 330, 0.7, 300))));
+
+// round 5: level 40 without the duplicate screens (the drop screen with a Biter is worth about 5 deaths by itself)
+fx(40, 'i', (s) => [s[0], s[1], strip(eased(104, 0.85, 2.5)()), drop40b()]);
+fx(40, 'j', (s) => [s[0], s[1], strip(eased(110, 0.9, 2.6)()), drop40b()]);
+fx(40, 'k', (s) => [s[0], s[1], strip(eased(100, 0.8, 2.4)()), drop40b()]);
+fx(40, 'l', (s) => [s[0], s[1], strip(s[0]), strip(eased(104, 0.85, 2.5)()), drop40b()]);

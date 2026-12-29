@@ -1,7 +1,16 @@
 # Fix all remaining problem levels (task "fixall")
 
+## NEW RULES (owner, round 3; they REPLACE the old "two rounds, then keep the live version" limit)
+- Up to 5 rounds per level. Do not nudge the cliff screens (25.1, 25.2, 28.2): add difficulty with other screens or ADDED screens,
+  using mechanics the level already taught. Several moderate, fair hazards beat one very tight one.
+- 26 may be made harder (keep no trap on 26.1). 38: the eye light must erase shadow near the character. 40: real phase 3 (the perch
+  drops, its body casts the last bridge). 39.4: the silent blackout must matter, 39 must keep passing.
+- A layout search runs in Actions (tools/variants.js, Probe mode=variants); round logs below.
+- Tests pin screen indexes (and level 25's screen count of 4, tests/chapter5.test.js): added screens go AFTER the pinned ones (`app` in
+  src/data/fixall.js), or before the last screen where no test pins it (`ins`).
+
 BASE_SHA: 95bff483d7850f5e11a64b3d34b4d9ade1176964
-Changed levels: 25, 28, 34, 35, 36, 37, 38, 40 (planned; 26 left as the easy teaching level per owner)
+Changed levels: 25, 26, 28, 34, 35, 36, 37, 38, 39, 40 (25 and 40 final status in the table below; 39 only gets 39.4 blind, a sound-only change)
 
 Resume point: read this file first, continue from the first level not marked done, in the fixed order below.
 
