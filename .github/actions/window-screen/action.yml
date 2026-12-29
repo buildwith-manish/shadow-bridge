@@ -1,0 +1,42 @@
+name: window-screen
+description: Safe timing window of one screen of one level, cached per screen.
+inputs:
+  level: { required: true }
+  screen: { required: true }
+  required: { required: true }
+  layout: { required: true }
+  code: { required: true }
+  cache_version: { required: true }
+runs:
+  using: composite
+  steps:
+    - uses: ./.github/actions/node-ci
+    - name: Restore the cached result of this exact screen
+      id: cache
+      uses: actions/cache/restore@v4
+      with:
+        path: out/windows-${{ inputs.level }}-s${{ inputs.screen }}.json
+        key: winscreen-${{ inputs.level }}-s${{ inputs.screen }}-${{ inputs.layout }}-${{ inputs.code }}-${{ inputs.cache_version }}-${{ hashFiles('tools/windows.js') }}-min150-first300-need${{ inputs.required }}
+    - name: Safe timing window (>= 150 ms, >= 300 ms where a hazard first appears)
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        mkdir -p out
+        node tools/windows.js --level ${{ inputs.level }} --screen ${{ inputs.screen }} --min 150 --first 300 --out out || true
+    - name: Save the result in the cache right away (pass or tight; a crash leaves no file)
+      if: steps.cache.outputs.cache-hit != 'true' && hashFiles(format('out/windows-{0}-s{1}.json', inputs.level, inputs.screen)) != ''
+      uses: actions/cache/save@v4
+      with:
+        path: out/windows-${{ inputs.level }}-s${{ inputs.screen }}.json
+        key: ${{ steps.cache.outputs.cache-primary-key }}
+    - uses: actions/upload-artifact@v4
+      with:
+        name: windows-${{ inputs.level }}-s${{ inputs.screen }}
+        path: out/windows-${{ inputs.level }}-s${{ inputs.screen }}.json
+        if-no-files-found: error
+    - name: Verdict
+      shell: bash
+      run: |
+        f=out/windows-${{ inputs.level }}-s${{ inputs.screen }}.json
+        cat "$f"
+        jq -e .pass "$f" > /dev/null || { echo "::error::level ${{ inputs.level }} screen ${{ inputs.screen }}: a safe timing window is too short or cannot be measured"; exit 1; }

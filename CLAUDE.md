@@ -25,3 +25,12 @@ HARD GAME RULES (never break)
 - Never weaken a test, a rule or a threshold, and never widen forgiveness, just to make a level or CI pass. Fix the level instead, rerun, and record the change.
 - No new dependencies in the shipped game without asking.
 - Never write tokens or secrets to any file.
+
+VERIFY TIMING-WINDOW CHECK (.github/workflows/verify.yml)
+- Every screen's window check is its own job, running in parallel, even when that makes many jobs.
+- Each job gets timeout-minutes: 360.
+- A matrix allows at most 256 jobs, so screens are split into batches.
+- fail-fast: false, so one failure does not cancel the others.
+- Each screen's result is saved as soon as it finishes and reused if nothing that affects it has changed.
+- The report combines all screens into one result per level.
+- A missing or timed-out screen is UNVERIFIED, never a pass.

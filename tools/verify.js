@@ -138,12 +138,18 @@ function mergeBots(list) {
 
 /** { bot: {id: data}, flagged: {id: merged}, solve, windows, stale: Set, hashes } from every json under dir. */
 function readAll(dir) {
-  const found = { bot: {}, flaggedShards: {}, solve: {}, windows: {}, stale: new Set(), hashes: null };
+  const found = { bot: {}, flaggedShards: {}, solve: {}, windows: {}, screenFiles: {}, screenPlan: null, stale: new Set(), hashes: null };
   const walk = (d) => {
     for (const e of fs.readdirSync(d, { withFileTypes: true })) {
       const f = path.join(d, e.name);
       if (e.isDirectory()) { walk(f); continue; }
       if (e.name === 'hashes.json') { found.hashes = JSON.parse(fs.readFileSync(f, 'utf8')); continue; }
+      if (e.name === 'screens.json') { found.screenPlan = JSON.parse(fs.readFileSync(f, 'utf8')); continue; }
+      const sm = e.name.match(/^windows-(\d+)-s(\d+)\.json$/);
+      if (sm) {
+        try { found.screenFiles[`${Number(sm[1])}:${Number(sm[2])}`] = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (err) { console.log('unreadable ' + f); }
+        continue;
+      }
       const m = e.name.match(/^(bot|flagged|solve|windows|stale)-(\d+)(?:-(\d+))?\.json$/);
       if (!m) continue;
       let j;
@@ -158,7 +164,22 @@ function readAll(dir) {
   const flagged = {};
   for (const id of Object.keys(found.flaggedShards)) flagged[id] = mergeBots(found.flaggedShards[id].sort((a, b) => (a.seedBase > b.seedBase ? 1 : -1)));
   found.flagged = flagged;
+  if (found.screenPlan) mergeScreens(found);
   return found;
+}
+
+/** One window result per level from the per-screen files. A screen in the plan with no result (job missing,
+ * crashed or timed out) is UNVERIFIED and never a pass. */
+function mergeScreens(found) {
+  for (const { level, screen, required } of found.screenPlan) {
+    const w = (found.windows[level] = found.windows[level] || { level, screens: [], pass: true });
+    const file = found.screenFiles[`${level}:${screen}`];
+    const row = (file && (file.screens || []).find((s) => s.screen === screen)) || { screen, required, timed: true, unverified: true, pass: false };
+    w.screens.push(row);
+    w.screens.sort((a, b) => a.screen - b.screen);
+    if (!row.pass) w.pass = false;
+    if (row.unverified) w.unverified = true;
+  }
 }
 
 /** Per level: the 300-run numbers replace the 60-run ones, but soft-lock evidence from both sets is kept. */
@@ -209,7 +230,7 @@ function windowCell(w) {
   if (!w) return 'MISSING';
   const timed = (w.screens || []).filter((s) => s.timed);
   if (!timed.length) return 'no timed hazard';
-  return timed.map((s) => `s${s.screen}: ${s.unmeasured ? 'unmeasured' : s.unbounded ? 'unbounded' : s.widthMs + ' ms'} (need ${s.required})${s.pass ? '' : ' **TIGHT**'}`).join('<br>');
+  return timed.map((s) => `s${s.screen}: ${s.unverified ? 'UNVERIFIED' : s.unmeasured ? 'unmeasured' : s.unbounded ? 'unbounded' : s.widthMs + ' ms'} (need ${s.required})${s.pass || s.unverified ? '' : ' **TIGHT**'}`).join('<br>');
 }
 const stat = (v) => (v.status === 'pass' ? 'ok' : v.status === 'n/a' ? 'n/a' : `**${v.status}**`);
 
@@ -221,6 +242,16 @@ function report() {
   const ids = found.hashes ? found.hashes.ids : sortedNum(new Set([...Object.keys(found.bot), ...Object.keys(found.solve), ...Object.keys(found.windows)].map(Number)));
   const ev = R.evaluate({ ids, bot, solve: found.solve, windows: found.windows });
   const dev = (found.hashes && found.hashes.dev) || [];
+  for (const row of ev.rows) {
+    const w = found.windows[row.level];
+    if (!w || !w.unverified) continue;
+    const gone = w.screens.filter((s) => s.unverified).map((s) => `screen ${s.screen}`).join(', ');
+    const tight = w.screens.filter((s) => !s.pass && !s.unverified);
+    const msg = [`UNVERIFIED: no window result for ${gone}`, ...tight.map((s) => (s.unmeasured ? `screen ${s.screen}: trap not measurable` : `screen ${s.screen}: window ${s.widthMs} ms, needs ${s.required} ms`))].join('; ');
+    row.window = { status: tight.length ? 'FAIL' : 'UNVERIFIED', msg };
+    const f = ev.failures.find((x) => x.level === row.level && x.msg.startsWith(`level ${row.level}: window:`));
+    f.msg = `level ${row.level}: window: ${msg}`;
+  }
   for (const d of findDips({ bot, ids, dev })) ev.failures.push({ level: d.to, rule: 'monotonic', msg: dipMessage(d) });
   const runId = process.env.GITHUB_RUN_ID || 'local';
   const sha = (process.env.GITHUB_SHA || 'local').slice(0, 7);

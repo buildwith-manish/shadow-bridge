@@ -1,5 +1,9 @@
 name: Verify
 # Manual run only. One job per level, seeded and headless, through the same src/core step() the players get.
+# RULE (window check): every screen is its own job, all in parallel, timeout-minutes: 360, fail-fast: false.
+# A matrix holds at most 256 jobs, so screens are split into batches windows0..windows2 (add one past 768 screens).
+# Each screen's result is cached as soon as it is measured and reused while nothing affecting it changes.
+# The report merges the screens into one result per level; a missing or timed-out screen is UNVERIFIED, never a pass.
 # Pattern: buildwith-manish/pulse-anchor .github/workflows/verify.yml (see docs/progress/bots.md).
 on:
   workflow_dispatch:
@@ -53,6 +57,9 @@ jobs:
       ids: ${{ steps.h.outputs.ids }}
       levels: ${{ steps.h.outputs.levels }}
       code: ${{ steps.h.outputs.code }}
+      w0: ${{ steps.h.outputs.w0 }}
+      w1: ${{ steps.h.outputs.w1 }}
+      w2: ${{ steps.h.outputs.w2 }}
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/node-ci
@@ -63,10 +70,15 @@ jobs:
           echo "ids=$(jq -c .ids out/hashes.json)" >> "$GITHUB_OUTPUT"
           echo "levels=$(jq -c .levels out/hashes.json)" >> "$GITHUB_OUTPUT"
           echo "code=$(jq -r .code out/hashes.json)" >> "$GITHUB_OUTPUT"
+          node tools/windows.js --list out/hashes.json --min 150 --first 300 --out out/screens.json
+          [ "$(jq length out/screens.json)" -le 768 ] || { echo "::error::more than 768 screens: add a window batch"; exit 1; }
+          for n in 0 1 2; do echo "w$n=$(jq -c ".[$n*256:($n+1)*256]" out/screens.json)" >> "$GITHUB_OUTPUT"; done
       - uses: actions/upload-artifact@v4
         with:
           name: hashes
-          path: out/hashes.json
+          path: |
+            out/hashes.json
+            out/screens.json
 
   identity:
     name: identity
@@ -161,58 +173,68 @@ jobs:
         if: steps.run.outcome == 'failure'
         run: echo "::error::level ${{ matrix.level }} is not solvable"; exit 1
 
-  windows:
-    name: windows L${{ matrix.level }}
+  windows0:
+    name: windows L${{ matrix.level }} s${{ matrix.screen }}
     needs: [hashes]
+    if: needs.hashes.outputs.w0 != '[]'
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 360
     strategy:
       fail-fast: false
-      max-parallel: 20
       matrix:
-        level: ${{ fromJSON(needs.hashes.outputs.ids) }}
+        include: ${{ fromJSON(needs.hashes.outputs.w0) }}
     steps:
       - uses: actions/checkout@v4
-      - uses: ./.github/actions/node-ci
-      - name: Cache key (layout hash, engine and bot code, tool)
-        id: key
-        run: |
-          LH=$(echo '${{ needs.hashes.outputs.levels }}' | jq -r '."${{ matrix.level }}"')
-          echo "key=windows-${{ matrix.level }}-$LH-${{ needs.hashes.outputs.code }}-${{ inputs.cache_version }}-${{ hashFiles('tools/windows.js') }}" >> "$GITHUB_OUTPUT"
-      - name: Restore the cached result of this exact level
-        id: cache
-        uses: actions/cache/restore@v4
+      - uses: ./.github/actions/window-screen
         with:
-          path: out/windows-${{ matrix.level }}.json
-          key: ${{ steps.key.outputs.key }}
-      - name: Safe timing windows (>= 150 ms, >= 300 ms where a hazard first appears)
-        id: run
-        if: steps.cache.outputs.cache-hit != 'true'
-        continue-on-error: true
-        run: |
-          set -o pipefail
-          mkdir -p out
-          node tools/windows.js --level ${{ matrix.level }} --min 150 --first 300 --out out | tee out/windows-${{ matrix.level }}.txt
-      - name: Save the result in the cache (only a pass)
-        if: steps.run.outcome == 'success'
-        uses: actions/cache/save@v4
+          level: ${{ matrix.level }}
+          screen: ${{ matrix.screen }}
+          required: ${{ matrix.required }}
+          layout: ${{ fromJSON(needs.hashes.outputs.levels)[format('{0}', matrix.level)] }}
+          code: ${{ needs.hashes.outputs.code }}
+          cache_version: ${{ inputs.cache_version }}
+
+  windows1:
+    name: windows L${{ matrix.level }} s${{ matrix.screen }}
+    needs: [hashes]
+    if: needs.hashes.outputs.w1 != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.hashes.outputs.w1) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/window-screen
         with:
-          path: out/windows-${{ matrix.level }}.json
-          key: ${{ steps.key.outputs.key }}
-      - uses: actions/upload-artifact@v4
-        if: always()
+          level: ${{ matrix.level }}
+          screen: ${{ matrix.screen }}
+          required: ${{ matrix.required }}
+          layout: ${{ fromJSON(needs.hashes.outputs.levels)[format('{0}', matrix.level)] }}
+          code: ${{ needs.hashes.outputs.code }}
+          cache_version: ${{ inputs.cache_version }}
+
+  windows2:
+    name: windows L${{ matrix.level }} s${{ matrix.screen }}
+    needs: [hashes]
+    if: needs.hashes.outputs.w2 != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.hashes.outputs.w2) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/window-screen
         with:
-          name: windows-${{ matrix.level }}
-          path: |
-            out/windows-${{ matrix.level }}.json
-            out/windows-${{ matrix.level }}.txt
-          if-no-files-found: error
-      - name: Fail the job when a window is too short
-        if: steps.run.outcome == 'failure'
-        run: |
-          echo "::error::level ${{ matrix.level }}: a safe timing window is too short or cannot be measured"
-          grep '<-- tight' out/windows-${{ matrix.level }}.txt || true
-          exit 1
+          level: ${{ matrix.level }}
+          screen: ${{ matrix.screen }}
+          required: ${{ matrix.required }}
+          layout: ${{ fromJSON(needs.hashes.outputs.levels)[format('{0}', matrix.level)] }}
+          code: ${{ needs.hashes.outputs.code }}
+          cache_version: ${{ inputs.cache_version }}
 
   bots:
     name: bots L${{ matrix.level }}
@@ -319,7 +341,7 @@ jobs:
 
   report:
     name: report
-    needs: [hashes, identity, unit, solve, windows, bots, plan, flagged]
+    needs: [hashes, identity, unit, solve, windows0, windows1, windows2, bots, plan, flagged]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -385,7 +407,12 @@ jobs:
           fail=0
           [ "${{ steps.report.outputs.status }}" = "pass" ] || { echo "::error::PASS RULES broken (or the report did not run): see the table in the job summary and docs/progress/bots-results.md"; fail=1; }
           [ "${{ needs.identity.result }}" = "success" ] || { echo "::error::identity: a level changed that is not in the Changed levels list (or the job failed)"; fail=1; }
-          for j in hashes unit solve windows bots; do
+          for n in 0 1 2; do
+            r=$(echo '${{ toJSON(needs) }}' | jq -r ".windows$n.result")
+            batch=$(echo '${{ toJSON(needs) }}' | jq -r ".hashes.outputs.w$n")
+            [ "$r" = "success" ] || { [ "$r" = "skipped" ] && [ "$batch" = "[]" ]; } || { echo "::error::job windows$n finished with: $r"; fail=1; }
+          done
+          for j in hashes unit solve bots; do
             r=$(echo '${{ toJSON(needs) }}' | jq -r ".$j.result")
             [ "$r" = "success" ] || { echo "::error::job $j finished with: $r"; fail=1; }
           done
