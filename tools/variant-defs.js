@@ -461,3 +461,7 @@ ch8(37, 'X4', { zw: 'flat', z0: 60, z1: 60, za0: 230, za1: 400, zper: 2.4, gm: 1
 fa('Q26v', 26, { a: [[1, 380, 0.7, 255]], s5: 'plain' });
 fa('Q26w', 26, { a: [[1, 380, 0.7, 250]], b: [[1, 400, 0.7, 260]] });
 fa('Q26x', 26, { a: [[1, 380, 0.7, 270]], b: [[1, 400, 0.7, 270]] });
+
+// 38: each eye screen alone (the whole level is slow to simulate, this shows which screen is the heavy one)
+import { n38 } from '../src/data/fixall.js';
+[0, 1, 2, 3].forEach((i) => { VARIANTS[`38S${i + 1}`] = { level: 38, nocheck: true, def: () => level({ id: 38, title: 'eye alone' }, [{ ...n38(KNOBS[38])[i], exitX: 825 }]) }; });
