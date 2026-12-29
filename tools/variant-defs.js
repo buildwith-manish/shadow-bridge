@@ -588,3 +588,29 @@ VARIANTS.L26i = s26(2, { uc: 400, c: [[0, 330, 0.6, 320], [1, 440, 0.6, 320]] })
 VARIANTS.L26j = s26(2, { uc: 380, c: [[0, 340, 0.6, 310], [1, 480, 0.6, 310]] });
 VARIANTS.L26k = s26(3, { dd: 0, d: [[0, 330, 0.6, 320], [1, 520, 0.6, 320]] });
 VARIANTS.L26l = s26(3, { dd: 0, d: [[0, 330, 0.6, 330], [1, 480, 0.6, 300]] });
+
+// 25 round 5 (last): screen 3 as Z25 (about 1 death), the giant-moth screen carries the rest
+const A25 = (o) => Z25({ w3: 130, xm: 90, m4: { at: 440, speed: 84 }, ...o });
+fa('A25a', 25, A25({}));
+fa('A25b', 25, A25({ m4: { at: 440, speed: 86 } }));
+fa('A25c', 25, A25({ xm: 130, m4: { at: 440, speed: 84 } }));
+fa('A25d', 25, A25({ w3: 120, d3: [1, 24, 1.2] }));
+fa('A25e', 25, A25({ amp: 23 }));
+fa('A25f', 25, A25({ m4: { at: 415, speed: 84 } }));
+// 34 round 4: between Q34q and Z34a, and a cracking block on the spit screen or the ride screen
+fa('Z34f', 34, { a: T34c, b: T34c, c: T34c, cw: 82 });
+fa('Z34g', 34, { a: T34c, b: T34c, c: { shut: 1.0, period: 1.8 }, cw: 85 });
+fa('Z34h', 34, { a: T34c, b: { shut: 0.85, period: 1.8 }, c: { shut: 1.0, period: 1.8 }, cw: 95 });
+fa('Z34i', 34, { a: T34c, b: T34c, c: { shut: 1.0, period: 1.8 }, cw: 95, o: { 2: [[1, 480, 0.6, 265]] } });
+fa('Z34j', 34, { a: T34c, b: T34c, c: { shut: 1.0, period: 1.8 }, cw: 95, o: { 1: [[0, 520, 0.6, 285]] } });
+// 38 round: the two screens the bots could not cross keep their layouts; the Biter becomes a Faller, or goes
+const f38 = (i, f) => () => ({ ...n38(k38)[i], traps: f ? [f] : [] });
+const F6 = faller(0, 330, 0.7, 260);
+const F7 = faller(0, 330, 0.7, 275);
+const whole38 = (s6, s7) => ({ level: 38, nocheck: true, runs: 30, def: () => { const s = build(38).screens; return level({ id: 38, title: 'Glow' }, s.map((x, i) => (i === 5 ? s6() : i === 6 ? s7() : x))); } });
+VARIANTS.C38_6 = alone38(f38(1, F6));
+VARIANTS.C38_7 = alone38(f38(2, F7));
+VARIANTS.V38a = whole38(f38(1, F6), f38(2, F7));
+VARIANTS.V38b = whole38(f38(1), f38(2, F7));
+VARIANTS.V38c = whole38(f38(1, F6), f38(2));
+VARIANTS.V38d = whole38(f38(1), f38(2));
