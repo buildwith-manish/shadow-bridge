@@ -517,3 +517,37 @@ fa('X25c', 25, { ...K25d, d3: [1, 22, 1.0] });
 fa('X25d', 25, { ...K25d, w3: 155, d3: [1, 10, 0.8] });
 fa('X25e', 25, { ...K25d, w3: 150, d3: [1, 14, 0.9] });
 fa('X25f', 25, { ...K25d, m4: { at: 440, speed: 84 }, d3: [1, 14, 0.9] });
+
+/* ===== fixall resume: parallel probes for 26, 34, 37, 38, 40 ===== */
+// 26: a fourth new screen with a drift and NO trap (the pair is what reads as window 0), and fixes for the second new screen
+const FA26 = [[1, 380, 0.6, 330], [2, 520, 0.6, 320]];
+fa('Y26a', 26, { a: FA26, d: [], dd: 10 });
+fa('Y26b', 26, { a: FA26, d: [], dd: 16 });
+fa('Y26c', 26, { a: FA26, d: [], dd: 24 });
+VARIANTS.L26c = lab(26, () => n26({ ...K26, b: [[0, 330, 0.7, 300]] })[1]);
+VARIANTS.L26d = lab(26, () => n26({ ...K26, b: [[1, 460, 0.7, 300]] })[1]);
+VARIANTS.L26e = lab(26, () => n26({ ...K26, ub: 360, b: [[1, 470, 0.7, 300]] })[1]);
+VARIANTS.L26f = lab(26, () => n26({ ...K26, ub: 400, b: [[1, 500, 0.7, 320]] })[1]);
+// 34: between Q34q (median 8, mean 9.9) and Q34r (mean 11, give-up 3.3%); 33x0 is the neighbour's mean for the order check
+const T34c = { shut: 0.9, period: 1.8 };
+fa('Z34a', 34, { a: T34c, b: T34c, c: T34c, cw: 85 });
+fa('Z34b', 34, { a: T34c, b: T34c, c: { shut: 1.0, period: 1.8 }, cw: 95 });
+fa('Z34c', 34, { a: T34c, b: { shut: 1.0, period: 1.8 }, c: T34c, cw: 90 });
+fx(33, '0', (s) => s);
+// 37: screen 5 with the wide mouths that measured a 300 ms window in the lab (L37b, L37c)
+const Y37 = { z0: 100, z1: 100, zper: 2.4, za0: 250, za1: 440 };
+ch8(37, 'Y1', { ...Y37, zw: 'wave', zbx0: 40, zbx1: 40 });
+ch8(37, 'Y2', { ...Y37, zw: true, zbx0: 25, zbx1: 20 });
+// 38: the level without screens 6 and 7 (which the bots never finished), and softer versions of those two alone
+const k38 = KNOBS[38];
+const alone38 = (scr) => ({ level: 38, nocheck: true, runs: 10, def: () => level({ id: 38, title: 'screen alone' }, [{ ...scr(), exitX: 825 }]) });
+VARIANTS.B38base = { level: 38, nocheck: true, runs: 20, def: () => level({ id: 38, title: 'Glow' }, build(38).screens.filter((_, i) => i !== 5 && i !== 6)) };
+VARIANTS.B38_6a = alone38(() => n38(k38)[1]);
+VARIANTS.B38_6b = alone38(() => n38({ ...k38, off2: 2.4 })[1]);
+VARIANTS.B38_6c = alone38(() => ({ ...n38({ ...k38, off2: 2.4 })[1], traps: [] }));
+VARIANTS.B38_7a = alone38(() => n38(k38)[2]);
+VARIANTS.B38_7b = alone38(() => n38({ ...k38, off3: 2.6 })[2]);
+VARIANTS.B38_7c = alone38(() => ({ ...n38({ ...k38, off3: 2.6 })[2], dark: [] }));
+// 40: the extra screen that measured median 13 (40E2), this time with its checks; and is the drop still needed?
+ch8(40, 'M1', { x40: true, x40f: false, x40bw: 110 });
+ch8(40, 'M2', { x40: true, x40f: false, x40bw: 100 });

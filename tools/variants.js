@@ -45,12 +45,14 @@ def.screens.forEach((s, i) => {
 say(`checks ${checks.join(' | ')}`);
 }
 
+// v.runs: fewer runs per seed block for very slow screens (a rough look only); each bot is printed as soon as it is done
+const RUNS = v.runs || 100;
 const out = REACTS.map((r) => {
   const d = [];
   const by = def.screens.map(() => 0);
   let gave = 0;
   for (const seed of [200000, 300000, 400000]) {
-    for (let i = 0; i < 100; i++) {
+    for (let i = 0; i < RUNS; i++) {
       const res = playBot(def, makeCiBot(r, ciSeed(v.level, seed, i)));
       d.push(res.deaths);
       by.forEach((_, k) => { by[k] += res.deathsByScreen[k] || 0; });
@@ -58,7 +60,10 @@ const out = REACTS.map((r) => {
     }
   }
   d.sort((a, b) => a - b);
-  return `${r}ms median ${(d[149] + d[150]) / 2} mean ${(d.reduce((a, b) => a + b, 0) / d.length).toFixed(2)} giveup ${(gave / 3).toFixed(1)}% by screen ${by.map((x) => (x / d.length).toFixed(2)).join('/')}`;
+  const n = d.length;
+  const line = `${r}ms median ${(d[(n / 2 - 1) | 0] + d[n >> 1]) / 2} mean ${(d.reduce((a, b) => a + b, 0) / d.length).toFixed(2)} giveup ${((100 * gave) / n).toFixed(1)}% by screen ${by.map((x) => (x / d.length).toFixed(2)).join('/')}`;
+  if (v.runs) say(`${n} runs ${line}`);
+  return line;
 });
 say(out.join(' | '));
 
