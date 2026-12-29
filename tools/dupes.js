@@ -2,7 +2,9 @@
 // A screen is "added" when it is not one of the level's original screens (BASE_SCREENS). For every added screen of levels 25-40 it finds
 // the closest other screen of the WHOLE game: same number of blocks, every block within TOL units, and the same hazard recipe
 // (trap kinds + the mechanic keys: flip, dark, dim, lamps, moths, eater, ...). Exit code 1 when an ADDED screen has a copy.
-import { LEVELS, BASE_SCREENS } from '../src/data/levels.js';
+import { LEVELS } from '../src/data/levels.js';
+import { build, KNOBS } from '../src/data/drafts/chapter8.js';
+import { BASE_SCREENS } from '../src/data/levels.js';
 
 const TOL = Number(process.env.TOL || 40);
 const MECH = ['flip', 'dark', 'dim', 'lamps', 'moths', 'eater', 'decoys', 'mirror', 'ceil', 'drips', 'companion', 'glow', 'card', 'fakeLedge', 'upper', 'wind', 'boss', 'carry'];
@@ -18,7 +20,9 @@ const dist = (a, b) => Math.max(0, ...(a.blocks || []).map((p, i) => Math.max(..
 
 const all = [];
 for (const lv of LEVELS) {
-  const base = (BASE_SCREENS[lv.id] || []).map(clean);
+  // chapter 8: the original screens are the ones the draft builds without the fixall additions
+  const orig = lv.id >= 36 && lv.id <= 40 ? build(lv.id, { ...KNOBS[lv.id], noExtra: true }).screens : BASE_SCREENS[lv.id] || [];
+  const base = orig.map(clean);
   lv.screens.forEach((s, i) => all.push({ lv: lv.id, i, s, added: !base.includes(clean(s)) }));
 }
 let bad = 0;

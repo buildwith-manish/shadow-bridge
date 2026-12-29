@@ -109,7 +109,7 @@ export const KNOBS = {
 };
 
 export const build = (id, k = KNOBS[id]) => {
-  const screens = (EXTRA[id] ? EXTRA[id](k) : (x) => x)({ 36: l36, 37: l37, 38: l38, 39: l39, 40: l40 }[id](k));
+  const screens = (EXTRA[id] && !k.noExtra ? EXTRA[id](k) : (x) => x)({ 36: l36, 37: l37, 38: l38, 39: l39, 40: l40 }[id](k));
   const meta = {
     36: { title: 'Lights Out', hint: 'The lights flicker before they go out.' },
     37: { title: 'Memory' },
