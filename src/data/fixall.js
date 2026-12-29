@@ -39,6 +39,7 @@ export const PEAK = () => [block(270, 262, 150, 26), block(390, 222, 140, 26), b
 export const DROP2 = () => [block(280, 215, 190, 26), block(440, 262, 210, 26)]; // a high shelf, then a long low slab (35.5)
 export const ZIGW = () => [block(270, 215, 130, 26), block(380, 272, 130, 26), block(480, 232, 140, 26)]; // high, low, mid, wide enough to stand on (37.5)
 export const WAVE = () => [block(270, 236, 140, 26), block(380, 252, 140, 26), block(490, 238, 150, 26)]; // a gentle wave: shadows stay overlapped, so the mouths and the lightning are the test (37.5)
+export const FLAT2 = () => [block(270, 256, 250, 26), block(500, 256, 210, 26)]; // two flat slabs end to end: the mouths and the lightning are the test (37.5)
 export const TERRACE = () => [block(270, 258, 200, 26), block(450, 232, 120, 26), block(550, 206, 150, 26)]; // three steps up, a long first tread (40.4)
 export const RIGHT = () => [block(300, 230, 140, 26), block(420, 262, 180, 26), block(560, 215, 140, 26)]; // the light starts on the right (37.2)
 
@@ -193,8 +194,8 @@ export const n36 = (k) => [
 /** 37 Memory: lightning over two mouths on a zigzag; a dark Ghost under a right-hand light. */
 export const n37 = (k) => [
   { ...screen('bridge', {
-    gap: [240, 720], light: [330, 90], zone: ZONE, blocks: k.zw === 'wave' ? WAVE() : k.zw ? ZIGW() : ZIG(),
-    traps: [B8(0, k.zbx0 || (k.zw ? 45 : 20), k.z0 || 50, k.za0 || 250, { ...k, ...(k.zk || {}) }), B8(2, k.zbx1 || (k.zw ? 40 : 10), k.z1 || 55, k.za1 || 440, { ...k, ...(k.zk || {}) })],
+    gap: [240, 720], light: [330, 90], zone: ZONE, blocks: k.zw === 'flat' ? FLAT2() : k.zw === 'wave' ? WAVE() : k.zw ? ZIGW() : ZIG(),
+    traps: [B8(0, k.zbx0 || (k.zw === 'flat' ? 70 : k.zw ? 45 : 20), k.z0 || 50, k.za0 || 250, { ...k, ...(k.zk || {}) }), B8(k.zw === 'flat' ? 1 : 2, k.zbx1 || (k.zw === 'flat' ? 60 : k.zw ? 40 : 10), k.z1 || 55, k.za1 || 440, { ...k, ...(k.zk || {}) })],
     hint: 'Lightning shows the zigzag. Two mouths wait in it.'
   }), dim: { after: 0.6, flash: { period: k.zper || k.fperiod, len: k.zlen || 0.3, delay: 0.9 } } },
   { ...screen('bridge', {

@@ -454,3 +454,10 @@ VARIANTS['40Df'] = { level: 40, def: solo40(K40H({ hat: 240, hrest: 140, b0w: 17
 VARIANTS['40Zd'] = { level: 40, def: solo40(K40H({ hat: 240, hrest: 120, b0w: 170 }), true) };
 ch8(40, 'L1', { ...X40, hi: true, hat: 240, hrest: 120, b0w: 170 }, { nocheck: true });
 ch8(40, 'L2', { ...X40, hi: true, hat: 240, hrest: 100, b0w: 180 }, { nocheck: true });
+ch8(37, 'X1', { zw: 'flat', z0: 60, z1: 60, zper: 2.4, gm: 110 });
+ch8(37, 'X2', { zw: 'flat', z0: 80, z1: 80, zk: { shut: 1.0, period: 1.8 }, gm: 110 });
+ch8(37, 'X3', { zw: 'flat', z0: 100, z1: 100, gm: 110 });
+ch8(37, 'X4', { zw: 'flat', z0: 60, z1: 60, za0: 230, za1: 400, zper: 2.4, gm: 110 });
+fa('Q26v', 26, { a: [[1, 380, 0.7, 255]], s5: 'plain' });
+fa('Q26w', 26, { a: [[1, 380, 0.7, 250]], b: [[1, 400, 0.7, 260]] });
+fa('Q26x', 26, { a: [[1, 380, 0.7, 270]], b: [[1, 400, 0.7, 270]] });
