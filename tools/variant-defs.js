@@ -699,3 +699,8 @@ fa('Z35h', 35, { shut: 1.0, period: 1.55, bw: 110 });
 VARIANTS.V38z = { level: 38, nocheck: true, runs: 30, def: () => level({ id: 38, title: 'Glow' }, build(38).screens) };
 fa('Z35i', 35, { shut: 1.1, period: 1.9, bw: 110 });
 fa('Z35j', 35, { shut: 1.0, period: 1.9, bw: 110 });
+// 35: one drip (a hazard the level already teaches) on the stairs screen adds a little to the mean
+fa('Z35k', 35, { drip: 480 });
+fa('Z35l', 35, { drip: 480, dperiod: 3.2 });
+fa('Z35m', 35, { drip: 440, dperiod: 2.6 });
+fa('Z35n', 35, { drip: 560, dperiod: 2.8 });
