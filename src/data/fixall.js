@@ -251,7 +251,7 @@ export const s39_4 = (k = K39_4, mk = {}) => ({
 export const drop40 = (k) => ({
   ...screen('bridge', {
     gap: [240, 740], light: [330, 60], zone: Z(130, 26, 700, 70),
-    blocks: [block(290, 244, 120, 26), k.hi ? block(470, 0, 200, 24) : block(470, 176, 200, 30)],
+    blocks: [block(290, 244, k.b0w || 120, 26), k.hi ? block(470, 0, 200, 24) : block(470, 176, 200, 30)],
     traps: [k.hi ? faller(1, k.hat, 0.6, k.hrest) : faller(1, k.dropAt, 0.6, 300), ...(k.dropBiter ? [B8(0, 20, k.dropBiter, 250, k)] : [])],
     hint: 'It has bitten through its own perch. Where it lands, its body casts the last bridge.'
   }),
