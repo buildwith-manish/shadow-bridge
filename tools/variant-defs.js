@@ -124,3 +124,22 @@ l28knobs('B', { ...BASE28, s4range: 120, s4speed: 140 });
 l28knobs('C', { ...BASE28, s5amp: 27, s5period: 4.6 });
 l28knobs('D', { ...BASE28, s2w1: 115, s2w2: 125, s5amp: 27, s5period: 4.6 });
 l28knobs('E', { ...BASE28, s4range: 120, s4speed: 140, s5amp: 27, s5period: 4.6 });
+
+// Level 28 round 2 (round 1: 28A/28D confirmed screen 2 is a cliff like level 25's screen 2 -- give-up
+// 8.7-30.3%, NOT used again. 28B/28C/28E (screens 4 and 5 only) stayed under 1% give-up at every reaction
+// speed, so push those two screens harder instead of touching screen 2 or the two teaching/load-bearing
+// screens (1 and 3).
+const l28b = (k) => (s) => [
+  s[0],
+  s[1],
+  s[2],
+  { ...s[3], blocks: [{ ...s[3].blocks[0], w: k.s4w1, shy: { ...s[3].blocks[0].shy, range: k.s4range, speed: k.s4speed } }, { ...s[3].blocks[1], w: k.s4w2 }] },
+  { ...s[4], mirror: { ...s[4].mirror, turn: { ...s[4].mirror.turn, amp: k.s5amp, period: k.s5period } } }
+];
+const BASE28B = { s4w1: 150, s4w2: 100, s4range: 150, s4speed: 120, s5amp: 22, s5period: 6 };
+const l28bknobs = (name, k) => { VARIANTS[`28${name}`] = { level: 28, screens: l28b(k) }; };
+l28bknobs('F', { ...BASE28B, s5amp: 34, s5period: 3.4 });
+l28bknobs('G', { ...BASE28B, s4range: 190, s4speed: 160 });
+l28bknobs('H', { ...BASE28B, s4w1: 130, s4w2: 85 });
+l28bknobs('I', { ...BASE28B, s4range: 190, s4speed: 160, s5amp: 34, s5period: 3.4 });
+l28bknobs('J', { ...BASE28B, s4w1: 130, s4w2: 85, s5amp: 34, s5period: 3.4 });
