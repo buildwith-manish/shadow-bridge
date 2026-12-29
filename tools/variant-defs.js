@@ -377,8 +377,8 @@ fa('Q25l', 25, { ...B25, l3: [860, 100, { aim: 140, spread: 30, at: 420, warn: 0
 fa('Q25m', 25, { ...B25, l3: [860, 120, { aim: 140, spread: 30, blink: { on: 1.2, off: 3.2 } }] });
 // 40 phase 3: the drop screen alone, and the same screen WITHOUT the falling perch (must be impossible: the body is the bridge)
 import { level } from '../src/data/sections.js';
-import { drop40 } from '../src/data/fixall.js';
-const only40 = (strip) => () => { const d = drop40({ ...KNOBS[40] }); return level({ id: 40, title: 'drop alone' }, [strip ? { ...d, traps: [] } : d]); };
+import { drop40 as drop40Real } from '../src/data/fixall.js';
+const only40 = (strip) => () => { const d = drop40Real({ ...KNOBS[40] }); return level({ id: 40, title: 'drop alone' }, [strip ? { ...d, traps: [] } : d]); };
 VARIANTS['40D'] = { level: 40, def: only40(false) };
 VARIANTS['40Z'] = { level: 40, def: only40(true) };
 // round 3b: 26 fourth screen without drift (and a safe faller), 34 peak with legal periods
