@@ -219,17 +219,17 @@ export const n38 = (k) => [
     gap: [240, 720], light: [330, 90], zone: ZONE, blocks: ARCH(),
     lamps: [eye(k)], hint: 'Your eyes glow and wipe out shadow. Cross the open stretch while they are shut.'
   }),
-  // two holes on the steps and a mouth
+  // two holes on the steps and a cracking first step
   screen('bridge', {
     gap: [240, 730], light: [330, 90], zone: ZONE, blocks: STAIRS_GAP(),
-    lamps: [eye({ ...k, on: k.on2, off: k.off2 })], traps: [B8(0, 30, 90, 250, k)],
-    hint: 'Two open stretches. The eyes blink on their own clock.'
+    lamps: [eye({ ...k, on: k.on2, off: k.off2 })], traps: [faller(0, 330, 0.7, 260)],
+    hint: 'Two open stretches. The eyes blink on their own clock. The first step cracks.'
   }),
-  // a long roof, a long hole and a blind drag
+  // a long roof that cracks, a long hole and a blind drag
   { ...screen('bridge', {
     gap: [250, 740], light: [330, 90], zone: ZONE, blocks: [block(280, 240, 300, 26), block(640, 230, 100, 26)],
-    lamps: [eye({ ...k, on: k.on3, off: k.off3 })], traps: [B8(0, 60, 110, 260, k)],
-    hint: 'A long open stretch. The dark hides your light; follow the hum.'
+    lamps: [eye({ ...k, on: k.on3, off: k.off3 })], traps: [faller(0, 330, 0.7, 275)],
+    hint: 'A long open stretch. The dark hides your light; follow the hum. The long roof cracks.'
   }), dark: [{ from: 350, to: 520, blind: true }] },
   // the roof is a shy stone that slides away from your light, and a mouth
   screen('bridge', {
