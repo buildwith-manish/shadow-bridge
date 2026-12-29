@@ -715,3 +715,9 @@ fa('Z35u', 35, { two: true, tw: 130, tshut: 1.0, tperiod: 2.0 });
 fa('Z35v', 35, { two: true, tw: 120, tshut: 1.0, tperiod: 1.9 });
 fa('Z35w', 35, { two: true, tw: 140, tshut: 1.1, tperiod: 2.0 });
 fa('Z35x', 35, { two: true, tw: 150, tshut: 1.0, tperiod: 1.9 });
+// 35 (session 14, round 2): ONE mouth (plus an optional Faller) on the shelf-and-slab screen; two mouths there is a cliff
+fa('Z35y', 35, { two: true, one: 'slab', tw2: 130, tshut: 1.0, tperiod: 1.9 });
+fa('Z35z', 35, { two: true, one: 'shelf', tw: 120, tshut: 1.0, tperiod: 1.8 });
+fa('Z35A', 35, { two: true, one: 'slab', tw2: 120, tshut: 1.0, tperiod: 1.8, tf: [[0, 330, 0.6, 300]] });
+fa('Z35B', 35, { two: true, one: 'slab', tw2: 110, tshut: 1.0, tperiod: 1.8 });
+fa('Z35C', 35, { two: true, one: 'slab', tw2: 140, tshut: 1.0, tperiod: 1.9 });

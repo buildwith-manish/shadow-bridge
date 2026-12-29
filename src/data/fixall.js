@@ -162,7 +162,11 @@ export const n35 = (k = K35) => [screen('bridge', {
 // a high shelf over a long low slab: the first mouth closes on the shelf, the second on the slab, one step behind
 ...(k.two ? [screen('bridge', {
   gap: [250, 700], light: [330, 90], zone: Z(130, 26, 700, 120), blocks: DROP2(),
-  traps: [biter(0, 60, k.tw || 90, 255, { shut: k.tshut || 1.0, period: k.tperiod || 1.8 }), biter(1, 70, k.tw || 90, 420, { shut: k.tshut || 1.0, period: k.tperiod || 1.8 })],
+  traps: [
+    ...(k.one === 'slab' ? [] : [biter(0, 60, k.tw || 90, 255, { shut: k.tshut || 1.0, period: k.tperiod || 1.8 })]),
+    ...(k.one === 'shelf' ? [] : [biter(1, 70, k.tw2 || k.tw || 90, 420, { shut: k.tshut || 1.0, period: k.tperiod || 1.8 })]),
+    ...(k.tf || []).map(([b, at, w, r]) => faller(b, at, w, r))
+  ],
   hint: 'The first teeth are on the shelf. The next are waiting below.'
 })] : [])];
 
