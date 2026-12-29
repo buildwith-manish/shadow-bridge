@@ -194,7 +194,7 @@ export const n36 = (k) => [
 export const n37 = (k) => [
   { ...screen('bridge', {
     gap: [240, 720], light: [330, 90], zone: ZONE, blocks: k.zw === 'wave' ? WAVE() : k.zw ? ZIGW() : ZIG(),
-    traps: [B8(0, k.zw ? 45 : 20, k.z0 || 50, 250, { ...k, ...(k.zk || {}) }), B8(2, k.zw ? 40 : 10, k.z1 || 55, 440, { ...k, ...(k.zk || {}) })],
+    traps: [B8(0, k.zw ? 45 : 20, k.z0 || 50, k.za0 || 250, { ...k, ...(k.zk || {}) }), B8(2, k.zw ? 40 : 10, k.z1 || 55, k.za1 || 440, { ...k, ...(k.zk || {}) })],
     hint: 'Lightning shows the zigzag. Two mouths wait in it.'
   }), dim: { after: 0.6, flash: { period: k.zper || k.fperiod, len: k.zlen || 0.3, delay: 0.9 } } },
   { ...screen('bridge', {
