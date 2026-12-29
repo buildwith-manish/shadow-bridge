@@ -704,3 +704,9 @@ fa('Z35k', 35, { drip: 480 });
 fa('Z35l', 35, { drip: 480, dperiod: 3.2 });
 fa('Z35m', 35, { drip: 440, dperiod: 2.6 });
 fa('Z35n', 35, { drip: 560, dperiod: 2.8 });
+// 35: a Faller on the wet screen (35.2 only averages 0.6 deaths); the mouths keep Q35m's timing
+fa('Z35p', 35, { o: { 1: [[0, 330, 0.6, 300]] } });
+fa('Z35q', 35, { o: { 1: [[1, 520, 0.6, 290]] } });
+fa('Z35r', 35, { o: { 1: [[0, 330, 0.6, 300], [1, 520, 0.6, 290]] } });
+fa('Z35s', 35, { o: { 1: [[0, 330, 0.6, 280]] } });
+fa('Z35t', 35, { o: { 1: [[1, 540, 0.6, 270]] } });

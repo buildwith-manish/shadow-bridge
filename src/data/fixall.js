@@ -174,7 +174,7 @@ export const ADDED = {
   26: (s, k = {}) => insNew(...n26({ ...K26, ...k }))(withFallers(s, k.o ?? K26.o)),
   28: (s, k = {}) => insNew(...n28({ ...K28, ...k }))(s),
   34: (s, k = {}) => insNew(...n34({ ...K34, ...k }))(withFallers(s, k.o ?? K34.o)),
-  35: (s, k = {}) => insNew(...n35({ ...K35, ...k }))(s)
+  35: (s, k = {}) => insNew(...n35({ ...K35, ...k }))(withFallers(s, k.o ?? K35.o))
 };
 
 /* ---------- Chapter 8 additions (used by drafts/chapter8.js) ---------- */
