@@ -438,3 +438,5 @@ fa('Q35o', 35, { shut: 1.0, period: 1.7, bw: 120 });
 ch8(37, 'U1', { zw: 'wave', z0: 50, z1: 55, za0: 215, za1: 400, gm: 110 });
 ch8(37, 'U2', { zw: 'wave', z0: 50, z1: 55, za0: 290, za1: 480, gm: 110 });
 ch8(37, 'U3', { zw: 'wave', z0: 60, z1: 60, zk: { shut: 1.1, period: 2.0 }, gm: 110 });
+// force the checks of 26's registered screens (a 1-unit change makes the probe treat them as new)
+fa('Q26z', 26, { ua: 471, ub: 451, uc: 401 });
