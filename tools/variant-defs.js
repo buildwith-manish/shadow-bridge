@@ -670,3 +670,11 @@ fa('X26e', 26, { a: [[0, 340, 0.7, 320]], b: [[0, 330, 0.7, 320]], c: [[0, 350, 
 
 /* ===== fixall 13: level 38 as registered, one screen per job WITH the checks (the Verify window job ran out of time at 90 min) ===== */
 [0, 1, 2, 3, 4, 5, 6, 7].forEach((i) => { VARIANTS[`W38a${i + 1}`] = { level: 38, runs: 2, def: () => level({ id: 38, title: 'screen alone' }, [{ ...build(38).screens[i], exitX: 825 }]) }; });
+
+/* ===== fixall 13: level 26, the U26c shape (windows 150/300/450/none, give-ups only on the weak bot) with a plain last slab (the tracker failed on the drifting one) ===== */
+const B26 = { a: FA26, s5: 'plain', o: o26b, d: [], dd: 0 };
+fa('P26a', 26, B26);
+fa('P26b', 26, { ...B26, ua: 450 });
+fa('P26c', 26, { ...B26, ua: 490 });
+fa('P26d', 26, { ...B26, a: [[1, 380, 0.6, 330], [2, 520, 0.6, 335]] });
+fa('P26e', 26, { ...B26, a: [[1, 395, 0.6, 330], [2, 520, 0.6, 320]] });
