@@ -105,7 +105,7 @@ export const KNOBS = {
   37: { after: 2.5, fperiod: 3, plateAt: 380, plateRest: 270, gfrom: 360, gw: 100, s4b: false, s3b: true, bw: 100, shut: 0.9, period: 1.7, z0: 90, z1: 90, zper: 2.4, za0: 250, za1: 440, zw: true, zbx0: 25, zbx1: 20 },
   38: { back: 50, lockw: 160, bw: 120, shut: 1.1, period: 1.8, long: true, es: 20, eat: 260, on: 0.9, off: 1.8, ph: 0, on2: 0.9, off2: 1.5, on3: 0.9, off3: 1.4, eyeall: true, eoffBase: 3.4 },
   39: { dw: 220, bw: 110, shut: 1.0, period: 1.8, s2b: true },
-  40: { reach: 70, near: 100, eperiod: 2.4, stagger: 0.8, bw: 100, shut: 0.9, period: 1.7, near3: 104, stagger3: 0.85, eperiod3: 2.5, dropAt: 400, dropLure: 420, dropBiter: 0 }
+  40: { reach: 70, near: 100, eperiod: 2.4, stagger: 0.8, bw: 100, shut: 0.9, period: 1.7, near3: 104, stagger3: 0.85, eperiod3: 2.5, dropAt: 400, dropLure: 420, dropBiter: 0, x40: true, x40f: false, x40bw: 110, hi: true, hat: 240, hrest: 100, b0w: 200 }
 };
 
 export const build = (id, k = KNOBS[id]) => {
