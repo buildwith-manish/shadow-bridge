@@ -133,13 +133,13 @@ export const n34 = (k = K34) => [
   // two steps up, two mouths that wear plain shadow
   screen('bridge', {
     gap: [240, 720], light: [330, 90], zone: ZONE, blocks: RAMP(),
-    traps: [plain(0, 20, 70, 250, k.a), plain(1, 10, 65, 400, k.a)],
+    traps: [plain(0, 20, k.aw || 70, 250, k.a), plain(1, 10, k.aw ? k.aw - 5 : 65, 400, k.a)],
     hint: 'Two steps up. The shadow looks kind. Count.'
   }),
   // a friendly Biter carries you to the shelf, a plain mouth waits there
   screen('bridge', {
     gap: [260, 700], light: [330, 90], zone: Z(130, 26, 700, 120), blocks: SLAB_ROOF(),
-    traps: [biter(0, 60, 100, 290, { yawn: true, carry: { from: 330, to: 470 }, shut: 1.2, period: 2.4 }), plain(1, 40, 110, 480, k.b)],
+    traps: [biter(0, 60, 100, 290, { yawn: true, carry: { from: 330, to: 470 }, shut: 1.2, period: 2.4 }), plain(1, 40, k.bw2 || 110, 480, k.b)],
     hint: 'Ride the first mouth. The second one is not friendly.'
   }),
   // a peak: low, high, low. The outer mouths bite in plain shadow, the one on the peak only yawns

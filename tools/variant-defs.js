@@ -624,3 +624,15 @@ VARIANTS.L26q = s26(0, { a: [], ua: 500 });
 VARIANTS.L26r = s26(0, { a: [], ua: 540 });
 VARIANTS.L26s = s26(1, { s5: 'plain', ub: 490 });
 VARIANTS.L26t = s26(1, { s5: 'plain', ub: 540 });
+
+// 34 round 5: the peak screen is what drives the give-ups, so push the two mild screens (a, b) instead
+const U85 = { shut: 0.85, period: 1.7 };
+const M34 = { c: { shut: 1.0, period: 1.8 }, cw: 95 };
+fa('Z34k', 34, { ...M34, a: U85, b: U85 });
+fa('Z34l', 34, { ...M34, a: T34c, b: T34c, aw: 90 });
+fa('Z34m', 34, { ...M34, a: T34c, b: T34c, aw: 100, bw2: 130 });
+fa('Z34n', 34, { ...M34, a: U85, b: U85, aw: 85, cw: 90 });
+fa('Z34o', 34, { ...M34, a: U85, b: T34c, aw: 100, bw2: 140 });
+// 38: windows of the two changed screens (the eyes make this slow: one job each, and it times the check)
+VARIANTS.W38_6 = { level: 38, runs: 2, def: () => level({ id: 38, title: 'screen alone' }, [{ ...f38(1, F6)(), exitX: 825 }]) };
+VARIANTS.W38_7 = { level: 38, runs: 2, def: () => level({ id: 38, title: 'screen alone' }, [{ ...f38(2, F7)(), exitX: 825 }]) };
