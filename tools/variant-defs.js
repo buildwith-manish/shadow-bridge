@@ -440,3 +440,11 @@ ch8(37, 'U2', { zw: 'wave', z0: 50, z1: 55, za0: 290, za1: 480, gm: 110 });
 ch8(37, 'U3', { zw: 'wave', z0: 60, z1: 60, zk: { shut: 1.1, period: 2.0 }, gm: 110 });
 // force the checks of 26's registered screens (a 1-unit change makes the probe treat them as new)
 fa('Q26z', 26, { ua: 471, ub: 451, uc: 401 });
+ch8(37, 'W1', { zw: 'wave', zbx0: 95, zbx1: 80, z0: 40, z1: 45, zper: 2.4, gm: 110 });
+ch8(37, 'W2', { zw: 'wave', zbx0: 85, zbx1: 70, z0: 55, z1: 60, zk: { shut: 1.1, period: 2.0 }, gm: 110 });
+ch8(37, 'W3', { zbx0: 70, zbx1: 55, z0: 40, z1: 45, zper: 2.4, gm: 110 });
+ch8(37, 'W4', { zw: 'wave', zbx0: 95, zbx1: 80, z0: 50, z1: 55, za0: 230, za1: 420, gm: 110 });
+const FF2 = [[1, 380, 0.6, 330], [2, 520, 0.6, 320]];
+fa('Q26s', 26, { a: [[1, 380, 0.6, 330]], s5: 'plain' });
+fa('Q26t', 26, { a: [[1, 380, 0.6, 330]], s5: 'plain', c: [[1, 420, 0.6, 330]] });
+fa('Q26u', 26, { a: FF2, s5: 'plain' });
