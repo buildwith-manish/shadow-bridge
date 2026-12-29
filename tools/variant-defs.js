@@ -497,3 +497,5 @@ fa('R25a', 25, { ...K25b, w3: 140, d3: [1, 6, 0.8] });
 fa('R25b', 25, { ...K25b, w3: 140, d3: [1, 10, 0.8] });
 fa('R25c', 25, { ...K25b, d3: [1, 10, 0.8] });
 fa('R25d', 25, { ...K25b, d3: [1, 14, 0.9] });
+// level 38 as registered: every screen alone (nocheck: the eye lamp makes the window search slow), to see which screens the bots cannot cross
+[0, 1, 2, 3, 4, 5, 6, 7].forEach((i) => { VARIANTS[`A38_${i + 1}`] = { level: 38, nocheck: true, def: () => level({ id: 38, title: 'screen alone' }, [{ ...build(38).screens[i], exitX: 825 }]) }; });
