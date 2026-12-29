@@ -38,6 +38,7 @@ export const VALLEY = () => [block(260, 230, 100, 26), block(340, 262, 100, 26),
 export const PEAK = () => [block(270, 262, 150, 26), block(390, 222, 140, 26), block(510, 262, 150, 26)]; // low, high, low (34.3)
 export const DROP2 = () => [block(280, 215, 190, 26), block(440, 262, 210, 26)]; // a high shelf, then a long low slab (35.5)
 export const ZIGW = () => [block(270, 215, 130, 26), block(380, 272, 130, 26), block(480, 232, 140, 26)]; // high, low, mid, wide enough to stand on (37.5)
+export const WAVE = () => [block(270, 236, 140, 26), block(380, 252, 140, 26), block(490, 238, 150, 26)]; // a gentle wave: shadows stay overlapped, so the mouths and the lightning are the test (37.5)
 export const TERRACE = () => [block(270, 258, 200, 26), block(450, 232, 120, 26), block(550, 206, 150, 26)]; // three steps up, a long first tread (40.4)
 export const RIGHT = () => [block(300, 230, 140, 26), block(420, 262, 180, 26), block(560, 215, 140, 26)]; // the light starts on the right (37.2)
 
@@ -192,7 +193,7 @@ export const n36 = (k) => [
 /** 37 Memory: lightning over two mouths on a zigzag; a dark Ghost under a right-hand light. */
 export const n37 = (k) => [
   { ...screen('bridge', {
-    gap: [240, 720], light: [330, 90], zone: ZONE, blocks: k.zw ? ZIGW() : ZIG(),
+    gap: [240, 720], light: [330, 90], zone: ZONE, blocks: k.zw === 'wave' ? WAVE() : k.zw ? ZIGW() : ZIG(),
     traps: [B8(0, k.zw ? 45 : 20, k.z0 || 50, 250, { ...k, ...(k.zk || {}) }), B8(2, k.zw ? 40 : 10, k.z1 || 55, 440, { ...k, ...(k.zk || {}) })],
     hint: 'Lightning shows the zigzag. Two mouths wait in it.'
   }), dim: { after: 0.6, flash: { period: k.zper || k.fperiod, len: k.zlen || 0.3, delay: 0.9 } } },
@@ -250,8 +251,8 @@ export const s39_4 = (k = K39_4, mk = {}) => ({
 export const drop40 = (k) => ({
   ...screen('bridge', {
     gap: [240, 740], light: [330, 60], zone: Z(130, 26, 700, 70),
-    blocks: [block(290, 244, 120, 26), block(470, 176, 200, 30)],
-    traps: [faller(1, k.dropAt, 0.6, 300), ...(k.dropBiter ? [B8(0, 20, k.dropBiter, 250, k)] : [])],
+    blocks: [block(290, 244, 120, 26), k.hi ? block(470, 0, 200, 24) : block(470, 176, 200, 30)],
+    traps: [k.hi ? faller(1, k.hat, 0.6, k.hrest) : faller(1, k.dropAt, 0.6, 300), ...(k.dropBiter ? [B8(0, 20, k.dropBiter, 250, k)] : [])],
     hint: 'It has bitten through its own perch. Where it lands, its body casts the last bridge.'
   }),
   ...(k.dropLure ? { eater: [{ x: k.dropLure, y: 60, r: 100, mode: 'lure', period: k.eperiod, delay: 0.4 }], decoys: [{ x: k.dropLure, y: 60 }] } : {}),
