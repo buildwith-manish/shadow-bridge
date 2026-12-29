@@ -507,3 +507,13 @@ fa('W25b', 25, { ...K25c, w3: 144 });
 fa('W25c', 25, { ...K25c, w3: 148 });
 fa('W25d', 25, { ...K25c, f3: [[0, 330, 0.7, 300], [1, 450, 0.7, 300]] });
 fa('W25e', 25, { ...K25c, m4: { at: 440, speed: 92 }, amp: 26 });
+
+// 25 round 3 (fixall resume): a drift with a trap on the same screen is reported as window 0 (window.js does not measure the pair),
+// so screen 3 keeps the drift and loses its Faller.
+const K25d = { f3: [], m4: { at: 440, speed: 78 }, amp: 20 };
+fa('X25a', 25, { ...K25d, d3: [1, 10, 0.8] });
+fa('X25b', 25, { ...K25d, d3: [1, 16, 0.9] });
+fa('X25c', 25, { ...K25d, d3: [1, 22, 1.0] });
+fa('X25d', 25, { ...K25d, w3: 155, d3: [1, 10, 0.8] });
+fa('X25e', 25, { ...K25d, w3: 150, d3: [1, 14, 0.9] });
+fa('X25f', 25, { ...K25d, m4: { at: 440, speed: 84 }, d3: [1, 14, 0.9] });
