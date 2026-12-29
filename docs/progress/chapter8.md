@@ -36,7 +36,9 @@ Owner: build levels 36-40 (mechanics first, then one level at a time). Levels 1-
 ## Simplest-version decisions
 - The Eater's "hunt" is a fixed lunge spot with a visible circle; phase 3 "perch drops" is left out of variant A (no Faller on a perch).
 - Silent blackout (39.4) changes nothing, so it is not a hazard that fires without a warning.
-- Eye light only draws a small lit circle round the walker; it does not erase shadow.
+- (Superseded by the fixall task, see docs/progress/fixall.md: the eye light is now a real `follow`-lamp with no `helps` flag, so it
+  erases shadow under the walker like any other lamp (`lampsAllow` in src/core/lamp.js); `KNOBS[38].eyeall` puts it on every screen
+  of level 38 from its introduction onward, not only the added ones.)
 
 ## Tuning record (medium bot = 80 ms, whole level, 300 runs; target median 9-14 for every level of chapter 8)
 Two rounds used on every level. Variants live in tools/variant-defs.js.

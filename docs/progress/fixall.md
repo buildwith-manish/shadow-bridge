@@ -82,18 +82,38 @@ in this list is final.
 ## Steps
 | # | Level | Status | Commit(s) |
 |---|---|---|---|
-| 0 | chapter8.md doc fix (24->25) | pending | |
-| 1 | Level 25 (Swarm) | pending | |
-| 2 | Level 28 (Looking Glass) | pending | |
-| 3 | Level 34 (Good Dog) | pending | |
-| 4 | Level 35 (The Belly) | pending | |
-| 5 | Level 36 (Lights Out) | pending | |
-| 6 | Level 37 (Memory) | pending | |
-| 7 | Level 38 (Glow) + eye-light-erases mechanic | pending | |
-| 8 | Level 40 (BOSS: The Lamp Eater) + real phase 3 | pending | |
-| 9 | FINAL: Verify scope=all, Routes for every changed level, Check+Deploy green, report table | pending | |
+| 0 | chapter8.md doc fix (24->25) | done | 1cd117f |
+| 1 | Level 25 (Swarm) | redesigned (screens 3/4 only, cliffs 1/2 untouched), rounds 3-7 pushed new knobs; numbers not reconfirmed since round 7 | 726437c..876a6b1 (K25 in src/data/fixall.js) |
+| 2 | Level 28 (Looking Glass) | redesigned (new screen inserted via n28, valley variant), rounds 3-7; numbers not reconfirmed since round 7 | 0eca696..9529261 (K28) |
+| 3 | Level 34 (Good Dog) | redesigned (3 new screens via n34), rounds 3-7; numbers not reconfirmed since round 7 | 0912f81..876a6b1 (K34) |
+| 4 | Level 35 (The Belly) | redesigned (1-2 new screens via n35), rounds 3-7; numbers not reconfirmed since round 7 | 0912f81..086fdbd (K35) |
+| 5 | Level 36 (Lights Out) | redesigned (2 new screens via n36, inserted before the door), rounds 3-7; numbers not reconfirmed since round 7 | 825cbdf..876a6b1 (KNOBS[36]) |
+| 6 | Level 37 (Memory) | redesigned (2 new screens via n37, appended), rounds 3-7, flat/wave layout variants; numbers not reconfirmed since round 7 | 825cbdf..a951633 (KNOBS[37]) |
+| 7 | Level 38 (Glow) + eye-light-erases mechanic | redesigned (4 new screens via n38, appended); eye light already erases shadow via a `follow` lamp with no `helps` (reuses the second-lamp mechanic, `lampsAllow` in src/core/lamp.js) -- `eyeall:true` just turned on in KNOBS[38] (this session) so it is on every screen from its introduction, not only the added ones; numbers not yet measured with eyeall on | 825cbdf..258c9b1, this session's eyeall change |
+| 8 | Level 40 (BOSS: The Lamp Eater) + real phase 3 | real phase 3 built: `drop40` in src/data/fixall.js adds a 4th screen where the perch (a plain block with a `faller` trap, reusing the already-taught Faller mechanic) drops and its rest position casts the only possible bridge; numbers not reconfirmed since round 7 | cc8dbaa..4192c74 (KNOBS[40], drop40) |
+| 9 | FINAL: Verify scope=all, Routes for every changed level, Check+Deploy green, report table | pending -- Check has not been green since d8644ab (step 4a); last ~20 commits used [skip ci] | |
 
-(Decisions and round-by-round logs are appended below as each level is worked.)
+STATE REBUILT 29 Dec 2026, 15:xx IST (this session): the per-level narratives below (rounds 1-2, old 2-round limit)
+are superseded for every level by the knobs now live in `src/data/fixall.js` / `src/data/drafts/chapter8.js`
+(rounds 3-7, commits 0912f81..258c9b1, done under the owner's round-3 "up to 5 rounds" rule). Those rounds'
+individual probe numbers were not re-transcribed here line by line (dozens of Probe runs, round 3-7); instead
+this task is re-measuring every changed level fresh (Probe/Verify on HEAD) before doing any more tuning, so the
+table below will be filled from real runs, not reconstructed from memory of old annotations. Known from Actions
+right now:
+- Check (`ci.yml`) has not run successfully since commit d8644ab (step "Fixall 4a"): every commit after it used
+  `[skip ci]`. At d8644ab itself Check was RED: stale solver routes for levels 37 and 40, and a crash in the
+  "needs movement" brute-force test (`tests/bots.test.js`) because `loadRoutes` returned nothing for a level
+  with no saved routes yet. Both are expected to be stale (mid-redesign); this session is re-running Check on
+  HEAD now that the redesigns and routes have caught up, see the log below.
+- Probe (`probe.yml`) has two stale `in_progress` runs queued against old commits (876a6b1, 086fdbd) from before
+  this session; left alone (not cancelled, they are not blocking anything and will finish or age out).
+- The most recent Probe run at HEAD's parent (876a6b1) failed outright (not a bad number, a crash): variants
+  `38S1`-`38S4` did not exist in `tools/variant-defs.js` yet at that commit (they were added in 258c9b1, "7n").
+  Re-dispatching at HEAD now that they exist.
+
+(Decisions and round-by-round logs for rounds 1-2 are appended below as each level is worked; rounds 3-7 are in
+the commit log, `tools/variant-defs.js` and the K*/KNOBS defaults in `src/data/fixall.js` /
+`src/data/drafts/chapter8.js`, and are not re-transcribed per-round here.)
 
 ## Level 25 (Swarm): MISS, recorded, live version kept (both rounds used)
 Target: medium median 6-9, mean not below 24's 6.48 by more than 0.60 (need mean >= 5.88), give-up <2% every
