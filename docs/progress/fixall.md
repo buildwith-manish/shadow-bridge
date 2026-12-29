@@ -137,3 +137,50 @@ looks like a tiny layout change. Worth checking by hand with a deliberately slow
 25.1 and 25.2, since the bots cannot say *why* the cliff exists (only that it does).
 
 Moving on to level 28 per the fix order; level 25 stays exactly as the BASE_SHA version.
+
+## Level 28 (Looking Glass): MISS, recorded, live version kept (both rounds used)
+Target: medium median 7-10, give-up <2% every bot. Not a monotonic case (27->28 already within tolerance).
+Baseline (live): median 6/6/7, mean 7.23/7.29/8.44, give-up <=0.7%.
+
+Screens: 1 gravity-flip alone (teaching, no trap -- left untouched on purpose, matches the project's own
+"show a new mechanic alone first" pattern), 2 reversed controls + Faller, 3 helping mirror + Ghost (also left
+untouched: it is the one screen built to demonstrate "the reflection helps"), 4 shy stone under reversed
+controls, 5 turning mirror alone.
+
+### Round 1 (probe 52460334464): 28A-28E
+- **28A and 28D** (screen 2 block ~10% narrower): the same cliff level 25 hit. Screen 2's own mean exploded
+  from a baseline of around 1-2 to 8.71 (strong), 9.91 (medium), 14.37 (weak); give-up 8.7/14.0/30.3%. Screen 2
+  (reversed controls + Faller) is confirmed a second instance of the "landmine screen" pattern: do not touch
+  its block width again.
+- **28B** (shy stone range 150->120, speed 120->140) and **28C** (mirror amp 22->27, period 6->4.6): both
+  stayed under 1% give-up on every bot, but UNDER the baseline mean (28B: 6.51/6.56/7.86; 28C: 7.00/7.05/8.09)
+  -- tightening the stone's reaction range made it react later and move less, which made the screen slightly
+  *easier*, not harder.
+- **28E** (B + C together): still under baseline (6.28/6.30/7.48).
+- Screens 4 and 5 are safe levers (give-up stays low even when pushed), but need a bigger, and differently
+  aimed, change to add difficulty rather than remove it.
+
+### Round 2 (probe 52461279092): 28F-28J, push screens 4 and 5 harder in the other direction
+- **28G** (shy stone: range 150->190, speed 120->160, i.e. reacts earlier and flees faster): big mean jump at
+  250ms (13.11, up from 8.44) but give-up 4.3% (fails on its own), and the solver can no longer solve screen 4
+  at 10 units of slack (`s4 slack10 NO`). Too strong, and risks being unsolvable for a real player who drags
+  loosely.
+- **28I** (G + aggressive mirror): same screen-4 problem (`s4 slack10 NO`), give-up 4.3% at 250ms.
+- **28F** (mirror only, amp 22->34, period 6->3.4): medians 5/6/6, means 6.67/6.79/8.14, give-up <=0.7%. Safe
+  but still median 6, same as baseline.
+- **28H** (shy-stone AND second block narrower by ~13%, default range/speed) and **28J** (28H's narrower
+  blocks + 28F's aggressive mirror): both solver-solvable (`s4 slack10 ok`), give-up <=0.7% on every bot, and
+  both raise the MEAN on every bot (28H: 8.14/7.88/9.18; 28J: 7.53/7.40/8.84, both above the 7.23/7.29/8.44
+  baseline) -- but the MEDIAN stays exactly 6 (medium bot) in both, i.e. not inside the 7-10 target. The extra
+  difficulty is landing on already-hard runs (raising the mean/tail), not shifting the typical run from 6
+  deaths to 7.
+
+### Decision
+Two rounds used (10 variants total). No candidate pushes the medium bot's MEDIAN from 6 into the 7-10 target
+without either (a) hitting the screen-2 cliff, or (b) breaking screen 4's 10-slack solvability. 28H and 28J are
+not worse than the live version (same or lower give-up, strictly higher mean, no rule newly broken) but they
+do not flip the deaths rule from FAIL to PASS, so per the task's rule ("keep the live version" when both
+rounds are exhausted) **level 28 is kept exactly as the BASE_SHA version**, unregistered, no commit to
+src/data/levels.js. Miss recorded: medium median 6 (target 7-10).
+
+Moving on to level 34 per the fix order.
