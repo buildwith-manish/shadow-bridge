@@ -105,3 +105,22 @@ l25knobs('F', { ...BASE25, mbAmp: 23, m4second: true, m4speed2: 50 });
 l25knobs('G', { ...BASE25, w1: 152, m1gap: 34, m1speed: 40, mbAmp: 23, m4second: true, m4speed2: 50 });
 l25knobs('H', { ...BASE25, w2: 172 });
 l25knobs('I', { ...BASE25, w1: 152, m1gap: 34, m1speed: 40, w2: 172, mbAmp: 23, m4second: true, m4speed2: 50 });
+
+// Level 28 (Looking Glass): too easy by one death (medium median 6, target 7-10); not a monotonic miss (27 ->
+// 28 is within tolerance already). Lesson from level 25: keep deltas small and test screens mostly in
+// isolation before combining. Screen 1 (gravity flip alone, no trap) and screen 3 (helping mirror + Ghost,
+// already load-bearing for the "helps" idea) are left untouched; screens 2, 4 and 5 get small, separate nudges.
+const l28 = (k) => (s) => [
+  s[0],
+  { ...s[1], blocks: [block(270, 284, k.s2w1, 26), block(460, 284, k.s2w2, 26)] },
+  s[2],
+  { ...s[3], blocks: [{ ...s[3].blocks[0], shy: { ...s[3].blocks[0].shy, range: k.s4range, speed: k.s4speed } }, s[3].blocks[1]] },
+  { ...s[4], mirror: { ...s[4].mirror, turn: { ...s[4].mirror.turn, amp: k.s5amp, period: k.s5period } } }
+];
+const BASE28 = { s2w1: 130, s2w2: 140, s4range: 150, s4speed: 120, s5amp: 22, s5period: 6 };
+const l28knobs = (name, k) => { VARIANTS[`28${name}`] = { level: 28, screens: l28(k) }; };
+l28knobs('A', { ...BASE28, s2w1: 115, s2w2: 125 });
+l28knobs('B', { ...BASE28, s4range: 120, s4speed: 140 });
+l28knobs('C', { ...BASE28, s5amp: 27, s5period: 4.6 });
+l28knobs('D', { ...BASE28, s2w1: 115, s2w2: 125, s5amp: 27, s5period: 4.6 });
+l28knobs('E', { ...BASE28, s4range: 120, s4speed: 140, s5amp: 27, s5period: 4.6 });
