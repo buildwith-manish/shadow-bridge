@@ -239,3 +239,21 @@ rounds are exhausted) **level 28 is kept exactly as the BASE_SHA version**, unre
 src/data/levels.js. Miss recorded: medium median 6 (target 7-10).
 
 Moving on to level 34 per the fix order.
+
+## Session 13 (29 Dec): fresh 300-run numbers at HEAD (Probe mode=means, run 52542085466, same seeds as Verify's reruns)
+Live data since the Verify table above: 25 = A25e (drift on 25.3 without a Faller, windows unbounded), 34 = Z34q, 35 = Q35m, 37 = 37Y3,
+38 screens 6/7 = Faller (V38a), 40 = 40R1 (drop + extra screen). The Status table above is stale for these levels.
+
+| Level | Median 30/80/250 ms | Mean 80 ms | Give-up 30/80/250 ms | Target | Verdict |
+|---|---|---|---|---|---|
+| 24 | 5 / 6 / 6 | 6.48 | 0.0 / 0.3 / 1.0 | 6-9 | ok |
+| 25 | 5 / 6 / 7 | 6.93 | 0.3 / 0.7 / 0.0 | 6-9 | ok (f07aaa8 run) |
+| 27 | 7 / 7 / 5 | 7.57 | 0 / 0 / 0 | 7-10 | ok at 300 runs (f07aaa8 run) |
+| 28 | 6 / 7 / 7 | 7.82 | 0.0 / 0.3 / 0.7 | 7-10 | ok |
+| 29 | 6 / 7 / 7 | 7.90 | 0.0 / 0.3 / 0.0 | 7-10 | ok at 300 runs |
+| 34 | 9 / 10 / 10 | 10.90 | 0.3 / 1.7 / 1.0 | 8-12 | ok |
+| 35 | 9 / 9 / 8 | 10.33 | 1.0 / 0.3 / 0.7 | 8-12 | ok |
+| 36 | 9 / 9 / 11 | 10.99 | 0.3 / 0.3 / 1.7 | 9-14 | ok (f07aaa8 run) |
+| 37 | 11 / 11 / 11 | 11.92 | 0.3 / 0.0 / 0.7 | 9-14 | ok |
+| 38 | 12 / 11 / 12 | 11.43 | 0 / 0 / 0 | 9-14 | ok (V38a, 90 runs, no window check yet: W38a1-8) |
+| 40 | 12 / 12 / 12 | 13.94 | 0.7 / 1.0 / 0.3 | 9-14 | ok |
