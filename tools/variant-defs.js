@@ -614,3 +614,13 @@ VARIANTS.V38a = whole38(f38(1, F6), f38(2, F7));
 VARIANTS.V38b = whole38(f38(1), f38(2, F7));
 VARIANTS.V38c = whole38(f38(1, F6), f38(2));
 VARIANTS.V38d = whole38(f38(1), f38(2));
+
+// 26 round 5 (last), screen by screen: no trap, the point where the controls return is the hazard
+VARIANTS.L26m = s26(1, { b: [], ub: 470 });
+VARIANTS.L26n = s26(1, { b: [], ub: 510 });
+VARIANTS.L26o = s26(2, { c: [], uc: 450 });
+VARIANTS.L26p = s26(2, { c: [], uc: 500 });
+VARIANTS.L26q = s26(0, { a: [], ua: 500 });
+VARIANTS.L26r = s26(0, { a: [], ua: 540 });
+VARIANTS.L26s = s26(1, { s5: 'plain', ub: 490 });
+VARIANTS.L26t = s26(1, { s5: 'plain', ub: 540 });
