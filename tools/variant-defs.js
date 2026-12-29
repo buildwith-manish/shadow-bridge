@@ -1,5 +1,5 @@
 // Variants judged by tools/variants.js. Each takes the level's screens and returns the new list.
-import { faller, screen } from '../src/data/sections.js';
+import { block, faller, ghost, moth, screen } from '../src/data/sections.js';
 import { build, KNOBS } from '../src/data/drafts/chapter8.js';
 
 // insert before the last screen
@@ -69,3 +69,28 @@ ch8(38, 'Q', { long: true, bw: 110, shut: 1.0, period: 1.8 });
 ch8(38, 'R', { long: true, bw: 120, shut: 1.1, period: 1.8 });
 ch8(38, 'S', { long: true, bw: 120, shut: 1.1, period: 1.8, back: 35, lockw: 220 });
 ch8(38, 'T', { bw: 80, shut: 0.8, period: 1.7, back: 40 });
+
+// Level 25 (Swarm): too easy (medium median 4, target 6-9) and a monotonic miss against 24 (mean 4.79 vs
+// 6.48 needed minus 0.60 tolerance = 5.88). Fixall task, round 1: tighten existing moth geometry (narrower
+// blocks, closer moth marks, faster flips/pulls) rather than add new hazard kinds, keeping the level's own
+// taught mechanics (small moths, flip, fast-drag moths, the giant moth body).
+const l25 = (k) => (s) => [
+  { ...s[0], blocks: [block(400, 215, k.w1, 24)], moths: [
+    moth({ at: 410, dir: 'up', speed: k.m1speed, size: 'small', wobble: { amp: 25, period: 1.4 } }),
+    moth({ at: 410 + k.m1gap, dir: 'up', speed: k.m1speed, size: 'small', wobble: { amp: 25, period: 1.4 } }),
+    moth({ at: 410 + 2 * k.m1gap, dir: 'up', speed: k.m1speed, size: 'small', wobble: { amp: 25, period: 1.4 } })
+  ] },
+  { ...s[1], blocks: [block(380, 250, k.w2, 28)], moths: [
+    moth({ at: 410, dir: 'left', speed: k.flipSpeedA, flip: k.flipA, size: 'small' }),
+    moth({ at: 500, dir: 'up', speed: k.flipSpeedB, flip: k.flipB, size: 'small' })
+  ] },
+  { ...s[2], blocks: [block(275, 275, k.w3, 26), block(425, 190, k.w3, 26)] },
+  { ...s[3],
+    blocks: [{ ...s[3].blocks[0], motion: { ...s[3].blocks[0].motion, amp: k.mbAmp } }],
+    moths: k.m4second ? [...s[3].moths, moth({ at: 560, dir: 'left', speed: k.m4speed2, size: 'small' })] : s[3].moths }
+];
+const l25knobs = (name, k) => { VARIANTS[`25${name}`] = { level: 25, screens: l25(k) }; };
+l25knobs('A', { w1: 140, m1gap: 35, m1speed: 45, w2: 160, flipA: 0.8, flipB: 0.6, flipSpeedA: 130, flipSpeedB: 110, w3: 140, mbAmp: 28, m4second: false, m4speed2: 0 });
+l25knobs('B', { w1: 125, m1gap: 30, m1speed: 50, w2: 145, flipA: 0.65, flipB: 0.5, flipSpeedA: 140, flipSpeedB: 120, w3: 125, mbAmp: 32, m4second: true, m4speed2: 70 });
+l25knobs('C', { w1: 140, m1gap: 35, m1speed: 45, w2: 160, flipA: 0.8, flipB: 0.6, flipSpeedA: 130, flipSpeedB: 110, w3: 140, mbAmp: 28, m4second: true, m4speed2: 60 });
+l25knobs('D', { w1: 150, m1gap: 38, m1speed: 42, w2: 170, flipA: 0.85, flipB: 0.65, flipSpeedA: 125, flipSpeedB: 105, w3: 150, mbAmp: 24, m4second: true, m4speed2: 55 });
