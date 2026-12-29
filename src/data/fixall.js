@@ -152,7 +152,7 @@ export const n34 = (k = K34) => [
 ];
 
 /* ---------- 35 The Belly ---------- */
-export const K35 = { variant: 'two', bw: 110, shut: 1.0, period: 1.7 }; // probe Q35m
+export const K35 = { variant: 'two', bw: 110, shut: 1.0, period: 1.7, two: true, one: 'shelf', tw: 120, tshut: 1.0, tperiod: 1.8 }; // probe Z35z: Q35m plus ONE mouth on a shelf-and-slab screen (mean 11.15, give-up <=0.7%, window 300, tracker wins)
 export const n35 = (k = K35) => [screen('bridge', {
   gap: [240, 720], light: [330, 90], zone: ZONE, blocks: STAIRS(),
   traps: [biter(0, 30, 100, 250, { shut: k.shut || 1.1, period: k.period || 2 }), biter(2, 30, k.bw || 100, 400, { shut: k.shut || 1.1, period: k.period || 2 })],
