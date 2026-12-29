@@ -579,3 +579,12 @@ ch8(40, 'Z1', { ...H40, x40: false });
 fx(28, '0', (s) => s);
 fx(35, '0', (s) => s);
 fx(36, '0', (s) => s);
+
+// 26 round 4, screen by screen: two long drops per new screen (only the first new screen, with two, adds real deaths)
+const s26 = (i, o) => lab(26, () => n26({ ...K26, ...o })[i]);
+VARIANTS.L26g = s26(1, { ub: 400, b: [[0, 330, 0.6, 330], [1, 500, 0.7, 320]] });
+VARIANTS.L26h = s26(1, { ub: 360, b: [[0, 320, 0.6, 310], [1, 460, 0.6, 320]] });
+VARIANTS.L26i = s26(2, { uc: 400, c: [[0, 330, 0.6, 320], [1, 440, 0.6, 320]] });
+VARIANTS.L26j = s26(2, { uc: 380, c: [[0, 340, 0.6, 310], [1, 480, 0.6, 310]] });
+VARIANTS.L26k = s26(3, { dd: 0, d: [[0, 330, 0.6, 320], [1, 520, 0.6, 320]] });
+VARIANTS.L26l = s26(3, { dd: 0, d: [[0, 330, 0.6, 330], [1, 480, 0.6, 300]] });
