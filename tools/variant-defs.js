@@ -667,3 +667,6 @@ fa('X26b', 26, { a: [[1, 380, 0.7, 270]], b: [[1, 400, 0.7, 270]], c: [[1, 420, 
 fa('X26c', 26, { a: [[1, 380, 0.7, 320]], s5: 'plain', ub: 470, c: [[1, 420, 0.7, 320]] });
 fa('X26d', 26, { a: [[1, 360, 0.7, 330]], b: [[1, 380, 0.7, 330]], c: [[1, 400, 0.7, 330]] });
 fa('X26e', 26, { a: [[0, 340, 0.7, 320]], b: [[0, 330, 0.7, 320]], c: [[0, 350, 0.7, 320]] });
+
+/* ===== fixall 13: level 38 as registered, one screen per job WITH the checks (the Verify window job ran out of time at 90 min) ===== */
+[0, 1, 2, 3, 4, 5, 6, 7].forEach((i) => { VARIANTS[`W38a${i + 1}`] = { level: 38, runs: 2, def: () => level({ id: 38, title: 'screen alone' }, [{ ...build(38).screens[i], exitX: 825 }]) }; });
