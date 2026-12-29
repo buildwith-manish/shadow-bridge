@@ -62,7 +62,7 @@ Target deaths for chapter 8: 9-14 (LEVELS.md). Levels 1-35 layout hashes unchang
 | 39 False Night | 12 / 12 / 11 | 13.02 / 12.97 / 11.82 | 0 / 0 / 0 | pass | ok | ok | ok |
 | 40 BOSS: The Lamp Eater | 5 / 6 / 6 | 7.98 / 8.77 / 7.66 | 1.7 / 2.3 / 1.7 | MISS (6) | MISS (8.77 vs 39: 12.97) | MISS (medium 2.3%) | ok |
 
-Other levels in the same run: the failures outside this chapter (24, 25, 26, 28, 34, 35) are the misses already on record from earlier chapters; no level changed outside 36-40.
+Other levels in the same run: the failures outside this chapter (25, 26, 28, 34, 35) are the misses already on record from earlier chapters; no level changed outside 36-40. (Level 24 itself passes -- it only drew a monotonic note against level 23 -- so it does not belong in this list; corrected 2026-12-29.)
 
 ### Misses, recorded (no more tuning: two rounds were used on every level)
 - 36, 37: too easy by 3 and 2 deaths. Making screens harder made the bots give up (see the tuning record).
