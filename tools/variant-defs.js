@@ -710,3 +710,8 @@ fa('Z35q', 35, { o: { 1: [[1, 520, 0.6, 290]] } });
 fa('Z35r', 35, { o: { 1: [[0, 330, 0.6, 300], [1, 520, 0.6, 290]] } });
 fa('Z35s', 35, { o: { 1: [[0, 330, 0.6, 280]] } });
 fa('Z35t', 35, { o: { 1: [[1, 540, 0.6, 270]] } });
+// 35 (session 14): a second shelf-and-slab screen with WIDER mouths than V35a-c (which broke the tracker), to lift the mean past 11 so 34 to 35 stays in order
+fa('Z35u', 35, { two: true, tw: 130, tshut: 1.0, tperiod: 2.0 });
+fa('Z35v', 35, { two: true, tw: 120, tshut: 1.0, tperiod: 1.9 });
+fa('Z35w', 35, { two: true, tw: 140, tshut: 1.1, tperiod: 2.0 });
+fa('Z35x', 35, { two: true, tw: 150, tshut: 1.0, tperiod: 1.9 });
