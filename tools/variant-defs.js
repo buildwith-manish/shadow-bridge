@@ -94,3 +94,14 @@ l25knobs('A', { w1: 140, m1gap: 35, m1speed: 45, w2: 160, flipA: 0.8, flipB: 0.6
 l25knobs('B', { w1: 125, m1gap: 30, m1speed: 50, w2: 145, flipA: 0.65, flipB: 0.5, flipSpeedA: 140, flipSpeedB: 120, w3: 125, mbAmp: 32, m4second: true, m4speed2: 70 });
 l25knobs('C', { w1: 140, m1gap: 35, m1speed: 45, w2: 160, flipA: 0.8, flipB: 0.6, flipSpeedA: 130, flipSpeedB: 110, w3: 140, mbAmp: 28, m4second: true, m4speed2: 60 });
 l25knobs('D', { w1: 150, m1gap: 38, m1speed: 42, w2: 170, flipA: 0.85, flipB: 0.65, flipSpeedA: 125, flipSpeedB: 105, w3: 150, mbAmp: 24, m4second: true, m4speed2: 55 });
+
+// Level 25 round 2 (round 1's 25A-25D all overshot wildly: 17-100% give-ups, one unsolvable screen1). The
+// carried-light mechanic is far more sensitive than a plain block: screen 2's flip timing/speed change alone
+// drove give-ups to 14+ deaths/run on that screen. Round 2 uses much smaller deltas, one or two screens at a
+// time, and leaves screen 2's flip timing and speed untouched (only its block width, if touched at all).
+const BASE25 = { w1: 164, m1gap: 40, m1speed: 38, w2: 185, flipA: 1.0, flipB: 0.8, flipSpeedA: 120, flipSpeedB: 100, w3: 165, mbAmp: 20, m4second: false, m4speed2: 0 };
+l25knobs('E', { ...BASE25, w1: 152, m1gap: 34, m1speed: 40 });
+l25knobs('F', { ...BASE25, mbAmp: 23, m4second: true, m4speed2: 50 });
+l25knobs('G', { ...BASE25, w1: 152, m1gap: 34, m1speed: 40, mbAmp: 23, m4second: true, m4speed2: 50 });
+l25knobs('H', { ...BASE25, w2: 172 });
+l25knobs('I', { ...BASE25, w1: 152, m1gap: 34, m1speed: 40, w2: 172, mbAmp: 23, m4second: true, m4speed2: 50 });
