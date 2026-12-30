@@ -7,11 +7,11 @@ import { runGame } from '../src/core/run.js';
 import { holdStill, tracker } from '../tests/helpers.js';
 import { solveScreen } from './bots/solver.js';
 import { measureWindow } from './bots/window.js';
-import { ROUND1, variant } from './ch9-screens.js';
+import { listFor, variant } from './ch9-screens.js';
 
 const [screenName, list = ''] = process.argv[2].split(':');
 const [id, n] = screenName.split('.').map(Number);
-const names = list ? list.split('+') : ROUND1;
+const names = list ? list.split('+') : listFor(screenName);
 const lines = [];
 for (const name of names) {
   const out = (t) => { lines.push(`${name}: ${t}`); console.log(`${screenName} ${name}: ${t}`); };
