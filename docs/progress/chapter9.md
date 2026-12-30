@@ -16,8 +16,8 @@ Death-target or monotonic misses: record and continue. Missing or timed-out scre
 | 2a Draft level 41 | done (fd112ec): Check 52695518995 green |
 | 2b Draft level 42 | done: Check 52696809696 and Deploy 52696809702 green |
 | 2c Draft level 43 | done: Check 52698477434 and Deploy 52698477435 green |
-| 2d Draft level 44 | written; Check result not read yet (see Runs) |
-| 2e Draft level 45 | todo |
+| 2d Draft level 44 | done: Check 52700936775 and Deploy 52700936807 green |
+| 2e Draft level 45 | written; Check result not read yet (see Runs) |
 | 3a Tune level 41 (max two probe rounds) | todo |
 | 3b Tune level 42 | todo |
 | 3c Tune level 43 | todo |
@@ -72,6 +72,12 @@ Death-target or monotonic misses: record and continue. Missing or timed-out scre
   shape as 42.1's passing wall plus 41.2's Faller.
 - 44.5: plain killing wall (same shape as 41's `sprint`) plus a Runner door using the same numbers as level 5's existing
   runner door (`at: 720, to: 860`) - reused rather than invented, since that pair is already proven solvable in that gap.
+- 45: every screen is a proven non-chase screen (level 27.3 mirror, level 31.3 Biters, 42.3's MOTHY base, a plain `dark`
+  window) with the level's own wall added behind, rather than new layouts - the chase is meant to be the only new
+  pressure on each. 45.5's "every block falls behind you" is the wall's default `eats: true` (kill: true keeps that
+  default) over three blocks in a row, so each is erased once passed, same reading as 41's sprint but with more blocks.
+  `dark` (like `ice`) is not a `bridge()` param; spread it onto the screen object after `chased()`, same pattern as 43's
+  `ice` screens, or it is silently dropped.
 
 ## Known issues to check in the final step
 - tests/helpers.js `tracker` predicts the walker at WALK_SPEED (also so with wind): may be weak on ice screens.
@@ -89,6 +95,13 @@ Death-target or monotonic misses: record and continue. Missing or timed-out scre
   distraction, not a trap nobody reaches or one nobody can avoid.
 - 44.4/44.5: fallAt (420) and the runner numbers are reused from 41/level-5 verbatim; recheck they still fit once this
   level's own wall speeds are tuned in 3d.
+- 45.1-45.4 reuse layouts proven without a wall; adding one behind them is untested and may make some unsolvable at
+  these wall speeds (all four currently share the same untuned `back: 300, speed: 40, delay: 1.5`).
+- 45.3: confirm a blackout plus a dawn wall has no unseen interaction (dawn has no explicit dark-awareness in its own
+  validation; only `ice.js`'s warnMarks reads `s.dark`, and this screen has no ice) and that the wall's glow is actually
+  visible/fair during the blackout once played, not just rendered.
+- 45.5: SPRINT3's three blocks (plus the wall eating each behind the walker) are an untuned guess at both spacing and
+  wall speed; this is probably the level's hardest screen to get solvable at all difficulty-appropriate pace.
 
 ## Runs
 - 1a: Check run 52688750277 and Deploy run 52688750319 on 864ef02 (push). NOT READ YET: the next chat reads Check before starting 1b; fix any dawn test failure first.

@@ -19,6 +19,12 @@
  *   core mechanic. 44.4 "painted backdrop" reuses the 44.4/painted-wall mapping already in dawn.js's doc comment
  *   (`kill: false, eats: false`), with a Faller as the real hazard. 44.5 is a normal killing wall plus a Runner door
  *   (same numbers as the existing level 5 runner door: at 720, to 860).
+ * - 45 "High Noon": every screen adds the wall to a proven non-chase screen rather than inventing a new combination.
+ *   45.1 reuses level 27 screen 3's helping-mirror layout verbatim. 45.2 reuses level 31 screen 3's two-Biter layout
+ *   verbatim (it already sits on the LONG blocks). 45.3 is LONG plus a plain `dark` window (chapter 8); the "wall
+ *   visible as a glow" is the chase renderer's existing off-screen glow (1c), not a new drawing. 45.4 is two moths on
+ *   the MOTHY screen (42.3's base) instead of one. 45.5 widens SPRINT to three blocks in a row so a fast, shadow-eating
+ *   wall keeps erasing the one behind the walker the whole way ("every block falls behind you").
  * ===================================================================== */
 import { CONFIG } from '../../config.js';
 import { block, faller, ghost, level, moth, runner, screen, stone, withExit } from '../sections.js';
@@ -95,9 +101,30 @@ const l44 = (k) => [
   withExit(chased(SPRINT, k.chase), 825, runner(k.runAt, k.runTo))
 ];
 
+/* ---------- 45 High Noon ---------- */
+const MIRROR = { gap: [310, 740], light: [560, 70], zone: { x: 500, y: 26, w: 270, h: 110 }, blocks: [block(390, 190, 140, 26), block(610, 290, 170, 26)] };
+const SPRINT3 = { gap: [200, 760], light: [700, 80], zone: { x: 130, y: 26, w: 700, h: 110 },
+  blocks: [block(300, 262, 140, 24), block(460, 250, 130, 26), block(620, 230, 140, 24)] };
+const l45 = (k) => [
+  // 1. chase with mirrors: level 27 screen 3's helping glass, with a wall behind
+  chased(MIRROR, k.mirrorWall, { mirror: { x: 810, y0: 150, y1: 310, helps: true }, hint: 'The glass helps. The wall behind you does not wait for aim.' }),
+  // 2. chase with Biters: level 31 screen 3's two Biters, with a wall behind
+  chased(LONG, k.biterWall, { traps: [
+    { kind: 'biter', block: 0, bx: 70, bw: 100, at: 250, warn: 0.6, shut: 0.9, period: 1.7 },
+    { kind: 'biter', block: 1, bx: 80, bw: 100, at: 400, warn: 0.6, shut: 0.9, period: 1.7 }
+  ] }),
+  // 3. chase through a blackout: the wall is still a glow at the dark screen's edge (render-chase.js, 1c)
+  // (`dark`, like `ice`, is not a bridge() param: it is spread on afterward, same as 43's ice screens)
+  { ...chased(LONG, k.darkWall, { hint: 'Lights out. The wall is still a glow at the edge.' }), dark: [{ from: 380, to: 540 }] },
+  // 4. two Moths while running
+  chased(MOTHY, k.mothWall, { moths: [moth({ at: k.moth1At, dir: 'up', speed: k.moth1Speed }), moth({ at: k.moth2At, dir: 'down', speed: k.moth2Speed })] }),
+  // 5. the longest sprint: a fast, shadow-eating wall never lets a block stay bridge for long
+  withExit(chased(SPRINT3, k.longest, { hint: 'The longest stretch yet. Every block you leave behind is gone for good.' }), 825)
+];
+
 /* ---------- levels ---------- */
-export const TITLES = { 41: 'Sunrise', 42: 'No Rest', 43: 'Overtaken', 44: 'Snooze' };
-const BUILDERS = { 41: l41, 42: l42, 43: l43, 44: l44 };
+export const TITLES = { 41: 'Sunrise', 42: 'No Rest', 43: 'Overtaken', 44: 'Snooze', 45: 'High Noon' };
+const BUILDERS = { 41: l41, 42: l42, 43: l43, 44: l44, 45: l45 };
 export const KNOBS = {
   41: { slow: { back: 300, speed: 40, delay: 1.5 }, sprint: { back: 220, speed: 80, delay: 0.8 }, fallAt: 420, ghostAt: 330 },
   42: {
@@ -118,6 +145,13 @@ export const KNOBS = {
     steady: { back: 300, speed: 40, delay: 1.5 }, biteAt: 600,
     paint: { back: 60, speed: 150, delay: 0.8 }, fallAt: 420,
     chase: { back: 220, speed: 80, delay: 0.8 }, runAt: 720, runTo: 860
+  },
+  45: {
+    mirrorWall: { back: 300, speed: 40, delay: 1.5 },
+    biterWall: { back: 300, speed: 40, delay: 1.5 },
+    darkWall: { back: 300, speed: 40, delay: 1.5 },
+    mothWall: { back: 300, speed: 40, delay: 1.5 }, moth1At: 430, moth1Speed: 100, moth2At: 560, moth2Speed: 90,
+    longest: { back: 240, speed: 90, delay: 0.8 }
   }
 };
 
