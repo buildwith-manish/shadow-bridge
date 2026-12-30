@@ -53,3 +53,4 @@ Death-target or monotonic misses: record and continue. Missing or timed-out scre
 ## Runs
 - 1a: Check run 52688750277 and Deploy run 52688750319 on 864ef02 (push). NOT READ YET: the next chat reads Check before starting 1b; fix any dawn test failure first.
 - 1b: Check 52690138845, Deploy game 52690139004 on d9ec2e9 (push). NOT READ YET: the next chat reads Check before 1c; fix any ice or dawn test failure first.
+- 1c: Check 52692291111, Deploy game 52692291091 on 191be21 (push). NOT READ YET: the next chat reads Check (includes the build) before 1d.
