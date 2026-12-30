@@ -54,6 +54,7 @@ export function compileLevel(def) {
       gap: { x0: o + s.gap.x0, x1: o + s.gap.x1 },
       spawnX: o + (s.spawnX != null ? s.spawnX : s.gap.x0 - CONFIG.SPAWN_MARGIN),
       lightStart: { x: s.light.x, y: s.light.y },
+      ...(s.twinLight ? { twinLight: { x: s.twinLight.x, y: s.twinLight.y } } : {}), // level 48: a second lamp, parked here
       zone: s.zone ? { x: s.zone.x, y: s.zone.y, w: s.zone.w, h: s.zone.h } : null,
       exitX: s.exitX != null ? o + s.exitX : null,
       shyDoor: s.shyDoor && s.exitX != null ? (() => { const d = shyDoorOf(s); return { ...d, home: o + s.exitX, min: o + d.min, max: o + d.max }; })() : null,
@@ -233,6 +234,11 @@ export function validateLevel(def) {
         if (s.zone && s.zone.x + s.zone.w > m.x - reach) bad(`${p} mirror: the light zone must stay in front of the leaning glass`);
       }
       if (m.break && !(m.break.at > sp && m.break.at < s.gap.x1 && (m.break.warn == null || m.break.warn > 0))) bad(`${p} mirror: it cracks between spawn and the gap end, with a warning`);
+    }
+    if (s.twinLight) {
+      const t = s.twinLight;
+      if (!(Number.isFinite(t.x) && Number.isFinite(t.y))) bad(`${p} twin lamps: the second lamp needs a start`);
+      else if (s.zone && (t.x < s.zone.x || t.x > s.zone.x + s.zone.w || t.y < s.zone.y || t.y > s.zone.y + s.zone.h)) bad(`${p} twin lamps: the second lamp starts outside the zone`);
     }
     if (s.twin) {
       const t = s.twin;

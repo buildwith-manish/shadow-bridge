@@ -70,6 +70,7 @@ export function createGame(levelDef) {
     cam: { x: 0 },
     // lx, ly: screen-local (relative to the camera). x, y: world.
     light: { lx: 0, ly: 0, x: 0, y: 0 },
+    second: null,           // chapter 10, level 48: the parked twin lamp (same shape as light), or null
     blocks: [],             // live blocks of the active screen, world coordinates
     blocksScreen: -1,
     shadows: [],            // [{ corePoly, block }]
@@ -219,7 +220,26 @@ function respawn(g) {
   g.light.ly = s.lightStart.y;
   g.light.x = g.cam.x + g.light.lx;
   g.light.y = g.light.ly;
+  g.second = s.twinLight ? { lx: s.twinLight.x, ly: s.twinLight.y, x: g.cam.x + s.twinLight.x, y: s.twinLight.y } : null;
   refreshWorld(g);
+}
+
+/* ---------- twin lamps (level 48) ----------
+ * Two lamps of the player's own light, both shining. The hand holds one (g.light); the other (g.second) stays parked.
+ * input.swap on one tick changes which one is held, so a bridge can be built from the shadows of both. */
+
+function swapLamps(g) {
+  // not between screens, not while falling or won, and not to get away from a moth or a locked light
+  if (!g.second || g.arriving || g.carry || (g.mode !== 'READY' && g.mode !== 'WALKING')) return;
+  if (g.mode === 'WALKING' && lockedAt(g.level.screens[g.checkpoint], g.walker.x)) return;
+  const { lx, ly } = g.second;
+  g.second.lx = g.light.lx;
+  g.second.ly = g.light.ly;
+  g.light.lx = lx;
+  g.light.ly = ly;
+  g.trail = []; // the jump is not a movement of the light
+  g.lightSpeed = 0;
+  emit(g, 'swap', { screen: g.screen });
 }
 
 /* ---------- blocks, shadows ---------- */
@@ -396,12 +416,21 @@ function chapter8Cues(g, s) {
   if (s.card && x >= s.card.at) once('card', { kind: 'card', text: s.card.text });
 }
 
+function shadowsFrom(out, blocks, light, twin) {
+  for (let i = 0; i < blocks.length; i++) {
+    if (!castsShadow(blocks[i], light.x, light.y)) continue;
+    const poly = buildBlockShadowPolygon(light.x, light.y, blocks[i], 0);
+    if (poly) out.push(twin ? { corePoly: poly, block: blocks[i], twin: true } : { corePoly: poly, block: blocks[i] });
+  }
+}
+
 function refreshShadows(g) {
   const out = [];
-  for (let i = 0; i < g.blocks.length; i++) {
-    if (!castsShadow(g.blocks[i], g.light.x, g.light.y)) continue;
-    const poly = buildBlockShadowPolygon(g.light.x, g.light.y, g.blocks[i], 0);
-    if (poly) out.push({ corePoly: poly, block: g.blocks[i] });
+  shadowsFrom(out, g.blocks, g.light, false);
+  if (g.second && g.screen === g.checkpoint) { // the parked lamp belongs to the checkpoint screen
+    g.second.x = g.cam.x + g.second.lx;
+    g.second.y = g.second.ly;
+    shadowsFrom(out, g.blocks, g.second, true);
   }
   g.shadows = out;
   g.blocks.reflections = reflections(g.blocks.mirrors, g.light.x, g.light.y); // the mirrored light moves with the light
@@ -606,15 +635,24 @@ export function isSupported(g, x) {
   return supportedHere(g, x) && (!s.companion || x - s.companion.back <= s.gap.x0 + CONFIG.EDGE_MARGIN || supportedHere(g, x - s.companion.back));
 }
 
+/** Is x held by a shadow of one of the player's lamps? Each lamp answers for itself (a shut mouth depends on the lamp). */
+function ownSupport(g, s, x) {
+  const from = (shadows, light) => {
+    const probe = (px) => isFeetOnAnyShadow(px, CONFIG.BRIDGE_Y, shadows, CONFIG.SHADOW_TOLERANCE);
+    let own = probe(x);
+    if (!own && s.portals.length) own = portalFold(s, x).some(probe);
+    if (s.hollow) own = false;
+    if (s.upper && own) own = isFeetOnAnyShadow(x, s.upper.y, shadows, CONFIG.SHADOW_TOLERANCE);
+    return own && !inMouth(g.blocks, light.x, light.y, x);
+  };
+  if (!g.second) return from(g.shadows, g.light);
+  return from(g.shadows.filter((sh) => !sh.twin), g.light) || from(g.shadows.filter((sh) => sh.twin), g.second);
+}
+
 function supportedHere(g, x) {
   const s = g.level.screens[g.screen];
   if (x <= s.gap.x0 + CONFIG.EDGE_MARGIN || x >= s.gap.x1 - CONFIG.EDGE_MARGIN) return true;
-  const probe = (px) => isFeetOnAnyShadow(px, CONFIG.BRIDGE_Y, g.shadows, CONFIG.SHADOW_TOLERANCE);
-  let own = probe(x);
-  if (!own && s.portals.length) own = portalFold(s, x).some(probe);
-  if (s.hollow) own = false;
-  if (s.upper && own) own = isFeetOnAnyShadow(x, s.upper.y, g.shadows, CONFIG.SHADOW_TOLERANCE);
-  if (own && inMouth(g.blocks, g.light.x, g.light.y, x)) own = false;
+  const own = ownSupport(g, s, x);
   if (riding(g.blocks, x) || sneezeRide(g.blocks, g.light.x, g.light.y, x)) return true;
   const lamps = otherLights(g.blocks.lamps, g.blocks.reflections);
   return lamps.length ? lampsAllow(lamps, g.blocks, x, own) : own;
@@ -640,29 +678,32 @@ export function probeBlocks(g, screenIndex, clock, walkerX = -Infinity) {
 }
 
 /** Would a walker at world x be supported, for a light at world (wlx, wly) and these blocks? */
-export function supportedWith(g, screenIndex, blocks, wlx, wly, x) {
+export function supportedWith(g, screenIndex, blocks, wlx, wly, x, parked = null) {
   const s = g.level.screens[screenIndex];
   if (dawnCaught(blocks.dawn, blocks, x)) return false;
-  if (s.companion && x - s.companion.back > s.gap.x0 + CONFIG.EDGE_MARGIN && !supportedOne(g, screenIndex, blocks, wlx, wly, x - s.companion.back)) return false;
-  return supportedOne(g, screenIndex, blocks, wlx, wly, x);
+  if (s.companion && x - s.companion.back > s.gap.x0 + CONFIG.EDGE_MARGIN && !supportedOne(g, screenIndex, blocks, wlx, wly, x - s.companion.back, parked)) return false;
+  return supportedOne(g, screenIndex, blocks, wlx, wly, x, parked);
 }
 
-function supportedOne(g, screenIndex, blocks, wlx, wly, x) {
+function supportedOne(g, screenIndex, blocks, wlx, wly, x, parked) {
   const s = g.level.screens[screenIndex];
   if (x <= s.gap.x0 + CONFIG.EDGE_MARGIN || x >= s.gap.x1 - CONFIG.EDGE_MARGIN) return true;
-  const ownAt = (px, py = CONFIG.BRIDGE_Y) => {
-    for (let i = 0; i < blocks.length; i++) {
-      if (!castsShadow(blocks[i], wlx, wly)) continue;
-      const poly = buildBlockShadowPolygon(wlx, wly, blocks[i], 0);
-      if (poly && isPointInPolygonWithTolerance(px, py, poly, CONFIG.SHADOW_TOLERANCE)) return true;
-    }
-    return false;
+  const from = (lx, ly) => {
+    const ownAt = (px, py = CONFIG.BRIDGE_Y) => {
+      for (let i = 0; i < blocks.length; i++) {
+        if (!castsShadow(blocks[i], lx, ly)) continue;
+        const poly = buildBlockShadowPolygon(lx, ly, blocks[i], 0);
+        if (poly && isPointInPolygonWithTolerance(px, py, poly, CONFIG.SHADOW_TOLERANCE)) return true;
+      }
+      return false;
+    };
+    let own = ownAt(x);
+    if (!own && s.portals.length) own = portalFold(s, x).some((px) => ownAt(px));
+    if (s.hollow) own = false;
+    if (s.upper && own) own = ownAt(x, s.upper.y);
+    return own && !inMouth(blocks, lx, ly, x);
   };
-  let own = ownAt(x);
-  if (!own && s.portals.length) own = portalFold(s, x).some((px) => ownAt(px));
-  if (s.hollow) own = false;
-  if (s.upper && own) own = ownAt(x, s.upper.y);
-  if (own && inMouth(blocks, wlx, wly, x)) own = false;
+  const own = from(wlx, wly) || (!!parked && from(parked.x, parked.y));
   if (riding(blocks, x) || sneezeRide(blocks, wlx, wly, x)) return true;
   const lamps = otherLights(blocks.lamps, reflections(blocks.mirrors, wlx, wly));
   return lamps.length ? lampsAllow(lamps, blocks, x, own) : own;
@@ -685,9 +726,7 @@ export function analyzeBridge(g, stepPx = CONFIG.BRIDGE_SAMPLE_STEP) {
   const segments = [];
   let prev = null;
   for (let x = x0; ; x = Math.min(x1, x + stepPx)) {
-    const probe = (px) => isFeetOnAnyShadow(px, CONFIG.BRIDGE_Y, g.shadows, CONFIG.SHADOW_TOLERANCE);
-    const own = !s.hollow && (probe(x) || (s.portals.length > 0 && portalFold(s, x).some(probe))) &&
-      (!s.upper || isFeetOnAnyShadow(x, s.upper.y, g.shadows, CONFIG.SHADOW_TOLERANCE)) && !inMouth(g.blocks, g.light.x, g.light.y, x);
+    const own = ownSupport(g, s, x);
     const lamps = otherLights(g.blocks.lamps, g.blocks.reflections);
     const ok = lamps.length ? lampsAllow(lamps, g.blocks, x, own) : own;
     const list = ok ? segments : gaps;
@@ -729,6 +768,7 @@ export function step(g, input = NO_INPUT) {
   updateCamera(g, dt);
   refreshBlocks(g);
   updateMoths(g, input);
+  if (input.swap) swapLamps(g);
   updateLight(g, input, dt);
   refreshShadows(g);
 
@@ -747,6 +787,7 @@ export function step(g, input = NO_INPUT) {
     g.screen = screenAt(g, w.x);
     if (g.screen !== prevScreen) {
       g.arriving = true;
+      g.second = null; // the parked lamp stays behind
       refreshBlocks(g);
       refreshShadows(g);
     }
@@ -848,6 +889,7 @@ export function snapshot(g) {
   const r = (v) => Math.round(v * 1000) / 1000;
   return JSON.stringify([
     g.tick, g.mode, g.checkpoint, g.screen, g.deaths, r(g.clock),
-    r(g.walker.x), r(g.walker.y), r(g.cam.x), r(g.light.lx), r(g.light.ly)
+    r(g.walker.x), r(g.walker.y), r(g.cam.x), r(g.light.lx), r(g.light.ly),
+    ...(g.second ? [r(g.second.lx), r(g.second.ly)] : [])
   ]);
 }

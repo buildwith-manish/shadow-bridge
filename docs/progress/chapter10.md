@@ -14,7 +14,8 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 | 2 Check saved routes, register 46 and 47 | done: registered; Check 52778180678 and Deploy 52778180554 green |
 | 3a Verify 46, 47 | started: run 52783194599 (scope=46-47, on dd6e5c2). NOT READ YET |
 | 3b Tune 46, 47 (max two rounds) | open |
-| 4a Twin lights in core + unit tests (incl. door behind the start, cracked block that holds) | open |
+| 4a-i Twin lamps in core + unit tests (incl. cracked block that holds) | done; Check NOT READ YET |
+| 4a-ii Door behind the start (core + unit tests) | open |
 | 4b Twin lights: controls, renderer, sounds | open |
 | 4c Twin lights: bot, solver, window-check support | open |
 | 4d Draft level 48 | open |
@@ -58,3 +59,15 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 - Known issues for 5b: all six screens are untuned and unchecked for solvability. 49.3 (mirror + wall) is a new mix.
 - Verify 52783194599 was still running when 5a was done; 3a is still to be read.
 - 5a: Check 52798322474, Deploy 52798322374 on bac6512. Both green.
+
+## 4a-i notes (done while 3a ran, at the owner's request)
+- Core: screen field `twinLight: {x, y}`, `g.second` (parked lamp), `input.swap` (one tick). Both lamps cast shadows.
+  No swap between screens, while falling, with a moth on the light, or in a light lock. Tests: tests/twin-light.test.js.
+- `supportedWith` takes the parked lamp as an optional 7th argument {x, y} (world). Solver and bot must pass it (4c).
+- The cracked block that holds needs no new code: a block with `cracked: true` and no faller trap.
+- Known issues for 4b: after a swap the drag must re-anchor (reanchorDrag), or the old finger target drags the newly
+  held lamp. The renderer must draw `g.second`.
+- Known limits: mirrors, shy/rail blocks and the shy door follow the held lamp only (48 as specified uses none of them
+  with twin lamps). A moving block does not push the parked lamp.
+- Door behind the start (4a-ii): the walker only walks right today. Needs a design for walking back.
+- Verify 52783194599 (3a) was still running: only the L46 screen 5 window job was left. 3a is still to be read.
