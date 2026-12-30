@@ -15,8 +15,8 @@ Death-target or monotonic misses: record and continue. Missing or timed-out scre
 | 1d Bot, solver and window-check support | done (e7e76ec): Check 52693774706 green |
 | 2a Draft level 41 | done (fd112ec): Check 52695518995 green |
 | 2b Draft level 42 | done: Check 52696809696 and Deploy 52696809702 green |
-| 2c Draft level 43 | written; Check result not read yet (see Runs) |
-| 2d Draft level 44 | todo |
+| 2c Draft level 43 | done: Check 52698477434 and Deploy 52698477435 green |
+| 2d Draft level 44 | written; Check result not read yet (see Runs) |
 | 2e Draft level 45 | todo |
 | 3a Tune level 41 (max two probe rounds) | todo |
 | 3b Tune level 42 | todo |
@@ -63,6 +63,15 @@ Death-target or monotonic misses: record and continue. Missing or timed-out scre
 - 43.4: two killing walls, one from behind (`wall`) and one from the front (`frontWall`), both default `kill: true`; the
   "centre" is the shrinking space between their two edges. Hardest knob set to date — expect this to need several
   probe rounds in 3e.
+- 44.1/44.2: "pauses, then lunges" and "retreats" are both the same wall with a `moves` entry (speed 0, then a fast
+  speed; and a negative speed) — no new mechanic, matches the dawn.js doc comment's own description of `moves`.
+- 44.3: "a door halfway is a fake and bites" has no dedicated mechanic in core, so it's built from a `biter` trap (chapter
+  7) on its own block, with a `sign` reading DOOR for the fiction. Not a literal door model — flag in final step whether
+  this reads as intended, or whether it should look more exit-door-like once rendered.
+- 44.4: painted wall reuses the dawn.js doc mapping (`kill: false, eats: false`) with a Faller as the real hazard, same
+  shape as 42.1's passing wall plus 41.2's Faller.
+- 44.5: plain killing wall (same shape as 41's `sprint`) plus a Runner door using the same numbers as level 5's existing
+  runner door (`at: 720, to: 860`) - reused rather than invented, since that pair is already proven solvable in that gap.
 
 ## Known issues to check in the final step
 - tests/helpers.js `tracker` predicts the walker at WALK_SPEED (also so with wind): may be weak on ice screens.
@@ -74,6 +83,12 @@ Death-target or monotonic misses: record and continue. Missing or timed-out scre
   `pincerBack`/`pincerFront` are untuned guesses and may need very different back/ahead/speed values.
 - Not yet added: chapter 9 support in tools/variant-defs.js, tools/levels.js, and the probe/routes workflows (still chapter
   8 only) — needed before 43 can be probed or verified; add it when first needed (per task notes, one chapter at a time).
+- 44.1/44.2: confirm the pause/lunge and retreat timings actually create a real choice (leave during the pause vs. get
+  caught by the lunge; wait out the retreat vs. it resuming) rather than one dominant strategy; untuned guesses.
+- 44.3: confirm the biter's `at` (600) and period/shut line up with the wall's approach so the fake door is a real
+  distraction, not a trap nobody reaches or one nobody can avoid.
+- 44.4/44.5: fallAt (420) and the runner numbers are reused from 41/level-5 verbatim; recheck they still fit once this
+  level's own wall speeds are tuned in 3d.
 
 ## Runs
 - 1a: Check run 52688750277 and Deploy run 52688750319 on 864ef02 (push). NOT READ YET: the next chat reads Check before starting 1b; fix any dawn test failure first.
