@@ -26,9 +26,9 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 | 4e Tune level 48 | started: Verify 52830500977 (scope=48, on 0aa99b5) NOT READ YET |
 | 5a Draft level 49 | done (done early, at the owner's request, while 3a ran) |
 | 5b-i Save routes for 49 | done: Routes 52832688602 solved all 6 (b4f2a22) |
-| 5b-ii Register level 49 once all 6 routes are saved | built (a433926); Check 52833832172 and Deploy 52833832057 NOT READ YET |
+| 5b-ii Register level 49 once all 6 routes are saved | done (a433926); Check 52833832172 and Deploy 52833832057 green |
 | 5b-iii Verify and tune level 49 | open |
-| 6a Boss core: thrown blocks, control reversal, warnings | open |
+| 6a Boss core: thrown blocks, control reversal, warnings | built; Check NOT READ YET |
 | 6b Boss: figure as lamp, own shadow as the last bridge | open |
 | 6c Boss: renderer, sounds, bot, solver, window-check support | open |
 | 6d Draft level 50 (all three phases) and ending | open |
@@ -162,7 +162,15 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
   By the owner's rule these are recorded and the work goes on. The owner can still ask for tuning rounds (two unused each).
 - L46 screen 2 and L47 screen 4 sit at the 150 ms window floor, so tuning must not tighten those timings.
 
+## 6a notes
+- Trap kind `throw` (sections.js `hurl`): the block is absent until thrown, then flies from `from` to its own place and
+  casts shadow on the way. Position-driven, so step(), probes and solver share it. Event `hand` starts the warning.
+- Reversal: `flip.from` plus `flip.glint` (seconds). `glintOn(screen, x)` for the renderer, event `glint`.
+- Tests: tests/boss-core.test.js.
+- Known issues for 6c: renderer must hide `gone` blocks and draw hand and glint; human bot `recall` applies `throw.from`
+  in world x to screen-local blocks (wrong off screen 1); window.js does not list `throw` in TIMED_TRAPS.
+
 ## Next
-- Read the 5b-ii Check and Deploy. Fix a failure first.
-- Read Verify 52830500977 (4e). At 20:28 UTC 30 Dec only `windows L48 s4` was still running. If done: tune 48.
-- Still running: do 6a (boss core). 5b-iii (Verify 49) can only start when no Verify is running.
+- Read the 6a Check and Deploy. Fix a failure first.
+- Read Verify 52830500977 (4e). At 20:38 UTC 30 Dec only `windows L48 s4` was still running. If done: tune 48.
+- Still running: do 6b (figure as lamp, own shadow as the last bridge). 5b-iii (Verify 49) needs no Verify running.

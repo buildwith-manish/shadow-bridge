@@ -1,0 +1,51 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createGame, glintOn, probeBlocks, step } from '../src/core/game.js';
+import { validateLevel } from '../src/core/compile.js';
+import { hurl } from '../src/data/sections.js';
+
+// the edges cover this narrow gap, so only the walking is tested
+const screen = (extra = {}) => ({ gap: { x0: 400, x1: 420 }, spawnX: 200, light: { x: 500, y: 100 }, exitX: 700,
+  blocks: [{ x: 500, y: 250, w: 90, h: 28 }], ...extra });
+const lvl = (extra) => ({ id: 907, title: 'boss core test', screens: [screen(extra)] });
+const THROW = { traps: [hurl(0, 260, { x: 800, y: 80 })] };
+
+test('a thrown block is absent, then flies from the hand, then stays in its place', () => {
+  const g = createGame(lvl(THROW));
+  const at = (x) => probeBlocks(g, 0, 0, x)[0];
+  const start = 260 + 175 * 0.8;
+  assert.equal(at(250).gone, true);
+  assert.equal(at(start - 1).gone, true);
+  const mid = at(start + 175 * 0.3);
+  assert.ok(!mid.gone && mid.x > 500 && mid.x < 800);
+  const down = at(start + 175 * 2);
+  assert.deepEqual([down.x, down.y], [500, 250]);
+});
+
+test('the raised hand shows before the throw', () => {
+  const g = createGame(lvl(THROW));
+  const seen = [];
+  step(g, { go: true });
+  for (let i = 0; i < 600 && g.mode === 'WALKING'; i++) {
+    step(g);
+    for (const e of g.events) if ((e.type === 'hand' || e.kind === 'throw') && !seen.some((q) => q.type === e.type)) seen.push({ type: e.type, x: g.walker.x });
+  }
+  assert.deepEqual(seen.map((e) => e.type), ['hand', 'trap']);
+  assert.ok(seen[1].x - seen[0].x >= 175 * 0.6);
+});
+
+test('the glint shows before the controls reverse', () => {
+  const g = createGame(lvl({ flip: { x: true, from: 380, glint: 0.8 } }));
+  const s = g.level.screens[0];
+  assert.equal(glintOn(s, 380 - 175 * 0.8 - 1), false);
+  assert.equal(glintOn(s, 379), true);
+  assert.equal(glintOn(s, 380), false);
+});
+
+test('the validator wants a hand, a long enough warning and a mark for the glint', () => {
+  const errs = (e) => validateLevel(lvl(e)).join(' | ');
+  assert.equal(errs(THROW), '');
+  assert.match(errs({ traps: [{ kind: 'throw', block: 0, at: 260 }] }), /hand it is thrown from/);
+  assert.match(errs({ traps: [hurl(0, 260, { x: 800, y: 80 }, 0.2)] }), /at least 0.6 s/);
+  assert.match(errs({ flip: { x: true, glint: 0.8 } }), /glint shows/);
+});

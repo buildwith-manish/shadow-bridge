@@ -20,6 +20,8 @@ export const faller = (blockIndex, at, warn = 1.0, rest, crack = true) =>
 export const ghost = (blockIndex, opts = {}) => ({ kind: 'ghost', block: blockIndex, ...opts });
 /** The Mimic's own block: it leaps into the pit at `clock` seconds; set off sooner and it gets you at `at`. */
 export const lunge = (blockIndex, clock, at) => ({ kind: 'lunge', block: blockIndex, clock, at });
+/** Level 50: the boss throws this block from the hand at `from` when the walker passes `at`; the raised hand warns first. */
+export const hurl = (blockIndex, at, from, warn = 0.8, fly = 0.6) => ({ kind: 'throw', block: blockIndex, at, from, warn, fly });
 export const runner = (at, to, warn = 0.2) => ({ at, to, warn });
 export const plate = (blockIndex, at, rest) => ({ kind: 'plate', block: blockIndex, at, rest });
 export const drift = (axis, amp, speed, phase = 0) => ({ axis, amp, speed, phase });

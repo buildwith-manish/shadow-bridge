@@ -47,7 +47,8 @@ export function compileLevel(def) {
       hint: s.hint || '',
       ...(s.ceil ? { ceil: true } : {}), // gravity flip: drawn upside down
       ...(s.flip ? { flip: { x: !!s.flip.x, y: !!s.flip.y, until: s.flip.until != null ? o + s.flip.until : null,
-        ...(s.flip.from != null ? { from: o + s.flip.from, unframed: true } : {}) } } : {}), // chapter 6
+        ...(s.flip.from != null ? { from: o + s.flip.from, unframed: !s.flip.glint } : {}),
+        ...(s.flip.glint ? { glint: s.flip.glint } : {}) } } : {}), // chapter 6; glint: level 50
       ...(s.frame ? { frame: true } : {}), // a silver frame that means nothing
       ...(s.hollow ? { hollow: true } : {}), // your own shadow is not solid
       ...(s.upper ? { upper: { y: s.upper.y } } : {}), // a second walker above, in step with the first
@@ -83,6 +84,8 @@ export function compileLevel(def) {
         ...(t.kind === 'ghost' && t.at != null ? { warn: t.warn != null ? t.warn : 0.9 } : {}),
         ...(t.kind === 'plate' ? { warn: t.warn != null ? t.warn : 0.1, speed: t.speed || 220 } : {}),
         ...(t.kind === 'biter' ? { warn: t.warn != null ? t.warn : 0.6 } : {}), // chapter 7
+        ...(t.kind === 'throw' ? { warn: t.warn != null ? t.warn : 0.8, fly: t.fly != null ? t.fly : 0.6,
+          from: { x: o + t.from?.x, y: t.from?.y } } : {}), // level 50
         rest: t.rest != null ? t.rest : CONFIG.BRIDGE_Y - s.blocks[t.block].h - 1
       })),
       wind: s.wind ? { period: s.wind.period, gusts: s.wind.gusts.map((q) => ({ from: q.from, to: q.to, speed: q.speed })) } : null,
@@ -242,6 +245,7 @@ export function validateLevel(def) {
       }
       if (m.break && !(m.break.at > sp && m.break.at < s.gap.x1 && (m.break.warn == null || m.break.warn > 0))) bad(`${p} mirror: it cracks between spawn and the gap end, with a warning`);
     }
+    if (s.flip && s.flip.glint != null && !(s.flip.glint >= 0.6 && s.flip.from != null)) bad(`${p} reversal: a glint shows for at least 0.6 s before the mark it starts at`);
     if (s.twinLight) {
       const t = s.twinLight;
       if (!(Number.isFinite(t.x) && Number.isFinite(t.y))) bad(`${p} twin lamps: the second lamp needs a start`);
@@ -296,7 +300,7 @@ export function validateLevel(def) {
     (s.traps || []).forEach((t, j) => {
       const q = `${p} trap ${j + 1}`;
       const b = s.blocks && s.blocks[t.block];
-      if (!['faller', 'plate', 'ghost', 'lunge', 'biter'].includes(t.kind)) bad(`${q}: unknown kind "${t.kind}"`);
+      if (!['faller', 'plate', 'ghost', 'lunge', 'biter', 'throw'].includes(t.kind)) bad(`${q}: unknown kind "${t.kind}"`);
       if (!b) { bad(`${q}: no such block`); return; }
       if (t.kind === 'lunge') {
         if (!(t.clock > 0 && t.at > s.gap.x0 && t.at < s.gap.x1)) bad(`${q}: a lunge needs a time and a mark in the gap`);
@@ -309,6 +313,13 @@ export function validateLevel(def) {
         if (t.sneeze && !(t.sneeze.near > CONFIG.LIGHT_RADIUS + 4 && t.sneeze.to > t.sneeze.from)) bad(`${q}: a sneeze needs a reachable distance and a stretch`);
         if (t.lull && !(t.lull.to > t.lull.from)) bad(`${q}: a lull needs a stretch`);
         if (!(t.shut > 0 && t.period >= t.shut + (t.warn != null ? t.warn : 0.6))) bad(`${q}: needs time to warn and to shut in each period`);
+        return;
+      }
+      if (t.kind === 'throw') {
+        if (!(t.at > sp && t.at < s.gap.x1)) bad(`${q}: mark must be between spawn and the gap end`);
+        if (t.warn != null && !(t.warn >= 0.6)) bad(`${q}: the hand shows for at least 0.6 s`);
+        if (t.fly != null && !(t.fly > 0)) bad(`${q}: needs a flight time`);
+        if (!(t.from && Number.isFinite(t.from.x) && Number.isFinite(t.from.y))) bad(`${q}: needs the hand it is thrown from`);
         return;
       }
       if (t.kind === 'ghost') {

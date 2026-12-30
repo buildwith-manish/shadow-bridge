@@ -291,6 +291,12 @@ export function behindPath(level, screen) {
   return { x, far };
 }
 
+const THROW_ARC = 60; // how high above the straight line a thrown block flies
+
+/** Level 50: the silver glint that warns of a reversal of the controls is showing for a walker at x. */
+export const glintOn = (screen, walkerX) => !!(screen.flip && screen.flip.glint) &&
+  walkerX >= screen.flip.from - CONFIG.WALK_SPEED * screen.flip.glint && walkerX < screen.flip.from;
+
 export function applyTraps(screen, blocks, walkerX, clock) {
   if (screen.shrink) { // chapter 7: every block sees the same faded reach
     const x = Math.max(screen.gap.x0, Math.min(screen.gap.x1, walkerX));
@@ -327,6 +333,15 @@ export function applyTraps(screen, blocks, walkerX, clock) {
       b.ghost = true;
       const d = clock - t.clock;
       if (d > 0) { b.y += 0.5 * CONFIG.GRAVITY * d * d; b.gone = true; }
+      continue;
+    }
+    if (t.kind === 'throw') { // the boss (level 50): the block is not there until thrown, then flies from the hand to its place
+      const b = blocks[t.block];
+      const flown = trapElapsed(t, walkerX);
+      if (flown <= 0) { b.gone = true; continue; }
+      const u = Math.min(1, flown / t.fly);
+      b.x = t.from.x + (b.x - t.from.x) * u;
+      b.y = t.from.y + (b.y - t.from.y) * u - 4 * THROW_ARC * u * (1 - u);
       continue;
     }
     const e = trapElapsed(t, walkerX);
@@ -377,6 +392,10 @@ function refreshBlocks(g) {
     const id = `${g.level.id}:${g.screen}:${i}`;
     const t = s.traps[i];
     const went = t.kind === 'lunge' ? g.clock > t.clock : trapElapsed(t, far) > 0;
+    if (t.kind === 'throw' && !g.fired.has(`${id}:hand`) && far >= t.at) { // the raised hand: the warning of a throw
+      g.fired.add(`${id}:hand`);
+      emit(g, 'hand', { screen: g.screen, index: i });
+    }
     if (!g.fired.has(id) && went) {
       g.fired.add(id);
       emit(g, 'trap', { id, kind: s.traps[i].kind, screen: g.screen, index: i });
@@ -389,6 +408,10 @@ function refreshBlocks(g) {
       g.fired.add(id);
       emit(g, 'trap', { id, kind: 'cue', screen: g.screen });
     }
+  }
+  if (glintOn(s, g.walker.x) && !g.fired.has(`${g.level.id}:${g.screen}:glint`)) {
+    g.fired.add(`${g.level.id}:${g.screen}:glint`);
+    emit(g, 'glint', { screen: g.screen });
   }
   g.blocks.mirrors = mirrorStates(s, g.walker.x, g.clock);
   g.blocks.mirrors.forEach((m, i) => { // the crack is the warning; the break is when the reflection goes out
