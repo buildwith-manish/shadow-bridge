@@ -1,5 +1,5 @@
 import { CONFIG } from '../../src/config.js';
-import { bitten, clampLight, clockPeriod, dawnCaught, dawnStates, lungeClock, gameAtScreen, mothLeaves, mothVelocity, probeBlocks, slideStep, slowestSpeed, supportedWith, walkerPath, step } from '../../src/core/game.js';
+import { behindPath, bitten, clampLight, clockPeriod, dawnCaught, dawnStates, lungeClock, gameAtScreen, mothLeaves, mothVelocity, probeBlocks, slideStep, slowestSpeed, supportedWith, walkerPath, step } from '../../src/core/game.js';
 import { extras, routeController, verifySlack, WIGGLE_STEP } from './route.js';
 
 /* =====================================================================
@@ -133,6 +133,9 @@ export function searchScreen(base, screenIndex, goClock, opts = {}) {
   const walkPerTick = CONFIG.WALK_SPEED * CONFIG.DT;
   let nEnd = Math.ceil((s.gap.x1 - s.spawnX) / (walkPerTick * slowestSpeed(s))) + 2; // wind: the slowest gust sets the length
   if (s.ice) nEnd = walkerPath(s, goClock, nEnd).findIndex((x) => x >= s.gap.x1) + 2; // the slide gets him across sooner
+  // door behind the start: there and back again
+  const back = g.level.turnX != null && screenIndex === g.level.screens.length - 1 ? behindPath(g.level, s) : null;
+  if (back) nEnd = back.x.length;
   const L = Math.ceil(nEnd / SLICE_TICKS) + 1;
   const nTicks = L * SLICE_TICKS;
 
@@ -140,9 +143,11 @@ export function searchScreen(base, screenIndex, goClock, opts = {}) {
   const blocksAt = new Array(nTicks + shift + 1);
   // with wind the walker's x is not a straight line of time: use the game's own table (same additions as step())
   const wpath = s.wind || s.ice ? walkerPath(s, goClock, nTicks + shift + 2) : null;
-  const walkerX = wpath ? (n) => wpath[Math.min(n, wpath.length - 1)] : (n) => s.spawnX + walkPerTick * n;
+  const at = (list) => (n) => list[Math.min(n, list.length - 1)];
+  const walkerX = back ? at(back.x) : wpath ? at(wpath) : (n) => s.spawnX + walkPerTick * n;
+  const trapX = back ? at(back.far) : walkerX; // what traps go by: it keeps counting up on the way back
   // step() places blocks before it moves the walker, so traps see the previous tick's x
-  for (let n = 0; n <= nTicks + shift; n++) blocksAt[n] = probeBlocks(g, screenIndex, goClock + n * CONFIG.DT, walkerX(Math.max(0, n - 1)));
+  for (let n = 0; n <= nTicks + shift; n++) blocksAt[n] = probeBlocks(g, screenIndex, goClock + n * CONFIG.DT, trapX(Math.max(0, n - 1)));
   const camX = g.cam.x;
   let nodes = 0;
   const movers = s.blocks.some((b) => b.rail || b.slide || b.shy) || s.moths.some((m) => m.acts && m.fast == null);

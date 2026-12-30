@@ -274,6 +274,23 @@ export function trapElapsed(t, walkerX) {
  * keeps counting up, so a fallen block stays down and a falling one goes on falling. Equals walker.x otherwise. */
 export const progressX = (g) => (g.turned ? 2 * g.level.turnX - g.walker.x : g.walker.x);
 
+/** Door behind the start, for the bots: the walker's x (`x`) and progressX (`far`) after n ticks of walking, with the
+ * same additions as step(). Ends once he is back over the near ledge, where nothing can drop him any more. */
+export function behindPath(level, screen) {
+  const perTick = CONFIG.WALK_SPEED * CONFIG.DT;
+  const x = [screen.spawnX];
+  const far = [screen.spawnX];
+  let w = screen.spawnX;
+  let turned = false;
+  while (!turned || w > screen.gap.x0 + CONFIG.EDGE_MARGIN) {
+    w += turned ? -perTick : perTick;
+    if (!turned && w >= level.turnX) { w = level.turnX; turned = true; }
+    x.push(w);
+    far.push(turned ? 2 * level.turnX - w : w);
+  }
+  return { x, far };
+}
+
 export function applyTraps(screen, blocks, walkerX, clock) {
   if (screen.shrink) { // chapter 7: every block sees the same faded reach
     const x = Math.max(screen.gap.x0, Math.min(screen.gap.x1, walkerX));
