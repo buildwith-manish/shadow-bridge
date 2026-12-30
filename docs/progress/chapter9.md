@@ -119,3 +119,10 @@ Death-target or monotonic misses: record and continue. Missing or timed-out scre
   Check 52705493912, Deploy 52705493956.
 - Probe round 1 (all five levels, base knobs): 52706098569.
 
+
+## 3a-3e probe round 1 (52706098569, cfa0f6d): findings
+- Walls on 41, 42, 44, 45 never affected play (wall deaths 0, same mean with and without): slow walls gave ~9 s before GO mattered.
+- 43.2 / 43.4 impossible (front wall too close). 43.3 shade never mattered (a 40-70 wall never overtakes a 175 walker).
+- 45.1 window 0 (mirror + wall); 45.5 STILL-WINS. Deaths far below the bands on every level.
+- Round 2 knobs committed in c6c3116 (the last probe round): run 52708930794 (41B 42B 43B/C/D 44B 45B/C/D).
+  Check 52708933607, Deploy 52708933470.
