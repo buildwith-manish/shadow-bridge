@@ -52,8 +52,6 @@ const L47 = level({ id: 47, title: 'Bad Company' }, [
     traps: [faller(2, 330, 0.6, 214), ghost(1, { at: 390, warn: 0.9 }), biter(0, 70, 520)] }), 825)
 ]);
 
-export const DRAFT_LEVELS = [L46, L47, L48];
-
 /* 48 "Everything You Learned Is Wrong": registered; every number is an untuned guess until Verify has measured it.
  * Twin lamps on screens 1, 2, 4 and 5. Screen 3 has one lamp: the solver cannot plan twin lamps with a moth. */
 const TWIN = { twinLight: { x: 660, y: 90 } };
@@ -92,6 +90,9 @@ const L49 = level({ id: 49, title: 'Last Breath' }, [
   // 6. quiet: nothing happens
   withExit(bridge({ ...LONG }), 825)
 ]);
+
+/* levels.js registers these. Declared here, after every level in the list. */
+export const DRAFT_LEVELS = [L46, L47, L48];
 
 /* Kept apart from DRAFT_LEVELS, which levels.js registers. */
 export const LATER_LEVELS = [L49];
