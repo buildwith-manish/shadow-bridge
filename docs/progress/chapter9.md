@@ -13,8 +13,8 @@ Death-target or monotonic misses: record and continue. Missing or timed-out scre
 | 1b Ice ledge in core + unit tests | done (d9ec2e9): Check 52690138845 and Deploy 52690139004 green |
 | 1c Renderer and sounds | done (191be21): Check 52692291111 (tests + build) and Deploy 52692291091 green |
 | 1d Bot, solver and window-check support | done (e7e76ec): Check 52693774706 green |
-| 2a Draft level 41 | written (src/data/drafts/chapter9.js); Check result not read yet (see Runs) |
-| 2b Draft level 42 | todo |
+| 2a Draft level 41 | done (fd112ec): Check 52695518995 green |
+| 2b Draft level 42 | written; Check result not read yet (see Runs) |
 | 2c Draft level 43 | todo |
 | 2d Draft level 44 | todo |
 | 2e Draft level 45 | todo |
@@ -50,6 +50,10 @@ Death-target or monotonic misses: record and continue. Missing or timed-out scre
 - Human bot: feels the ice speed, sees overtaken blocks, sets off when the wall is 1.2 s away.
 - Window check: `dawn` and `ice` are hazards; their window is the run of good GO clocks (stops at 2 s), and on screens with
   position traps the tighter of that and the trap window counts. tools/dupes.js lists `dawn`, `ice` as mechanics.
+
+## Draft decisions
+- 42.1: the eating wall has `kill: false` (a killing wall cannot overtake a block mid-crossing and still give 3 s on the ledge).
+- 42.4: `halt` 2.5 s, lunge at 3.0 s: leave early and be chased, or wait and the wall stops.
 
 ## Known issues to check in the final step
 - tests/helpers.js `tracker` predicts the walker at WALK_SPEED (also so with wind): may be weak on ice screens.
