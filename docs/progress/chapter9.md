@@ -40,4 +40,4 @@ Death-target or monotonic misses: record and continue. Missing or timed-out scre
 - 1b: `halt` derives time walked from walker x at WALK_SPEED; if ice changes walking speed, ice screens must not use `halt` (validate it).
 
 ## Runs
-(none yet)
+- 1a: Check run 52688750277 and Deploy run 52688750319 on 864ef02 (push). NOT READ YET: the next chat reads Check before starting 1b; fix any dawn test failure first.
