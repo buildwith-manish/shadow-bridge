@@ -11,7 +11,7 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 | Step | Status |
 |---|---|
 | 1 Drafts of 46 and 47 | done (0138cd0; routes d118e0c) |
-| 2 Check saved routes, register 46 and 47 | done: registered; CI Check of this commit not read yet (UNVERIFIED) |
+| 2 Check saved routes, register 46 and 47 | done: registered; Check 52778180678 and Deploy 52778180554 green |
 | 3a Verify 46, 47 | open |
 | 3b Tune 46, 47 (max two rounds) | open |
 | 4a Twin lights in core + unit tests (incl. door behind the start, cracked block that holds) | open |
