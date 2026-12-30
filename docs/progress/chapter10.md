@@ -29,7 +29,7 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 | 5b-ii Register level 49 once all 6 routes are saved | done (a433926); Check 52833832172 and Deploy 52833832057 green |
 | 5b-iii Verify and tune level 49 | open |
 | 6a Boss core: thrown blocks, control reversal, warnings | done (f35512f); Check 52835570283 and Deploy 52835570065 green |
-| 6b Boss: figure as lamp, own shadow as the last bridge | built; Check NOT READ YET |
+| 6b Boss: figure as lamp, own shadow as the last bridge | built (21aa8ee); Check 52837674649 and Deploy 52837674563 NOT READ YET |
 | 6c Boss: renderer, sounds, bot, solver, window-check support | open |
 | 6d Draft level 50 (all three phases) and ending | open |
 | 6e Tune level 50 | open |
