@@ -17,7 +17,7 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 | 4a-i Twin lamps in core + unit tests (incl. cracked block that holds) | done (5d7a3ed); Check 52806643198 green |
 | 4a-ii Door behind the start (core + unit tests) | done (b903810); Check 52806988992 and Deploy 52806988896 green |
 | 4b Twin lights: controls, renderer, sounds | built (c7aeaaf); Check 52810035300 green; Deploy rerun 52812184982 NOT READ YET |
-| 4c-i Twin lamps: solver search + route replay | built; Check NOT READ YET |
+| 4c-i Twin lamps: solver search + route replay | built (2d50527); Check 52813047076, Deploy 52813047003 NOT READ YET |
 | 4c-ii Door behind the start: solver + tests/helpers | open |
 | 4c-iii Window check for twin lamps and door behind (window.js, probe.js routes) | open |
 | 4c-iv Human bot: twin lamps and door behind | open |
