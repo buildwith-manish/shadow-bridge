@@ -15,7 +15,7 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 | 3a Verify 46, 47 | started: run 52783194599 (scope=46-47, on dd6e5c2). NOT READ YET |
 | 3b Tune 46, 47 (max two rounds) | open |
 | 4a-i Twin lamps in core + unit tests (incl. cracked block that holds) | done; Check 52806643198, Deploy 52806643170 on 5d7a3ed NOT READ YET |
-| 4a-ii Door behind the start (core + unit tests) | built; Check NOT READ YET |
+| 4a-ii Door behind the start (core + unit tests) | built; Check 52806988992, Deploy 52806988896 on b903810 NOT READ YET |
 | 4b Twin lights: controls, renderer, sounds | open |
 | 4c Twin lights: bot, solver, window-check support | open |
 | 4d Draft level 48 | open |
@@ -79,3 +79,8 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
   ghosts there, and no other position-driven parts.
 - Known issues: 4b must draw the walker facing left when `g.turned` and may add a sound for the `turn` event.
   4c: bot, solver, window check and tests/helpers.js assume the walker only goes right (pass progressX to probeBlocks).
+
+## 4a status
+- Code and tests for 4a are complete. At 17:54 UTC on 30 Dec both Check runs (52806643198, 52806988992) were still running.
+  Read them before marking 4a done. Deploy 52806643170 was cancelled (a newer push replaced it).
+- Verify 52783194599: 30 of 31 jobs done, none failed; L46 screen 5 window job still running.
