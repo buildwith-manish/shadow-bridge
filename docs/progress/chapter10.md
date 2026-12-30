@@ -17,8 +17,8 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 | 4a-i Twin lamps in core + unit tests (incl. cracked block that holds) | done (5d7a3ed); Check 52806643198 green |
 | 4a-ii Door behind the start (core + unit tests) | done (b903810); Check 52806988992 and Deploy 52806988896 green |
 | 4b Twin lights: controls, renderer, sounds | built (c7aeaaf); Check 52810035300 green; Deploy rerun 52812184982 cancelled (replaced by the 4c-i Deploy) |
-| 4c-i Twin lamps: solver search + route replay | built (2d50527); Check 52813047076, Deploy 52813047003 NOT READ YET |
-| 4c-ii Door behind the start: solver + tests/helpers | built; Check 52813808156, Deploy 52813808234 NOT READ YET |
+| 4c-i Twin lamps: solver search + route replay | built (2d50527); Check 52813047076 green; Deploy cancelled (replaced by 4c-ii push) |
+| 4c-ii Door behind the start: solver + tests/helpers | done; Check 52813808156 green; Deploy rerun 52815602908 NOT READ YET |
 | 4c-iii Window check for twin lamps and door behind (window.js, probe.js routes) | open |
 | 4c-iv Human bot: twin lamps and door behind | open |
 | 4d Draft level 48 | open |
@@ -111,3 +111,4 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 - At the start: Verify 52783194599 still running (only job `windows L46 s5`, since 15:41 UTC 30 Dec; 6 h limit). Check 52813047076
   and Deploy 52813047003 were still running; this push replaces that Deploy.
 - For 4c-iii: probe.js and window.js also need behindPath, not only `park`/`swaps`.
+- Deploy 52813808234 failed at deploy-pages ("No artifacts named github-pages", artifact was uploaded; same as 4b). Tests and build passed. Started again by hand: 52815602908.
