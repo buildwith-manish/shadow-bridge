@@ -14,8 +14,8 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 | 2 Check saved routes, register 46 and 47 | done: registered; Check 52778180678 and Deploy 52778180554 green |
 | 3a Verify 46, 47 | started: run 52783194599 (scope=46-47, on dd6e5c2). NOT READ YET |
 | 3b Tune 46, 47 (max two rounds) | open |
-| 4a-i Twin lamps in core + unit tests (incl. cracked block that holds) | done; Check 52806643198, Deploy 52806643170 on 5d7a3ed NOT READ YET |
-| 4a-ii Door behind the start (core + unit tests) | built; Check 52806988992, Deploy 52806988896 on b903810 NOT READ YET |
+| 4a-i Twin lamps in core + unit tests (incl. cracked block that holds) | done (5d7a3ed); Check 52806643198 green |
+| 4a-ii Door behind the start (core + unit tests) | done (b903810); Check 52806988992 and Deploy 52806988896 green |
 | 4b Twin lights: controls, renderer, sounds | open |
 | 4c Twin lights: bot, solver, window-check support | open |
 | 4d Draft level 48 | open |
@@ -81,6 +81,5 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
   4c: bot, solver, window check and tests/helpers.js assume the walker only goes right (pass progressX to probeBlocks).
 
 ## 4a status
-- Code and tests for 4a are complete. At 17:54 UTC on 30 Dec both Check runs (52806643198, 52806988992) were still running.
-  Read them before marking 4a done. Deploy 52806643170 was cancelled (a newer push replaced it).
-- Verify 52783194599: 30 of 31 jobs done, none failed; L46 screen 5 window job still running.
+- Done: both Check runs and the Deploy are green.
+- At 18:05 UTC on 30 Dec, Verify 52783194599 (3a) was still running. Next: read it if finished, else 4b.
