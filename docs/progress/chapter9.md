@@ -9,8 +9,8 @@ Death-target or monotonic misses: record and continue. Missing or timed-out scre
 
 | Sub-step | Status |
 |---|---|
-| 1a Dawn wall in core + unit tests | written; Check result not read yet (see Runs) |
-| 1b Ice ledge in core + unit tests | todo |
+| 1a Dawn wall in core + unit tests | done (864ef02): Check 52688750277 and Deploy 52688750319 green |
+| 1b Ice ledge in core + unit tests | written; Check result not read yet (see Runs) |
 | 1c Renderer and sounds | todo |
 | 1d Bot, solver and window-check support | todo |
 | 2a Draft level 41 | todo |
@@ -35,9 +35,14 @@ Death-target or monotonic misses: record and continue. Missing or timed-out scre
 - Rules in validation: sky brightens 0.6 s (DAWN_WARN) before start or speed-up (`dawnTell`), a waiting walker gets 3 s (DAWN_GRACE), no wind.
 - Spec mapping: 43.1 "second lamp" = passing wall (`kill: false`) plus an ordinary lamp with `at`; 44.4 painted wall = `kill: false, eats: false`.
 
+## Ice ledge (src/core/ice.js; wired in game.js / wind.js walkerPath / compile.js; tests/ice.test.js)
+- Screen data: `ice: {slip, speed, to}`. After `slip` s (>= 1.5) on the respawn clock the walker slides off without GO
+  (`go` event has `slipped: true`); left of `to` he moves at `speed` (above 1, at most 2).
+- Validation: no wind, no `halt` wall, and every walker-position trigger starts past `to`, so no warning time gets shorter.
+
 ## Known issues to check in the final step
 - 1d: solver / helpers may wait in READY past the wall, and must pass walker x to probeBlocks (`halt`).
-- 1b: `halt` derives time walked from walker x at WALK_SPEED; if ice changes walking speed, ice screens must not use `halt` (validate it).
+- 1d: solver / helpers use walkerPath only when `s.wind`; they need it for `s.ice` too, and may not choose a GO later than `ice.slip`.
 
 ## Runs
 - 1a: Check run 52688750277 and Deploy run 52688750319 on 864ef02 (push). NOT READ YET: the next chat reads Check before starting 1b; fix any dawn test failure first.

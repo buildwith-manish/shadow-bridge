@@ -17,8 +17,10 @@ import { dripStates, wet } from './drip.js';
 import { blackoutAt, eaterStates, eaten, lockedAt } from './dark.js';
 import { lampOnAt as dozeLamp } from './lamp.js';
 import { dawnCaught, dawnEat, dawnStates } from './dawn.js';
+import { iceSlips, iceSpeed } from './ice.js';
 export { mothVelocity, mothLanded, mothLeaves } from './moth.js';
 export { dawnCaught, dawnEdge, dawnStates, dawnTell, DAWN_WARN } from './dawn.js';
+export { iceSpeed, iceSlips, iceTell, ICE_SLIP_MIN } from './ice.js';
 
 /* =====================================================================
  * HEADLESS GAME SIMULATION
@@ -32,6 +34,8 @@ export { dawnCaught, dawnEdge, dawnStates, dawnTell, DAWN_WARN } from './dawn.js
  *   move   : {x, y}  light moves in this direction (keyboard)
  *   go     : true    start walking (only in READY)
  *   retry  : true    go back to the checkpoint without counting a death
+ *
+ * On an ice ledge the walk also starts by itself (see ice.js).
  *
  * Modes: READY -> WALKING -> (FALLING -> READY at checkpoint) | VICTORY
  * ===================================================================== */
@@ -713,11 +717,12 @@ export function step(g, input = NO_INPUT) {
     emit(g, 'retry');
     return g;
   }
-  if (input.go && g.mode === 'READY') {
+  const slipped = g.mode === 'READY' && iceSlips(g.level.screens[g.checkpoint], g.clock); // chapter 9: no standing on ice
+  if ((input.go && g.mode === 'READY') || slipped) {
     g.mode = 'WALKING';
     g.goClock = g.clock;
     g.goTick = g.tick; // the tick that started the walk (the walker's first step is this tick)
-    emit(g, 'go');
+    emit(g, 'go', slipped ? { slipped: true } : undefined);
   }
 
   g.clock += dt;
@@ -729,9 +734,9 @@ export function step(g, input = NO_INPUT) {
 
   const w = g.walker;
   if (g.mode === 'WALKING') {
-    const wind = g.level.screens[g.checkpoint].wind;
-    if (wind) { // a gust scales the walker's speed; the gust itself is a pure function of the clock
-      const m = windSpeed(wind, g.clock);
+    const here = g.level.screens[g.checkpoint];
+    if (here.wind || here.ice) { // a gust (clock) or ice (walker x) scales the walker's speed
+      const m = here.ice ? iceSpeed(here, w.x) : windSpeed(here.wind, g.clock);
       w.x += CONFIG.WALK_SPEED * dt * m;
       w.walkCycle += dt * 13.5 * m;
     } else {

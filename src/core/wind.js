@@ -1,4 +1,5 @@
 import { CONFIG } from '../config.js';
+import { iceSpeed } from './ice.js';
 
 /* =====================================================================
  * WIND (level 13). Pure functions of the clock that restarts at each respawn. Never random.
@@ -42,7 +43,7 @@ export function walkerPath(screen, goClock, ticks) {
   const xs = new Float64Array(ticks + 1);
   xs[0] = screen.spawnX;
   for (let j = 1; j <= ticks; j++) {
-    xs[j] = xs[j - 1] + CONFIG.WALK_SPEED * CONFIG.DT * windSpeed(screen.wind, goClock + j * CONFIG.DT);
+    xs[j] = xs[j - 1] + CONFIG.WALK_SPEED * CONFIG.DT * (screen.ice ? iceSpeed(screen, xs[j - 1]) : windSpeed(screen.wind, goClock + j * CONFIG.DT));
   }
   return xs;
 }
