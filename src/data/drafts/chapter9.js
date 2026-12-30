@@ -20,7 +20,7 @@
  *   (`kill: false, eats: false`), with a Faller as the real hazard. 44.5 is a normal killing wall plus a Runner door
  *   (same numbers as the existing level 5 runner door: at 720, to 860).
  * - 45 "High Noon": every screen adds the wall to a proven non-chase screen rather than inventing a new combination.
- *   45.1 reuses level 27 screen 3's helping-mirror layout verbatim. 45.2 reuses level 31 screen 3's two-Biter layout
+ *   45.1 is the LONG blocks plus level 27's helping mirror (27.3's own layout had no timing window with a wall). 45.2 reuses level 31 screen 3's two-Biter layout
  *   verbatim (it already sits on the LONG blocks). 45.3 is LONG plus a plain `dark` window (chapter 8); the "wall
  *   visible as a glow" is the chase renderer's existing off-screen glow (1c), not a new drawing. 45.4 is two moths on
  *   the MOTHY screen (42.3's base) instead of one. 45.5 widens SPRINT to three blocks in a row so a fast, shadow-eating
@@ -102,12 +102,13 @@ const l44 = (k) => [
 ];
 
 /* ---------- 45 High Noon ---------- */
-const MIRROR = { gap: [310, 740], light: [560, 70], zone: { x: 500, y: 26, w: 270, h: 110 }, blocks: [block(390, 190, 140, 26), block(610, 290, 170, 26)] };
-const SPRINT3 = { gap: [200, 760], light: [700, 80], zone: { x: 130, y: 26, w: 700, h: 110 },
+// the zone stays in front of the glass (x 810)
+const MIRROR = { ...LONG, zone: { x: 130, y: 26, w: 650, h: 130 } };
+const SPRINT3 = { gap: [200, 760], light: [790, 70], zone: { x: 130, y: 26, w: 700, h: 110 },
   blocks: [block(300, 262, 140, 24), block(460, 250, 130, 26), block(620, 230, 140, 24)] };
 const l45 = (k) => [
   // 1. chase with mirrors: level 27 screen 3's helping glass, with a wall behind
-  chased({ ...MIRROR, ...k.mirrorBase }, k.mirrorWall, { mirror: { x: 810, y0: 150, y1: 310, helps: true }, hint: 'The glass helps. The wall behind you does not wait for aim.' }),
+  chased(MIRROR, k.mirrorWall, { mirror: { x: 810, y0: 150, y1: 310, helps: true }, hint: 'The glass helps. The wall behind you does not wait for aim.' }),
   // 2. chase with Biters: level 31 screen 3's two Biters, with a wall behind
   chased(LONG, k.biterWall, { traps: [
     { kind: 'biter', block: 0, bx: 70, bw: 100, at: 250, warn: 0.6, shut: 0.9, period: 1.7 },
@@ -119,7 +120,7 @@ const l45 = (k) => [
   // 4. two Moths while running
   chased(MOTHY, k.mothWall, { moths: [moth({ at: k.moth1At, dir: 'up', speed: k.moth1Speed }), moth({ at: k.moth2At, dir: 'down', speed: k.moth2Speed })] }),
   // 5. the longest sprint: a fast, shadow-eating wall never lets a block stay bridge for long
-  withExit(chased({ ...SPRINT3, ...k.longBase }, k.longest, { hint: 'The longest stretch yet. Every block you leave behind is gone for good.' }), 825)
+  withExit(chased(SPRINT3, k.longest, { hint: 'The longest stretch yet. Every block you leave behind is gone for good.' }), 825)
 ];
 
 /* ---------- levels ---------- */
@@ -129,13 +130,12 @@ export const KNOBS = {
   41: { slow: { back: 140, speed: 70, delay: 1.5 }, sprint: { back: 220, speed: 80, delay: 0.8 }, fallAt: 420, ghostAt: 330 },
   42: {
     eat: { back: 60, speed: 160, delay: 0.8, kill: false }, slow: { back: 140, speed: 70, delay: 1.5 },
-    rest: { back: 200, speed: 40, delay: 1.0, halt: 2.5, moves: [{ at: 3.0, speed: 500 }] }, mothAt: 410, mothSpeed: 100
+    rest: { back: 200, speed: 40, delay: 1.0, halt: 2.5, moves: [{ at: 3.0, speed: 220 }] }, mothAt: 410, mothSpeed: 100
   },
   43: {
     pass: { back: 60, speed: 150, delay: 0.8, kill: false },
-    front: { ahead: 580, speed: 55, delay: 1.2 },
-    // the shelter wall surges over the walker and falls back: be in the tall block's shade while it does
-    shelter: { back: 160, speed: 40, delay: 1.2, moves: [{ at: 3.0, speed: 1100 }, { at: 3.6, speed: -1100 }, { at: 4.2, speed: 40 }] }, shade: 100,
+    front: { ahead: 850, speed: 55, delay: 1.2 },
+    shelter: { back: 160, speed: 70, delay: 1.2 }, shade: 80,
     pincerBack: { back: 160, speed: 70, delay: 1.2 }, pincerFront: { ahead: 600, speed: 55, delay: 1.2 },
     ice1: { slip: 1.5, speed: 1.9, to: 400 }, ice2: { slip: 1.6, speed: 1.7, to: 400 },
     ice3: { slip: 2, speed: 1.6, to: 420 }, ice4: { slip: 1.6, speed: 1.7, to: 400 }
