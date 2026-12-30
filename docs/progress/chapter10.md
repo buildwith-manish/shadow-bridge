@@ -14,7 +14,7 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 | 2 Check saved routes, register 46 and 47 | done: registered; Check 52778180678 and Deploy 52778180554 green |
 | 3a Verify 46, 47 | started: run 52783194599 (scope=46-47, on dd6e5c2). NOT READ YET |
 | 3b Tune 46, 47 (max two rounds) | open |
-| 4a-i Twin lamps in core + unit tests (incl. cracked block that holds) | done; Check NOT READ YET |
+| 4a-i Twin lamps in core + unit tests (incl. cracked block that holds) | done; Check 52806643198, Deploy 52806643170 on 5d7a3ed NOT READ YET |
 | 4a-ii Door behind the start (core + unit tests) | open |
 | 4b Twin lights: controls, renderer, sounds | open |
 | 4c Twin lights: bot, solver, window-check support | open |
