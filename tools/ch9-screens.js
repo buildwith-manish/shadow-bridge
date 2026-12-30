@@ -8,6 +8,7 @@ const clone = (x) => JSON.parse(JSON.stringify(x));
 const mouth = (s, j, at, o = {}) => {
   const w = s.blocks[j].w;
   const bw = Math.min(o.bw ?? 100, w - 50);
+  if (o.ats) at = o.ats[j === 0 ? 0 : 1] + s.gap.x0 - 240;
   const bx = Math.min(j === 0 ? 70 : 80, w - bw - 10);
   const min = s.ice ? s.ice.to + (j === 0 ? 10 : 80) : s.gap.x0 + 10;
   return { kind: 'biter', block: j, bx: Math.max(10, bx), bw, at: Math.min(Math.max(min, at), s.gap.x1 - 100), warn: 0.6, shut: o.shut ?? 0.9, period: o.period ?? 1.7 };
@@ -61,6 +62,14 @@ Object.assign(RECIPES, {
   fr25: front(100, 2.5), fr35: front(100, 3.5), fr25b2: (s) => RECIPES.b2(front(100, 2.5)(s)),
   fr35b2: (s) => RECIPES.b2(front(100, 3.5)(s)), fr25b2h: (s) => RECIPES.b2h(front(100, 2.5)(s)),
   fl: flash(3.5, 140), flw: flash(3.5, 180), flb1: (s) => RECIPES.b1s(flash(3.5, 160)(s)), fl4: flash(4, 160)
+});
+
+Object.assign(RECIPES, {
+  b2a: (s) => add(s, mouths(s, 2, { ...HARD, ats: [300, 450] })),
+  b2b: (s) => add(s, mouths(s, 2, { ...HARD, ats: [250, 340] })),
+  b2w: (s) => add(s, mouths(s, 2, { shut: 1.1, period: 2.2, bw: 120 })),
+  b2c: (s) => add(s, mouths(s, 2, { shut: 1.0, period: 1.5, bw: 110 })),
+  b1t: (s) => add(s, mouths(s, 1, { shut: 0.6, period: 2.4, bw: 40 }))
 });
 
 const GENERIC = ['base', 'b1', 'b2', 'b2h', 'b2m', 'b1m', 'fb1', 'gb1', 'f'];

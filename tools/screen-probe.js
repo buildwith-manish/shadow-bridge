@@ -12,9 +12,8 @@ import { listFor, variant } from './ch9-screens.js';
 const [screenName, list = ''] = process.argv[2].split(':');
 const [id, n] = screenName.split('.').map(Number);
 const names = list ? list.split('+') : listFor(screenName);
-const lines = [];
 for (const name of names) {
-  const out = (t) => { lines.push(`${name}: ${t}`); console.log(`${screenName} ${name}: ${t}`); };
+  const out = (t) => console.log(`::notice title=screen ${screenName}::${name}: ${t}`); // one each, so a cancelled job keeps them
   try {
     const def = variant(id, n, name);
     const errs = validateLevel(def);
@@ -36,10 +35,10 @@ for (const name of names) {
       track = (g.checkpoint > 0 || g.mode === 'VICTORY') && !g.deathsByScreen[0] ? 'ok' : 'NO';
     }
     const res = solveScreen(def, 0, { quick: true, slackSteps: [10] });
-    const win = res.solved ? measureWindow(def, 0) : null;
+    // the window is the slow part: only for variants hard enough to be picked
+    const win = res.solved && deaths / 20 >= 1 && gave < 5 ? measureWindow(def, 0) : null;
     out(`deaths ${(deaths / 20).toFixed(2)} gave ${gave} solve ${res.solved ? 'ok' : 'NO'} window ${win ? (win.timed ? (win.unbounded ? 'unbounded' : win.widthMs) : 'none') : '-'} tracker ${track}${still ? ' STILL-WINS' : ''}`);
   } catch (e) {
     out(`ERROR ${e.message.slice(0, 80)}`);
   }
 }
-console.log(`::notice title=screen ${screenName}::${lines.join('%0A')}`);
