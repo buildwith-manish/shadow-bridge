@@ -81,4 +81,5 @@ Death-target or monotonic misses: record and continue. Missing or timed-out scre
 - 1c: Check 52692291111, Deploy game 52692291091 on 191be21 (push). NOT READ YET: the next chat reads Check (includes the build) before 1d.
 - 1d: Check 52693774706, Deploy game 52693774646 on e7e76ec (push). NOT READ YET: the next chat reads Check before 2a.
 - 2a: Check 52695518995, Deploy game 52695518962 on fd112ec (push). NOT READ YET: the next chat reads Check before 2b.
-- 2b: Check 52696809696, Deploy game 52696809702 on a1dc674 (push). NOT READ YET: the next chat reads Check before 2c.
+- 2b: Check 52696809696, Deploy game 52696809702 on a1dc674 (push). Read: both green.
+- 2c: Check 52698477434, Deploy game 52698477435 on 064a390 (push). NOT READ YET: the next chat reads Check before 2d.
