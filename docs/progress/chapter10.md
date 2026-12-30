@@ -20,8 +20,9 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 | 4c-i Twin lamps: solver search + route replay | built (2d50527); Check 52813047076 green; Deploy cancelled (replaced by 4c-ii push) |
 | 4c-ii Door behind the start: solver + tests/helpers | done; Check 52813808156 green; Deploy rerun 52815602908 cancelled (replaced) |
 | 4c-iii Window check for twin lamps and door behind (window.js, probe.js routes) | done (6b6bf82); Check 52816949986 green; Deploy 52816949902 cancelled (replaced) |
-| 4c-iv Human bot: twin lamps and door behind | built (3be7e9e); Check 52819956912 and Deploy 52819957112 NOT READ YET |
-| 4d Draft level 48 | open |
+| 4c-iv Human bot: twin lamps and door behind | built (3be7e9e); Check 52819956912 and Deploy 52819957112 green |
+| 4d-i Draft level 48 | built; Check and Routes (48) NOT READ YET |
+| 4d-ii Register level 48 once all 5 routes are saved | open |
 | 4e Tune level 48 | open |
 | 5a Draft level 49 | done (done early, at the owner's request, while 3a ran) |
 | 5b Tune level 49 | open |
@@ -144,7 +145,16 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 - Known limits for 4e: no test forces the bot to park and swap (the test twin screen may not need it), so that is
   UNVERIFIED until level 48 exists.
 
+
+## 4d-i notes
+- L48 is in drafts/chapter10.js (LATER_LEVELS, before 49). Test: tests/chapter10-drafts.test.js.
+- Screen 3 has one lamp (the solver throws on twin lamps with moths). Owner can veto. Screen 1 keeps the level 1 slab but
+  adds a second block, or nothing would be left after the fall.
+- All numbers are untuned guesses; solvability is UNVERIFIED until the Routes run is read. Twin search cost is unmeasured
+  (Routes limit 90 min).
+- Read at 19:18 UTC 30 Dec: Check 52819956912 and Deploy 52819957112 green; Verify 52783194599 still running (L46 s5).
+
 ## Next
 - Read Verify 52783194599 (3a). If job `windows L46 s5` timed out, that screen is UNVERIFIED; record it, then 3b.
-- Read the Check and Deploy of the 4c-iv commit. If either failed, fix that first.
-- Otherwise, if 3a is still running: 4d (draft level 48).
+- Read the 4d-i Check and Routes runs. Fix a failed Check first. Screens with no route need new numbers (4d-i);
+  if all 5 are saved, do 4d-ii and add 48 to Changed levels here and in bots.md.

@@ -54,6 +54,26 @@ const L47 = level({ id: 47, title: 'Bad Company' }, [
 
 export const DRAFT_LEVELS = [L46, L47];
 
+/* 48 "Everything You Learned Is Wrong": draft. NOT registered (needs saved routes); every number is an untuned guess.
+ * Twin lamps on screens 1, 2, 4 and 5. Screen 3 has one lamp: the solver cannot plan twin lamps with a moth. */
+const TWIN = { twinLight: { x: 660, y: 90 } };
+const SLAB = { gap: [280, 680], light: [215, 112], zone: { x: 130, y: 26, w: 700, h: 110 } };
+const L48 = level({ id: 48, title: 'Everything You Learned Is Wrong' }, [
+  // 1. the level 1 layout, but the plain block falls
+  bridge({ ...SLAB, blocks: [block(350, 250, 260, 28), block(520, 180, 110, 24)], traps: [faller(0, 330, 1.0)] }, TWIN),
+  // 2. the cracked block holds; the clean one falls
+  bridge({ ...LONG, blocks: [{ ...block(300, 240, 210, 26), cracked: true }, block(500, 225, 200, 26)],
+    traps: [faller(1, 360, 0.9, undefined, false)] }, TWIN),
+  // 3. the moth helps: it carries the light the way it has to go
+  bridge({ ...LONG, moths: [moth({ at: 420, dir: 'right', speed: 70, stay: 1.6 })] }),
+  // 4. the Biter only yawns; waiting on the ledge is what kills
+  bridge({ ...LONG, traps: [{ ...biter(0, 70, 250), yawn: true }] },
+    { ...TWIN, dawn: [{ from: 240 - CONFIG.SPAWN_MARGIN - 140, speed: 70, delay: 1.5 }] }),
+  // 5. the door is behind the start
+  withExit(bridge({ ...LONG, blocks: plus(block(430, 140, 90, 26)), traps: [faller(2, 330, 1.0, 214)] },
+    { ...TWIN, doorBehind: true }), 150)
+]);
+
 /* 49 "Last Breath": draft. NOT registered (waits for 48 and saved routes); every number is an untuned guess. */
 const HERD = { gap: [240, 720], light: [215, 100], zone: { x: 130, y: 26, w: 740, h: 110 }, blocks: [stone(330, 248, 220, 26, { max: 500 })] };
 const L49 = level({ id: 49, title: 'Last Breath' }, [
@@ -74,4 +94,4 @@ const L49 = level({ id: 49, title: 'Last Breath' }, [
 ]);
 
 /* Kept apart from DRAFT_LEVELS, which levels.js registers. */
-export const LATER_LEVELS = [L49];
+export const LATER_LEVELS = [L48, L49];
