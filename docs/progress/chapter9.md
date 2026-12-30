@@ -3,8 +3,8 @@
 BASE_SHA: 18f7b7e
 Changed levels: 41, 42, 43, 44, 45
 
-Owner: one sub-step per chat. Levels 1-40 keep the same layout hashes. Never weaken a test, rule, threshold, warning time or
-SHADOW_TOLERANCE. Tests only in GitHub Actions; do not wait for a run, write its ID here and stop (the next chat reads it).
+Owner: from 3a on, run all remaining sub-steps in one chat, waiting for runs (earlier rule: one sub-step per chat). Levels 1-40 keep the same layout hashes. Never weaken a test, rule, threshold, warning time or
+SHADOW_TOLERANCE. Tests only in GitHub Actions; record every run ID here.
 Death-target or monotonic misses: record and continue. Missing or timed-out screen = UNVERIFIED.
 
 | Sub-step | Status |
@@ -17,7 +17,7 @@ Death-target or monotonic misses: record and continue. Missing or timed-out scre
 | 2b Draft level 42 | done: Check 52696809696 and Deploy 52696809702 green |
 | 2c Draft level 43 | done: Check 52698477434 and Deploy 52698477435 green |
 | 2d Draft level 44 | done: Check 52700936775 and Deploy 52700936807 green |
-| 2e Draft level 45 | written; Check result not read yet (see Runs) |
+| 2e Draft level 45 | done: Check 52705077806 green |
 | 3a Tune level 41 (max two probe rounds) | todo |
 | 3b Tune level 42 | todo |
 | 3c Tune level 43 | todo |
@@ -113,3 +113,9 @@ Death-target or monotonic misses: record and continue. Missing or timed-out scre
 - 2c: Check 52698477434, Deploy game 52698477435 on 064a390 (push). Read: both green.
 - 2d: Check 52700936775, Deploy game 52700936807 on 030c9d5 (push). Read: both green.
 - 2e: Check 52705077806, Deploy game 52705077778 on fb41f2d (push). NOT READ YET: the next chat reads Check before 3a.
+- 2e read: Check 52705077806 green.
+- 3 tooling (cfa0f6d): tools/levels.js (CH9_DRAFTS), routes.yml, variant-defs.js (`ch9`, round 1 = 41A..45A), variants.js
+  "bite" line (wall deaths, slides, eaten blocks, mean with/without wall+ice); variant job timeout 30 -> 90 min.
+  Check 52705493912, Deploy 52705493956.
+- Probe round 1 (all five levels, base knobs): 52706098569.
+
