@@ -12,7 +12,7 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 |---|---|
 | 1 Drafts of 46 and 47 | done (0138cd0; routes d118e0c) |
 | 2 Check saved routes, register 46 and 47 | done: registered; Check 52778180678 and Deploy 52778180554 green |
-| 3a Verify 46, 47 | open |
+| 3a Verify 46, 47 | started: run 52783194599 (scope=46-47, on dd6e5c2). NOT READ YET |
 | 3b Tune 46, 47 (max two rounds) | open |
 | 4a Twin lights in core + unit tests (incl. door behind the start, cracked block that holds) | open |
 | 4b Twin lights: controls, renderer, sounds | open |
@@ -46,7 +46,8 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 - levels.js registers CHAPTER10. docs/progress/bots.md now has BASE_SHA 9de75cf, Changed levels 46-47
   (add 48-50 there when they are registered).
 
-## Next (3a)
-- Step 2 Check is green (nothing to fix). At 15:27 UTC run 52771051181 was still running, so 3a has not started.
-- Verify has concurrency group `verify` with cancel-in-progress: do NOT start a Verify while run 52771051181
-  (chapter 9) is still running, or it is cancelled.
+## Next (finish 3a)
+- Read Verify run 52783194599 (report in docs/progress/bots-results.md once committed). If still running, say so and stop.
+  Do not start another Verify while it runs (cancel-in-progress). Then mark 3a done; 3b is next.
+- Chapter 9 Verify 52771051181 is recorded in chapter9.md. Level 45 is not in this scope, so the report may not
+  compare 46 with 45 for order; 7b (scope=all) does.
