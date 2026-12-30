@@ -14,6 +14,7 @@ export const state = {
   keys: { left: false, right: false, up: false, down: false, fine: false },
   goQueued: false,
   retryQueued: false,
+  swapQueued: false,
   hasMovedLightOnce: false,
 
   // Bridge analysis for the current screen (drawn as guides)

@@ -398,6 +398,16 @@ canvas#gameCanvas.dragging {
   cursor: not-allowed;
 }
 
+.ctrl-btn[hidden] {
+  display: none;
+}
+
+/* four buttons on a narrow phone (twin lamps) */
+.controls-bar.has-swap .ctrl-btn {
+  min-width: 0;
+  padding: 0 10px;
+}
+
 .go-btn {
   appearance: none;
   border: 1px solid rgba(56, 189, 248, 0.42);

@@ -16,7 +16,7 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 | 3b Tune 46, 47 (max two rounds) | open |
 | 4a-i Twin lamps in core + unit tests (incl. cracked block that holds) | done (5d7a3ed); Check 52806643198 green |
 | 4a-ii Door behind the start (core + unit tests) | done (b903810); Check 52806988992 and Deploy 52806988896 green |
-| 4b Twin lights: controls, renderer, sounds | open |
+| 4b Twin lights: controls, renderer, sounds | built; Check NOT READ YET |
 | 4c Twin lights: bot, solver, window-check support | open |
 | 4d Draft level 48 | open |
 | 4e Tune level 48 | open |
@@ -83,3 +83,10 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 ## 4a status
 - Done: both Check runs and the Deploy are green.
 - At 18:05 UTC on 30 Dec, Verify 52783194599 (3a) was still running. Next: read it if finished, else 4b.
+
+## 4b notes
+- Files: input.js, main.js, flow.js, state.js, dom.js, audio.js, render.js, style.css, index.html.
+- Controls: tap or click the parked lamp (a second finger works while dragging), the Swap button (shown only with two lamps), or key X.
+- Renderer: parked lamp has a dashed square ring and the label SWAP; both lamps draw light and shadows; the walker faces left when turned.
+- Sounds: sfxSwap, sfxTurn. No hint text added (the owner writes hints).
+- Owner play-test later: swap on touch, mouse and keyboard; footer with four buttons on a narrow phone.

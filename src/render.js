@@ -285,6 +285,24 @@ function drawReflectionBoss(s, walkerX) {
   ctx.restore();
 }
 
+function drawLightPool(x, y) {
+  const lightPool = ctx.createRadialGradient(x, y, 8, x, y, CONFIG.LIGHT_RANGE);
+  lightPool.addColorStop(0.0, 'rgba(253, 224, 130, 0.28)');
+  lightPool.addColorStop(0.35, 'rgba(148, 163, 196, 0.15)');
+  lightPool.addColorStop(0.78, 'rgba(71, 85, 118, 0.07)');
+  lightPool.addColorStop(0.96, 'rgba(30, 41, 68, 0.02)');
+  lightPool.addColorStop(1.0, 'rgba(9, 13, 24, 0)');
+  ctx.fillStyle = lightPool;
+  ctx.beginPath();
+  ctx.arc(x, y, CONFIG.LIGHT_RANGE, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(251, 191, 36, 0.07)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.arc(x, y, CONFIG.LIGHT_RANGE, 0, Math.PI * 2);
+  ctx.stroke();
+}
+
 export function drawScene() {
   const g = state.game;
   if (!g) return;
@@ -307,45 +325,35 @@ export function drawScene() {
   // 1. Backdrop and ground for each visible screen
   for (let k = first; k <= lastIdx; k++) drawBackdrop(k * W);
 
-  // 2. Light pool
-  const lightPool = ctx.createRadialGradient(lx, ly, 8, lx, ly, CONFIG.LIGHT_RANGE);
-  lightPool.addColorStop(0.0, 'rgba(253, 224, 130, 0.28)');
-  lightPool.addColorStop(0.35, 'rgba(148, 163, 196, 0.15)');
-  lightPool.addColorStop(0.78, 'rgba(71, 85, 118, 0.07)');
-  lightPool.addColorStop(0.96, 'rgba(30, 41, 68, 0.02)');
-  lightPool.addColorStop(1.0, 'rgba(9, 13, 24, 0)');
-  ctx.fillStyle = lightPool;
-  ctx.beginPath();
-  ctx.arc(lx, ly, CONFIG.LIGHT_RANGE, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(251, 191, 36, 0.07)';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.arc(lx, ly, CONFIG.LIGHT_RANGE, 0, Math.PI * 2);
-  ctx.stroke();
+  // 2. Light pool (one per lamp: level 48 has two)
+  const parked = g.second && g.screen === g.checkpoint ? g.second : null;
+  const lamps = parked ? [g.light, parked] : [g.light];
+  for (const lamp of lamps) drawLightPool(lamp.x, lamp.y);
 
   // 3. Cast shadows of the active screen (3-pass soft penumbra)
-  for (let i = 0; i < g.blocks.length; i++) {
-    const b = g.blocks[i];
-    if (!castsShadow(b, lx, ly)) continue; // a ghost: the missing shadow is the clue
-    if (L.screens[g.screen].hollow) { // a hollow shadow: only its dashed outline, nothing to stand on
-      const poly = buildBlockShadowPolygon(lx, ly, b, 0);
-      ctx.save();
-      ctx.setLineDash([4, 8]);
-      ctx.strokeStyle = 'rgba(203, 213, 225, 0.45)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      poly.forEach((p, k) => (k ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
-      ctx.closePath();
-      ctx.stroke();
-      ctx.restore();
-      continue;
+  for (const lamp of lamps) {
+    for (let i = 0; i < g.blocks.length; i++) {
+      const b = g.blocks[i];
+      if (!castsShadow(b, lamp.x, lamp.y)) continue; // a ghost: the missing shadow is the clue
+      if (L.screens[g.screen].hollow) { // a hollow shadow: only its dashed outline, nothing to stand on
+        const poly = buildBlockShadowPolygon(lamp.x, lamp.y, b, 0);
+        ctx.save();
+        ctx.setLineDash([4, 8]);
+        ctx.strokeStyle = 'rgba(203, 213, 225, 0.45)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        poly.forEach((p, k) => (k ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+        ctx.closePath();
+        ctx.stroke();
+        ctx.restore();
+        continue;
+      }
+      fillPolygon(buildBlockShadowPolygon(lamp.x, lamp.y, b, CONFIG.PENUMBRA_OUTER), 'rgba(4, 6, 13, 0.24)');
+      fillPolygon(buildBlockShadowPolygon(lamp.x, lamp.y, b, CONFIG.PENUMBRA_INNER), 'rgba(4, 6, 13, 0.38)');
+      fillPolygon(buildBlockShadowPolygon(lamp.x, lamp.y, b, 0), 'rgba(4, 6, 13, 0.78)');
     }
-    fillPolygon(buildBlockShadowPolygon(lx, ly, b, CONFIG.PENUMBRA_OUTER), 'rgba(4, 6, 13, 0.24)');
-    fillPolygon(buildBlockShadowPolygon(lx, ly, b, CONFIG.PENUMBRA_INNER), 'rgba(4, 6, 13, 0.38)');
-    fillPolygon(buildBlockShadowPolygon(lx, ly, b, 0), 'rgba(4, 6, 13, 0.78)');
-  }
 
+  }
   drawPortalShadows(g);
   for (let k = first; k <= lastIdx; k++) drawMirrorZone(L.screens[k]);
   drawLampBeams(g, first, lastIdx);
@@ -440,7 +448,7 @@ export function drawScene() {
       if (k === g.screen) { tmp.x = g.blocks[i].x; tmp.y = g.blocks[i].y; } // includes fallen and moved blocks
       const live = k === g.screen ? g.blocks[i] : rest[i];
       const traps = s.traps.filter((t) => t.block === i && t.kind === 'ghost');
-      const solidNow = castsShadow({ ...live, x: tmp.x, y: tmp.y }, lx, ly);
+      const solidNow = lamps.some((lamp) => castsShadow({ ...live, x: tmp.x, y: tmp.y }, lamp.x, lamp.y));
       // the tell: anything that is, or can turn, a ghost flickers faintly; harder during its warning
       let alpha = 1;
       if (src.flicker || traps.length) {
@@ -555,6 +563,7 @@ export function drawScene() {
 
   // 9. Character and light orb
   upright(g.walker.x, g.walker.y, drawCharacter, true);
+  if (parked) upright(parked.x, parked.y, () => drawParkedLamp(parked.x, parked.y));
   upright(lx, ly, () => drawLightOrb(lx, ly));
   drawMoths(g);
   drawDark(ctx, g, state.globalTime); // chapter 8
@@ -835,6 +844,9 @@ export function drawCharacter(at = null) {
   if (ch.mode === 'FALLING') {
     ctx.rotate(ch.rot);
   }
+  const back = !at && g.turned; // level 48: walking back to the door behind the start
+  ctx.save();
+  if (back) ctx.scale(-1, 1);
 
   const isMoving = ch.mode === 'WALKING';
   const stride = isMoving ? Math.sin(ch.walkCycle) : 0;
@@ -921,8 +933,11 @@ export function drawCharacter(at = null) {
   ctx.arc(6.2, -26.5 + peerDown, 1.3, 0, Math.PI * 2);
   ctx.fill();
 
+  ctx.restore(); // end of the mirrored body
+
   // Expressive '?' or '!' bubble
   if (state.alert.t > 0 && state.alert.symbol) {
+    ctx.translate(0, -bodyBob);
     ctx.fillStyle = state.alert.symbol === '!' ? '#fda4af' : '#fde68a';
     ctx.font = '800 14px -apple-system, BlinkMacSystemFont, sans-serif';
     ctx.textAlign = 'center';
@@ -930,6 +945,32 @@ export function drawCharacter(at = null) {
   }
 
   ctx.restore();
+}
+
+/** The lamp left behind (level 48): still shining, but square-ringed and labelled so it is not mistaken for the held one. */
+function drawParkedLamp(x, y) {
+  const r = CONFIG.LIGHT_RADIUS;
+  const glow = ctx.createRadialGradient(x, y, 4, x, y, 40);
+  glow.addColorStop(0, 'rgba(254, 243, 199, 0.7)');
+  glow.addColorStop(1, 'rgba(245, 158, 11, 0)');
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(x, y, 40, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#d97706';
+  ctx.beginPath();
+  ctx.arc(x, y, r * 0.75, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(253, 230, 138, 0.9)';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([5, 4]);
+  drawRoundedRect(x - r - 6, y - r - 6, (r + 6) * 2, (r + 6) * 2, 5);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#fde68a';
+  ctx.font = '800 10px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('⇄ SWAP', x, y + r + 20);
 }
 
 export function drawLightOrb(lx, ly) {

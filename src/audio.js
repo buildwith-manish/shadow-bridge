@@ -169,6 +169,17 @@ export function sfxSlide() {
   playTone(1400, 0.4, 'triangle', 0.06, 0, 420);
 }
 
+/* Chapter 10: the other lamp taken in hand; the walker turning back. */
+export function sfxSwap() {
+  playTone(620, 0.09, 'sine', 0.07, 0);
+  playTone(930, 0.12, 'sine', 0.07, 0.07);
+}
+
+export function sfxTurn() {
+  playTone(523.25, 0.16, 'triangle', 0.06, 0);
+  playTone(392, 0.24, 'triangle', 0.06, 0.13);
+}
+
 /* Chapter 8 */
 export function sfxSputter() {
   for (let i = 0; i < 5; i++) playTone(900 + (i % 2) * 500, 0.05, 'square', 0.04, i * 0.09);

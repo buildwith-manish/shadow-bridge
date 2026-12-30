@@ -1,4 +1,4 @@
-import { deathCountLabel, levelNameLabel, levelHintBar, levelPillsEl, parHintLabel, retryBtn, goBtn, victoryModal, modalTag, modalTitle, modalStars, modalDetail, modalNextBtn, canvas } from './dom.js';
+import { deathCountLabel, levelNameLabel, levelHintBar, levelPillsEl, parHintLabel, retryBtn, goBtn, victoryModal, modalTag, modalTitle, modalStars, modalDetail, modalNextBtn, canvas, swapBtn } from './dom.js';
 import { sfxClick } from './audio.js';
 import { bestStars, saveStars } from './save.js';
 import { state } from './state.js';
@@ -68,6 +68,10 @@ export function syncControlsUI() {
   const g = state.game;
   const lvl = LEVELS[state.levelIndex];
   const n = g.level.screens.length;
+  if (swapBtn.hidden !== !g.second) {
+    swapBtn.hidden = !g.second;
+    swapBtn.parentElement.classList.toggle('has-swap', !!g.second);
+  }
   const key = `${state.levelIndex}:${g.screen}`;
   if (cache.key !== key) {
     cache.key = key;
@@ -108,6 +112,7 @@ export function loadLevel(idx) {
   state.pointer.target = null;
   state.goQueued = false;
   state.retryQueued = false;
+  state.swapQueued = false;
   state.bridge = { connected: false, gaps: [], segments: [] };
   state.ahaTimer = 0;
   state.alert.symbol = '';

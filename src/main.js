@@ -5,7 +5,7 @@ import { keyboardMove, releaseDrag, reanchorDrag } from './input.js';
 import { step, drainEvents, analyzeBridge, windTell, dawnTell, iceTell } from './core/game.js';
 import { darkTick } from './dark-ui.js';
 import { state } from './state.js';
-import { calm, sfxGo, sfxFall, sfxWin, sfxAha, sfxCheckpoint, sfxCrunch, sfxClick, sfxGhost, sfxRail, sfxBite, sfxLampOn, sfxLampWarn, sfxWind, sfxMoth, sfxMothOff, sfxPortal, sfxCrack, sfxShatter, sfxCue, sfxDawn, sfxBurn, sfxIceCreak, sfxSlide } from './audio.js';
+import { calm, sfxGo, sfxFall, sfxWin, sfxAha, sfxCheckpoint, sfxCrunch, sfxClick, sfxGhost, sfxRail, sfxBite, sfxLampOn, sfxLampWarn, sfxWind, sfxMoth, sfxMothOff, sfxPortal, sfxCrack, sfxShatter, sfxCue, sfxDawn, sfxBurn, sfxIceCreak, sfxSlide, sfxSwap, sfxTurn } from './audio.js';
 import { spawnBridgeAhaParticles, spawnVictoryParticles, spawnFootPuff } from './particles.js';
 import { resizeCanvas, view } from './canvas.js';
 import { DEV } from './data/all.js';
@@ -24,11 +24,14 @@ const telemetry = startTelemetry();
 
 function buildInput() {
   const input = {
-    finger: state.pointer.active ? state.pointer.target : null, // the core maps it to the light (reversed in chapter 6)
+    // not on a swap tick: the old target belongs to the lamp being put down
+    finger: state.pointer.active && !state.swapQueued ? state.pointer.target : null, // the core maps it to the light (reversed in chapter 6)
     move: keyboardMove(),
     go: state.goQueued,
-    retry: state.retryQueued
+    retry: state.retryQueued,
+    swap: state.swapQueued
   };
+  state.swapQueued = false;
   state.goQueued = false;
   state.retryQueued = false;
   return input;
@@ -57,6 +60,12 @@ function handleEvent(ev) {
       wasConnected = false;
       state.alert.symbol = '?';
       state.alert.t = 0.85;
+      break;
+    case 'swap':
+      sfxSwap();
+      break;
+    case 'turn':
+      sfxTurn();
       break;
     case 'rail':
       sfxRail();
@@ -99,7 +108,9 @@ function frame(now) {
   acc += real;
   let n = 0;
   while (acc >= CONFIG.DT && n < MAX_STEPS_PER_FRAME) {
-    step(g, buildInput());
+    const input = buildInput();
+    step(g, input);
+    if (input.swap) reanchorDrag(); // the finger keeps its place: the lamp now held does not jump to it
     acc -= CONFIG.DT;
     n++;
   }

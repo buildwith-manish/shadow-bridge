@@ -1,6 +1,6 @@
 import { CONFIG } from './config.js';
 import { toFinger, viewY } from './core/controls.js';
-import { canvas, soundToggleBtn, retryBtn, goBtn, restartBtn, victoryModal, modalReplayBtn, modalNextBtn } from './dom.js';
+import { canvas, soundToggleBtn, swapBtn, retryBtn, goBtn, restartBtn, victoryModal, modalReplayBtn, modalNextBtn } from './dom.js';
 import { ensureAudio, sfxClick, toggleSound } from './audio.js';
 import { state } from './state.js';
 import { loadLevel, handleGoPressed, handleRetryPressed, handleRestartPressed, closeLevelSelect } from './flow.js';
@@ -33,12 +33,29 @@ function endDrag() {
   canvas.classList.remove('dragging');
 }
 
+/** Queue a change of hands between the twin lamps (level 48). The core decides whether it is allowed. */
+function queueSwap() {
+  const g = state.game;
+  if (g.second && g.mode !== 'VICTORY') state.swapQueued = true;
+}
+
+/** Is this point on the parked lamp (and nearer to it than to the held one)? */
+const SWAP_TOUCH_RADIUS = 30;
+function onParkedLamp(pt) {
+  const g = state.game;
+  if (!g.second) return false;
+  const d = Math.hypot(pt.x - g.second.lx, pt.y - g.second.ly);
+  return d <= SWAP_TOUCH_RADIUS && d < Math.hypot(pt.x - g.light.lx, pt.y - g.light.ly);
+}
+
 canvas.addEventListener('pointerdown', (e) => {
   ensureAudio();
   const g = state.game;
-  if (g.mode === 'VICTORY' || state.pointer.active) return; // ignore extra fingers
-  e.preventDefault();
+  if (g.mode === 'VICTORY') return;
   const pt = clientToLocal(e.clientX, e.clientY);
+  if (onParkedLamp(pt)) queueSwap(); // tapping the parked lamp takes it in hand, also with a second finger
+  if (state.pointer.active) return; // ignore extra fingers
+  e.preventDefault();
   state.pointer.active = true;
   state.pointer.id = e.pointerId;
   // Keep the grab offset so the light does not jump under the finger
@@ -88,6 +105,7 @@ export function reanchorDrag() {
 export function releaseDrag() { endDrag(); }
 
 goBtn.addEventListener('click', () => { ensureAudio(); handleGoPressed(); });
+swapBtn.addEventListener('click', () => { ensureAudio(); queueSwap(); });
 retryBtn.addEventListener('click', () => { ensureAudio(); handleRetryPressed(); });
 restartBtn.addEventListener('click', () => { ensureAudio(); handleRestartPressed(); });
 soundToggleBtn.addEventListener('click', () => { soundToggleBtn.textContent = toggleSound() ? '🔊' : '🔇'; });
@@ -124,6 +142,10 @@ window.addEventListener('keydown', (e) => {
     state.keys[KEYMAP[e.key]] = true;
     state.keys.fine = e.shiftKey;
     state.hasMovedLightOnce = true;
+  } else if (e.key === 'x' || e.key === 'X') {
+    e.preventDefault();
+    ensureAudio();
+    if (!e.repeat) queueSwap();
   } else if (e.key === ' ' || e.key === 'Enter') {
     e.preventDefault();
     ensureAudio();
