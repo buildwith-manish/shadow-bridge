@@ -17,7 +17,10 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 | 4a-i Twin lamps in core + unit tests (incl. cracked block that holds) | done (5d7a3ed); Check 52806643198 green |
 | 4a-ii Door behind the start (core + unit tests) | done (b903810); Check 52806988992 and Deploy 52806988896 green |
 | 4b Twin lights: controls, renderer, sounds | built (c7aeaaf); Check 52810035300 green; Deploy rerun 52812184982 NOT READ YET |
-| 4c Twin lights: bot, solver, window-check support | open |
+| 4c-i Twin lamps: solver search + route replay | built; Check NOT READ YET |
+| 4c-ii Door behind the start: solver + tests/helpers | open |
+| 4c-iii Window check for twin lamps and door behind (window.js, probe.js routes) | open |
+| 4c-iv Human bot: twin lamps and door behind | open |
 | 4d Draft level 48 | open |
 | 4e Tune level 48 | open |
 | 5a Draft level 49 | done (done early, at the owner's request, while 3a ran) |
@@ -91,3 +94,12 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 - Sounds: sfxSwap, sfxTurn. No hint text added (the owner writes hints).
 - Owner play-test later: swap on touch, mouse and keyboard; footer with four buttons on a narrow phone.
 - Deploy 52810035194 failed at deploy-pages ("No artifacts named github-pages", although the artifact was uploaded). Started again by hand.
+
+## 4c-i notes
+- 4c was split in four (too big for one chat).
+- Files: tools/bots/solver.js (`searchTwin`, `parkSpots`, `MAX_SWAPS` 2), route.js, routes-io.js, tests/twin-solver.test.js.
+- A route may carry `park: [x, y]` (second lamp left there before GO) and `swaps: [slice]`. One-lamp screens use the same search as before.
+- Known limits: one parked position per (swap count, cell), parking spots on a coarse grid (80 x 60), at most 2 swaps. It can miss a route, not invent one (every route is replayed through step()). Twin lamps with moving stones or moths throw.
+- Cost on a real twin screen is UNMEASURED (up to about 20 parking spots per search).
+- For 4c-iii: probe.js and window.js build route objects without `extras()` from route.js, and pass no `park`.
+- At the start of 4c-i, Verify 52783194599 (3a) and Deploy rerun 52812184982 (4b) still showed in_progress.

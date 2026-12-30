@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { levelHash } from './hash.js';
+import { extras } from './route.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const ROUTES_DIR = path.join(root, 'tests/routes');
@@ -12,7 +13,7 @@ export function saveRoutes(levelDef, solved) {
   fs.mkdirSync(ROUTES_DIR, { recursive: true });
   const rows = solved.screens.map((s) => JSON.stringify({
     screen: s.screen, id: s.id, solved: s.solved, slack: s.slack, needsMovement: s.needsMovement,
-    ...(s.route ? { goClock: s.route.goClock, slice: s.route.slice, path: s.route.path, ...(s.route.shakes ? { shakes: s.route.shakes } : {}) } : {})
+    ...(s.route ? { goClock: s.route.goClock, slice: s.route.slice, path: s.route.path, ...extras(s.route) } : {})
   }));
   const text = `{"levelId":${levelDef.id},"levelHash":"${levelHash(levelDef)}","screens":[\n${rows.join(',\n')}\n]}\n`;
   fs.writeFileSync(routeFile(levelDef.id), text);
@@ -27,5 +28,5 @@ export function loadRoutes(levelId) {
 
 /** Routes ready for routeController, one per screen. */
 export function routesOf(saved) {
-  return saved.screens.filter((s) => s.solved).map((s) => ({ screen: s.screen, goClock: s.goClock, slice: s.slice, path: s.path, ...(s.shakes ? { shakes: s.shakes } : {}) }));
+  return saved.screens.filter((s) => s.solved).map((s) => ({ screen: s.screen, goClock: s.goClock, slice: s.slice, path: s.path, ...extras(s) }));
 }

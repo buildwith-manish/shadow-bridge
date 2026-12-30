@@ -1,6 +1,6 @@
 import { CONFIG } from '../../src/config.js';
 import { bitten, clampLight, clockPeriod, dawnCaught, dawnStates, lungeClock, gameAtScreen, mothLeaves, mothVelocity, probeBlocks, slideStep, slowestSpeed, supportedWith, walkerPath, step } from '../../src/core/game.js';
-import { routeController, verifySlack, WIGGLE_STEP } from './route.js';
+import { extras, routeController, verifySlack, WIGGLE_STEP } from './route.js';
 
 /* =====================================================================
  * SOLVER BOT
@@ -39,6 +39,7 @@ const cellX = (c) => X0 + (c % NX) * GRID;
 const cellY = (c) => Y0 + Math.floor(c / NX) * GRID;
 
 export const SLACK_STEPS = [0, 10, 20, 30, 40, 50, 60];
+export const MAX_SWAPS = 2;                   // twin lamps: swaps a route may use after GO
 
 function offsetsFor(speedFrac) {
   const reach = CONFIG.LIGHT_SPEED * CONFIG.DT * SLICE_TICKS * speedFrac;
@@ -144,7 +145,13 @@ export function searchScreen(base, screenIndex, goClock, opts = {}) {
   for (let n = 0; n <= nTicks + shift; n++) blocksAt[n] = probeBlocks(g, screenIndex, goClock + n * CONFIG.DT, walkerX(Math.max(0, n - 1)));
   const camX = g.cam.x;
   let nodes = 0;
-  if (s.blocks.some((b) => b.rail || b.slide || b.shy) || s.moths.some((m) => m.acts && m.fast == null)) {
+  const movers = s.blocks.some((b) => b.rail || b.slide || b.shy) || s.moths.some((m) => m.acts && m.fast == null);
+  if (s.twinLight) {
+    if (movers) throw new Error(`${s.id}: the solver has no search for twin lamps with moving stones or moths`);
+    const park = opts.park || [s.twinLight.x, s.twinLight.y];
+    return searchTwin({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, walkerX, camX, still, park, reach: CONFIG.LIGHT_SPEED * CONFIG.DT * SLICE_TICKS * sf });
+  }
+  if (movers) {
     return searchRail({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, walkerX, camX, still });
   }
 
@@ -267,6 +274,132 @@ export function searchScreen(base, screenIndex, goClock, opts = {}) {
     c = parent[k * NC + c];
   }
   return { found: true, goClock, path, nodes };
+}
+
+/* TWIN LAMPS (level 48). Both lamps cast the same shadows, so a swap only changes which position the hand moves.
+ * A node is (swaps used, cell of the held lamp) and carries where the parked lamp stands; the first (nearest) parent
+ * wins. Before GO the player may leave the second lamp anywhere: `park` is that spot (solveScreen tries several).
+ * That can miss a route, never invent one: every route is replayed through step(). */
+function searchTwin({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, walkerX, camX, still, park, reach }) {
+  const s = g.level.screens[screenIndex];
+  const planes = still ? 1 : MAX_SWAPS + 1;
+  const size = planes * NC;
+  const parent = new Int32Array(L * size).fill(-1);
+  const seen = new Uint8Array(L * size);
+  const swapped = new Uint8Array(L * size);
+  const px = new Float64Array(L * size), py = new Float64Array(L * size); // the parked lamp at each node
+  const locks = (s.dark || []).filter((w) => w.lock);
+  const lockedLayer = (k) => locks.some((w) => walkerX((k - 1) * SLICE_TICKS) < w.to && walkerX(k * SLICE_TICKS) >= w.from);
+  const moves = offsets.slice().sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1]));
+  let nodes = 0;
+
+  const supported = (n, lx, ly, qx, qy) => shifts.every((d) => {
+    const m = Math.max(0, n + d);
+    if (bitten(s, goClock, walkerX(m))) return false;
+    return supportedWith(g, screenIndex, blocksAt[m], camX + lx, ly, walkerX(m), { x: camX + qx, y: qy });
+  });
+  // slack: the finger is off by the same amount when it leaves the parked lamp and while it holds the other
+  const safe = (n, lx, ly, qx, qy) => {
+    if (!supported(n, lx, ly, qx, qy)) return false;
+    for (const q of r > 0 ? [r, r / 2] : []) {
+      for (const [ux, uy] of RING) if (!supported(n, lx + ux * q, ly + uy * q, qx + ux * q, qy + uy * q)) return false;
+    }
+    return true;
+  };
+  const allowed = (n, lx, ly) => {
+    const c = clampLight(g, lx, ly, blocksAt[n]);
+    return Math.abs(c.x - lx) < 0.5 && Math.abs(c.y - ly) < 0.5;
+  };
+  // one slice: the held lamp chases cell c from (sx, sy) while the other stays at (qx, qy)
+  const edge = (k, sx, sy, c, qx, qy) => {
+    nodes++;
+    const cx = cellX(c), cy = cellY(c);
+    if (!allowed(k * SLICE_TICKS, cx, cy)) return false;
+    for (let j = 1; j <= SLICE_TICKS; j++) {
+      const [lx, ly] = chase(sx, sy, cx, cy, j);
+      if (!safe((k - 1) * SLICE_TICKS + j, lx, ly, qx, qy)) return false;
+    }
+    return true;
+  };
+
+  let frontier = []; // node ids inside one layer: plane * NC + cell
+  for (let c = 0; c < NC; c++) {
+    if (allowed(0, cellX(c), cellY(c)) && safe(0, cellX(c), cellY(c), park[0], park[1])) {
+      seen[c] = 1; px[c] = park[0]; py[c] = park[1]; frontier.push(c);
+    }
+  }
+  for (let k = 1; k < L && frontier.length; k++) {
+    const base_ = k * size;
+    const prev = (k - 1) * size;
+    const next = [];
+    const locked = lockedLayer(k);
+    const take = (id, from, qx, qy, swap) => {
+      const at = base_ + id;
+      seen[at] = 1; parent[at] = from; px[at] = qx; py[at] = qy; swapped[at] = swap;
+      next.push(id);
+    };
+    // moves first, smallest first: a route swaps only where it has to
+    for (const [dx, dy] of locked ? [[0, 0]] : moves) {
+      for (const id of frontier) {
+        const p = id % NC;
+        const ci = (p % NX) + dx, cj = Math.floor(p / NX) + dy;
+        if (ci < 0 || ci >= NX || cj < 0 || cj >= NY) continue;
+        const c = cj * NX + ci;
+        const to = id - p + c;
+        if (seen[base_ + to]) continue;
+        const from = prev + id;
+        if (edge(k, cellX(p), cellY(p), c, px[from], py[from])) take(to, from, px[from], py[from], 0);
+      }
+    }
+    if (!still && !locked && k >= 2) {
+      const span = Math.ceil(reach / GRID) + 1;
+      for (const id of frontier) {
+        const plane = Math.floor(id / NC);
+        if (plane + 1 >= planes) continue;
+        const p = id % NC;
+        const from = prev + id;
+        const hx = px[from], hy = py[from]; // the hand takes the parked lamp ...
+        const qx = cellX(p), qy = cellY(p); // ... and leaves the one it held
+        const hi = Math.round((hx - X0) / GRID), hj = Math.round((hy - Y0) / GRID);
+        for (let cj = Math.max(0, hj - span); cj <= Math.min(NY - 1, hj + span); cj++) {
+          for (let ci = Math.max(0, hi - span); ci <= Math.min(NX - 1, hi + span); ci++) {
+            const c = cj * NX + ci;
+            const to = (plane + 1) * NC + c;
+            if (seen[base_ + to] || Math.hypot(cellX(c) - hx, cellY(c) - hy) > reach + 1e-9) continue;
+            if (edge(k, hx, hy, c, qx, qy)) take(to, from, qx, qy, 1);
+          }
+        }
+      }
+    }
+    frontier = next;
+  }
+  if (!frontier.length) return { found: false, nodes };
+
+  const path = new Array(L);
+  const swaps = [];
+  let at = (L - 1) * size + frontier[0];
+  for (let k = L - 1; k >= 0; k--) {
+    const c = (at % size) % NC;
+    path[k] = [cellX(c), cellY(c)];
+    if (swapped[at]) swaps.unshift(k);
+    at = parent[at];
+  }
+  const moved = park[0] !== s.twinLight.x || park[1] !== s.twinLight.y;
+  return { found: true, goClock, path, nodes, ...(moved ? { park } : {}), ...(swaps.length ? { swaps } : {}) };
+}
+
+/** Where a route may leave the second lamp before GO: where it starts, then a coarse grid the game lets a lamp reach. */
+export function parkSpots(base, screenIndex) {
+  const s = base.level.screens[screenIndex];
+  const start = [s.twinLight.x, s.twinLight.y];
+  const out = [start];
+  for (let y = Y0 + 2 * GRID; y <= Y1; y += 6 * GRID) {
+    for (let x = X0 + 4 * GRID; x <= X1; x += 8 * GRID) {
+      const c = clampLight(base, x, y);
+      if (Math.abs(c.x - x) < 0.5 && Math.abs(c.y - y) < 0.5) out.push([x, y]);
+    }
+  }
+  return out;
 }
 
 /* A rail screen has more state: how far each moving block (a rail, a slider, shy or bold stones) has moved,
@@ -499,29 +632,32 @@ export function solveScreen(levelDef, screenIndex, { slackSteps = SLACK_STEPS, q
 
   // Does a light that never moves solve it?
   out.needsMovement = true;
-  for (const t of clocks) {
-    const res = searchScreen(base, screenIndex, t, { still: true, r: 0 });
+  const parks = s.twinLight ? parkSpots(base, screenIndex) : [undefined];
+  const starts = clocks.flatMap((t) => parks.map((park) => ({ t, park })));
+  for (const { t, park } of starts) {
+    const res = searchScreen(base, screenIndex, t, { still: true, r: 0, park });
     out.nodes += res.nodes;
     if (res.found) { out.needsMovement = false; out.stillClock = t; break; }
   }
 
-  let alive = clocks;
+  let alive = starts;
   let best = null;
   for (const r of slackSteps) {
     const winners = [];
-    for (const t of alive) {
+    for (const item of alive) {
+      const { t, park } = item;
       let verified = null;
       for (const speedFrac of [0.85, 0.6, 0.4]) {
-        const res = searchScreen(base, screenIndex, t, { r, speedFrac });
+        const res = searchScreen(base, screenIndex, t, { r, speedFrac, park });
         out.nodes += res.nodes;
         out.tries++;
         if (!res.found) { if (speedFrac === 0.85) break; else continue; }
-        const route = { screen: screenIndex, goClock: t, slice: SLICE_TICKS, path: res.path, ...(res.shakes ? { shakes: res.shakes } : {}) };
+        const route = { screen: screenIndex, goClock: t, slice: SLICE_TICKS, path: res.path, ...extras(res) };
         const rep = verifySlack(levelDef, screenIndex, route, r);
         if (rep.ok) { verified = { route, speedFrac, replay: rep }; break; }
       }
       if (verified) {
-        winners.push(t);
+        winners.push(item);
         if (!best || r > best.r) best = { r, ...verified };
         if (quick) break;
       }

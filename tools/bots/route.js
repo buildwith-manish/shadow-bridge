@@ -18,12 +18,17 @@ const mothSitting = (g) => {
  * ROUTES
  *
  * A route is the saved answer for one screen:
- *   { screen, goClock, slice, path: [[x, y], ...] }
+ *   { screen, goClock, slice, path: [[x, y], ...], shakes?, park?, swaps? }
  * goClock : clock value when GO is pressed (the light waits at path[0])
  * path[k] : where the light has to be at the end of slice k after GO.
  *           While a slice runs, the pointer sits on path[k].
+ * park    : twin lamps: where to leave the second lamp before GO
+ * swaps   : twin lamps: the slices whose first tick presses swap
  * Replaying a route through the real step() is the proof.
  * ===================================================================== */
+
+/** The optional fields of a route (or of a search result that becomes one). */
+export const extras = (r) => ({ ...(r.shakes ? { shakes: r.shakes } : {}), ...(r.park ? { park: r.park } : {}), ...(r.swaps ? { swaps: r.swaps } : {}) });
 
 /** Controller for one route list (one entry per screen). Same input shape as the game's input. */
 export function routeController(routes, { perturb = null, shift = 0 } = {}) {
@@ -40,6 +45,13 @@ export function routeController(routes, { perturb = null, shift = 0 } = {}) {
       readyEp = g.mothEp;
       if (mothSitting(g)) return wiggle(g); // a moth landed before GO: shake it off first
       const inp = { target: { x: start[0], y: start[1] } };
+      if (r.park && g.second) { // carry the held lamp to the parking spot, swap, then take the other to the start
+        const spot = { x: r.park[0] + o0[0], y: r.park[1] + o0[1] };
+        const to = clampLight(g, spot.x, spot.y);
+        if (Math.hypot(g.second.lx - to.x, g.second.ly - to.y) >= 0.01) {
+          return Math.hypot(g.light.lx - to.x, g.light.ly - to.y) < 0.01 ? { swap: true, target: inp.target } : { target: spot };
+        }
+      }
       // the light can only get as far as the game lets it (zone, view edge)
       const reach = clampLight(g, start[0], start[1]);
       const atStart = Math.hypot(g.light.lx - reach.x, g.light.ly - reach.y) < 0.01;
@@ -56,7 +68,9 @@ export function routeController(routes, { perturb = null, shift = 0 } = {}) {
       const at = r.shakes ? r.shakes[g.mothEp - readyEp] : null; // the wiggle of this moth visit, if the route shakes it off
       if (at != null && n + 1 >= at && mothSitting(g)) return wiggle(g);
       const o = off(n);
-      return { target: { x: p[0] + o[0], y: p[1] + o[1] } };
+      const target = { x: p[0] + o[0], y: p[1] + o[1] };
+      const m = n + shift; // m = (k - 1) * slice on the first tick of slice k
+      return r.swaps && m % r.slice === 0 && r.swaps.includes(m / r.slice + 1) ? { swap: true, target } : { target };
     }
     return {};
   };
