@@ -57,4 +57,4 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
   (CH10_DRAFTS includes it), and add 49 to Changed levels in this file and bots.md then.
 - Known issues for 5b: all six screens are untuned and unchecked for solvability. 49.3 (mirror + wall) is a new mix.
 - Verify 52783194599 was still running when 5a was done; 3a is still to be read.
-- 5a: Check 52798322474, Deploy 52798322374 on bac6512. NOT READ YET: read Check before the next sub-step.
+- 5a: Check 52798322474, Deploy 52798322374 on bac6512. Both green.
