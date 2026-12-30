@@ -174,6 +174,8 @@ Tooling: tools/ch9-screens.js (recipes), tools/screen-probe.js, probe.yml mode "
 - Start: main at d1ab609. Check and Deploy were red on cd89e50 and 9671d96. On 9671d96 the failures were the stale
   level 42 route (tests 66, 71); d1ab609 saved new routes but was `[skip ci]`, so it was never checked. This push checks it.
 
-## Verify 52771051181 (on 9de75cf), read during chapter 10 step 2
-- Still running: 377 jobs success, 2 skipped, 0 failed, 1 in progress (`windows L38 s8`). No report yet.
-- Result: UNVERIFIED until the run finishes and its report is read.
+## Verify 52771051181 (on 9de75cf), final result
+- Finished: 378 jobs success, 2 skipped, 1 failed (the report job's PASS RULE step). `windows L38 s8` finished.
+- No UNVERIFIED or NOT RUN entries in bots-results.md (committed as 41e4a0d). Layout hashes of 1-40 identical to BASE_SHA.
+- Death target misses (recorded): 26 (4, band 7-10), 41 (9), 42 (7), 43 (7) below 10-16; 44 (17) above 10-16.
+- Monotonic misses (recorded): 24, 26, 38, 41, 42, 45.
