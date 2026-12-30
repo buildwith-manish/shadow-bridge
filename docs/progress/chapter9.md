@@ -163,3 +163,7 @@ Tooling: tools/ch9-screens.js (recipes), tools/screen-probe.js, probe.yml mode "
 - Round 1: probe 52736456234 on 89d8663 (Check 52736459354 green). Most screens INVALID from probe-tool bugs; valid: 41.4, 42.3,
   43.3, 43.4, 44.4, 44.5, 45.4.
 - Round 2: probe 52738952912 on 05a0b2a (tool fixed, targeted variants for 42.4, 43.2, 43.3).
+- Round 2 results: 42.4 (l260b2), 43.2 (front wall with a GO deadline, no ice) and 43.3 (wall flash, only the tall block's shade is
+  safe) are solvable and hard. Six slow screens cancelled (window check too slow; probe now skips it for easy variants).
+- Round 3: probe 52748093255 on ad21658. Picks are in PICKS (drafts/chapter9.js), recipes in drafts/chapter9-hard.js.
+- Sum of picked per-screen medium means (20 runs): 41 ~12, 42 ~12, 43 ~9 (round 4 running), 44 ~15, 45 ~16.

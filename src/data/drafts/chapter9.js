@@ -28,6 +28,7 @@
  * ===================================================================== */
 import { CONFIG } from '../../config.js';
 import { block, faller, ghost, level, moth, runner, screen, stone, withExit } from '../sections.js';
+import { RECIPES } from './chapter9-hard.js';
 
 const ZONE = { x: 130, y: 26, w: 700, h: 130 };
 const LONG = { gap: [240, 700], light: [330, 90], zone: ZONE, blocks: [block(300, 240, 210, 26), block(500, 225, 200, 26)] };
@@ -156,5 +157,16 @@ export const KNOBS = {
   }
 };
 
-export const build = (id, k = KNOBS[id]) => level({ id, title: TITLES[id] }, BUILDERS[id](k));
+/** The harder pass: which recipe of chapter9-hard.js each screen uses, from the per-screen probes. 42.2 and 42.3 stay plain
+ * (every addition was unsolvable, too narrow or easier). */
+export const PICKS = {
+  '41.1': 'b1', '41.2': 'b2', '41.3': 'b2', '41.4': 'g',
+  '42.1': 'b2a', '42.4': 'l260b2',
+  '43.1': 'b2w', '43.2': 'fr25b2h', '43.3': 'fl', '43.4': 'b2w',
+  '44.1': 'b2', '44.2': 'b2', '44.3': 'b2', '44.4': 'b2', '44.5': 'g',
+  '45.1': 'b2', '45.3': 'b1', '45.5': 'g'
+};
+const harden = (id, screens, picks) => screens.map((s, i) => (picks[`${id}.${i + 1}`] ? RECIPES[picks[`${id}.${i + 1}`]](s) : s));
+
+export const build = (id, k = KNOBS[id], picks = PICKS) => level({ id, title: TITLES[id] }, harden(id, BUILDERS[id](k), picks));
 export const DRAFT_LEVELS = Object.keys(BUILDERS).map((id) => build(Number(id)));
