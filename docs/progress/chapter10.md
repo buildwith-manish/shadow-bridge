@@ -16,7 +16,7 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 | 3b Tune 46, 47 (max two rounds) | open |
 | 4a-i Twin lamps in core + unit tests (incl. cracked block that holds) | done (5d7a3ed); Check 52806643198 green |
 | 4a-ii Door behind the start (core + unit tests) | done (b903810); Check 52806988992 and Deploy 52806988896 green |
-| 4b Twin lights: controls, renderer, sounds | built; Check NOT READ YET |
+| 4b Twin lights: controls, renderer, sounds | built (c7aeaaf); Check 52810035300, Deploy 52810035194 NOT READ YET |
 | 4c Twin lights: bot, solver, window-check support | open |
 | 4d Draft level 48 | open |
 | 4e Tune level 48 | open |
