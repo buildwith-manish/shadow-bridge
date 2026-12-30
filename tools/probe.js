@@ -49,14 +49,14 @@ if (mode === 'windows') {
       const diag = [];
       if (m.timed && !m.unbounded && m.widthMs === 0) { // why: for each finger shift, did the search fail or the replay?
         const { searchScreen, SLICE_TICKS } = await import('./bots/solver.js');
-        const { replayScreen } = await import('./bots/route.js');
+        const { extras, replayScreen } = await import('./bots/route.js');
         const { gameAtScreen } = await import('../src/core/game.js');
         const base = gameAtScreen(lv, i);
         for (const ms of [0, 20, 60, 150, 300]) {
           const shift = Math.round(ms / 2000 / CONFIG.DT);
           const res = searchScreen(base, i, 1.0, { shift, speedFrac: 0.85 });
           if (!res.found) { diag.push(`${ms} ms: search found nothing`); continue; }
-          const route = { screen: i, goClock: res.goClock, slice: SLICE_TICKS, path: res.path, ...(res.shakes ? { shakes: res.shakes } : {}) };
+          const route = { screen: i, goClock: res.goClock, slice: SLICE_TICKS, path: res.path, ...extras(res) };
           const reps = [-shift, 0, shift].map((d) => { const r = replayScreen(lv, i, route, { shift: d }); return `${d}:${r.ok ? 'ok' : r.reason + '@' + Math.round(r.x || 0)}`; });
           diag.push(`${ms} ms: route found, replays ${reps.join(' ')}`);
         }
@@ -72,7 +72,7 @@ if (mode === 'mothwin') {
   // GO clocks the solver models and for each finger slack the window tool tries, the route's first cell, its shakes, and the
   // replay through step() with the finger 0, 9 and 18 ticks (0.075 s / 0.15 s) early (+) and late (-): ok, or what killed it and where.
   const { searchScreen, goClocks, SLICE_TICKS } = await import('./bots/solver.js');
-  const { replayScreen } = await import('./bots/route.js');
+  const { extras, replayScreen } = await import('./bots/route.js');
   const { gameAtScreen } = await import('../src/core/game.js');
   const { WINDOW_SLACK } = await import('./bots/window.js');
   for (const item of list.split(',')) {
@@ -86,7 +86,7 @@ if (mode === 'mothwin') {
       for (const r of [WINDOW_SLACK, 20, 10, 0]) {
         const res = searchScreen(base, i, start, { r, speedFrac: 0.85 });
         if (!res.found) { lines.push(`clock ${start} r${r}: no route`); continue; }
-        const route = { screen: i, goClock: res.goClock, slice: SLICE_TICKS, path: res.path, ...(res.shakes ? { shakes: res.shakes } : {}) };
+        const route = { screen: i, goClock: res.goClock, slice: SLICE_TICKS, path: res.path, ...extras(res) };
         const out = [-18, -9, 0, 9, 18].map((d) => { const q = replayScreen(lv, i, route, { shift: d }); return `${d}:${q.ok ? 'ok' : `${q.reason}@${Math.round(q.x || 0)}`}`; });
         lines.push(`clock ${start} r${r}: go ${res.goClock} shakes ${JSON.stringify(res.shakes)} first ${JSON.stringify(res.path[0])} last ${JSON.stringify(res.path[res.path.length - 1])} | ${out.join(' ')}`);
       }
@@ -261,7 +261,7 @@ if (mode === 'diag') {
   // Chapter 3 diagnostic: "13.2:150" = screen 2 of level 13 at a 150 ms finger shift. Prints the route (light every
   // 0.25 s), then replays it at -shift, 0, +shift and says what is under the walker when it falls.
   const { searchScreen, SLICE_TICKS } = await import('./bots/solver.js');
-  const { routeController } = await import('./bots/route.js');
+  const { extras, routeController } = await import('./bots/route.js');
   const { gameAtScreen } = await import('../src/core/game.js');
   const { lampLit } = await import('../src/core/lamp.js');
   for (const item of list.split(',')) {
@@ -274,7 +274,7 @@ if (mode === 'diag') {
     const res = searchScreen(base, i, 1.0, { shift, speedFrac: 0.85 });
     const lines = [`search at ${ms} ms (shift ${shift} ticks): ${res.found ? 'found' : 'NOT found'}`];
     if (!res.found) { say(`diag ${item}`, lines); continue; }
-    const route = { screen: i, goClock: res.goClock, slice: SLICE_TICKS, path: res.path, ...(res.shakes ? { shakes: res.shakes } : {}) };
+    const route = { screen: i, goClock: res.goClock, slice: SLICE_TICKS, path: res.path, ...extras(res) };
     lines.push('path every 0.25 s: ' + res.path.filter((_, k) => k % 10 === 0).map((p) => `${n(p[0])},${n(p[1])}`).join(' '));
     for (const d of [-shift, 0, shift]) {
       const g = gameAtScreen(lv, i);

@@ -1,7 +1,7 @@
 import { clockPeriod, dawnCaught, dawnStates, gameAtScreen, lungeClock } from '../../src/core/game.js';
 import { CONFIG } from '../../src/config.js';
 import { goClocks, searchScreen, SLICE_TICKS } from './solver.js';
-import { replayScreen } from './route.js';
+import { extras, replayScreen } from './route.js';
 
 /* Trap screens. Traps fire by position, so the GO clock does not matter; what matters is how
  * early or late the finger may be. A window of W ms means there is a route that still wins when
@@ -30,7 +30,7 @@ export function measureTrapWindow(levelDef, screenIndex) {
   if (mothy) {
     for (const r of [WINDOW_SLACK, 20, 10, 0]) {
       const res = searchScreen(base, screenIndex, start, { r, speedFrac: 0.85 });
-      if (res.found) mothRoutes.push({ screen: screenIndex, goClock: res.goClock, slice: SLICE_TICKS, path: res.path, ...(res.shakes ? { shakes: res.shakes } : {}) });
+      if (res.found) mothRoutes.push({ screen: screenIndex, goClock: res.goClock, slice: SLICE_TICKS, path: res.path, ...extras(res) });
     }
   }
   for (const widthMs of TRAP_WINDOWS) {
@@ -41,7 +41,7 @@ export function measureTrapWindow(levelDef, screenIndex) {
     for (const r of robust ? [WINDOW_SLACK, 0] : [0]) {
       const res = searchScreen(base, screenIndex, start, r ? { shift, speedFrac: 0.85, r } : { shift, speedFrac: 0.85 });
       if (!res.found) continue;
-      const route = { screen: screenIndex, goClock: res.goClock, slice: SLICE_TICKS, path: res.path, ...(res.shakes ? { shakes: res.shakes } : {}) };
+      const route = { screen: screenIndex, goClock: res.goClock, slice: SLICE_TICKS, path: res.path, ...extras(res) };
       if ([-shift, 0, shift].every((d) => replayScreen(levelDef, screenIndex, route, { shift: d }).ok)) return { widthMs };
     }
   }
