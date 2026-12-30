@@ -721,3 +721,8 @@ fa('Z35z', 35, { two: true, one: 'shelf', tw: 120, tshut: 1.0, tperiod: 1.8 });
 fa('Z35A', 35, { two: true, one: 'slab', tw2: 120, tshut: 1.0, tperiod: 1.8, tf: [[0, 330, 0.6, 300]] });
 fa('Z35B', 35, { two: true, one: 'slab', tw2: 110, tshut: 1.0, tperiod: 1.8 });
 fa('Z35C', 35, { two: true, one: 'slab', tw2: 140, tshut: 1.0, tperiod: 1.9 });
+
+/* ===== Chapter 9 (levels 41-45): whole-level drafts, same rules as ch8. `over` replaces whole knob entries. ===== */
+import { build as build9, KNOBS as KNOBS9 } from '../src/data/drafts/chapter9.js';
+const ch9 = (id, name, over = {}, extra = {}) => { VARIANTS[`${id}${name}`] = { level: id, chase: true, ...extra, def: () => build9(id, { ...KNOBS9[id], ...over }) }; };
+for (const id of [41, 42, 43, 44, 45]) ch9(id, 'A');

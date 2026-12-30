@@ -45,6 +45,37 @@ def.screens.forEach((s, i) => {
 say(`checks ${checks.join(' | ')}`);
 }
 
+// Chapter 9: does each wall / ice actually affect play? Per screen, alone: medium bot deaths by the wall, slides off the ice,
+// share of walking ticks with a block eaten, and mean deaths with and without the wall and ice.
+if (v.chase) {
+  const bite = [];
+  def.screens.forEach((s, i) => {
+    if (!s.dawn && !s.ice) return;
+    const full = { ...s, exitX: s.exitX ?? 825 };
+    const { dawn, ice, ...bare } = full;
+    const play = (scr) => {
+      const t = { deaths: 0, burned: 0, slips: 0, walk: 0, eaten: 0, gave: 0 };
+      for (let k = 0; k < 60; k++) {
+        const bot = makeCiBot(80, ciSeed(v.level, 500000, k));
+        const res = playBot({ id: def.id, title: 'alone', screens: [scr] }, {
+          act: (g) => { if (g.mode === 'WALKING') { t.walk++; if (g.blocks.some((b) => b.dawnOut)) t.eaten++; } return bot.act(g); },
+          onEvents: (evs, g) => {
+            if (bot.onEvents) bot.onEvents(evs, g);
+            for (const e of evs) { if (e.type === 'trap' && e.kind === 'dawn') t.burned++; if (e.type === 'go' && e.slipped) t.slips++; }
+          }
+        });
+        t.deaths += res.deaths;
+        if (!res.won) t.gave++;
+      }
+      return t;
+    };
+    const a = play(full);
+    const b = play(bare);
+    bite.push(`s${i + 1} wallDeaths ${(a.burned / 60).toFixed(2)} slides ${(a.slips / 60).toFixed(2)} eaten ${Math.round((100 * a.eaten) / (a.walk || 1))}% mean ${(a.deaths / 60).toFixed(2)} vs bare ${(b.deaths / 60).toFixed(2)} gave ${a.gave}`);
+  });
+  say(`bite ${bite.join(' | ')}`);
+}
+
 // v.runs: fewer runs per seed block for very slow screens (a rough look only); each bot is printed as soon as it is done
 const RUNS = v.runs || 100;
 const out = REACTS.map((r) => {
