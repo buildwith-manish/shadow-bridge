@@ -2,10 +2,10 @@ import './style.css';
 import { CONFIG } from './config.js';
 import { loadLevel, syncControlsUI, showVictoryModal } from './flow.js';
 import { keyboardMove, releaseDrag, reanchorDrag } from './input.js';
-import { step, drainEvents, analyzeBridge, windTell } from './core/game.js';
+import { step, drainEvents, analyzeBridge, windTell, dawnTell, iceTell } from './core/game.js';
 import { darkTick } from './dark-ui.js';
 import { state } from './state.js';
-import { calm, sfxGo, sfxFall, sfxWin, sfxAha, sfxCheckpoint, sfxCrunch, sfxClick, sfxGhost, sfxRail, sfxBite, sfxLampOn, sfxLampWarn, sfxWind, sfxMoth, sfxMothOff, sfxPortal, sfxCrack, sfxShatter, sfxCue } from './audio.js';
+import { calm, sfxGo, sfxFall, sfxWin, sfxAha, sfxCheckpoint, sfxCrunch, sfxClick, sfxGhost, sfxRail, sfxBite, sfxLampOn, sfxLampWarn, sfxWind, sfxMoth, sfxMothOff, sfxPortal, sfxCrack, sfxShatter, sfxCue, sfxDawn, sfxBurn, sfxIceCreak, sfxSlide } from './audio.js';
 import { spawnBridgeAhaParticles, spawnVictoryParticles, spawnFootPuff } from './particles.js';
 import { resizeCanvas, view } from './canvas.js';
 import { DEV } from './data/all.js';
@@ -39,7 +39,8 @@ function handleEvent(ev) {
   telemetry.handle(ev, g);
   switch (ev.type) {
     case 'go':
-      sfxGo();
+      if (ev.slipped) sfxSlide();
+      else sfxGo();
       state.alert.t = 0;
       break;
     case 'fall':
@@ -64,6 +65,7 @@ function handleEvent(ev) {
       if (ev.kind === 'faller') sfxCrunch();
       else if (ev.kind === 'plate') sfxClick();
       else if (ev.kind === 'ghost') sfxGhost();
+      else if (ev.kind === 'dawn') sfxBurn();
       else if (ev.kind === 'lunge' || ev.kind === 'bite') sfxBite();
       else if (ev.kind === 'lamp') sfxLampOn();
       else if (ev.kind === 'mirror') sfxCrack();
@@ -115,7 +117,7 @@ function frame(now) {
 }
 
 /* Audio twins of the visual tells: a lamp coming on or about to, and a gust about to blow. */
-const tellMemo = { screen: -1, lamps: [], wind: false };
+const tellMemo = { screen: -1, lamps: [], wind: false, dawn: false, ice: false };
 function watchTells(g) {
   if (g.mode === 'FALLING') return;
   const s = g.level.screens[g.screen];
@@ -131,6 +133,13 @@ function watchTells(g) {
   const coming = !!(s.wind && windTell(s.wind, g.clock).coming);
   if (coming && !tellMemo.wind) sfxWind();
   tellMemo.wind = coming;
+  const cp = g.level.screens[g.checkpoint]; // chapter 9: the wall and the ice belong to the checkpoint screen
+  const dawning = dawnTell(cp, g.clock).some((t) => t.coming != null);
+  if (dawning && !tellMemo.dawn) sfxDawn();
+  tellMemo.dawn = dawning;
+  const creaking = g.mode === 'READY' && !!cp.ice && iceTell(cp, g.clock) <= 0.8;
+  if (creaking && !tellMemo.ice) sfxIceCreak();
+  tellMemo.ice = creaking;
 }
 
 function updateEffects(dt) {

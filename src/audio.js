@@ -149,6 +149,26 @@ export function toggleSound() {
   return soundEnabled;
 }
 
+/* Chapter 9: the sky brightens (rising), the wall takes you (flare), the ice creaks, then the slide. */
+export function sfxDawn() {
+  playTone(330, 0.55, 'sine', 0.07, 0, 990);
+  playTone(495, 0.5, 'triangle', 0.035, 0.08, 1320);
+}
+
+export function sfxBurn() {
+  playTone(880, 0.3, 'sawtooth', 0.05, 0, 1760);
+  playTone(1760, 0.35, 'sine', 0.05, 0.08, 440);
+}
+
+export function sfxIceCreak() {
+  playTone(1900, 0.06, 'square', 0.035, 0);
+  playTone(1500, 0.08, 'square', 0.035, 0.14);
+}
+
+export function sfxSlide() {
+  playTone(1400, 0.4, 'triangle', 0.06, 0, 420);
+}
+
 /* Chapter 8 */
 export function sfxSputter() {
   for (let i = 0; i < 5; i++) playTone(900 + (i % 2) * 500, 0.05, 'square', 0.04, i * 0.09);

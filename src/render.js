@@ -3,6 +3,7 @@ import { riding, sneezeRide } from './core/biter.js';
 import { drawShrink } from './render-shrink.js';
 import { drawDrips } from './render-drip.js';
 import { drawDark } from './render-dark.js';
+import { drawChase } from './render-chase.js';
 import { dripStates } from './core/drip.js';
 import { biterPhase } from './core/biter.js';
 import { CONFIG } from './config.js';
@@ -526,6 +527,7 @@ export function drawScene() {
   }
 
   drawWind(g, act);
+  drawChase(ctx, g, first, lastIdx, viewL, viewR, state.globalTime); // chapter 9
 
   // 8. Dust and celebration particles
   for (let i = 0; i < state.footPuffs.length; i++) {

@@ -10,8 +10,8 @@ Death-target or monotonic misses: record and continue. Missing or timed-out scre
 | Sub-step | Status |
 |---|---|
 | 1a Dawn wall in core + unit tests | done (864ef02): Check 52688750277 and Deploy 52688750319 green |
-| 1b Ice ledge in core + unit tests | written; Check result not read yet (see Runs) |
-| 1c Renderer and sounds | todo |
+| 1b Ice ledge in core + unit tests | done (d9ec2e9): Check 52690138845 and Deploy 52690139004 green |
+| 1c Renderer and sounds | written; Check result not read yet (see Runs) |
 | 1d Bot, solver and window-check support | todo |
 | 2a Draft level 41 | todo |
 | 2b Draft level 42 | todo |
@@ -40,7 +40,13 @@ Death-target or monotonic misses: record and continue. Missing or timed-out scre
   (`go` event has `slipped: true`); left of `to` he moves at `speed` (above 1, at most 2).
 - Validation: no wind, no `halt` wall, and every walker-position trigger starts past `to`, so no warning time gets shorter.
 
+## Pictures and sounds (src/render-chase.js, render.js, audio.js, main.js)
+- Wall of light with a bright edge (a glow at the screen side while off screen), sky tint before a start or speed-up, shade
+  under tall blocks, icy ground and a countdown ring 0.8 s before the slide. Overtaken blocks draw dashed (castsShadow).
+- Sounds: sfxDawn (warning), sfxBurn (taken), sfxIceCreak (with the ring), sfxSlide (slides off).
+
 ## Known issues to check in the final step
+- Play-test on a phone: is the wall readable, and is the 0.8 s ice ring clear.
 - 1d: solver / helpers may wait in READY past the wall, and must pass walker x to probeBlocks (`halt`).
 - 1d: solver / helpers use walkerPath only when `s.wind`; they need it for `s.ice` too, and may not choose a GO later than `ice.slip`.
 
