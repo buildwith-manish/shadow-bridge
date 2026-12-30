@@ -28,7 +28,7 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 | 5b-i Save routes for 49 | done: Routes 52832688602 solved all 6 (b4f2a22) |
 | 5b-ii Register level 49 once all 6 routes are saved | done (a433926); Check 52833832172 and Deploy 52833832057 green |
 | 5b-iii Verify and tune level 49 | open |
-| 6a Boss core: thrown blocks, control reversal, warnings | built; Check NOT READ YET |
+| 6a Boss core: thrown blocks, control reversal, warnings | built (f35512f); Check 52835570283 and Deploy 52835570065 NOT READ YET |
 | 6b Boss: figure as lamp, own shadow as the last bridge | open |
 | 6c Boss: renderer, sounds, bot, solver, window-check support | open |
 | 6d Draft level 50 (all three phases) and ending | open |
