@@ -71,7 +71,9 @@ if (v.chase) {
     };
     const a = play(full);
     const b = play(bare);
-    bite.push(`s${i + 1} wallDeaths ${(a.burned / 60).toFixed(2)} slides ${(a.slips / 60).toFixed(2)} eaten ${Math.round((100 * a.eaten) / (a.walk || 1))}% mean ${(a.deaths / 60).toFixed(2)} vs bare ${(b.deaths / 60).toFixed(2)} gave ${a.gave}`);
+    // when a walker who never presses GO is taken (the real GO deadline); '-' never within 15 s
+    const idle = runGame({ id: def.id, title: 'alone', screens: [{ ...full, ice: undefined }] }, () => ({}), { maxSeconds: 15, stopAt: (g) => g.deaths > 0 });
+    bite.push(`s${i + 1} deadline ${idle.deaths ? idle.time.toFixed(1) : '-'} wallDeaths ${(a.burned / 60).toFixed(2)} slides ${(a.slips / 60).toFixed(2)} eaten ${Math.round((100 * a.eaten) / (a.walk || 1))}% mean ${(a.deaths / 60).toFixed(2)} vs bare ${(b.deaths / 60).toFixed(2)} gave ${a.gave}`);
   });
   say(`bite ${bite.join(' | ')}`);
 }

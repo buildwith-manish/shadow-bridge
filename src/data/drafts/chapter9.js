@@ -107,7 +107,7 @@ const SPRINT3 = { gap: [200, 760], light: [700, 80], zone: { x: 130, y: 26, w: 7
   blocks: [block(300, 262, 140, 24), block(460, 250, 130, 26), block(620, 230, 140, 24)] };
 const l45 = (k) => [
   // 1. chase with mirrors: level 27 screen 3's helping glass, with a wall behind
-  chased(MIRROR, k.mirrorWall, { mirror: { x: 810, y0: 150, y1: 310, helps: true }, hint: 'The glass helps. The wall behind you does not wait for aim.' }),
+  chased({ ...MIRROR, ...k.mirrorBase }, k.mirrorWall, { mirror: { x: 810, y0: 150, y1: 310, helps: true }, hint: 'The glass helps. The wall behind you does not wait for aim.' }),
   // 2. chase with Biters: level 31 screen 3's two Biters, with a wall behind
   chased(LONG, k.biterWall, { traps: [
     { kind: 'biter', block: 0, bx: 70, bw: 100, at: 250, warn: 0.6, shut: 0.9, period: 1.7 },
@@ -119,38 +119,39 @@ const l45 = (k) => [
   // 4. two Moths while running
   chased(MOTHY, k.mothWall, { moths: [moth({ at: k.moth1At, dir: 'up', speed: k.moth1Speed }), moth({ at: k.moth2At, dir: 'down', speed: k.moth2Speed })] }),
   // 5. the longest sprint: a fast, shadow-eating wall never lets a block stay bridge for long
-  withExit(chased(SPRINT3, k.longest, { hint: 'The longest stretch yet. Every block you leave behind is gone for good.' }), 825)
+  withExit(chased({ ...SPRINT3, ...k.longBase }, k.longest, { hint: 'The longest stretch yet. Every block you leave behind is gone for good.' }), 825)
 ];
 
 /* ---------- levels ---------- */
 export const TITLES = { 41: 'Sunrise', 42: 'No Rest', 43: 'Overtaken', 44: 'Snooze', 45: 'High Noon' };
 const BUILDERS = { 41: l41, 42: l42, 43: l43, 44: l44, 45: l45 };
 export const KNOBS = {
-  41: { slow: { back: 300, speed: 40, delay: 1.5 }, sprint: { back: 220, speed: 80, delay: 0.8 }, fallAt: 420, ghostAt: 330 },
+  41: { slow: { back: 140, speed: 70, delay: 1.5 }, sprint: { back: 220, speed: 80, delay: 0.8 }, fallAt: 420, ghostAt: 330 },
   42: {
-    eat: { back: 60, speed: 160, delay: 0.8, kill: false }, slow: { back: 300, speed: 40, delay: 1.5 },
-    rest: { back: 200, speed: 40, delay: 1.0, halt: 2.5, moves: [{ at: 3.0, speed: 220 }] }, mothAt: 410, mothSpeed: 100
+    eat: { back: 60, speed: 160, delay: 0.8, kill: false }, slow: { back: 140, speed: 70, delay: 1.5 },
+    rest: { back: 200, speed: 40, delay: 1.0, halt: 2.5, moves: [{ at: 3.0, speed: 500 }] }, mothAt: 410, mothSpeed: 100
   },
   43: {
     pass: { back: 60, speed: 150, delay: 0.8, kill: false },
-    front: { ahead: 260, speed: 50, delay: 1.2 },
-    shelter: { back: 260, speed: 70, delay: 1.2 }, shade: 80,
-    pincerBack: { back: 300, speed: 60, delay: 1.2 }, pincerFront: { ahead: 260, speed: 60, delay: 1.2 },
-    ice1: { slip: 2, speed: 1.6, to: 400 }, ice2: { slip: 2, speed: 1.6, to: 400 },
-    ice3: { slip: 2, speed: 1.6, to: 420 }, ice4: { slip: 2, speed: 1.6, to: 400 }
+    front: { ahead: 580, speed: 55, delay: 1.2 },
+    // the shelter wall surges over the walker and falls back: be in the tall block's shade while it does
+    shelter: { back: 160, speed: 40, delay: 1.2, moves: [{ at: 3.0, speed: 1100 }, { at: 3.6, speed: -1100 }, { at: 4.2, speed: 40 }] }, shade: 100,
+    pincerBack: { back: 160, speed: 70, delay: 1.2 }, pincerFront: { ahead: 600, speed: 55, delay: 1.2 },
+    ice1: { slip: 1.5, speed: 1.9, to: 400 }, ice2: { slip: 1.6, speed: 1.7, to: 400 },
+    ice3: { slip: 2, speed: 1.6, to: 420 }, ice4: { slip: 1.6, speed: 1.7, to: 400 }
   },
   44: {
-    pause: { back: 300, speed: 40, delay: 1.5, moves: [{ at: 3.0, speed: 0 }, { at: 5.0, speed: 220 }] },
-    retreat: { back: 300, speed: 40, delay: 1.5, moves: [{ at: 3.0, speed: -20 }] },
-    steady: { back: 300, speed: 40, delay: 1.5 }, biteAt: 600,
+    pause: { back: 140, speed: 70, delay: 1.5, moves: [{ at: 2.4, speed: 0 }, { at: 4.0, speed: 220 }] },
+    retreat: { back: 140, speed: 70, delay: 1.5, moves: [{ at: 2.6, speed: -20 }, { at: 4.2, speed: 200 }] },
+    steady: { back: 140, speed: 70, delay: 1.5 }, biteAt: 600,
     paint: { back: 60, speed: 150, delay: 0.8 }, fallAt: 420,
     chase: { back: 220, speed: 80, delay: 0.8 }, runAt: 720, runTo: 860
   },
   45: {
-    mirrorWall: { back: 300, speed: 40, delay: 1.5 },
-    biterWall: { back: 300, speed: 40, delay: 1.5 },
-    darkWall: { back: 300, speed: 40, delay: 1.5 },
-    mothWall: { back: 300, speed: 40, delay: 1.5 }, moth1At: 430, moth1Speed: 100, moth2At: 560, moth2Speed: 90,
+    mirrorWall: { back: 140, speed: 70, delay: 1.5 },
+    biterWall: { back: 140, speed: 70, delay: 1.5 },
+    darkWall: { back: 140, speed: 70, delay: 1.5 },
+    mothWall: { back: 140, speed: 70, delay: 1.5 }, moth1At: 430, moth1Speed: 100, moth2At: 560, moth2Speed: 90,
     longest: { back: 240, speed: 90, delay: 0.8 }
   }
 };

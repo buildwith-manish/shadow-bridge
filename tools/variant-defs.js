@@ -726,3 +726,12 @@ fa('Z35C', 35, { two: true, one: 'slab', tw2: 140, tshut: 1.0, tperiod: 1.9 });
 import { build as build9, KNOBS as KNOBS9 } from '../src/data/drafts/chapter9.js';
 const ch9 = (id, name, over = {}, extra = {}) => { VARIANTS[`${id}${name}`] = { level: id, chase: true, ...extra, def: () => build9(id, { ...KNOBS9[id], ...over }) }; };
 for (const id of [41, 42, 43, 44, 45]) ch9(id, 'A');
+// Round 2 (knobs edited in the draft after round 1, probe 52706098569). B = the new base; C, D = alternatives.
+const surge = (v) => ({ back: 160, speed: 40, delay: 1.2, moves: [{ at: 3.0, speed: v }, { at: 3.6, speed: -v }, { at: 4.2, speed: 40 }] });
+for (const id of [41, 42, 44]) ch9(id, 'B');
+ch9(43, 'B');
+ch9(43, 'C', { shelter: surge(1000) });
+ch9(43, 'D', { shelter: surge(1200) });
+ch9(45, 'B', { mirrorBase: { blocks: [block(380, 190, 190, 26), block(580, 290, 220, 26)] }, longBase: { light: [790, 70] } });
+ch9(45, 'C', { mirrorBase: { blocks: [block(370, 190, 210, 26), block(560, 270, 250, 26)] }, longBase: { blocks: [block(300, 262, 140, 24), block(600, 230, 150, 24)] } });
+ch9(45, 'D', { mirrorBase: { gap: [240, 700], light: [330, 90], zone: { x: 130, y: 26, w: 700, h: 130 }, blocks: [block(300, 240, 210, 26), block(500, 225, 200, 26)] }, longBase: { light: [200, 60] } });
