@@ -16,9 +16,9 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 | 3b Tune 46, 47 (max two rounds) | open |
 | 4a-i Twin lamps in core + unit tests (incl. cracked block that holds) | done (5d7a3ed); Check 52806643198 green |
 | 4a-ii Door behind the start (core + unit tests) | done (b903810); Check 52806988992 and Deploy 52806988896 green |
-| 4b Twin lights: controls, renderer, sounds | built (c7aeaaf); Check 52810035300 green; Deploy rerun 52812184982 NOT READ YET |
+| 4b Twin lights: controls, renderer, sounds | built (c7aeaaf); Check 52810035300 green; Deploy rerun 52812184982 cancelled (replaced by the 4c-i Deploy) |
 | 4c-i Twin lamps: solver search + route replay | built (2d50527); Check 52813047076, Deploy 52813047003 NOT READ YET |
-| 4c-ii Door behind the start: solver + tests/helpers | open |
+| 4c-ii Door behind the start: solver + tests/helpers | built; Check and Deploy NOT READ YET |
 | 4c-iii Window check for twin lamps and door behind (window.js, probe.js routes) | open |
 | 4c-iv Human bot: twin lamps and door behind | open |
 | 4d Draft level 48 | open |
@@ -103,3 +103,11 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 - Cost on a real twin screen is UNMEASURED (up to about 20 parking spots per search).
 - For 4c-iii: probe.js and window.js build route objects without `extras()` from route.js, and pass no `park`.
 - At the start of 4c-i, Verify 52783194599 (3a) and Deploy rerun 52812184982 (4b) still showed in_progress.
+
+## 4c-ii notes
+- Files: src/core/game.js (`behindPath`, new export only), tools/bots/solver.js, route.js, tests/helpers.js, tests/door-behind.test.js.
+- Solver and helpers walk there and back; traps go by progressX, support by the real x. The tracker plans in progressX.
+- 4c-i SHA: 2d50527. 4c-ii: 4c0c886 and the commit after it.
+- At the start: Verify 52783194599 still running (only job `windows L46 s5`, since 15:41 UTC 30 Dec; 6 h limit). Check 52813047076
+  and Deploy 52813047003 were still running; this push replaces that Deploy.
+- For 4c-iii: probe.js and window.js also need behindPath, not only `park`/`swaps`.

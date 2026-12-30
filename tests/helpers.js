@@ -1,5 +1,5 @@
 import { inMouth, sneezeRide } from '../src/core/biter.js';
-import { supportedWith as supportedWithLamps, slideStep as slideStepAny, walkerPath as walkerPathAny } from '../src/core/game.js';
+import { behindPath, progressX, supportedWith as supportedWithLamps, slideStep as slideStepAny, walkerPath as walkerPathAny } from '../src/core/game.js';
 import { CONFIG } from '../src/config.js';
 import { lampsAllow } from '../src/core/lamp.js';
 import { lockedAt } from '../src/core/dark.js';
@@ -11,9 +11,16 @@ import { castsShadow, clampLight, createGame, lungeClock, probeBlocks, railStep,
 /* Test helpers. Not a bot: a simple greedy "keep the shadow under my feet"
  * controller used to check the engine works. The real solver is phase 2. */
 
-/** Blocks as they will be when the walker is at x (falls, plates and drift included). */
+/* The tracker counts in progress (progressX): equal to the walker's x, except with a door behind the start, where it
+ * keeps counting up on the way back. */
+const behindHere = (g) => g.level.turnX != null && g.screen === g.level.screens.length - 1;
+/** The walker's x at progress p. */
+const xAt = (g, p) => (behindHere(g) && p > g.level.turnX ? 2 * g.level.turnX - p : p);
+
+/** Blocks as they will be when the walker has come as far as x (falls, plates and drift included). */
 function blocksWhen(g, x) {
-  const t = g.mode === 'WALKING' ? Math.max(0, x - g.walker.x) / CONFIG.WALK_SPEED : Math.max(0, x - g.walker.x) / CONFIG.WALK_SPEED + 0.3;
+  const ahead = Math.max(0, x - progressX(g)) / CONFIG.WALK_SPEED;
+  const t = g.mode === 'WALKING' ? ahead : ahead + 0.3;
   return probeBlocks(g, g.screen, g.clock + t, x);
 }
 
@@ -104,12 +111,12 @@ function bestSpot(g, xs, { travel = false } = {}) {
   const L = g.light;
   const scr = g.level.screens[g.screen];
   const slides = scr.blocks.some((b) => b.slide || b.shy);
-  const frames = xs.map((x) => ({ x, blocks: blocksWhen(g, x) }));
+  const frames = xs.map((p) => ({ x: xAt(g, p), blocks: blocksWhen(g, p) }));
   const soon = new Map();
   const onTheWay = (c, d) => [1 / 3, 2 / 3].every((f) => {
-    const x = Math.round(g.walker.x + CONFIG.WALK_SPEED * (d / CONFIG.LIGHT_SPEED) * f);
-    if (!soon.has(x)) soon.set(x, blocksWhen(g, x));
-    return covers(g, soon.get(x), L.lx + (c.x - L.lx) * f, L.ly + (c.y - L.ly) * f, x);
+    const p = Math.round(progressX(g) + CONFIG.WALK_SPEED * (d / CONFIG.LIGHT_SPEED) * f);
+    if (!soon.has(p)) soon.set(p, blocksWhen(g, p));
+    return covers(g, soon.get(p), L.lx + (c.x - L.lx) * f, L.ly + (c.y - L.ly) * f, xAt(g, p));
   });
   let best = null;
   let bestN = 0;
@@ -141,15 +148,17 @@ export function tracker({ goDelay = 0.3 } = {}) {
     if (g.mode === 'READY') {
       if (readySince === null) readySince = g.time;
       const xs = [];
-      for (let x = s.gap.x0 + 6; x <= s.gap.x1 - 6; x += 12) xs.push(x);
+      // door behind the start: plan for the way back too
+      const end = behindHere(g) ? 2 * g.level.turnX - s.gap.x0 : s.gap.x1;
+      for (let x = s.gap.x0 + 6; x <= end - 6; x += 12) xs.push(x);
       const input = { target: bestSpot(g, xs) };
       if (g.time - readySince > goDelay && (!lungeClock(s) || g.clock > lungeClock(s)) && lampsClear(g, s) && pathClear(g.level, g.checkpoint, g.clock)) input.go = true;
       return input;
     }
     readySince = null;
     if (g.mode !== 'WALKING') return {};
-    const x = g.walker.x;
-    if (x < s.gap.x0 - 40 || x > s.gap.x1 + 10) return {};
+    const x = progressX(g);
+    if (g.walker.x < s.gap.x0 - 40 || (!behindHere(g) && x > s.gap.x1 + 10)) return {};
     if (lockedAt(s, x)) return {}; // chapter 8: the light cannot move in a locked blackout
     const xs = AHEAD.map((d) => x + d);
     for (const w of s.dark || []) { // plan for the whole locked window once it is near: the light freezes where it is then
@@ -256,7 +265,11 @@ export function staticSolutionExists(levelDef, screenIndex = 0, gridStep = 4, go
   const slowest = s.wind ? Math.min(1, ...s.wind.gusts.map((q) => q.speed)) : 1;
   const ticks = Math.ceil((s.gap.x1 - s.spawnX) / (perTick * slowest)) + 2;
   const wp = s.wind || s.ice ? walkerPathAny(s, goClock, ticks) : null; // with wind or ice the walker is not on a straight line of time
-  for (let n = 0; n <= ticks; n++) {
+  const back = g.level.turnX != null && screenIndex === g.level.screens.length - 1 ? behindPath(g.level, s) : null;
+  for (let n = 0; back && n < back.x.length; n++) {
+    frames.push({ x: back.x[n], blocks: probeBlocks(g, screenIndex, goClock + n * CONFIG.DT, back.far[Math.max(0, n - 1)]) });
+  }
+  for (let n = 0; !back && n <= ticks; n++) {
     const x = wp ? wp[n] : s.spawnX + perTick * n;
     // step() places the blocks before it moves the walker, so traps see the previous tick's x
     const before = wp ? wp[Math.max(0, n - 1)] : Math.max(s.spawnX, x - perTick);
