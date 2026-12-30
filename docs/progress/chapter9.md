@@ -12,8 +12,8 @@ Death-target or monotonic misses: record and continue. Missing or timed-out scre
 | 1a Dawn wall in core + unit tests | done (864ef02): Check 52688750277 and Deploy 52688750319 green |
 | 1b Ice ledge in core + unit tests | done (d9ec2e9): Check 52690138845 and Deploy 52690139004 green |
 | 1c Renderer and sounds | done (191be21): Check 52692291111 (tests + build) and Deploy 52692291091 green |
-| 1d Bot, solver and window-check support | written; Check result not read yet (see Runs) |
-| 2a Draft level 41 | todo |
+| 1d Bot, solver and window-check support | done (e7e76ec): Check 52693774706 green |
+| 2a Draft level 41 | written (src/data/drafts/chapter9.js); Check result not read yet (see Runs) |
 | 2b Draft level 42 | todo |
 | 2c Draft level 43 | todo |
 | 2d Draft level 44 | todo |
