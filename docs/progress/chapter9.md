@@ -169,3 +169,7 @@ Tooling: tools/ch9-screens.js (recipes), tools/screen-probe.js, probe.yml mode "
 - Sum of picked per-screen medium means (20 runs): 41 ~12, 42 ~12, 43 ~9 (round 4 running), 44 ~15, 45 ~16.
 - Round 4 (43 only, probe 52751518025): no better pick for 43; it stays at ~9 (below the 10-16 band, recorded).
 - Routes re-proven for 41-45, all screens solved (runs 52759702726 .. 52759736866).
+
+### Closing the chapter (2026-12-30, new session)
+- Start: main at d1ab609. Check and Deploy were red on cd89e50 and 9671d96. On 9671d96 the failures were the stale
+  level 42 route (tests 66, 71); d1ab609 saved new routes but was `[skip ci]`, so it was never checked. This push checks it.
