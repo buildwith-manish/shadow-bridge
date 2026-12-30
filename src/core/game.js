@@ -375,7 +375,7 @@ export function doorX(level, walkerX) {
 function refreshBlocks(g) {
   const s = g.level.screens[g.screen];
   if (g.blocksScreen !== g.screen) {
-    g.blocks = s.blocks.map((b) => ({ x: b.x, y: b.y, w: b.w, h: b.h, ...(b.shade ? { shade: b.shade } : {}), baseX: b.x, baseY: b.y, motion: b.motion, off: 0 }));
+    g.blocks = s.blocks.map((b) => ({ x: b.x, y: b.y, w: b.w, h: b.h, ...(b.shade ? { shade: b.shade } : {}), ...(b.figure ? { figure: true } : {}), baseX: b.x, baseY: b.y, motion: b.motion, off: 0 }));
     g.blocksScreen = g.screen;
   }
   for (let i = 0; i < s.blocks.length; i++) {
@@ -696,13 +696,16 @@ function ownSupport(g, s, x) {
   return from(g.shadows.filter((sh) => !sh.twin), g.light) || from(g.shadows.filter((sh) => sh.twin), g.second);
 }
 
+/** Level 50: is x in the shadow the figure casts from the held light? */
+const inFigureShadow = (g, x) => isFeetOnAnyShadow(x, CONFIG.BRIDGE_Y, g.shadows.filter((sh) => sh.block.figure && !sh.twin), CONFIG.SHADOW_TOLERANCE);
+
 function supportedHere(g, x) {
   const s = g.level.screens[g.screen];
   if (x <= s.gap.x0 + CONFIG.EDGE_MARGIN || x >= s.gap.x1 - CONFIG.EDGE_MARGIN) return true;
   const own = ownSupport(g, s, x);
   if (riding(g.blocks, x) || sneezeRide(g.blocks, g.light.x, g.light.y, x)) return true;
   const lamps = otherLights(g.blocks.lamps, g.blocks.reflections);
-  return lamps.length ? lampsAllow(lamps, g.blocks, x, own) : own;
+  return lamps.length ? lampsAllow(lamps, g.blocks, x, own, inFigureShadow(g, x)) : own;
 }
 
 /* ---------- probes: "what if" questions for bots and tools ----------
@@ -715,7 +718,7 @@ export function probeBlocks(g, screenIndex, clock, walkerX = -Infinity) {
   const out = applyTraps(s, s.blocks.map((b, i) => {
     const p = blockPosition(b, clock, {});
     const off = g.blocksScreen === screenIndex ? g.blocks[i].off : 0; // where a rail has slid to now
-    return { x: p.x + off, y: p.y, w: b.w, h: b.h, ...(b.shade ? { shade: b.shade } : {}), ...(b.spin ? { angle: p.angle } : {}) };
+    return { x: p.x + off, y: p.y, w: b.w, h: b.h, ...(b.shade ? { shade: b.shade } : {}), ...(b.figure ? { figure: true } : {}), ...(b.spin ? { angle: p.angle } : {}) };
   }), walkerX, clock);
   out.lamps = s.lamps.length ? lampStates(s, clock, walkerX) : NO_LAMPS;
   out.mirrors = mirrorStates(s, walkerX, clock);
@@ -753,7 +756,9 @@ function supportedOne(g, screenIndex, blocks, wlx, wly, x, parked) {
   const own = from(wlx, wly) || (!!parked && from(parked.x, parked.y));
   if (riding(blocks, x) || sneezeRide(blocks, wlx, wly, x)) return true;
   const lamps = otherLights(blocks.lamps, reflections(blocks.mirrors, wlx, wly));
-  return lamps.length ? lampsAllow(lamps, blocks, x, own) : own;
+  const kept = blocks.some((b) => b.figure && castsShadow(b, wlx, wly) &&
+    isPointInPolygonWithTolerance(x, CONFIG.BRIDGE_Y, buildBlockShadowPolygon(wlx, wly, b, 0) || [], CONFIG.SHADOW_TOLERANCE));
+  return lamps.length ? lampsAllow(lamps, blocks, x, own, kept) : own;
 }
 
 /** A game parked at the start of a screen (READY, at its checkpoint). Used as a probe base. */
@@ -775,7 +780,7 @@ export function analyzeBridge(g, stepPx = CONFIG.BRIDGE_SAMPLE_STEP) {
   for (let x = x0; ; x = Math.min(x1, x + stepPx)) {
     const own = ownSupport(g, s, x);
     const lamps = otherLights(g.blocks.lamps, g.blocks.reflections);
-    const ok = lamps.length ? lampsAllow(lamps, g.blocks, x, own) : own;
+    const ok = lamps.length ? lampsAllow(lamps, g.blocks, x, own, inFigureShadow(g, x)) : own;
     const list = ok ? segments : gaps;
     if (ok !== prev) list.push({ x0: x, x1: x });
     else list[list.length - 1].x1 = x;

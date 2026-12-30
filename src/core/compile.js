@@ -92,6 +92,7 @@ export function compileLevel(def) {
       lamps: (s.lamps || []).map((l) => ({
         x: o + (l.x != null ? l.x : 0), y: l.y,
         aim: l.aim != null ? l.aim : 90,
+        ...(l.figure ? { figure: true } : {}), // level 50: the boss's light
         spread: l.spread != null ? l.spread : 60,
         at: l.at != null ? o + l.at : null,
         warn: l.warn != null ? l.warn : CONFIG.LAMP_WARN,
@@ -113,6 +114,7 @@ export function compileLevel(def) {
       boss: s.boss ? { x: o + s.boss.x, y: s.boss.y, kind: s.boss.kind || 'mimic' } : null,
       blocks: s.blocks.map((b, j) => ({
         flicker: !!b.flicker,
+        ...(b.figure ? { figure: true } : {}), // level 50: the giant figure
         rail: b.rail ? { to: o + b.rail.to } : null,
         slide: b.slide ? { min: o + b.slide.min, max: o + b.slide.max } : null,
         shy: b.shy ? compileShy(b, o) : null,
@@ -245,6 +247,7 @@ export function validateLevel(def) {
       }
       if (m.break && !(m.break.at > sp && m.break.at < s.gap.x1 && (m.break.warn == null || m.break.warn > 0))) bad(`${p} mirror: it cracks between spawn and the gap end, with a warning`);
     }
+    if ((s.lamps || []).some((l) => l.figure) && !(s.blocks || []).some((b) => b.figure)) bad(`${p}: the figure's light needs the figure`);
     if (s.flip && s.flip.glint != null && !(s.flip.glint >= 0.6 && s.flip.from != null)) bad(`${p} reversal: a glint shows for at least 0.6 s before the mark it starts at`);
     if (s.twinLight) {
       const t = s.twinLight;

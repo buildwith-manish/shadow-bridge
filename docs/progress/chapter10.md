@@ -28,8 +28,8 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 | 5b-i Save routes for 49 | done: Routes 52832688602 solved all 6 (b4f2a22) |
 | 5b-ii Register level 49 once all 6 routes are saved | done (a433926); Check 52833832172 and Deploy 52833832057 green |
 | 5b-iii Verify and tune level 49 | open |
-| 6a Boss core: thrown blocks, control reversal, warnings | built (f35512f); Check 52835570283 and Deploy 52835570065 NOT READ YET |
-| 6b Boss: figure as lamp, own shadow as the last bridge | open |
+| 6a Boss core: thrown blocks, control reversal, warnings | done (f35512f); Check 52835570283 and Deploy 52835570065 green |
+| 6b Boss: figure as lamp, own shadow as the last bridge | built; Check NOT READ YET |
 | 6c Boss: renderer, sounds, bot, solver, window-check support | open |
 | 6d Draft level 50 (all three phases) and ending | open |
 | 6e Tune level 50 | open |
@@ -170,7 +170,14 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 - Known issues for 6c: renderer must hide `gone` blocks and draw hand and glint; human bot `recall` applies `throw.from`
   in world x to screen-local blocks (wrong off screen 1); window.js does not list `throw` in TIMED_TRAPS.
 
+## 6b notes
+- A block with `figure: true` is the giant figure. A lamp with `figure: true` is its light: it erases other shadows but
+  not the figure's own (held light only, no twin lamps). Light behind the figure stretches that shadow over the gap.
+- DESIGN CHOICE (owner can veto): the figure is an ordinary caster plus an ordinary lamp with that one exception.
+- Known issues for 6c: draw the figure; human bot (mind.js) treats its light as erasing everything; phase 2 (glowing eyes
+  in a blackout) still needs drawing.
+
 ## Next
-- Read the 6a Check and Deploy. Fix a failure first.
-- Read Verify 52830500977 (4e). At 20:38 UTC 30 Dec only `windows L48 s4` was still running. If done: tune 48.
-- Still running: do 6b (figure as lamp, own shadow as the last bridge). 5b-iii (Verify 49) needs no Verify running.
+- Read the 6b Check and Deploy. Fix a failure first.
+- Read Verify 52830500977 (4e). At 20:51 UTC 30 Dec only `windows L48 s4` was still running. If done: tune 48.
+- Still running: do 6c (renderer, sounds, bot, solver, window check; split it first). 5b-iii needs no Verify running.

@@ -16,6 +16,7 @@ import { buildBlockShadowPolygon, isPointInPolygonWithTolerance } from '../geome
  *   sweep       { amp, period, phase } the beam swings amp degrees either side of aim
  *   follow      { dx }            the lamp hangs dx ahead of the walker
  *   helps       true: its shadows are bridges, it never erases
+ *   figure      true: the boss's own light (level 50). It cannot erase the shadow the figure itself casts.
  * ===================================================================== */
 
 export const NO_LAMPS = Object.freeze([]);
@@ -45,7 +46,7 @@ export function lampState(l, clock, walkerX, i = 0) {
   const { on, warn } = lampOnAt(l, clock, walkerX);
   let aim = l.aim;
   if (l.sweep) aim += l.sweep.amp * Math.sin((2 * Math.PI * (clock + l.sweep.phase)) / l.sweep.period);
-  return { i, x: l.follow ? walkerX + l.follow.dx : l.x, y: l.y, aim: aim * DEG, spread: l.spread * DEG, on, warn, helps: !!l.helps };
+  return { i, x: l.follow ? walkerX + l.follow.dx : l.x, y: l.y, aim: aim * DEG, spread: l.spread * DEG, on, warn, helps: !!l.helps, ...(l.figure ? { figure: true } : {}) };
 }
 
 /** States of every lamp of a compiled screen. A screen without lamps returns the shared empty list. */
@@ -164,10 +165,10 @@ export function lampShadows(L, blocks, x) {
  * The one support rule for a walker over the gap. `own` = standing in a shadow of the player's light.
  * An erasing lamp that lights x always wins. A helper lamp's shadow is a bridge of its own.
  */
-export function lampsAllow(lamps, blocks, x, own) {
+export function lampsAllow(lamps, blocks, x, own, kept = false) { // kept: x is in the figure's own shadow
   for (let i = 0; i < lamps.length; i++) {
     const L = lamps[i];
-    if (!L.helps && lampLit(L, blocks, x)) return false;
+    if (!L.helps && !(kept && L.figure) && lampLit(L, blocks, x)) return false;
   }
   if (own) return true;
   for (let i = 0; i < lamps.length; i++) {

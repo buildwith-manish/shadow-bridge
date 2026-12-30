@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame, glintOn, probeBlocks, step } from '../src/core/game.js';
+import { createGame, glintOn, isSupported, probeBlocks, step, supportedWith } from '../src/core/game.js';
 import { validateLevel } from '../src/core/compile.js';
 import { hurl } from '../src/data/sections.js';
 
@@ -48,4 +48,33 @@ test('the validator wants a hand, a long enough warning and a mark for the glint
   assert.match(errs({ traps: [{ kind: 'throw', block: 0, at: 260 }] }), /hand it is thrown from/);
   assert.match(errs({ traps: [hurl(0, 260, { x: 800, y: 80 }, 0.2)] }), /at least 0.6 s/);
   assert.match(errs({ flip: { x: true, glint: 0.8 } }), /glint shows/);
+});
+
+const FIGURE = { x: 560, y: 150, w: 90, h: 200 };
+const last = (figureLamp) => ({ id: 908, title: 'figure test', screens: [{ gap: { x0: 270, x1: 500 }, light: { x: 700, y: 60 }, exitX: 825,
+  blocks: [{ ...FIGURE, figure: true }],
+  ...(figureLamp === undefined ? {} : { lamps: [{ x: 480, y: 60, aim: 110, spread: 60, ...(figureLamp ? { figure: true } : {}) }] }) }] });
+
+test("the figure's own light cannot erase the figure's shadow, any other light can", () => {
+  const held = (def) => {
+    const g = createGame(def);
+    step(g);
+    const out = [];
+    for (let x = 280; x <= 490; x += 5) {
+      const walk = isSupported(g, x);
+      assert.equal(supportedWith(g, 0, probeBlocks(g, 0, g.clock, g.walker.x), g.light.x, g.light.y, x), walk, `probe at ${x}`);
+      out.push(walk);
+    }
+    return out;
+  };
+  const dark = held(last());
+  assert.ok(dark.some(Boolean));
+  assert.deepEqual(held(last(true)), dark);
+  assert.notDeepEqual(held(last(false)), dark);
+});
+
+test("the figure's light needs the figure", () => {
+  const def = last(true);
+  def.screens[0].blocks = [FIGURE];
+  assert.match(validateLevel(def).join(' | '), /needs the figure/);
 });
