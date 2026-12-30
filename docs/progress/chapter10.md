@@ -47,6 +47,6 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
   (add 48-50 there when they are registered).
 
 ## Next (3a)
-- First read the Check run of the step 2 commit (ID below) and fix any failure.
+- First read the Check run of the step 2 commit 52778180678 (c9d684a; Deploy 52778180554) and fix any failure.
 - Verify has concurrency group `verify` with cancel-in-progress: do NOT start a Verify while run 52771051181
   (chapter 9) is still running, or it is cancelled.
