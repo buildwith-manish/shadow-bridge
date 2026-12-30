@@ -19,7 +19,7 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 | 4b Twin lights: controls, renderer, sounds | built (c7aeaaf); Check 52810035300 green; Deploy rerun 52812184982 cancelled (replaced by the 4c-i Deploy) |
 | 4c-i Twin lamps: solver search + route replay | built (2d50527); Check 52813047076 green; Deploy cancelled (replaced by 4c-ii push) |
 | 4c-ii Door behind the start: solver + tests/helpers | done; Check 52813808156 green; Deploy rerun 52815602908 NOT READ YET |
-| 4c-iii Window check for twin lamps and door behind (window.js, probe.js routes) | open |
+| 4c-iii Window check for twin lamps and door behind (window.js, probe.js routes) | done (6b6bf82); Check 52816949986 and Deploy 52816949902 NOT READ YET |
 | 4c-iv Human bot: twin lamps and door behind | open |
 | 4d Draft level 48 | open |
 | 4e Tune level 48 | open |
@@ -112,3 +112,29 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
   and Deploy 52813047003 were still running; this push replaces that Deploy.
 - For 4c-iii: probe.js and window.js also need behindPath, not only `park`/`swaps`.
 - Deploy 52813808234 failed at deploy-pages ("No artifacts named github-pages", artifact was uploaded; same as 4b). Tests and build passed. Started again by hand: 52815602908.
+
+## Runs read this session (30 Dec, ~18:40-18:48 UTC)
+- Verify 52783194599 (3a): still `in_progress` after ~3h (started 15:41 UTC). Not over 12h, so not stuck; left running. 3a/3b still open.
+- Deploy 52815602908 (4c-ii rerun): still `in_progress` when checked (started 18:42 UTC, only 5 min in). Not read as pass/fail yet.
+- No Check or Deploy had failed, so this chat did the next open sub-step that does not depend on 3a: 4c-iii.
+
+## 4c-iii notes
+- `searchScreen` (solver.js) already handles twin-lamp screens (via `searchTwin`, returning optional `park`/`swaps`) and
+  door-behind screens (via `behindPath`, used internally) with no extra caller changes needed. `routeController` and
+  `replayScreen` (route.js) already read `park`/`swaps`/the behind flag.
+- The only gap: `tools/bots/window.js` (`measureTrapWindow`, 2 spots) and `tools/probe.js` (`windows`/`mothwin`/`diag`
+  diagnostic modes, 3 spots) built route objects by hand with `...(res.shakes ? { shakes: res.shakes } : {})`, dropping
+  any `park`/`swaps` a twin-lamp search result carried. Replaced all 5 with `...extras(res)` (same helper `solveScreen`
+  and `routes-io.js` already use) and imported `extras` from `./route.js` in both files. `node --check` on both files.
+- Not changed: `hazardsOf` (no new hazard kind needed — twin-lamp swapping and walking back through a door are not
+  clock-driven; any trap on those screens is already covered by the existing TIMED_TRAPS/clockPeriod paths, which
+  already call searchScreen correctly).
+- Not run here (no subagents, no local test runs; Actions-only per CLAUDE.md): there is still no level with `twinLight`
+  or `doorBehind` registered (48 is not drafted yet), so this fix is unexercised by CI until 4d drafts level 48. 46/47
+  (done) and 49 (drafted, unregistered) use neither mechanic, so Verify 52783194599 does not cover this change.
+
+## Next
+- Read Verify 52783194599 (3a) when it finishes; then 3b.
+- Read Check 52816949986 and Deploy 52816949902 (this push) next chat.
+- Read Deploy 52815602908 (4c-ii) next chat if not already superseded.
+- If 3a is done and green: 3b (tune 46/47, max 2 rounds). Otherwise: 4c-iv (human bot: twin lamps and door behind).
