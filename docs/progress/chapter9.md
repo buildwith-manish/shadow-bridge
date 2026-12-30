@@ -14,8 +14,8 @@ Death-target or monotonic misses: record and continue. Missing or timed-out scre
 | 1c Renderer and sounds | done (191be21): Check 52692291111 (tests + build) and Deploy 52692291091 green |
 | 1d Bot, solver and window-check support | done (e7e76ec): Check 52693774706 green |
 | 2a Draft level 41 | done (fd112ec): Check 52695518995 green |
-| 2b Draft level 42 | written; Check result not read yet (see Runs) |
-| 2c Draft level 43 | todo |
+| 2b Draft level 42 | done: Check 52696809696 and Deploy 52696809702 green |
+| 2c Draft level 43 | written; Check result not read yet (see Runs) |
 | 2d Draft level 44 | todo |
 | 2e Draft level 45 | todo |
 | 3a Tune level 41 (max two probe rounds) | todo |
@@ -54,11 +54,26 @@ Death-target or monotonic misses: record and continue. Missing or timed-out scre
 ## Draft decisions
 - 42.1: the eating wall has `kill: false` (a killing wall cannot overtake a block mid-crossing and still give 3 s on the ledge).
 - 42.4: `halt` 2.5 s, lunge at 3.0 s: leave early and be chased, or wait and the wall stops.
+- 43.1: reuses 42.1's passing wall (`kill: false`) rather than a literal second `lamps` entry — the wall already erases
+  shadow behind its edge (same effect a lamp has), so no extra lamp fixture is needed; ice shown alone (no other trap).
+- 43.2: a new `frontWall` helper (`dir: -1`, starts `ahead` units past the gap end, closes in on negative x) for the
+  "wall from the front" screens (43.2 and the front half of 43.4).
+- 43.3: "moving shelter" taken as a static tall block (`shade`) with a killing wall chasing from behind; the walker must
+  reach and hold its shade while the edge passes. Not yet confirmed the shade window lines up with the ice's forced slide.
+- 43.4: two killing walls, one from behind (`wall`) and one from the front (`frontWall`), both default `kill: true`; the
+  "centre" is the shrinking space between their two edges. Hardest knob set to date — expect this to need several
+  probe rounds in 3e.
 
 ## Known issues to check in the final step
 - tests/helpers.js `tracker` predicts the walker at WALK_SPEED (also so with wind): may be weak on ice screens.
 - Wall GO windows run a search per 25 ms clock: watch job times in Verify.
 - Play-test on a phone: is the wall readable, and is the 0.8 s ice ring clear.
+- 43.3: confirm the tall block's shade actually overlaps a usable part of the ice-slowed walk (solvability + window check);
+  the shade value (80) and wall knobs (`shelter`) are untuned guesses.
+- 43.4: confirm the two walls' edges leave a real crossable gap for long enough, with the ice forcing a minimum pace;
+  `pincerBack`/`pincerFront` are untuned guesses and may need very different back/ahead/speed values.
+- Not yet added: chapter 9 support in tools/variant-defs.js, tools/levels.js, and the probe/routes workflows (still chapter
+  8 only) — needed before 43 can be probed or verified; add it when first needed (per task notes, one chapter at a time).
 
 ## Runs
 - 1a: Check run 52688750277 and Deploy run 52688750319 on 864ef02 (push). NOT READ YET: the next chat reads Check before starting 1b; fix any dawn test failure first.

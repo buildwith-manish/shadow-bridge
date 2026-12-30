@@ -10,6 +10,10 @@
  *   overtake a block mid-crossing without also reaching a waiting walker too soon. Screens 2-3 put a slow killing wall behind a
  *   proven shy-stone screen (level 17) and moth screen (level 21). On screen 4 a walker who waits past `halt` stops the wall;
  *   one who leaves earlier is chased by its lunge.
+ * - 43 "Overtaken": the ice ledge shown alone on screen 1 (just the 42.1 "passing wall" trick, kill: false, over the plain
+ *   LONG bridge), then mixed with the level's own traps: a wall from the front (`dir: -1`) on screen 2, a tall block's
+ *   shade sheltering from a killing wall on screen 3, and two killing walls closing from both sides on screen 4, the
+ *   shrinking gap between their edges being the "centre" that stays dark.
  * ===================================================================== */
 import { CONFIG } from '../../config.js';
 import { block, faller, ghost, level, moth, screen, stone, withExit } from '../sections.js';
@@ -51,14 +55,38 @@ const l42 = (k) => [
   withExit(chased(LONG, k.rest, { hint: 'The ledge is safe. Sometimes waiting pays.' }), 825)
 ];
 
+/* ---------- 43 Overtaken ---------- */
+/** A wall from the front: starts `ahead` units past the gap end x1, closing in (dir: -1) at `speed` after `delay`. */
+const frontWall = (x1, { ahead, speed, delay, moves }) => [{ dir: -1, from: x1 + ahead, speed, delay, ...(moves ? { moves } : {}) }];
+const chasedFront = (base, w, extra = {}) => ({ ...screen('bridge', { ...base, ...extra }), dawn: frontWall(base.gap[1], w) });
+const shelter = (shade) => withBlocks({ ...LONG, blocks: [block(300, 240, 210, 26)] }, [{ ...block(560, 140, 70, 170), shade }]);
+const l43 = (k) => [
+  // 1. ice alone: just the 42.1 passing wall (kill: false) over the plain bridge, nothing else new
+  { ...chased(LONG, k.pass, { hint: 'The ice will not let you stop. Keep moving before it slides you off.' }), ice: k.ice1 },
+  // 2. now it comes from the front
+  { ...chasedFront(LONG, k.front, { hint: 'This one comes to meet you.' }), ice: k.ice2 },
+  // 3. a tall block makes a moving shelter: stand in its shade while the killing wall goes by
+  { ...chased(shelter(k.shade), k.shelter, { hint: 'The tall block throws a shadow of its own. Let the wall pass you there.' }), ice: k.ice3 },
+  // 4. two walls close in from both sides; only the shrinking centre between their edges stays dark
+  withExit({ ...screen('bridge', LONG), dawn: [...wall(LONG.gap[0], k.pincerBack), ...frontWall(LONG.gap[1], k.pincerFront)], ice: k.ice4 }, 825)
+];
+
 /* ---------- levels ---------- */
-export const TITLES = { 41: 'Sunrise', 42: 'No Rest' };
-const BUILDERS = { 41: l41, 42: l42 };
+export const TITLES = { 41: 'Sunrise', 42: 'No Rest', 43: 'Overtaken' };
+const BUILDERS = { 41: l41, 42: l42, 43: l43 };
 export const KNOBS = {
   41: { slow: { back: 300, speed: 40, delay: 1.5 }, sprint: { back: 220, speed: 80, delay: 0.8 }, fallAt: 420, ghostAt: 330 },
   42: {
     eat: { back: 60, speed: 160, delay: 0.8, kill: false }, slow: { back: 300, speed: 40, delay: 1.5 },
     rest: { back: 200, speed: 40, delay: 1.0, halt: 2.5, moves: [{ at: 3.0, speed: 220 }] }, mothAt: 410, mothSpeed: 100
+  },
+  43: {
+    pass: { back: 60, speed: 150, delay: 0.8, kill: false },
+    front: { ahead: 260, speed: 50, delay: 1.2 },
+    shelter: { back: 260, speed: 70, delay: 1.2 }, shade: 80,
+    pincerBack: { back: 300, speed: 60, delay: 1.2 }, pincerFront: { ahead: 260, speed: 60, delay: 1.2 },
+    ice1: { slip: 2, speed: 1.6, to: 400 }, ice2: { slip: 2, speed: 1.6, to: 400 },
+    ice3: { slip: 2, speed: 1.6, to: 420 }, ice4: { slip: 2, speed: 1.6, to: 400 }
   }
 };
 
