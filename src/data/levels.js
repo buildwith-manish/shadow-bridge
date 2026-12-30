@@ -5,6 +5,7 @@ import { BREATHE, MOUTH_WET, TEETH, SNEEZE_RIDE } from './drafts/level35.js';
 import { HARDENED } from './hardened.js';
 import { DRAFT_LEVELS } from './drafts/chapter8.js';
 import { DRAFT_LEVELS as CHAPTER9 } from './drafts/chapter9.js';
+import { DRAFT_LEVELS as CHAPTER10 } from './drafts/chapter10.js';
 import { ADDED } from './fixall.js';
 
 /* =====================================================================
@@ -1036,9 +1037,10 @@ const BASE_LEVELS = [
 
 // Chapter 8 (levels 36-40) is built in drafts/chapter8.js; registered here once its routes were saved.
 // Chapter 9 (levels 41-45) likewise, from drafts/chapter9.js.
+// Chapter 10 (46-47 so far) likewise, from drafts/chapter10.js.
 /** Every level's own screens (hardened ones in place), before any fixall screens are added: the probe variants start from these. */
-export const BASE_SCREENS = Object.fromEntries([...BASE_LEVELS, ...DRAFT_LEVELS, ...CHAPTER9].map((l) => [l.id, l.screens.map((s, i) => HARDENED[`${l.id}.${i + 1}`] ?? s)]));
-export const LEVELS = [...BASE_LEVELS, ...DRAFT_LEVELS, ...CHAPTER9].map((l) => ({
+export const BASE_SCREENS = Object.fromEntries([...BASE_LEVELS, ...DRAFT_LEVELS, ...CHAPTER9, ...CHAPTER10].map((l) => [l.id, l.screens.map((s, i) => HARDENED[`${l.id}.${i + 1}`] ?? s)]));
+export const LEVELS = [...BASE_LEVELS, ...DRAFT_LEVELS, ...CHAPTER9, ...CHAPTER10].map((l) => ({
   ...l,
   screens: (ADDED[l.id] || ((x) => x))(BASE_SCREENS[l.id])
 }));

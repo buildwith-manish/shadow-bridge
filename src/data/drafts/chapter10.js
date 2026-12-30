@@ -1,4 +1,4 @@
-/* Chapter 10, Devil's Bridge: drafts of levels 46 and 47. NOT imported by levels.js until the routes are proven.
+/* Chapter 10, Devil's Bridge: drafts of levels 46 and 47. Registered in levels.js (routes saved).
  * No hints on purpose: the project owner writes them. Screens reuse proven layouts where one exists.
  * 46.5 and 47.1-47.5 are new mixes of proven parts and are untuned guesses until Verify has measured them. */
 import { CONFIG } from '../../config.js';
