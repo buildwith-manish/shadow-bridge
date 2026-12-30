@@ -53,3 +53,25 @@ const L47 = level({ id: 47, title: 'Bad Company' }, [
 ]);
 
 export const DRAFT_LEVELS = [L46, L47];
+
+/* 49 "Last Breath": draft. NOT registered (waits for 48 and saved routes); every number is an untuned guess. */
+const HERD = { gap: [240, 720], light: [215, 100], zone: { x: 130, y: 26, w: 740, h: 110 }, blocks: [stone(330, 248, 220, 26, { max: 500 })] };
+const L49 = level({ id: 49, title: 'Last Breath' }, [
+  // 1. a steady rhythm of two Biters, long open time
+  bridge({ ...LONG, traps: [{ ...biter(0, 70, 250), period: 2.4 }, { ...biter(1, 80, 400), period: 2.4 }] }),
+  // 2. herding a shy stone under a blinking lamp
+  bridge({ ...HERD, lamps: [lamp(860, 120, { aim: 140, spread: 30, blink: { on: 1.2, off: 3.2 } })] }),
+  // 3. mirrored chase: a helping mirror ahead, the wall behind
+  bridge({ gap: LONG.gap, light: LONG.light, zone: { x: 130, y: 26, w: 650, h: 130 }, blocks: LONG.blocks,
+    mirror: { x: 810, y0: 150, y1: 310, helps: true } }, { dawn: [{ from: 240 - CONFIG.SPAWN_MARGIN - 140, speed: 70, delay: 1.5 }] }),
+  // 4. blackout: place the light, then cross from memory
+  bridge({ ...LONG }, { dark: [{ from: 380, to: 560 }] }),
+  // 5. two Moths and a Faller
+  bridge({ ...LONG, blocks: plus(block(390, 140, 60, 26)), traps: [faller(2, 330, 0.6, 214)],
+    moths: [moth({ at: 420, dir: 'right', speed: 70 }), moth({ at: 560, dir: 'upright', speed: 45 })] }),
+  // 6. quiet: nothing happens
+  withExit(bridge({ ...LONG }), 825)
+]);
+
+/* Kept apart from DRAFT_LEVELS, which levels.js registers. */
+export const LATER_LEVELS = [L49];

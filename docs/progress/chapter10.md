@@ -19,7 +19,7 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 | 4c Twin lights: bot, solver, window-check support | open |
 | 4d Draft level 48 | open |
 | 4e Tune level 48 | open |
-| 5a Draft level 49 | open |
+| 5a Draft level 49 | done (done early, at the owner's request, while 3a ran) |
 | 5b Tune level 49 | open |
 | 6a Boss core: thrown blocks, control reversal, warnings | open |
 | 6b Boss: figure as lamp, own shadow as the last bridge | open |
@@ -51,3 +51,9 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
   Do not start another Verify while it runs (cancel-in-progress). Then mark 3a done; 3b is next.
 - Chapter 9 Verify 52771051181 is recorded in chapter9.md. Level 45 is not in this scope, so the report may not
   compare 46 with 45 for order; 7b (scope=all) does.
+
+## 5a notes
+- L49 is in drafts/chapter10.js as LATER_LEVELS: not registered, no routes yet. Register it after 48, save its routes
+  (CH10_DRAFTS includes it), and add 49 to Changed levels in this file and bots.md then.
+- Known issues for 5b: all six screens are untuned and unchecked for solvability. 49.3 (mirror + wall) is a new mix.
+- Verify 52783194599 was still running when 5a was done; 3a is still to be read.
