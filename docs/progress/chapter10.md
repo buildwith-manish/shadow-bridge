@@ -22,8 +22,8 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 | 4c-iii Window check for twin lamps and door behind (window.js, probe.js routes) | done (6b6bf82); Check 52816949986 green; Deploy 52816949902 cancelled (replaced) |
 | 4c-iv Human bot: twin lamps and door behind | built (3be7e9e); Check 52819956912 and Deploy 52819957112 green |
 | 4d-i Draft level 48 | done (4ac8774); Check 52821924184, Deploy 52821924273 green; Routes 52821921306 solved all 5 (9bda6f6) |
-| 4d-ii Register level 48 once all 5 routes are saved | built (f6df8b4); Check 52828366626 and Deploy 52828366575 failed (L48 used before defined); fixed (35d4f3f); Check 52829028942 and Deploy 52829029165 NOT READ YET |
-| 4e Tune level 48 | open |
+| 4d-ii Register level 48 once all 5 routes are saved | built (f6df8b4); Check 52828366626 and Deploy 52828366575 failed (L48 used before defined); done; fixed (35d4f3f); Check 52829028942 and Deploy 52829029165 green |
+| 4e Tune level 48 | started: Verify 52830500977 (scope=48, on 0aa99b5) NOT READ YET |
 | 5a Draft level 49 | done (done early, at the owner's request, while 3a ran) |
 | 5b Tune level 49 | open |
 | 6a Boss core: thrown blocks, control reversal, warnings | open |
@@ -161,5 +161,6 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 - L46 screen 2 and L47 screen 4 sit at the 150 ms window floor, so tuning must not tighten those timings.
 
 ## Next
-- Read Check 52829028942 and Deploy 52829029165. Fix a failure first (the load error hid any later test failures on 48).
-- Then 4e: start Verify (scope=48) if none is running, record its ID, stop.
+- Read Verify 52830500977 (report in bots-results.md). If still running, say so; 5b waits on 49's routes, so 6a (boss core) is next.
+- When it is done: tune 48 (max two rounds; death-target and order misses are only recorded). Missing screens = UNVERIFIED.
+- 49 is not registered: 5b needs its routes saved (Routes workflow, levels "49") and registration first.
