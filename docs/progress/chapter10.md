@@ -1,7 +1,7 @@
 # Chapter 10: Devil's Bridge (levels 46-50)
 
 BASE_SHA: 9de75cf
-Changed levels: 46, 47, 48 (49-50 not registered yet)
+Changed levels: 46, 47, 48, 49 (50 not built yet)
 
 Rules: levels 1-40, existing tests, thresholds, warning times and SHADOW_TOLERANCE stay. No hints (the owner writes them).
 All tests and bots run in GitHub Actions. At most two tuning rounds per level.
@@ -25,8 +25,8 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 | 4d-ii Register level 48 once all 5 routes are saved | built (f6df8b4); Check 52828366626 and Deploy 52828366575 failed (L48 used before defined); done; fixed (35d4f3f); Check 52829028942 and Deploy 52829029165 green |
 | 4e Tune level 48 | started: Verify 52830500977 (scope=48, on 0aa99b5) NOT READ YET |
 | 5a Draft level 49 | done (done early, at the owner's request, while 3a ran) |
-| 5b-i Save routes for 49 | started: Routes 52832688602 NOT READ YET |
-| 5b-ii Register level 49 once all 6 routes are saved | open |
+| 5b-i Save routes for 49 | done: Routes 52832688602 solved all 6 (b4f2a22) |
+| 5b-ii Register level 49 once all 6 routes are saved | built; Check NOT READ YET |
 | 5b-iii Verify and tune level 49 | open |
 | 6a Boss core: thrown blocks, control reversal, warnings | open |
 | 6b Boss: figure as lamp, own shadow as the last bridge | open |
@@ -163,6 +163,6 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 - L46 screen 2 and L47 screen 4 sit at the 150 ms window floor, so tuning must not tighten those timings.
 
 ## Next
-- Read Verify 52830500977 (4e). At 20:22 UTC 30 Dec only `windows L48 s4` was still running.
-- Read Routes 52832688602 (49). All 6 saved: do 5b-ii (also add 49 to Changed levels here and in bots.md). Else fix those screens.
-- 4e comes first once its Verify is done.
+- Read the 5b-ii Check and Deploy. Fix a failure first.
+- Read Verify 52830500977 (4e). At 20:28 UTC 30 Dec only `windows L48 s4` was still running. If done: tune 48.
+- Still running: do 6a (boss core). 5b-iii (Verify 49) can only start when no Verify is running.

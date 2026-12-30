@@ -1,4 +1,4 @@
-/* Chapter 10, Devil's Bridge: levels 46-48 (registered in levels.js, routes saved) and the draft of 49.
+/* Chapter 10, Devil's Bridge: levels 46-49 (registered in levels.js, routes saved).
  * No hints on purpose: the project owner writes them. Screens reuse proven layouts where one exists.
  * 46.5 and 47.1-47.5 are new mixes of proven parts and are untuned guesses until Verify has measured them. */
 import { CONFIG } from '../../config.js';
@@ -72,7 +72,7 @@ const L48 = level({ id: 48, title: 'Everything You Learned Is Wrong' }, [
     { ...TWIN, doorBehind: true }), 150)
 ]);
 
-/* 49 "Last Breath": draft. NOT registered (waits for saved routes); every number is an untuned guess. */
+/* 49 "Last Breath": registered; every number is an untuned guess until Verify has measured it. */
 const HERD = { gap: [240, 720], light: [215, 100], zone: { x: 130, y: 26, w: 740, h: 110 }, blocks: [stone(330, 248, 220, 26, { max: 500 })] };
 const L49 = level({ id: 49, title: 'Last Breath' }, [
   // 1. a steady rhythm of two Biters, long open time
@@ -92,7 +92,7 @@ const L49 = level({ id: 49, title: 'Last Breath' }, [
 ]);
 
 /* levels.js registers these. Declared here, after every level in the list. */
-export const DRAFT_LEVELS = [L46, L47, L48];
+export const DRAFT_LEVELS = [L46, L47, L48, L49];
 
 /* Kept apart from DRAFT_LEVELS, which levels.js registers. */
-export const LATER_LEVELS = [L49];
+export const LATER_LEVELS = [];
