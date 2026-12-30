@@ -137,3 +137,4 @@ Death-target or monotonic misses: record and continue. Missing or timed-out scre
   - 45.1: LONG blocks + helping mirror, zone ending before the glass. Not probed; Check/Verify judge it.
 - 44.4 and 43.1 walls are non-killing by design. Death bands (about 10-17) are missed on every level: recorded, not chased.
 
+- Step 5: Verify scope=41-45 run 52716211844 on 4887211 (Check 52715272608 green).
