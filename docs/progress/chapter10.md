@@ -26,7 +26,7 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 | 4e Tune level 48 | started: Verify 52830500977 (scope=48, on 0aa99b5) NOT READ YET |
 | 5a Draft level 49 | done (done early, at the owner's request, while 3a ran) |
 | 5b-i Save routes for 49 | done: Routes 52832688602 solved all 6 (b4f2a22) |
-| 5b-ii Register level 49 once all 6 routes are saved | built; Check NOT READ YET |
+| 5b-ii Register level 49 once all 6 routes are saved | built (a433926); Check 52833832172 and Deploy 52833832057 NOT READ YET |
 | 5b-iii Verify and tune level 49 | open |
 | 6a Boss core: thrown blocks, control reversal, warnings | open |
 | 6b Boss: figure as lamp, own shadow as the last bridge | open |
