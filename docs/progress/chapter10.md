@@ -20,7 +20,7 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 | 4c-i Twin lamps: solver search + route replay | built (2d50527); Check 52813047076 green; Deploy cancelled (replaced by 4c-ii push) |
 | 4c-ii Door behind the start: solver + tests/helpers | done; Check 52813808156 green; Deploy rerun 52815602908 cancelled (replaced) |
 | 4c-iii Window check for twin lamps and door behind (window.js, probe.js routes) | done (6b6bf82); Check 52816949986 green; Deploy 52816949902 cancelled (replaced) |
-| 4c-iv Human bot: twin lamps and door behind | built; Check NOT READ YET |
+| 4c-iv Human bot: twin lamps and door behind | built (3be7e9e); Check 52819956912 and Deploy 52819957112 NOT READ YET |
 | 4d Draft level 48 | open |
 | 4e Tune level 48 | open |
 | 5a Draft level 49 | done (done early, at the owner's request, while 3a ran) |
