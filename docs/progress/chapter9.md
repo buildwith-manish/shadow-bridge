@@ -145,3 +145,4 @@ Death-target or monotonic misses: record and continue. Missing or timed-out scre
 - identity failed only because docs/progress/bots.md still listed the earlier task's levels; now BASE_SHA 18f7b7e,
   Changed levels 41-45. Step 6 (scope=all) proves 1-40 unchanged.
 
+- Step 6: Verify scope=all max_reruns=40 run 52718071971 on 854e7ec; Check 52718074190, Deploy 52718074161.
