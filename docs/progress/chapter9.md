@@ -146,3 +146,4 @@ Death-target or monotonic misses: record and continue. Missing or timed-out scre
   Changed levels 41-45. Step 6 (scope=all) proves 1-40 unchanged.
 
 - Step 6: Verify scope=all max_reruns=40 run 52718071971 on 854e7ec; Check 52718074190, Deploy 52718074161.
+- 10:02 UTC: run 52718071971 has 377 jobs green, 2 skipped, 0 failed; windows L38 s8 still running (since 09:10, limit 360 min). Report not produced yet: read it next, then close step 6.
