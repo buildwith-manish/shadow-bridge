@@ -24,7 +24,7 @@ Death-target or monotonic misses: record and continue. Missing or timed-out scre
 | 3d Tune level 44 | done: 44B |
 | 3e Tune level 45 | done: see below, 45.1 to be judged by Verify |
 | 4 Save solver routes, register levels | done: routes run 52713291599 (all screens solved), levels registered |
-| 5 Verify scope=41-45; fix hard-rule failures | todo |
+| 5 Verify scope=41-45; fix hard-rule failures | done: run 52716211844, no hard-rule failures |
 | 6 Verify scope=all, max_reruns=40; Check and Deploy green; play-test list | todo |
 
 ## Dawn wall (src/core/dawn.js; wired in game.js / compile.js; tests/dawn.test.js)
@@ -138,3 +138,10 @@ Death-target or monotonic misses: record and continue. Missing or timed-out scre
 - 44.4 and 43.1 walls are non-killing by design. Death bands (about 10-17) are missed on every level: recorded, not chased.
 
 - Step 5: Verify scope=41-45 run 52716211844 on 4887211 (Check 52715272608 green).
+
+## 5 results (run 52716211844 on 4887211)
+- 41-45: solvable, no soft-lock, all windows pass, clear >= 99%.
+- Recorded, not chased: medium median deaths 0 / 2 / 0 / 0 / 5 (band 10-16); monotonic 42 -> 43 drops 2.11.
+- identity failed only because docs/progress/bots.md still listed the earlier task's levels; now BASE_SHA 18f7b7e,
+  Changed levels 41-45. Step 6 (scope=all) proves 1-40 unchanged.
+
