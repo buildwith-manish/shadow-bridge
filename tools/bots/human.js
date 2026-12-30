@@ -5,6 +5,7 @@ import { CONFIG } from '../../src/config.js';
 import { applyTraps, castsShadow, clampLight, clockPeriod, lampLit, lampStates, mirrorStates, windSpeed, dawnCaught, dawnStates, iceSpeed } from '../../src/core/game.js';
 import { dawnEat } from '../../src/core/dawn.js';
 import { makeRng } from './rng.js';
+import { pathClear } from './chase.js';
 import { windowScore, MARGIN_CAP } from './mind.js';
 
 /* =====================================================================
@@ -299,6 +300,8 @@ export function createHuman(seed, overrides = {}) {
         !(o.blocks[t.block] && o.blocks[t.block].gone));
       const hold = (clocked && !clear && waited < patienceT) || (o.incoming && waited < patienceT + 2);
       if (near && !lurking && !hold && waited >= thinkT && ((plan && plan.score >= 6) || waited >= patienceT)) goFlag = true;
+      // chapter 9: it reads a halting or surging wall and waits for a moment when the way stays clear
+      if (goFlag && !pathClear(levelRef, o.checkpoint, o.clock + age)) goFlag = false;
       return;
     }
 

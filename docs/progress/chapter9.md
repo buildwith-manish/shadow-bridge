@@ -153,3 +153,8 @@ Death-target or monotonic misses: record and continue. Missing or timed-out scre
 - Layout hashes of 1-40 and 99 identical to base 18f7b7e. No UNVERIFIED or NOT RUN entries.
 - Check 52718074190 and Deploy 52718074161 green. Play-test on a phone is still open.
 
+
+## Harder pass (new task, 2026-12-30)
+BASE_SHA 16d5128. Changed levels: 41-45. Owner allowed: add traps beyond LEVELS.md, teach tracker and
+human bots halting/surging walls (tools/bots/chase.js), up to 4 probe rounds per level.
+Tooling: tools/ch9-screens.js (recipes), tools/screen-probe.js, probe.yml mode "screens" (levels="41.1,..." or "41.1:b2+b3").

@@ -3,6 +3,7 @@ import { supportedWith as supportedWithLamps, slideStep as slideStepAny, walkerP
 import { CONFIG } from '../src/config.js';
 import { lampsAllow } from '../src/core/lamp.js';
 import { lockedAt } from '../src/core/dark.js';
+import { pathClear } from '../tools/bots/chase.js';
 import { buildBlockShadowPolygon, isPointInPolygonWithTolerance } from '../src/geometry.js';
 import { mothLanded, mothLeaves, mothVelocity } from '../src/core/moth.js';
 import { castsShadow, clampLight, createGame, lungeClock, probeBlocks, railStep, step } from '../src/core/game.js';
@@ -142,7 +143,7 @@ export function tracker({ goDelay = 0.3 } = {}) {
       const xs = [];
       for (let x = s.gap.x0 + 6; x <= s.gap.x1 - 6; x += 12) xs.push(x);
       const input = { target: bestSpot(g, xs) };
-      if (g.time - readySince > goDelay && (!lungeClock(s) || g.clock > lungeClock(s)) && lampsClear(g, s)) input.go = true;
+      if (g.time - readySince > goDelay && (!lungeClock(s) || g.clock > lungeClock(s)) && lampsClear(g, s) && pathClear(g.level, g.checkpoint, g.clock)) input.go = true;
       return input;
     }
     readySince = null;
