@@ -158,3 +158,8 @@ Death-target or monotonic misses: record and continue. Missing or timed-out scre
 BASE_SHA 16d5128. Changed levels: 41-45. Owner allowed: add traps beyond LEVELS.md, teach tracker and
 human bots halting/surging walls (tools/bots/chase.js), up to 4 probe rounds per level.
 Tooling: tools/ch9-screens.js (recipes), tools/screen-probe.js, probe.yml mode "screens" (levels="41.1,..." or "41.1:b2+b3").
+
+### Harder pass runs
+- Round 1: probe 52736456234 on 89d8663 (Check 52736459354 green). Most screens INVALID from probe-tool bugs; valid: 41.4, 42.3,
+  43.3, 43.4, 44.4, 44.5, 45.4.
+- Round 2: probe 52738952912 on 05a0b2a (tool fixed, targeted variants for 42.4, 43.2, 43.3).
