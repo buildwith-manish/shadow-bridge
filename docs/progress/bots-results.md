@@ -1,28 +1,27 @@
-# Bot CI results (run 52783194599, commit dd6e5c2)
+# Bot CI results (run 52830500977, commit 0aa99b5)
 
 Bots: strong / medium / weak = the human-like bot with a 30 / 80 / 250 ms reaction delay, through the same `step()` as the game. 60 runs each; levels that fail a bot rule or sit within 1 death of a limit are rerun with 300 runs (3 shards, own seed ranges) and the 300-run numbers replace the 60-run ones. Rules: solvable (solver), no soft-lock (any bot), safe timing window >= 150 ms (>= 300 ms where a hazard first appears), medium-bot median deaths inside the LEVELS.md chapter target. See `tools/level-rules.js`. Also: the medium bot's mean deaths must not drop from one level to the next by more than noise (`tools/monotonic-check.js`).
 
 | Level | Solvable | Soft-lock | Safe window | Median deaths (strong / medium / weak) | Target | Deaths rule | Clear % (strong / medium / weak) | Worst screen (medium, mean deaths) | Median time (s) | Runs | Result |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 46 Old Friends | ok | ok | s1: 600 ms (need 150)<br>s2: 150 ms (need 150)<br>s3: 600 ms (need 150)<br>s5: 2325 ms (need 150) | 4 / 4 / 4.5 | 12-20 | **FAIL** | 100% / 99% / 100% | 3 (3.6) | 45.5 | 300 (confirmed) | **FAIL** |
-| 47 Bad Company | ok | ok | s1: 450 ms (need 150)<br>s3: 2325 ms (need 150)<br>s4: 150 ms (need 150)<br>s5: 600 ms (need 150) | 2 / 2 / 2 | 12-20 | **FAIL** | 100% / 100% / 100% | 1 (1.7) | 38.1 | 300 (confirmed) | **FAIL** |
-| 99 Dev Corridor | ok | ok | no timed hazard | 0 / 0 / 0 | n/a | n/a | 100% / 100% / 100% | 2 (0.1) | 17.7 | 60 | PASS |
+| 48 Everything You Learned Is Wrong | ok | ok | s1: 600 ms (need 150)<br>s2: 600 ms (need 150)<br>s3: 150 ms (need 150)<br>s4: 600 ms (need 150)<br>s5: 600 ms (need 150) | 0 / 0 / 0 | 12-20 | **FAIL** | 100% / 100% / 100% | 3 (0.1) | 33.6 | 300 (confirmed) | **FAIL** |
+| 99 | ok | **MISSING** | no timed hazard | - | n/a | **MISSING** | - | - | - | - | **FAIL** |
 
 ## Failures
 
-- level 46: deaths: medium bot median 4 deaths is below the target 12-20 (too easy)
-- level 47: deaths: medium bot median 2 deaths is below the target 12-20 (too easy)
-- level 47: monotonic: medium bot mean 2.72 deaths is easier than level 46 (5.77): drop 3.05, allowed 0.67
+- level 48: deaths: medium bot median 0 deaths is below the target 12-20 (too easy)
+- level 99: softlock: no bot data
+- level 99: deaths: no bot data
 
 ## Notes (not failures)
 
-- level 46: medium bot gave up (30 deaths on one screen) in 2 of 300 runs
+- level 99: layout changed, no cached result and not in the `levels` input: NOT RUN
 
-Status: **FAIL** (1 of 3 levels pass).
+Status: **FAIL** (0 of 2 levels pass).
 
 ### Level identity (layout hash at BASE_SHA vs HEAD)
 
-Allowed to change: 46, 47
+Allowed to change: 46, 47, 48
 
 | Level | Base | HEAD | Result |
 |---|---|---|---|
@@ -73,6 +72,7 @@ Allowed to change: 46, 47
 | 45 | ade77fa5553a39ad | ade77fa5553a39ad | identical |
 | 46 | - | ad99648cfaaa37f5 | added (allowed) |
 | 47 | - | c5a41a7da2de68ef | added (allowed) |
+| 48 | - | 00899dc70cd7432e | added (allowed) |
 | 99 | 37bbc364960df4fc | 37bbc364960df4fc | identical |
 
 Every level that was not meant to change has the same layout hash.
