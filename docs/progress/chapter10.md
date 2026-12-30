@@ -1,7 +1,7 @@
 # Chapter 10: Devil's Bridge (levels 46-50)
 
 BASE_SHA: 9de75cf
-Changed levels: 46, 47 (48-50 not built yet)
+Changed levels: 46, 47, 48 (49-50 not registered yet)
 
 Rules: levels 1-40, existing tests, thresholds, warning times and SHADOW_TOLERANCE stay. No hints (the owner writes them).
 All tests and bots run in GitHub Actions. At most two tuning rounds per level.
@@ -12,8 +12,8 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 |---|---|
 | 1 Drafts of 46 and 47 | done (0138cd0; routes d118e0c) |
 | 2 Check saved routes, register 46 and 47 | done: registered; Check 52778180678 and Deploy 52778180554 green |
-| 3a Verify 46, 47 | started: run 52783194599 (scope=46-47, on dd6e5c2). NOT READ YET |
-| 3b Tune 46, 47 (max two rounds) | open |
+| 3a Verify 46, 47 | done: run 52783194599 (see 3a results) |
+| 3b Tune 46, 47 (max two rounds) | closed: only death-target and order misses, recorded; no rounds used |
 | 4a-i Twin lamps in core + unit tests (incl. cracked block that holds) | done (5d7a3ed); Check 52806643198 green |
 | 4a-ii Door behind the start (core + unit tests) | done (b903810); Check 52806988992 and Deploy 52806988896 green |
 | 4b Twin lights: controls, renderer, sounds | built (c7aeaaf); Check 52810035300 green; Deploy rerun 52812184982 cancelled (replaced by the 4c-i Deploy) |
@@ -21,8 +21,8 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 | 4c-ii Door behind the start: solver + tests/helpers | done; Check 52813808156 green; Deploy rerun 52815602908 cancelled (replaced) |
 | 4c-iii Window check for twin lamps and door behind (window.js, probe.js routes) | done (6b6bf82); Check 52816949986 green; Deploy 52816949902 cancelled (replaced) |
 | 4c-iv Human bot: twin lamps and door behind | built (3be7e9e); Check 52819956912 and Deploy 52819957112 green |
-| 4d-i Draft level 48 | built (4ac8774); Check 52821924184, Deploy 52821924273 and Routes 52821921306 NOT READ YET |
-| 4d-ii Register level 48 once all 5 routes are saved | open |
+| 4d-i Draft level 48 | done (4ac8774); Check 52821924184, Deploy 52821924273 green; Routes 52821921306 solved all 5 (9bda6f6) |
+| 4d-ii Register level 48 once all 5 routes are saved | built; Check NOT READ YET |
 | 4e Tune level 48 | open |
 | 5a Draft level 49 | done (done early, at the owner's request, while 3a ran) |
 | 5b Tune level 49 | open |
@@ -154,7 +154,12 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
   (Routes limit 90 min).
 - Read at 19:18 UTC 30 Dec: Check 52819956912 and Deploy 52819957112 green; Verify 52783194599 still running (L46 s5).
 
+## 3a results (Verify 52783194599, on dd6e5c2; full table in bots-results.md)
+- All jobs finished, including `windows L46 s5`. Levels 46 and 47: solvable, no soft-lock, timed safe windows meet the minimum.
+- Recorded misses: medium-bot median deaths 4 on L46 and 2 on L47 (target 12-20); L47 mean 2.72 is easier than L46 5.77.
+  By the owner's rule these are recorded and the work goes on. The owner can still ask for tuning rounds (two unused each).
+- L46 screen 2 and L47 screen 4 sit at the 150 ms window floor, so tuning must not tighten those timings.
+
 ## Next
-- Read Verify 52783194599 (3a). If job `windows L46 s5` timed out, that screen is UNVERIFIED; record it, then 3b.
-- Read the 4d-i Check and Routes runs. Fix a failed Check first. Screens with no route need new numbers (4d-i);
-  if all 5 are saved, do 4d-ii and add 48 to Changed levels here and in bots.md.
+- Read the 4d-ii Check and Deploy. Fix a failure first (tests/helpers.js may not handle a twin-lamp screen).
+- Then 4e: start Verify (scope=48) if none is running, record its ID, stop.

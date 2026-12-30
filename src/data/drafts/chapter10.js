@@ -1,4 +1,4 @@
-/* Chapter 10, Devil's Bridge: drafts of levels 46 and 47. Registered in levels.js (routes saved).
+/* Chapter 10, Devil's Bridge: levels 46-48 (registered in levels.js, routes saved) and the draft of 49.
  * No hints on purpose: the project owner writes them. Screens reuse proven layouts where one exists.
  * 46.5 and 47.1-47.5 are new mixes of proven parts and are untuned guesses until Verify has measured them. */
 import { CONFIG } from '../../config.js';
@@ -52,9 +52,9 @@ const L47 = level({ id: 47, title: 'Bad Company' }, [
     traps: [faller(2, 330, 0.6, 214), ghost(1, { at: 390, warn: 0.9 }), biter(0, 70, 520)] }), 825)
 ]);
 
-export const DRAFT_LEVELS = [L46, L47];
+export const DRAFT_LEVELS = [L46, L47, L48];
 
-/* 48 "Everything You Learned Is Wrong": draft. NOT registered (needs saved routes); every number is an untuned guess.
+/* 48 "Everything You Learned Is Wrong": registered; every number is an untuned guess until Verify has measured it.
  * Twin lamps on screens 1, 2, 4 and 5. Screen 3 has one lamp: the solver cannot plan twin lamps with a moth. */
 const TWIN = { twinLight: { x: 660, y: 90 } };
 const SLAB = { gap: [280, 680], light: [215, 112], zone: { x: 130, y: 26, w: 700, h: 110 } };
@@ -74,7 +74,7 @@ const L48 = level({ id: 48, title: 'Everything You Learned Is Wrong' }, [
     { ...TWIN, doorBehind: true }), 150)
 ]);
 
-/* 49 "Last Breath": draft. NOT registered (waits for 48 and saved routes); every number is an untuned guess. */
+/* 49 "Last Breath": draft. NOT registered (waits for saved routes); every number is an untuned guess. */
 const HERD = { gap: [240, 720], light: [215, 100], zone: { x: 130, y: 26, w: 740, h: 110 }, blocks: [stone(330, 248, 220, 26, { max: 500 })] };
 const L49 = level({ id: 49, title: 'Last Breath' }, [
   // 1. a steady rhythm of two Biters, long open time
@@ -94,4 +94,4 @@ const L49 = level({ id: 49, title: 'Last Breath' }, [
 ]);
 
 /* Kept apart from DRAFT_LEVELS, which levels.js registers. */
-export const LATER_LEVELS = [L48, L49];
+export const LATER_LEVELS = [L49];
