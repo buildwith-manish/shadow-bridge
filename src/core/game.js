@@ -16,7 +16,9 @@ import { riding, sneezeRide } from './biter.js';
 import { dripStates, wet } from './drip.js';
 import { blackoutAt, eaterStates, eaten, lockedAt } from './dark.js';
 import { lampOnAt as dozeLamp } from './lamp.js';
+import { dawnCaught, dawnEat, dawnStates } from './dawn.js';
 export { mothVelocity, mothLanded, mothLeaves } from './moth.js';
+export { dawnCaught, dawnEdge, dawnStates, dawnTell, DAWN_WARN } from './dawn.js';
 
 /* =====================================================================
  * HEADLESS GAME SIMULATION
@@ -112,6 +114,7 @@ export function portalFold(screen, x) {
 export function castsShadow(b, lx, ly) {
   if (b.ghost || b.gone) return false;
   if (b.drips && wet(b.drips, lx, ly)) return false; // level 35: a wet light is out
+  if (b.dawnOut) return false; // chapter 9: the dawn wall has passed this block
   if (b.eats && eaten(b.eats, lx, ly)) return false; // level 40: the Lamp Eater has the light
   if (b.near) {
     const dx = Math.max(b.x - lx, 0, lx - b.x - b.w);
@@ -310,7 +313,7 @@ export function doorX(level, walkerX) {
 function refreshBlocks(g) {
   const s = g.level.screens[g.screen];
   if (g.blocksScreen !== g.screen) {
-    g.blocks = s.blocks.map((b) => ({ x: b.x, y: b.y, w: b.w, h: b.h, baseX: b.x, baseY: b.y, motion: b.motion, off: 0 }));
+    g.blocks = s.blocks.map((b) => ({ x: b.x, y: b.y, w: b.w, h: b.h, ...(b.shade ? { shade: b.shade } : {}), baseX: b.x, baseY: b.y, motion: b.motion, off: 0 }));
     g.blocksScreen = g.screen;
   }
   for (let i = 0; i < s.blocks.length; i++) {
@@ -319,6 +322,9 @@ function refreshBlocks(g) {
   }
   for (const b of g.blocks) b.gone = false;
   applyTraps(s, g.blocks, g.walker.x, g.clock);
+  // chapter 9: the wall belongs to the checkpoint screen, whose respawn starts its clock
+  g.blocks.dawn = dawnStates(g.level.screens[g.checkpoint], g.clock, g.walker.x);
+  dawnEat(g.blocks.dawn, g.blocks);
   for (let i = 0; i < s.traps.length; i++) {
     const id = `${g.level.id}:${g.screen}:${i}`;
     const t = s.traps[i];
@@ -591,6 +597,7 @@ function updateLight(g, input, dt) {
 
 export function isSupported(g, x) {
   const s = g.level.screens[g.screen];
+  if (dawnCaught(g.blocks.dawn, g.blocks, x)) return false; // the ledge is no help against the wall
   // level 38: the companion follows `back` behind and needs shadow underfoot too (the ledge is always ground)
   return supportedHere(g, x) && (!s.companion || x - s.companion.back <= s.gap.x0 + CONFIG.EDGE_MARGIN || supportedHere(g, x - s.companion.back));
 }
@@ -619,16 +626,19 @@ export function probeBlocks(g, screenIndex, clock, walkerX = -Infinity) {
   const out = applyTraps(s, s.blocks.map((b, i) => {
     const p = blockPosition(b, clock, {});
     const off = g.blocksScreen === screenIndex ? g.blocks[i].off : 0; // where a rail has slid to now
-    return { x: p.x + off, y: p.y, w: b.w, h: b.h, ...(b.spin ? { angle: p.angle } : {}) };
+    return { x: p.x + off, y: p.y, w: b.w, h: b.h, ...(b.shade ? { shade: b.shade } : {}), ...(b.spin ? { angle: p.angle } : {}) };
   }), walkerX, clock);
   out.lamps = s.lamps.length ? lampStates(s, clock, walkerX) : NO_LAMPS;
   out.mirrors = mirrorStates(s, walkerX, clock);
+  out.dawn = dawnStates(s, clock, walkerX);
+  dawnEat(out.dawn, out);
   return out;
 }
 
 /** Would a walker at world x be supported, for a light at world (wlx, wly) and these blocks? */
 export function supportedWith(g, screenIndex, blocks, wlx, wly, x) {
   const s = g.level.screens[screenIndex];
+  if (dawnCaught(blocks.dawn, blocks, x)) return false;
   if (s.companion && x - s.companion.back > s.gap.x0 + CONFIG.EDGE_MARGIN && !supportedOne(g, screenIndex, blocks, wlx, wly, x - s.companion.back)) return false;
   return supportedOne(g, screenIndex, blocks, wlx, wly, x);
 }
@@ -765,6 +775,8 @@ export function step(g, input = NO_INPUT) {
     }
     const caught = bitten(g.level.screens[g.screen], g.goClock, w.x);
     if (caught) emit(g, 'trap', { id: `${g.level.id}:${g.screen}:bite`, kind: 'bite', screen: g.screen });
+    const burned = !caught && dawnCaught(g.blocks.dawn, g.blocks, w.x);
+    if (burned) emit(g, 'trap', { id: `${g.level.id}:${g.screen}:dawn`, kind: 'dawn', screen: g.screen });
     const held = !caught && isSupported(g, w.x);
     if (!held && !caught && inMouth(g.blocks.filter((b) => b.biter?.spit), g.light.x, g.light.y, w.x)) {
       emit(g, 'spit', { screen: g.checkpoint, x: w.x }); // chapter 7: back to this screen's ledge, not a death
@@ -772,15 +784,13 @@ export function step(g, input = NO_INPUT) {
       respawn(g);
       emit(g, 'respawn', { screen: g.checkpoint }); // bots and UI reset as after any respawn
     } else if (caught || !held) {
-      g.mode = 'FALLING';
-      g.fallT = 0;
-      w.vy = 25;
-      g.deaths++;
-      g.deathsByScreen[g.checkpoint]++;
-      emit(g, 'fall', { screen: g.checkpoint, x: w.x });
+      fall(g);
     } else {
       slideRails(g);
     }
+  } else if (g.mode === 'READY' && dawnCaught(g.blocks.dawn, g.blocks, w.x)) {
+    emit(g, 'trap', { id: `${g.level.id}:${g.screen}:dawn`, kind: 'dawn', screen: g.screen }); // waited too long
+    fall(g);
   } else if (g.mode === 'FALLING') {
     w.vy += CONFIG.GRAVITY * dt;
     w.y += w.vy * dt;
@@ -793,6 +803,15 @@ export function step(g, input = NO_INPUT) {
     }
   }
   return g;
+}
+
+function fall(g) {
+  g.mode = 'FALLING';
+  g.fallT = 0;
+  g.walker.vy = 25;
+  g.deaths++;
+  g.deathsByScreen[g.checkpoint]++;
+  emit(g, 'fall', { screen: g.checkpoint, x: g.walker.x });
 }
 
 function slideRails(g) {

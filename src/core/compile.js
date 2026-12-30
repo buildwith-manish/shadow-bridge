@@ -1,6 +1,7 @@
 import { landingX } from './biter.js';
 import { DRIP } from './drip.js';
 import { DARK_WARN } from './dark.js';
+import { compileDawn, dawnProblems } from './dawn.js';
 import { CONFIG } from '../config.js';
 import { clockPeriod } from './lamp.js';
 import { shyDoorOf } from './door.js';
@@ -61,6 +62,7 @@ export function compileLevel(def) {
       ...(s.dim ? { dim: { after: s.dim.after, flash: s.dim.flash ? { period: s.dim.flash.period, len: s.dim.flash.len, delay: s.dim.flash.delay || 0 } : null } } : {}),
       ...(s.card ? { card: { at: o + s.card.at, text: s.card.text || 'LEVEL COMPLETE' } } : {}),
       ...(s.companion ? { companion: { back: s.companion.back } } : {}),
+      ...(s.dawn ? { dawn: compileDawn(s.dawn, o) } : {}), // chapter 9
       ...(s.eater ? { eater: s.eater.map((e) => ({ x: o + e.x, y: e.y, r: e.r, mode: e.mode || 'avoid', period: e.period, delay: e.delay || 0, warn: e.warn != null ? e.warn : DARK_WARN, hold: e.hold != null ? e.hold : 0.3 })) } : {}),
       ...(s.glow ? { glow: { x: o + s.glow.x, y: s.glow.y } } : {}), // drawing only: the glowing moth's guide spot
       ...(s.fakeLedge ? { fakeLedge: { from: o + s.fakeLedge.from, to: o + s.fakeLedge.to } } : {}), // drawing only
@@ -111,6 +113,7 @@ export function compileLevel(def) {
         mothBody: !!b.mothBody, // drawn as a giant moth (level 25); the block's own shadow is its shadow, like any block
         sneeze: b.sneeze ? { at: o + b.sneeze.at } : null, // drawing only: sneezes when the walker passes `at`
         x: o + b.x, y: b.y, w: b.w, h: b.h,
+        ...(b.shade ? { shade: b.shade } : {}), // chapter 9: a tall block shelters from the dawn wall
         cracked: !!b.cracked || (s.traps || []).some((t) => t.block === j && t.kind === 'faller' && t.crack !== false),
         motion: b.motion ? { ...b.motion } : null,
         spin: b.spin ? { period: b.spin.period != null ? b.spin.period : CONFIG.SPIN_PERIOD, phase: b.spin.phase || 0 } : null
@@ -267,6 +270,7 @@ export function validateLevel(def) {
     if (s.dark && (s.moths || []).some((m) => !m.harmless)) bad(`${p}: a blackout screen has no real moth`);
     if (s.dim && !(s.dim.after >= 0 && (!s.dim.flash || (s.dim.flash.period > s.dim.flash.len && s.dim.flash.len > 0)))) bad(`${p}: bad dim`);
     if (s.companion && !(s.companion.back > 0 && s.companion.back < 200)) bad(`${p}: the companion needs a distance behind`);
+    if (s.dawn) for (const m of dawnProblems(s, sp)) bad(`${p}: ${m}`);
     for (const [j, e] of (s.eater || []).entries()) {
       const warn = e.warn != null ? e.warn : DARK_WARN;
       const hold = e.hold != null ? e.hold : 0.3;
