@@ -167,3 +167,5 @@ Tooling: tools/ch9-screens.js (recipes), tools/screen-probe.js, probe.yml mode "
   safe) are solvable and hard. Six slow screens cancelled (window check too slow; probe now skips it for easy variants).
 - Round 3: probe 52748093255 on ad21658. Picks are in PICKS (drafts/chapter9.js), recipes in drafts/chapter9-hard.js.
 - Sum of picked per-screen medium means (20 runs): 41 ~12, 42 ~12, 43 ~9 (round 4 running), 44 ~15, 45 ~16.
+- Round 4 (43 only, probe 52751518025): no better pick for 43; it stays at ~9 (below the 10-16 band, recorded).
+- Routes re-proven for 41-45, all screens solved (runs 52759702726 .. 52759736866).
