@@ -254,7 +254,7 @@ export function staticSolutionExists(levelDef, screenIndex = 0, gridStep = 4, go
   const frames = [];
   const slowest = s.wind ? Math.min(1, ...s.wind.gusts.map((q) => q.speed)) : 1;
   const ticks = Math.ceil((s.gap.x1 - s.spawnX) / (perTick * slowest)) + 2;
-  const wp = s.wind ? walkerPathAny(s, goClock, ticks) : null; // with wind the walker is not on a straight line of time
+  const wp = s.wind || s.ice ? walkerPathAny(s, goClock, ticks) : null; // with wind or ice the walker is not on a straight line of time
   for (let n = 0; n <= ticks; n++) {
     const x = wp ? wp[n] : s.spawnX + perTick * n;
     // step() places the blocks before it moves the walker, so traps see the previous tick's x

@@ -1,4 +1,4 @@
-import { clockPeriod, gameAtScreen, lungeClock } from '../../src/core/game.js';
+import { clockPeriod, dawnCaught, dawnStates, gameAtScreen, lungeClock } from '../../src/core/game.js';
 import { CONFIG } from '../../src/config.js';
 import { goClocks, searchScreen, SLICE_TICKS } from './solver.js';
 import { replayScreen } from './route.js';
@@ -15,7 +15,9 @@ export function measureTrapWindow(levelDef, screenIndex) {
   const base = gameAtScreen(levelDef, screenIndex);
   const leap = lungeClock(base.level.screens[screenIndex]);
   const mothy = base.level.screens[screenIndex].moths.some((m) => m.acts && m.fast == null);
-  const start = leap ? leap + 0.5 : mothy ? goClocks(base.level.screens[screenIndex])[0] : WINDOW_START; // a moth screen: the soonest GO clock the solver can model
+  const soonest = leap ? leap + 0.5 : mothy ? goClocks(base.level.screens[screenIndex])[0] : WINDOW_START; // a moth screen: the soonest GO clock the solver can model
+  const ice = base.level.screens[screenIndex].ice;
+  const start = ice ? Math.min(soonest, ice.slip) : soonest;
   // Chapter 3 screens (a lamp or a slider on it): look first for a route that also keeps WINDOW_SLACK units of finger
   // slack, since a route that sits on the edge of what is possible fails the moment the finger is a tick off. The window
   // is still only counted when the route survives the early and the late replay through step(), so nothing is looser.
@@ -75,6 +77,8 @@ export const MAX_PERIOD = 24;       // seconds, same cap as the solver's goClock
 export function hazardsOf(screenDef) {
   const kinds = new Set();
   const unknown = [];
+  if ((screenDef.dawn || []).some((q) => q.kill !== false || q.eats !== false)) kinds.add('dawn'); // chapter 9 (a painted wall is none)
+  if (screenDef.ice) kinds.add('ice');
   for (const b of screenDef.blocks || []) if (b.motion) kinds.add('drift');
   for (const b of screenDef.blocks || []) if (b.spin) kinds.add('spin');
   for (const m of screenDef.moths || []) if (!m.harmless) kinds.add('moth'); // chapter 5: a moth that lands (a harmless one is no hazard)
@@ -118,6 +122,15 @@ export function measureWindow(levelDef, screenIndex, { slack = WINDOW_SLACK, ste
   const timedOther = screen.traps.some(isTimed) || screen.lamps.some((l) => l.at != null || l.follow) || screen.mirrors.some((m) => m.brk || (m.twin && m.at != null));
   const timedTraps = timedOther || mothy;
   const clocked = clockPeriod(screen) > 0; // blink, sweep, wind: the GO clock is the player's timing decision
+  if (screen.ice || (screen.dawn || []).some((w) => w.kill || w.eats)) {
+    if (moving && timedOther) return { timed: true, periodS: 0, samples: 0, feasible: 0, unbounded: false, widthMs: 0, runs: [] };
+    const go = measureGoWindow(base, screenIndex, { slack, step, shift: timedOther ? Math.round(0.15 / 2 / CONFIG.DT) : 0 });
+    if (timedTraps && !moving && !clocked) { // position traps as well: the tighter of the two windows counts
+      const t = measureTrapWindow(levelDef, screenIndex);
+      if (t.widthMs < go.widthMs) return { ...go, unbounded: false, widthMs: t.widthMs };
+    }
+    return go;
+  }
   if (timedTraps && !moving && !clocked) {
     const t = measureTrapWindow(levelDef, screenIndex);
     return { timed: true, periodS: 0, samples: 0, feasible: 0, unbounded: false, widthMs: t.widthMs, runs: [] };
@@ -157,6 +170,40 @@ export function measureWindow(levelDef, screenIndex, { slack = WINDOW_SLACK, ste
   }
   const widthMs = runs.length ? Math.max(...runs.map((r) => r.widthMs)) : 0;
   return { timed: true, periodS: round3(period), samples: n, feasible, unbounded: false, widthMs, runs };
+}
+
+/* Chapter 9: a wall or ice makes the GO clock a one-off choice, not a cycle. Sample from WINDOW_START until the walker
+ * would have slid off (ice) or been taken where he stands (wall). Stops once a run is GO_RUN_ENOUGH long, so the width
+ * reported is a lower bound. */
+export const GO_RUN_ENOUGH = 2; // seconds, far above the 300 ms a first appearance needs
+
+function measureGoWindow(base, screenIndex, { slack, step, shift }) {
+  const s = base.level.screens[screenIndex];
+  const walls = s.dawn || [];
+  const halts = walls.filter((w) => w.halt != null).map((w) => w.halt);
+  const end = Math.min(s.ice ? s.ice.slip : WINDOW_START + MAX_PERIOD, halts.length ? Math.max(...halts) + 1 : Infinity);
+  let n = 0, feasible = 0, len = 0, from = 0, widthMs = 0, early = false;
+  const runs = [];
+  for (let i = 0; ; i++) {
+    const t = Math.round((WINDOW_START + i * step) * 1000) / 1000;
+    if (t > end + 1e-9 || dawnCaught(dawnStates(s, t, s.spawnX), [], s.spawnX)) break;
+    n++;
+    if (searchScreen(base, screenIndex, t, { r: slack, speedFrac: 0.85, shift }).found) {
+      if (!len) from = t;
+      len++;
+      feasible++;
+      if ((len - 1) * step >= GO_RUN_ENOUGH) { early = true; break; }
+    } else if (len) {
+      runs.push({ fromS: from, widthMs: Math.round((len - 1) * step * 1000) });
+      len = 0;
+    }
+  }
+  if (len) runs.push({ fromS: from, widthMs: Math.round((len - 1) * step * 1000) });
+  for (const r of runs) widthMs = Math.max(widthMs, r.widthMs);
+  // unbounded only if pressing GO at any clock, or never, is fine: the walker slides or the wall stops by itself
+  const restless = walls.every((w) => w.halt != null || (!w.kill && !w.eats));
+  const unbounded = !early && n > 0 && feasible === n && (walls.length ? restless : !!s.ice);
+  return { timed: true, periodS: 0, samples: n, feasible, unbounded, widthMs: unbounded ? Infinity : widthMs, runs: unbounded ? [] : runs };
 }
 
 const round3 = (v) => Math.round(v * 1000) / 1000;

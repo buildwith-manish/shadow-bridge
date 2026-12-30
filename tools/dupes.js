@@ -7,7 +7,7 @@ import { build, KNOBS } from '../src/data/drafts/chapter8.js';
 import { BASE_SCREENS } from '../src/data/levels.js';
 
 const TOL = Number(process.env.TOL || 40);
-const MECH = ['flip', 'dark', 'dim', 'lamps', 'moths', 'eater', 'decoys', 'mirror', 'ceil', 'drips', 'companion', 'glow', 'card', 'fakeLedge', 'upper', 'wind', 'boss', 'carry'];
+const MECH = ['flip', 'dark', 'dim', 'lamps', 'moths', 'eater', 'decoys', 'mirror', 'ceil', 'drips', 'companion', 'glow', 'card', 'fakeLedge', 'upper', 'wind', 'boss', 'carry', 'dawn', 'ice'];
 const recipe = (s) => JSON.stringify({
   traps: (s.traps || []).map((t) => `${t.kind}${t.plain ? '-plain' : ''}${t.yawn ? '-yawn' : ''}${t.dark ? '-dark' : ''}`).sort(),
   mech: MECH.filter((k) => s[k] !== undefined && s[k] !== null && (!Array.isArray(s[k]) || s[k].length)).sort(),

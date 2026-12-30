@@ -1,5 +1,5 @@
 import { CONFIG } from '../../src/config.js';
-import { bitten, clampLight, clockPeriod, lungeClock, gameAtScreen, mothLeaves, mothVelocity, probeBlocks, slideStep, slowestSpeed, supportedWith, walkerPath, step } from '../../src/core/game.js';
+import { bitten, clampLight, clockPeriod, dawnCaught, dawnStates, lungeClock, gameAtScreen, mothLeaves, mothVelocity, probeBlocks, slideStep, slowestSpeed, supportedWith, walkerPath, step } from '../../src/core/game.js';
 import { routeController, verifySlack, WIGGLE_STEP } from './route.js';
 
 /* =====================================================================
@@ -77,7 +77,18 @@ function discOffsets(r) {
 /** Candidate GO clocks. A still screen has one. A screen with moving blocks is sampled over its slowest period.
  * A screen with moths keeps only the clocks the solver can model: a moth either lands after GO (the walk is under way
  * when it comes) or landed at least MOTH_CALM before GO (the route shakes it off first); a clock in between has no route. */
-export function goClocks(screen, { step: stp = 0.25, start = 1.0 } = {}) {
+export function goClocks(screen, opts = {}) {
+  let out = cycleClocks(screen, opts);
+  if (screen.dawn) { // chapter 9: the wall runs on the clock, so when to set off matters
+    if (out.length === 1) out = out.concat([1.75, 2.5], screen.dawn.filter((w) => w.halt != null).map((w) => w.halt + 0.25));
+    out = out.filter((t) => !dawnCaught(dawnStates(screen, t, screen.spawnX), [], screen.spawnX));
+  }
+  if (screen.ice) out = out.map((t) => Math.min(t, screen.ice.slip)); // he slides off by himself then
+  if (screen.dawn || screen.ice) out = [...new Set(out)].sort((a, b) => a - b);
+  return out;
+}
+
+function cycleClocks(screen, { step: stp = 0.25, start = 1.0 } = {}) {
   const moving = screen.blocks.filter((b) => b.motion);
   const leap = lungeClock(screen); // setting off before the Mimic has left is death
   if (leap) return [leap + 0.5];
@@ -119,14 +130,15 @@ export function searchScreen(base, screenIndex, goClock, opts = {}) {
   const sf = fastMoths.length ? Math.min(speedFrac, (0.7 * Math.min(...fastMoths.map((m) => m.fast))) / CONFIG.LIGHT_SPEED) : speedFrac;
   const offsets = still ? [[0, 0]] : offsetsFor(sf);
   const walkPerTick = CONFIG.WALK_SPEED * CONFIG.DT;
-  const nEnd = Math.ceil((s.gap.x1 - s.spawnX) / (walkPerTick * slowestSpeed(s))) + 2; // wind: the slowest gust sets the length
+  let nEnd = Math.ceil((s.gap.x1 - s.spawnX) / (walkPerTick * slowestSpeed(s))) + 2; // wind: the slowest gust sets the length
+  if (s.ice) nEnd = walkerPath(s, goClock, nEnd).findIndex((x) => x >= s.gap.x1) + 2; // the slide gets him across sooner
   const L = Math.ceil(nEnd / SLICE_TICKS) + 1;
   const nTicks = L * SLICE_TICKS;
 
   // blocks at every tick, shared by all cells
   const blocksAt = new Array(nTicks + shift + 1);
   // with wind the walker's x is not a straight line of time: use the game's own table (same additions as step())
-  const wpath = s.wind ? walkerPath(s, goClock, nTicks + shift + 2) : null;
+  const wpath = s.wind || s.ice ? walkerPath(s, goClock, nTicks + shift + 2) : null;
   const walkerX = wpath ? (n) => wpath[Math.min(n, wpath.length - 1)] : (n) => s.spawnX + walkPerTick * n;
   // step() places blocks before it moves the walker, so traps see the previous tick's x
   for (let n = 0; n <= nTicks + shift; n++) blocksAt[n] = probeBlocks(g, screenIndex, goClock + n * CONFIG.DT, walkerX(Math.max(0, n - 1)));

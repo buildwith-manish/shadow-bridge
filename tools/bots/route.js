@@ -50,7 +50,7 @@ export function routeController(routes, { perturb = null, shift = 0 } = {}) {
       const s = g.level.screens[g.checkpoint];
       const perTick = CONFIG.WALK_SPEED * CONFIG.DT;
       // ticks walked so far (with wind the speed varies, so count the ticks since GO instead of dividing the distance)
-      const n = s.wind ? g.tick - g.goTick + 1 : Math.round((g.walker.x - s.spawnX) / perTick);
+      const n = s.wind || s.ice ? g.tick - g.goTick + 1 : Math.round((g.walker.x - s.spawnX) / perTick);
       const k = Math.min(r.path.length - 1, Math.max(0, Math.ceil((n + 1 + shift) / r.slice)));
       const p = r.path[k];
       const at = r.shakes ? r.shakes[g.mothEp - readyEp] : null; // the wiggle of this moth visit, if the route shakes it off

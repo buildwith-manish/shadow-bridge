@@ -2,7 +2,8 @@ import { toFinger } from '../../src/core/controls.js';
 import { dripStates, wet } from '../../src/core/drip.js';
 import { eaterStates, eaten } from '../../src/core/dark.js';
 import { CONFIG } from '../../src/config.js';
-import { applyTraps, castsShadow, clampLight, clockPeriod, lampLit, lampStates, mirrorStates, windSpeed } from '../../src/core/game.js';
+import { applyTraps, castsShadow, clampLight, clockPeriod, lampLit, lampStates, mirrorStates, windSpeed, dawnCaught, dawnStates, iceSpeed } from '../../src/core/game.js';
+import { dawnEat } from '../../src/core/dawn.js';
 import { makeRng } from './rng.js';
 import { windowScore, MARGIN_CAP } from './mind.js';
 
@@ -110,7 +111,8 @@ export function createHuman(seed, overrides = {}) {
     ring.push({
       t: g.time, mode: g.mode, checkpoint: g.checkpoint, screen: g.screen, life,
       wx: g.walker.x, camX: g.cam.x, clock: g.clock,
-      mult: windSpeed(g.level.screens[g.checkpoint].wind, g.clock), // it feels a gust (1 when there is no wind)
+      mult: g.level.screens[g.checkpoint].ice ? iceSpeed(g.level.screens[g.checkpoint], g.walker.x)
+        : windSpeed(g.level.screens[g.checkpoint].wind, g.clock), // it feels a gust or the ice (1 otherwise)
       lx: g.light.lx, ly: g.light.ly,
       // It sees a moth sitting on the light, and which way it pulls (the arrow), and one flying in.
       held: g.mothHeld, carry: g.carry ? { x: g.carry.x, y: g.carry.y } : null, incoming: mothIncoming(g),
@@ -124,6 +126,7 @@ export function createHuman(seed, overrides = {}) {
           x: b.x, y: b.y, w: b.w, h: b.h,
           ...(known ? { near: b.near } : {}),
           ...(b.gone ? { gone: true } : {}),
+          ...(b.dawnOut ? { dawnOut: true } : {}), ...(b.shade ? { shade: b.shade } : {}), // chapter 9
           ...(b.angle !== undefined ? { angle: b.angle } : {}),
           ...(slideOf(g, i) ? { slide: slideOf(g, i) } : {}),
           ...(b.ghost || (b.near && !known && !castsShadow(b, g.light.x, g.light.y)) ? { ghost: true } : {})
@@ -140,7 +143,11 @@ export function createHuman(seed, overrides = {}) {
 
   /** Blocks as the bot expects them T seconds after the observation (linear guess from what it saw). */
   function blocksAhead(o, T) {
-    return recall(o, T, guess(o, T));
+    const blocks = recall(o, T, guess(o, T));
+    const s = levelRef && o.screen === o.checkpoint ? levelRef.screens[o.checkpoint] : null;
+    // chapter 9: the wall is in plain sight, so it sees which blocks are about to be overtaken
+    if (s && s.dawn) dawnEat(dawnStates(s, o.clock + T, o.wx).map((w) => ({ ...w, x: w.x - o.camX })), blocks);
+    return blocks;
   }
 
   /* A trap it has seen go off before: it expects it again, from a roughly remembered mark. */
@@ -243,6 +250,8 @@ export function createHuman(seed, overrides = {}) {
       return;
     }
     if (o.mode === 'READY') {
+      // chapter 9: the wall is nearly on it, so it sets off whether the spot looks good or not
+      if (s.dawn && dawnCaught(dawnStates(s, o.clock + age + 1.2, s.spawnX), [], s.spawnX)) goFlag = true;
       if (seenLife !== o.life) {
         seenLife = o.life;
         readySince = g.time;
