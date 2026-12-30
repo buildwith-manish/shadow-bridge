@@ -15,7 +15,7 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 | 3a Verify 46, 47 | started: run 52783194599 (scope=46-47, on dd6e5c2). NOT READ YET |
 | 3b Tune 46, 47 (max two rounds) | open |
 | 4a-i Twin lamps in core + unit tests (incl. cracked block that holds) | done; Check 52806643198, Deploy 52806643170 on 5d7a3ed NOT READ YET |
-| 4a-ii Door behind the start (core + unit tests) | open |
+| 4a-ii Door behind the start (core + unit tests) | built; Check NOT READ YET |
 | 4b Twin lights: controls, renderer, sounds | open |
 | 4c Twin lights: bot, solver, window-check support | open |
 | 4d Draft level 48 | open |
@@ -71,3 +71,11 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
   with twin lamps). A moving block does not push the parked lamp.
 - Door behind the start (4a-ii): the walker only walks right today. Needs a design for walking back.
 - Verify 52783194599 (3a) was still running: only the L46 screen 5 window job was left. 3a is still to be read.
+
+## 4a-ii notes
+- DESIGN CHOICE (owner can veto): the walker crosses, turns round on the far ledge and walks back to a door left of the
+  spawn, so the bridge has to hold both ways. Screen field `doorBehind: true`, last screen only. Tests: tests/door-behind.test.js.
+- `progressX(g)` counts up on the way back, so fallen blocks stay down. The validator allows only fallers, plates and
+  ghosts there, and no other position-driven parts.
+- Known issues: 4b must draw the walker facing left when `g.turned` and may add a sound for the `turn` event.
+  4c: bot, solver, window check and tests/helpers.js assume the walker only goes right (pass progressX to probeBlocks).

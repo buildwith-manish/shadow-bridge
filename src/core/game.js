@@ -71,6 +71,7 @@ export function createGame(levelDef) {
     // lx, ly: screen-local (relative to the camera). x, y: world.
     light: { lx: 0, ly: 0, x: 0, y: 0 },
     second: null,           // chapter 10, level 48: the parked twin lamp (same shape as light), or null
+    turned: false,          // level 48: the walker has turned round and is walking back to a door behind the start
     blocks: [],             // live blocks of the active screen, world coordinates
     blocksScreen: -1,
     shadows: [],            // [{ corePoly, block }]
@@ -199,6 +200,7 @@ function respawn(g) {
   w.y = CONFIG.BRIDGE_Y;
   w.vy = 0;
   w.rot = 0;
+  g.turned = false;
   g.mode = 'READY';
   g.screen = g.checkpoint;
   g.cam.x = g.screen * CONFIG.SCREEN_W;
@@ -267,6 +269,10 @@ export function blockPosition(src, clock, out = {}) {
 export function trapElapsed(t, walkerX) {
   return (walkerX - t.at) / CONFIG.WALK_SPEED - t.warn;
 }
+
+/** How far the walker has come, for everything that fires by position: on the way back (a door behind the start) it
+ * keeps counting up, so a fallen block stays down and a falling one goes on falling. Equals walker.x otherwise. */
+export const progressX = (g) => (g.turned ? 2 * g.level.turnX - g.walker.x : g.walker.x);
 
 export function applyTraps(screen, blocks, walkerX, clock) {
   if (screen.shrink) { // chapter 7: every block sees the same faded reach
@@ -345,14 +351,15 @@ function refreshBlocks(g) {
     g.blocks[i].x += g.blocks[i].off;
   }
   for (const b of g.blocks) b.gone = false;
-  applyTraps(s, g.blocks, g.walker.x, g.clock);
+  const far = progressX(g);
+  applyTraps(s, g.blocks, far, g.clock);
   // chapter 9: the wall belongs to the checkpoint screen, whose respawn starts its clock
   g.blocks.dawn = dawnStates(g.level.screens[g.checkpoint], g.clock, g.walker.x);
   dawnEat(g.blocks.dawn, g.blocks);
   for (let i = 0; i < s.traps.length; i++) {
     const id = `${g.level.id}:${g.screen}:${i}`;
     const t = s.traps[i];
-    const went = t.kind === 'lunge' ? g.clock > t.clock : trapElapsed(t, g.walker.x) > 0;
+    const went = t.kind === 'lunge' ? g.clock > t.clock : trapElapsed(t, far) > 0;
     if (!g.fired.has(id) && went) {
       g.fired.add(id);
       emit(g, 'trap', { id, kind: s.traps[i].kind, screen: g.screen, index: i });
@@ -775,12 +782,13 @@ export function step(g, input = NO_INPUT) {
   const w = g.walker;
   if (g.mode === 'WALKING') {
     const here = g.level.screens[g.checkpoint];
+    const dir = g.turned ? -1 : 1;
     if (here.wind || here.ice) { // a gust (clock) or ice (walker x) scales the walker's speed
       const m = here.ice ? iceSpeed(here, w.x) : windSpeed(here.wind, g.clock);
       w.x += CONFIG.WALK_SPEED * dt * m;
       w.walkCycle += dt * 13.5 * m;
     } else {
-      w.x += CONFIG.WALK_SPEED * dt;
+      w.x += CONFIG.WALK_SPEED * dt * dir;
       w.walkCycle += dt * 13.5;
     }
     const prevScreen = g.screen;
@@ -800,7 +808,13 @@ export function step(g, input = NO_INPUT) {
       g.fired.add(id);
       emit(g, 'trap', { id, kind: 'runner', screen: last });
     }
-    if (g.screen === last && door != null && w.x >= door) {
+    const behind = g.level.turnX;
+    if (behind != null && g.screen === last && !g.turned && w.x >= behind) {
+      w.x = behind;
+      g.turned = true;
+      emit(g, 'turn', { screen: last });
+    }
+    if (g.screen === last && door != null && (behind != null ? g.turned && w.x <= door : w.x >= door)) {
       w.x = door;
       g.mode = 'VICTORY';
       emit(g, 'win', { deaths: g.deaths });
@@ -840,7 +854,7 @@ export function step(g, input = NO_INPUT) {
   } else if (g.mode === 'FALLING') {
     w.vy += CONFIG.GRAVITY * dt;
     w.y += w.vy * dt;
-    w.x += CONFIG.WALK_SPEED * 0.22 * dt;
+    w.x += CONFIG.WALK_SPEED * 0.22 * dt * (g.turned ? -1 : 1);
     w.rot += dt * 4.5;
     g.fallT += dt;
     if (g.fallT >= CONFIG.FALL_TIME) {
@@ -890,6 +904,7 @@ export function snapshot(g) {
   return JSON.stringify([
     g.tick, g.mode, g.checkpoint, g.screen, g.deaths, r(g.clock),
     r(g.walker.x), r(g.walker.y), r(g.cam.x), r(g.light.lx), r(g.light.ly),
-    ...(g.second ? [r(g.second.lx), r(g.second.ly)] : [])
+    ...(g.second ? [r(g.second.lx), r(g.second.ly)] : []),
+    ...(g.turned ? ['back'] : [])
   ]);
 }

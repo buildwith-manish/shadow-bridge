@@ -57,6 +57,8 @@ export function compileLevel(def) {
       ...(s.twinLight ? { twinLight: { x: s.twinLight.x, y: s.twinLight.y } } : {}), // level 48: a second lamp, parked here
       zone: s.zone ? { x: s.zone.x, y: s.zone.y, w: s.zone.w, h: s.zone.h } : null,
       exitX: s.exitX != null ? o + s.exitX : null,
+      // level 48: the door is behind the start. The walker crosses, turns at turnX on the far ledge and walks back.
+      ...(s.doorBehind ? { turnX: o + Math.min(s.gap.x1 + TURN_PAST, CONFIG.VIEW_X1 - 24) } : {}),
       shyDoor: s.shyDoor && s.exitX != null ? (() => { const d = shyDoorOf(s); return { ...d, home: o + s.exitX, min: o + d.min, max: o + d.max }; })() : null,
       runner: s.runner ? { at: o + s.runner.at, to: o + s.runner.to, warn: s.runner.warn != null ? s.runner.warn : 0.2 } : null,
       ...(s.shrink ? { shrink: { min: s.shrink.min, over: s.shrink.over, lanterns: (s.shrink.lanterns || []).map((x) => o + x) } } : {}),
@@ -130,11 +132,16 @@ export function compileLevel(def) {
     hint: def.hint || '',
     screens,
     exitX: last ? last.exitX : null,
+    ...(last && last.turnX != null ? { turnX: last.turnX } : {}),
     runner: last ? last.runner : null,
     shyDoor: last ? last.shyDoor : null,
     width: screens.length * W
   };
 }
+
+const TURN_PAST = 40; // how far past the gap the walker turns round (doorBehind)
+/* What works from the walker's x alone and has not been thought through for the way back. */
+const BEHIND_NOT = ['runner', 'shyDoor', 'lamps', 'mirror', 'twin', 'dawn', 'wind', 'ice', 'moths', 'portal', 'companion', 'upper', 'dark', 'dim', 'flip', 'shrink'];
 
 /** Returns a list of problems. Empty list means the level data is well formed. */
 /** Where Faller trap `i` jams a Biter, or null: a Ghost that falls in feeds it nothing. */
@@ -328,7 +335,14 @@ export function validateLevel(def) {
       else if (!(rn.at > sp && rn.at < s.exitX)) bad(`${p}: runner mark must be between spawn and the door`);
     }
     if (s.boss && s.boss.kind != null && !['mimic', 'shepherd', 'reflection'].includes(s.boss.kind)) bad(`${p}: unknown boss kind "${s.boss.kind}"`);
-    if (s.exitX != null && s.exitX <= s.gap.x1) bad(`${p}: exit must be past the gap`);
+    if (s.doorBehind) {
+      if (!isLast || s.exitX == null) bad(`${p}: a door behind the start needs the last screen's exit`);
+      else if (!(s.exitX >= CONFIG.VIEW_X0 + 24 && s.exitX <= sp - 20)) bad(`${p}: the door behind the start must be in view, left of the spawn`);
+      const no = BEHIND_NOT.filter((k) => s[k]);
+      if (no.length) bad(`${p}: a door behind the start cannot be combined with ${no.join(', ')}`);
+      if ((s.traps || []).some((t) => !['faller', 'plate', 'ghost'].includes(t.kind) || t.dark)) bad(`${p}: a door behind the start allows only fallers, plates and ghosts`);
+      if ((s.blocks || []).some((b) => b.rail || b.slide || b.shy)) bad(`${p}: a door behind the start allows no sliding stones`);
+    } else if (s.exitX != null && s.exitX <= s.gap.x1) bad(`${p}: exit must be past the gap`);
     if (s.shyDoor) {
       const d = s.shyDoor;
       const q = shyDoorOf(s);
