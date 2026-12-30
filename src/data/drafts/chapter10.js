@@ -1,0 +1,55 @@
+/* Chapter 10, Devil's Bridge: drafts of levels 46 and 47. NOT imported by levels.js until the routes are proven.
+ * No hints on purpose: the project owner writes them. Screens reuse proven layouts where one exists.
+ * 46.5 and 47.1-47.5 are new mixes of proven parts and are untuned guesses until Verify has measured them. */
+import { CONFIG } from '../../config.js';
+import { block, faller, ghost, lamp, level, moth, screen, slider, stone, withExit } from '../sections.js';
+
+const ZONE = { x: 130, y: 26, w: 700, h: 130 };
+const LONG = { gap: [240, 700], light: [330, 90], zone: ZONE, blocks: [block(300, 240, 210, 26), block(500, 225, 200, 26)] };
+const bridge = (params, extra = {}) => ({ ...screen('bridge', params), ...extra });
+const plus = (...more) => [...LONG.blocks, ...more];
+const biter = (b, bx, at) => ({ kind: 'biter', block: b, bx, bw: 100, at, warn: 0.6, shut: 0.9, period: 1.7 });
+
+/* 46 "Old Friends": one trap per screen, then all four in one gap. */
+const L46 = level({ id: 46, title: 'Old Friends' }, [
+  // 1. Faller
+  bridge({ gap: [230, 730], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 94 },
+    blocks: [block(280, 242, 130, 26), block(430, 242, 130, 26), block(580, 242, 130, 26)],
+    traps: [faller(0, 225), faller(1, 335), faller(2, 445)] }),
+  // 2. Ghost
+  bridge({ gap: [250, 710], light: [240, 100], zone: { x: 130, y: 26, w: 700, h: 102 },
+    blocks: [block(250, 253, 150, 26), block(410, 207, 130, 26), block(630, 205, 110, 26)],
+    traps: [ghost(0, { at: 285 }), faller(1, 355, 0.9, 284), ghost(2, { at: 480 })] }),
+  // 3. Second lamp
+  bridge({ gap: [260, 700], light: [215, 112], zone: { x: 130, y: 26, w: 710, h: 110 },
+    blocks: [block(330, 240, 360, 26), slider(700, 190, 150, 24, 600, 750)],
+    lamps: [lamp(500, 44, { spread: 60 }), lamp(860, 50, { aim: 135, spread: 40, at: 380 })] }),
+  // 4. Shy stone
+  bridge({ gap: [260, 700], light: [215, 112], zone: { x: 130, y: 26, w: 740, h: 110 },
+    blocks: [stone(230, 272, 170, 26), stone(440, 200, 170, 26)] }),
+  // 5. all four in one gap
+  withExit(bridge({ gap: LONG.gap, light: LONG.light, zone: ZONE,
+    blocks: [stone(300, 240, 210, 26, { min: 250, max: 360 }), block(500, 225, 200, 26), block(430, 130, 90, 24), block(600, 150, 60, 26)],
+    traps: [ghost(2), faller(3, 420, 0.6, 199)],
+    lamps: [lamp(860, 120, { aim: 140, spread: 30, blink: { on: 1.2, off: 3.2 } })] }), 825)
+]);
+
+/* 47 "Bad Company": two traps at once, then three one after another. */
+const L47 = level({ id: 47, title: 'Bad Company' }, [
+  // 1. Moth and Biter
+  bridge({ ...LONG, traps: [biter(0, 70, 250)], moths: [moth({ at: 430, dir: 'up', speed: 100 })] }),
+  // 2. Mirror and Shy stone
+  bridge({ gap: LONG.gap, light: LONG.light, zone: { x: 130, y: 26, w: 650, h: 130 },
+    blocks: [stone(300, 240, 210, 26, { min: 250, max: 360 }), block(500, 225, 200, 26)],
+    mirror: { x: 810, y0: 150, y1: 310, helps: true } }),
+  // 3. Blackout and second lamp
+  bridge({ ...LONG, lamps: [lamp(860, 120, { aim: 140, spread: 30, blink: { on: 1.2, off: 3.2 } })] }, { dark: [{ from: 380, to: 540 }] }),
+  // 4. Dawn wall and Ghost
+  bridge({ ...LONG, blocks: plus(block(430, 140, 90, 26)), traps: [ghost(1, { at: 330, warn: 0.9 })] },
+    { dawn: [{ from: 240 - CONFIG.SPAWN_MARGIN - 140, speed: 70, delay: 1.5 }] }),
+  // 5. three traps, one after another: a drop, then a fade, then a mouth
+  withExit(bridge({ ...LONG, blocks: plus(block(390, 140, 60, 26), block(430, 100, 90, 24)),
+    traps: [faller(2, 330, 0.6, 214), ghost(1, { at: 390, warn: 0.9 }), biter(0, 70, 520)] }), 825)
+]);
+
+export const DRAFT_LEVELS = [L46, L47];

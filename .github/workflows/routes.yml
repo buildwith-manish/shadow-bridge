@@ -21,6 +21,7 @@ jobs:
           LEVELS: ${{ inputs.levels }}
           CH8_DRAFTS: '1'
           CH9_DRAFTS: '1'
+          CH10_DRAFTS: '1'
         run: |
           set -o pipefail
           node tools/solve.js $LEVELS | tee solve.log || {
