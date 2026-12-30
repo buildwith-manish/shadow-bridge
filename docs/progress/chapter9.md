@@ -18,12 +18,12 @@ Death-target or monotonic misses: record and continue. Missing or timed-out scre
 | 2c Draft level 43 | done: Check 52698477434 and Deploy 52698477435 green |
 | 2d Draft level 44 | done: Check 52700936775 and Deploy 52700936807 green |
 | 2e Draft level 45 | done: Check 52705077806 green |
-| 3a Tune level 41 (max two probe rounds) | todo |
-| 3b Tune level 42 | todo |
-| 3c Tune level 43 | todo |
-| 3d Tune level 44 | todo |
-| 3e Tune level 45 | todo |
-| 4 Save solver routes, register levels | todo |
+| 3a Tune level 41 (max two probe rounds) | done: 41B (GO deadline 3.5 s) |
+| 3b Tune level 42 | done with a known issue (42.4) |
+| 3c Tune level 43 | done with known issues (43.2, 43.3) |
+| 3d Tune level 44 | done: 44B |
+| 3e Tune level 45 | done: see below, 45.1 to be judged by Verify |
+| 4 Save solver routes, register levels | done: routes run 52713291599 (all screens solved), levels registered |
 | 5 Verify scope=41-45; fix hard-rule failures | todo |
 | 6 Verify scope=all, max_reruns=40; Check and Deploy green; play-test list | todo |
 
@@ -126,3 +126,14 @@ Death-target or monotonic misses: record and continue. Missing or timed-out scre
 - 45.1 window 0 (mirror + wall); 45.5 STILL-WINS. Deaths far below the bands on every level.
 - Round 2 knobs committed in c6c3116 (the last probe round): run 52708930794 (41B 42B 43B/C/D 44B 45B/C/D).
   Check 52708933607, Deploy 52708933470.
+
+## 3 results (round 2, run 52708930794; Check 52708933607 and Deploy 52708933470 green)
+- Kept: 41B, 44B, 45B's sprint (light [790,70]). Knobs locked in 96747e2 without further probing.
+- Fallbacks (two-round cap reached):
+  - 42.4: lunge back to 220. At 500 the medium bot gave up 30/60. KNOWN ISSUE: the wall never takes anyone on 42.4.
+  - 43.3: surge dropped (43C solved, window 925, but the tracker test fails). KNOWN ISSUE: the shade never matters.
+  - 43.2: front wall ahead 850 (580 was impossible: a screen ends at the next checkpoint, local x 1188).
+    KNOWN ISSUE: with this margin and the ice slide at 1.6 s, the wall should never pressure GO.
+  - 45.1: LONG blocks + helping mirror, zone ending before the glass. Not probed; Check/Verify judge it.
+- 44.4 and 43.1 walls are non-killing by design. Death bands (about 10-17) are missed on every level: recorded, not chased.
+
