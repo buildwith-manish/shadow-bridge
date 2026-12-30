@@ -18,9 +18,9 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 | 4a-ii Door behind the start (core + unit tests) | done (b903810); Check 52806988992 and Deploy 52806988896 green |
 | 4b Twin lights: controls, renderer, sounds | built (c7aeaaf); Check 52810035300 green; Deploy rerun 52812184982 cancelled (replaced by the 4c-i Deploy) |
 | 4c-i Twin lamps: solver search + route replay | built (2d50527); Check 52813047076 green; Deploy cancelled (replaced by 4c-ii push) |
-| 4c-ii Door behind the start: solver + tests/helpers | done; Check 52813808156 green; Deploy rerun 52815602908 NOT READ YET |
-| 4c-iii Window check for twin lamps and door behind (window.js, probe.js routes) | done (6b6bf82); Check 52816949986 and Deploy 52816949902 NOT READ YET |
-| 4c-iv Human bot: twin lamps and door behind | open |
+| 4c-ii Door behind the start: solver + tests/helpers | done; Check 52813808156 green; Deploy rerun 52815602908 cancelled (replaced) |
+| 4c-iii Window check for twin lamps and door behind (window.js, probe.js routes) | done (6b6bf82); Check 52816949986 green; Deploy 52816949902 cancelled (replaced) |
+| 4c-iv Human bot: twin lamps and door behind | built; Check NOT READ YET |
 | 4d Draft level 48 | open |
 | 4e Tune level 48 | open |
 | 5a Draft level 49 | done (done early, at the owner's request, while 3a ran) |
@@ -133,8 +133,18 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
   or `doorBehind` registered (48 is not drafted yet), so this fix is unexercised by CI until 4d drafts level 48. 46/47
   (done) and 49 (drafted, unregistered) use neither mechanic, so Verify 52783194599 does not cover this change.
 
+## 4c-iv notes
+- Read at 19:05 UTC 30 Dec: Check 52817077307 and Deploy 52817077360 (3814842) green. Verify 52783194599 (3a) still
+  running, only job `windows L46 s5`, since 15:41 UTC. Its 360 min limit ends about 21:41 UTC. 3a stays UNVERIFIED for that screen.
+- Files: tools/bots/human.js, mind.js (`windowScore` takes the parked lamp), tests/twin-human.test.js.
+- Twin lamps: before GO it parks one lamp if the held one cannot make the way safe, and swaps. While walking it swaps when
+  the other lamp can do what the held one cannot. It waits to see its own swap.
+- Door behind: looks the other way after the turn; traps go by progress.
+- Screens with one lamp and no door behind take the same code path and random draws as before.
+- Known limits for 4e: no test forces the bot to park and swap (the test twin screen may not need it), so that is
+  UNVERIFIED until level 48 exists.
+
 ## Next
-- Read Verify 52783194599 (3a) when it finishes; then 3b.
-- Read Check 52816949986 and Deploy 52816949902 (this push) next chat.
-- Read Deploy 52815602908 (4c-ii) next chat if not already superseded.
-- If 3a is done and green: 3b (tune 46/47, max 2 rounds). Otherwise: 4c-iv (human bot: twin lamps and door behind).
+- Read Verify 52783194599 (3a). If job `windows L46 s5` timed out, that screen is UNVERIFIED; record it, then 3b.
+- Read the Check and Deploy of the 4c-iv commit. If either failed, fix that first.
+- Otherwise, if 3a is still running: 4d (draft level 48).

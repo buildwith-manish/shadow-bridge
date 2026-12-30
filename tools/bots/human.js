@@ -22,6 +22,9 @@ import { windowScore, MARGIN_CAP } from './mind.js';
  *    Today (phase 2) there are no traps, so it only remembers where it fell and
  *    then looks further ahead and steadies its hand around that spot.
  *    The trap hook is `memory.traps`, filled from 'trap' events (phase 4).
+ *  - Twin lamps: if one lamp cannot hold the way, it parks one over part of it, swaps, and covers the rest with the
+ *    other. It waits until it has seen a swap before it decides anything else. Door behind the start: it sees the walker
+ *    turn round and looks the other way.
  *  - It has patience: it presses GO once the shadow near the ledge looks fine,
  *    or when its patience runs out, even if it does not look fine.
  *
@@ -33,6 +36,8 @@ const RING = 64;                    // observations kept (0.53 s)
 const WINDOW = [0.1, 0.2, 0.35, 0.5]; // seconds ahead it checks under the feet
 const MARK_ERROR = 25;              // how roughly it remembers where a trap went off, units
 const KEEP_MARGIN = 10;             // it leaves the light alone while the shadow looks this safe
+const PARK_TRIES = 6;               // twin lamps: how many parking spots it weighs up
+const SWAP_PAUSE = 0.6;             // seconds at least between two swaps while walking
 
 /** A moth is flying in (its warning has begun, it has not landed): the bot sees it, as a player sees the moth and the "!". */
 function mothIncoming(g) {
@@ -90,6 +95,14 @@ export function createHuman(seed, overrides = {}) {
   let lastAction = 'letgo';
   let calm = false;            // a moth once came to a fast drag: from now on it moves slowly
   let turned = null;           // chapter 6: the direction of the controls it last noticed
+  let swapFlag = false;        // twin lamps: press swap on the next tick
+  let swapAt = -Infinity;      // when it last pressed it
+  let parking = null;          // twin lamps, READY: null = not thought about yet, {x, y} = taking the lamp there, false = done
+
+  /* Progress counts up on the way back from a door behind the start; where that is at progress p. */
+  const progressOf = (o) => (o.turned ? 2 * o.turnX - o.wx : o.wx);
+  const placeAt = (o, p) => (o.turnX != null && p > o.turnX ? 2 * o.turnX - p : p);
+  const parkedOf = (o) => (o.second ? { x: o.camX + o.second.lx, y: o.second.ly } : null);
 
   const slideOf = (g, i) => g.level.screens[g.screen].blocks[i].slide;
 
@@ -112,6 +125,9 @@ export function createHuman(seed, overrides = {}) {
     ring.push({
       t: g.time, mode: g.mode, checkpoint: g.checkpoint, screen: g.screen, life,
       wx: g.walker.x, camX: g.cam.x, clock: g.clock,
+      turned: g.turned,
+      turnX: g.checkpoint === g.level.screens.length - 1 && g.level.turnX != null ? g.level.turnX : null,
+      second: g.second ? { lx: g.second.lx, ly: g.second.ly } : null,
       mult: g.level.screens[g.checkpoint].ice ? iceSpeed(g.level.screens[g.checkpoint], g.walker.x)
         : windSpeed(g.level.screens[g.checkpoint].wind, g.clock), // it feels a gust or the ice (1 otherwise)
       lx: g.light.lx, ly: g.light.ly,
@@ -160,7 +176,7 @@ export function createHuman(seed, overrides = {}) {
       .filter((m) => m.off !== undefined)
       .map((m) => ({ ...m.t, at: m.t.at + m.off }));
     if (!traps.length) return blocks;
-    const wx = o.mode === 'WALKING' ? o.wx + CONFIG.WALK_SPEED * (T + 0.2) : o.wx;
+    const wx = o.mode === 'WALKING' ? progressOf(o) + CONFIG.WALK_SPEED * (T + 0.2) : progressOf(o);
     return applyTraps({ ...levelRef.screens[si], traps }, blocks, wx);
   }
 
@@ -186,7 +202,7 @@ export function createHuman(seed, overrides = {}) {
   }
 
   /** Grid search for the light spot with the best worst-case margin over xs (world ground points). */
-  function best(g, o, blocks, xs, { around = null, radius = 170, step = 16, lamps = null, mirrors = null, times = [] } = {}) {
+  function best(g, o, blocks, xs, { around = null, radius = 170, step = 16, lamps = null, mirrors = null, times = [], parked = parkedOf(o) } = {}) {
     const fake = { level: g.level, screen: o.screen, cam: { x: o.camX } };
     const portals = g.level.screens[o.screen].portals;
     const worldBlocks = blocks.map((b) => ({ ...b, x: b.x + o.camX }));
@@ -207,7 +223,7 @@ export function createHuman(seed, overrides = {}) {
         if (Math.abs(c.x - x) > 0.5 || Math.abs(c.y - y) > 0.5) continue;
         // a slider block drifts toward the light: expect it about half a second closer to where this light would pull it
         const wb = hasSlider ? worldBlocks.map((b) => (b.slide ? slid(b, c.x + o.camX) : b)) : worldBlocks;
-        let sc = mouthScore(g.level.screens[o.screen], o.clock, times, c.x + o.camX, c.y, wb, xs, lamps, portals, mirrors, g.level.screens[o.screen].hollow, g.level.screens[o.screen].upper);
+        let sc = mouthScore(g.level.screens[o.screen], o.clock, times, c.x + o.camX, c.y, wb, xs, lamps, portals, mirrors, g.level.screens[o.screen].hollow, g.level.screens[o.screen].upper, parked);
         if (around) sc -= 0.012 * Math.hypot(c.x - around.x, c.y - around.y);
         if (!top || sc > top.score) top = { x: c.x, y: c.y, score: sc };
       }
@@ -215,16 +231,46 @@ export function createHuman(seed, overrides = {}) {
     return top;
   }
 
+  /* Twin lamps: where to leave the lamp in its hand so that the other one can do the rest. It looks at the spots that cover
+   * the most of the way by themselves, then imagines the second lamp with each of them. */
+  function parkSpot(g, o, blocks, xs) {
+    const fake = { level: g.level, screen: o.screen, cam: { x: o.camX } };
+    const world = blocks.map((b) => ({ ...b, x: b.x + o.camX }));
+    const spots = [];
+    for (let y = 26; y <= CONFIG.BRIDGE_Y - 58; y += 32) {
+      for (let x = CONFIG.VIEW_X0 + 20; x <= CONFIG.VIEW_X1 - 20; x += 32) {
+        const c = clampLight(fake, x, y, world);
+        if (Math.abs(c.x - x) > 0.5 || Math.abs(c.y - y) > 0.5) continue;
+        const covered = xs.map((px) => windowScore(x + o.camX, y, world, [px]) >= 6);
+        const n = covered.filter(Boolean).length;
+        if (n) spots.push({ x, y, n, key: covered.join() });
+      }
+    }
+    spots.sort((a, b) => b.n - a.n);
+    const seen = new Set();
+    let top = null;
+    for (const p of spots) {
+      if (seen.has(p.key)) continue;
+      seen.add(p.key);
+      const other = best(g, o, blocks, xs, { parked: { x: p.x + o.camX, y: p.y } });
+      if (other && (!top || other.score > top.score)) top = { x: p.x, y: p.y, score: other.score };
+      if (seen.size >= PARK_TRIES) break;
+    }
+    return top;
+  }
+
   function nearMemory(o, ahead) {
     // is the walker close before a place where it fell on this screen?
-    return memory.falls.some((f) => f.screen === o.checkpoint && o.wx > f.x - 120 && o.wx < f.x + ahead);
+    const way = o.turned ? -1 : 1;
+    return memory.falls.some((f) => f.screen === o.checkpoint && way * (o.wx - f.x) > -120 && way * (o.wx - f.x) < ahead);
   }
 
   function decide(g) {
     levelRef = g.level;
-    if (ring.length < 2) return;
+    if (ring.length < 2 || swapFlag) return;
     const delay = rng.range(P.delayLo, P.delayHi);
     const o = seenAt(g.time - delay);
+    if (o.t <= swapAt) return; // it has not seen its own swap yet
     const age = g.time - o.t;
     stats.delays.push(delay);
     stats.ages.push(age);
@@ -241,7 +287,7 @@ export function createHuman(seed, overrides = {}) {
         const bl0 = blocksAhead(o, age + t);
         const lx0 = Math.max(CONFIG.VIEW_X0 + 20, Math.min(CONFIG.VIEW_X1 - 20, o.lx + v.x * (age + t)));
         const ly0 = Math.max(26, Math.min(CONFIG.BRIDGE_Y - 58, o.ly + v.y * (age + t)));
-        const sc = windowScore(lx0 + o.camX, ly0, bl0.map((b) => ({ ...b, x: b.x + o.camX })), [xNow0 + sp0 * t], null, s.portals, null, false, s.upper);
+        const sc = windowScore(lx0 + o.camX, ly0, bl0.map((b) => ({ ...b, x: b.x + o.camX })), [xNow0 + sp0 * t], null, s.portals, null, false, s.upper, parkedOf(o));
         worst = Math.min(worst, sc);
       }
       // it trusts the moth only when the shadow still looks safe where the moth takes it; after a death it does the other thing
@@ -277,6 +323,22 @@ export function createHuman(seed, overrides = {}) {
       const startLamps = s.lamps.length ? startXs.map((x, i) => lampList(o, s, tGo + WINDOW[i], x)) : null;
       const gapMirrors = s.mirrors.length ? gapXs.map((x) => mirrorList(o, s, x, tGo + (x - o.wx) / CONFIG.WALK_SPEED)) : null;
       const startMirrors = s.mirrors.length ? startXs.map((x, i) => mirrorList(o, s, x, tGo + WINDOW[i])) : null;
+      // twin lamps: if the lamp in its hand cannot make the way safe with the other one where it is, it parks first
+      if (o.second && parking !== false) {
+        if (parking === null) {
+          const now = best(g, o, bl, gapXs);
+          const spot = now && now.score >= 8 ? null : parkSpot(g, o, bl, gapXs);
+          parking = spot && (!now || spot.score > now.score) ? { x: spot.x, y: spot.y } : false;
+        }
+        if (parking) {
+          intent = { x: parking.x, y: parking.y };
+          if (finger && Math.hypot(finger.x - intent.x, finger.y - intent.y) < 8 && Math.hypot(o.lx - intent.x, o.ly - intent.y) < 20) {
+            swapFlag = true;
+            parking = false;
+          }
+          return;
+        }
+      }
       let plan = null;
       if (still) {
         plan = best(g, o, bl, gapXs, { lamps: gapLamps, mirrors: gapMirrors, times: [age, age + 0.3] });
@@ -307,19 +369,27 @@ export function createHuman(seed, overrides = {}) {
 
     if (o.mode === 'WALKING') {
       const sp = CONFIG.WALK_SPEED * o.mult; // it knows how fast the wind has it going right now
-      const xNow = o.wx + sp * age;
-      if (xNow < s.gap.x0 - 40 || xNow > s.gap.x1 + 10) return; // on a ledge: nothing to do
+      const pNow = progressOf(o) + sp * age;
+      const xNow = placeAt(o, pNow);
+      const back = o.turnX != null && pNow > o.turnX;
+      if (xNow < s.gap.x0 - 40 || xNow > (back ? o.turnX : s.gap.x1 + 10)) return; // on a ledge: nothing to do
       const look = nearMemory(o, 60) ? 1.4 : 1;
-      const xs = WINDOW.map((w) => xNow + sp * w * look);
+      const xs = WINDOW.map((w) => placeAt(o, pNow + sp * w * look));
       const lampsW = s.lamps.length ? xs.map((x, i) => lampList(o, s, age + WINDOW[i] * look, x)) : null;
       const mirrorsW = s.mirrors.length ? xs.map((x, i) => mirrorList(o, s, x, age + WINDOW[i] * look)) : null;
       const bl = blocksAhead(o, age + 0.15);
       const cur = finger || { x: o.lx, y: o.ly };
       const times = [age, age + 0.15, age + 0.3, age + 0.45];
-      const here = mouthScore(s, o.clock, times, cur.x + o.camX, cur.y, bl.map((b) => ({ ...b, x: b.x + o.camX })), xs, lampsW, s.portals, mirrorsW, s.hollow, s.upper);
+      const here = mouthScore(s, o.clock, times, cur.x + o.camX, cur.y, bl.map((b) => ({ ...b, x: b.x + o.camX })), xs, lampsW, s.portals, mirrorsW, s.hollow, s.upper, parkedOf(o));
       if (here >= KEEP_MARGIN) { intent = { x: cur.x, y: cur.y }; return; }
       const plan = best(g, o, bl, xs, { around: cur, lamps: lampsW, mirrors: mirrorsW, times });
       if (plan && plan.score > here + 2) intent = { x: plan.x, y: plan.y };
+      // twin lamps: this lamp cannot do it, so would the other one, with this one left where it is?
+      if (o.second && (!plan || plan.score < 0) && g.time - swapAt > SWAP_PAUSE) {
+        const alt = best(g, o, bl, xs, { around: { x: o.second.lx, y: o.second.ly }, lamps: lampsW, mirrors: mirrorsW, times,
+          parked: { x: cur.x + o.camX, y: cur.y } });
+        if (alt && alt.score > Math.max(plan ? plan.score : -80, 0) + 4) swapFlag = true;
+      }
     }
   }
 
@@ -371,10 +441,15 @@ export function createHuman(seed, overrides = {}) {
         input = { finger: toFinger(c, want) };
       }
       if (goFlag) { input.go = true; goFlag = false; }
+      if (swapFlag) { input.swap = true; swapFlag = false; swapAt = g.time; }
       return input;
     },
     onEvents(evs, g) {
       for (const e of evs) {
+        if (e.type === 'swap') { // the other lamp is in its hand now, so the finger starts from where that one is
+          finger = { x: g.light.lx, y: g.light.ly };
+          intent = { ...finger };
+        }
         if (e.type === 'spit' && levelRef) { // spat back: it now expects that mouth, as it would a trap it has seen
           levelRef.screens[e.screen].traps.forEach((t, i) => {
             const key = `${levelRef.id}:${e.screen}:${i}`;
@@ -397,6 +472,9 @@ export function createHuman(seed, overrides = {}) {
           intent = { ...finger };
           noise = { x: 0, y: 0 };
           goFlag = false;
+          swapFlag = false;
+          swapAt = -Infinity;
+          parking = null;
           shaking = false;
           heldLife = false;
         }
