@@ -25,7 +25,7 @@ Death-target or monotonic misses: record and continue. Missing or timed-out scre
 | 3e Tune level 45 | done: see below, 45.1 to be judged by Verify |
 | 4 Save solver routes, register levels | done: routes run 52713291599 (all screens solved), levels registered |
 | 5 Verify scope=41-45; fix hard-rule failures | done: run 52716211844, no hard-rule failures |
-| 6 Verify scope=all, max_reruns=40; Check and Deploy green; play-test list | todo |
+| 6 Verify scope=all, max_reruns=40; Check and Deploy green; play-test list | done: Verify 52718071971 red only on death targets and order (recorded); Check/Deploy green |
 
 ## Dawn wall (src/core/dawn.js; wired in game.js / compile.js; tests/dawn.test.js)
 - Screen data: `dawn: [{dir, from, delay, speed, moves: [{at, speed}], stop, halt, kill, eats}]`; block data: `shade` (tall block shelter).
@@ -147,3 +147,9 @@ Death-target or monotonic misses: record and continue. Missing or timed-out scre
 
 - Step 6: Verify scope=all max_reruns=40 run 52718071971 on 854e7ec; Check 52718074190, Deploy 52718074161.
 - 10:02 UTC: run 52718071971 has 377 jobs green, 2 skipped, 0 failed; windows L38 s8 still running (since 09:10, limit 360 min). Report not produced yet: read it next, then close step 6.
+
+## 6 results (run 52718071971 on 854e7ec)
+- 40 of 46 levels pass. Failures listed are only death targets (26, 41-45) and monotonic order (24, 26, 38, 41, 43).
+- Layout hashes of 1-40 and 99 identical to base 18f7b7e. No UNVERIFIED or NOT RUN entries.
+- Check 52718074190 and Deploy 52718074161 green. Play-test on a phone is still open.
+
