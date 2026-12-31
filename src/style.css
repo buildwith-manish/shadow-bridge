@@ -535,3 +535,11 @@ canvas#gameCanvas.dragging {
 .level-grid .lvl-pill { padding: 8px 4px; font-size: 1rem; }
 .level-nav { display: flex; align-items: center; gap: 10px; }
 .level-nav button:disabled { opacity: 0.4; }
+
+/* The true ending (level 50) */
+.modal-backdrop.golden .modal-card {
+  border-color: rgba(251, 191, 36, 0.9);
+  box-shadow: 0 0 60px rgba(251, 191, 36, 0.55);
+}
+.modal-backdrop.golden .modal-tag,
+.modal-backdrop.golden .modal-title { color: #fde68a; }

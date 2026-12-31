@@ -100,3 +100,16 @@ export function drawGlint(screen, time) {
   ctx.fill();
   ctx.restore();
 }
+
+/** The true ending: a still golden light over the whole picture. */
+export function drawGoldenLight(context) {
+  const { width, height } = context.canvas;
+  context.save();
+  context.setTransform(1, 0, 0, 1, 0, 0);
+  const glow = context.createRadialGradient(width / 2, height * 0.4, 0, width / 2, height * 0.4, Math.hypot(width, height) * 0.7);
+  glow.addColorStop(0, 'rgba(255, 236, 170, 0.75)');
+  glow.addColorStop(1, 'rgba(251, 191, 36, 0.25)');
+  context.fillStyle = glow;
+  context.fillRect(0, 0, width, height);
+  context.restore();
+}

@@ -34,8 +34,8 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 | 6c-ii Boss: renderer (gone blocks, figure, hand, glint, eyes) | done (b2118bb); Check 52922286943 and Deploy 52922286974 green; drawing not seen on a device |
 | 6c-iii Boss: sounds (hand, glint) | done (42e4fe9); Check 52925597119 and Deploy 52925597160 green |
 | 6d-i Draft level 50 (three phases) and save its routes | done (2e3ddf2); Check 52928523550, Deploy 52928523560 green; Routes 52928521564 solved all 3 (25011b9) |
-| 6d-ii Register level 50 once all 3 routes are saved | b18c36d: Check 52929822344 failed (level 50 tracker test); helper fixed (e3feb71): Check 52932066922 and Deploy 52932066840 NOT READ YET |
-| 6d-iii Ending: golden light and the true ending | open |
+| 6d-ii Register level 50 once all 3 routes are saved | done (e3feb71); Check 52932066922 and Deploy 52932066840 green |
+| 6d-iii Ending: golden light and the true ending | built; Check NOT READ YET |
 | 6e Tune level 50 | open |
 | 7a Save solver routes | open |
 | 7b Verify scope=all, max_reruns=40 | open |
@@ -204,6 +204,10 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
   (same parts as 49.4 and 47.4), the figure's eyes drawn over the dark. Screen 3: figure, its light, one tempting block.
 - All numbers untuned; solvability UNVERIFIED until the Routes run is read. Nothing seen on a device.
 
+## 6d-iii notes
+- Level 50 clear: still golden light on the canvas, golden result card, "The True Ending". The wording is a placeholder
+  for the owner to rewrite (src/flow.js). Not seen on a device.
+
 ## Next
-- Read the 6d-ii Check and Deploy. Fix a failure first.
-- Then 6d-iii (golden light and the true ending). 6e starts with Verify scope=50 if none is running.
+- Read the 6d-iii Check and Deploy. Fix a failure first.
+- Then 6e: start Verify (scope=50) if none is running, record its ID, stop.

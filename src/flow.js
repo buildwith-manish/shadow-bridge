@@ -167,5 +167,12 @@ export function showVictoryModal() {
   if (lvl.id === 10) modalDetail.textContent += ' Reward: the cracked-stone cloak.';
   if (lvl.id === 20) modalDetail.textContent += ' Reward: a green lantern.';
   modalNextBtn.textContent = isLast ? 'Play Again ↻' : `Level ${LEVELS[idx + 1].id} →`;
+  const trueEnding = lvl.id === 50; // the last boss: golden light and the true ending
+  victoryModal.classList.toggle('golden', trueEnding);
+  if (trueEnding) {
+    modalTag.textContent = 'The True Ending';
+    modalTitle.textContent = 'The Bridge Is Yours';
+    modalDetail.textContent = `The Devil's own shadow carried you across. Cleared with ${deathWord}. Total: ${totalStars()} / ${LEVELS.length * 3} ★`;
+  }
   victoryModal.classList.add('visible');
 }
