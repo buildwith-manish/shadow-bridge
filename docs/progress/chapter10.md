@@ -30,7 +30,7 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 | 5b-iii Verify and tune level 49 | started: Verify 52919106105 (scope=49) NOT READ YET |
 | 6a Boss core: thrown blocks, control reversal, warnings | done (f35512f); Check 52835570283 and Deploy 52835570065 green |
 | 6b Boss: figure as lamp, own shadow as the last bridge | done (21aa8ee); Check 52837674649 and Deploy 52837674563 green |
-| 6c-i Boss: bot, solver and window check | built; Check NOT READ YET |
+| 6c-i Boss: bot, solver and window check | built (018b072); Check 52919879318 and Deploy 52919879331 NOT READ YET |
 | 6c-ii Boss: renderer (gone blocks, figure, hand, glint, eyes) | open |
 | 6c-iii Boss: sounds (hand, glint) | open |
 | 6d Draft level 50 (all three phases) and ending | open |
