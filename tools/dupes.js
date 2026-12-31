@@ -44,5 +44,14 @@ for (const e of all.filter((x) => x.lv >= 25 && !x.added)) {
   const hits = all.filter((o) => o !== e && o.lv >= 25 && !o.added && (o.lv > e.lv || (o.lv === e.lv && o.i > e.i)) && near(e.s, o.s) && recipe(e.s) === recipe(o.s)).map(label);
   if (hits.length) console.log(`${label(e)} original ~ ${hits.join(', ')}`);
 }
+// MIN_LEVEL > 40: every screen of those levels against every screen of the whole game, levels 1-24 included
+if (MIN > 40) {
+  const out = [];
+  for (const e of all.filter((x) => x.lv >= MIN)) {
+    const hits = all.filter((o) => o !== e && near(e.s, o.s) && recipe(e.s) === recipe(o.s)).map((o) => `${label(o)}${clean(o.s) === clean(e.s) ? ' EXACT' : ` ${dist(e.s, o.s)}u`}`);
+    out.push(`${label(e)} ${hits.length ? `like ${hits.join(', ')}` : 'unique'}`);
+  }
+  console.log(`::notice title=screens from ${MIN}::${out.join('%0A')}`);
+}
 console.log(bad ? `::error title=copied screens::${bad} added screen(s) have a copy` : '::notice title=copied screens::none of the added screens is a copy');
 process.exit(bad ? 1 : 0);
