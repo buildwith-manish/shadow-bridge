@@ -185,4 +185,24 @@ add('P10g', 46, br({ ...LAYS.r10, blocks: [...LAYS.r10.blocks, block(440, 130, 8
 // non-quick: the same screens again with the solve and timing window checks
 for (const n of ['r9', 'r10', 'N7l', 'A5', 'N3r', 'A1', 'N5', 'X1', 'X2', 'X4', 'X5', 'X6', 'J1', 'J4', 'J5', 'H4', 'F8', 'F10', 'V5']) C[`${n}s`] = { level: C[n].level, screen: C[n].screen };
 
+// ---- wave 6
+const slow = (o = {}) => ({ period: 2.4, shut: 0.9, bw: 70, ...o });
+add('Y3', 48, tw(230, 710, 320, [260, 215, 150], [540, 260, 120], slow(), slow({ bx: 50 })));
+add('Y4', 48, tw(240, 720, 330, [290, 262, 110], [520, 205, 150], slow({ bx: 0 }), slow({ bx: 80 })));
+add('Y5', 48, tw(250, 700, 340, [300, 200, 140], [520, 258, 120], slow({ bx: 0 }), slow({ bx: 50 })));
+add('Y6', 48, tw(220, 690, 310, [250, 255, 130], [480, 200, 150], slow(), slow({ bx: 75 })));
+add('Y8', 48, tw(260, 720, 350, [305, 228, 120], [575, 215, 120], slow(), slow({ bx: 50 })));
+add('Y9', 48, tw(210, 690, 300, [240, 205, 150], [500, 240, 140], slow(), slow({ bx: 70 })));
+const three = [biter(0, 20, 250, { bw: 70, period: 2.2 }), biter(1, 20, 370, { bw: 60, period: 2.2 }), biter(2, 20, 500, { bw: 70, period: 2.2 })];
+add('Z1', 49, br({ ...M4, traps: three }));
+add('Z2', 49, br({ ...lay([230, 720], [320, 90], [block(270, 215, 140, 26), block(430, 265, 150, 26), block(600, 215, 120, 26)]), traps: three }));
+add('Z3', 49, br({ ...lay([250, 710], [350, 90], [block(330, 180, 180, 26), block(540, 255, 170, 26)]), traps: mild() }, { dark: [{ from: 390, to: 560 }] }));
+add('Z4', 49, br({ ...lay([220, 700], [310, 90], [block(270, 245, 240, 26), block(530, 185, 150, 26)]), traps: mild() }));
+add('Z5', 49, br({ ...lay([240, 690], [330, 100], [block(280, 190, 140, 26), block(450, 235, 220, 26)]), traps: mild(250, 390, { bw: 85 }) }));
+add('Z6', 49, br({ ...LAYS.r1, traps: [biter(0, 30, 250, { bw: 80, period: 2 }), biter(1, 30, 400, { bw: 75, period: 2 })] }, { dark: [{ from: 380, to: 560 }] }));
+add('Z7', 49, br({ ...LAYS.r8, traps: mild(250, 400, { bw: 75 }) }, { dark: [{ from: 360, to: 520 }] }));
+add('H8', 50, on([FIG(320, 205, 170, 26), block(550, 265, 180, 26)], 280, [biter(1, 30, 400)]));
+add('H9', 50, on([block(300, 190, 190, 26), FIG(470, 255, 190, 26)], 330, [biter(0, 30, 250)], [240, 710]));
+add('H10', 50, br({ ...LONG, blocks: [...LONG.blocks, FIG(430, 150, 90, 60)], lamps: [flamp({ at: 300, spread: 40 })] }));
+
 export const CANDS = C;
