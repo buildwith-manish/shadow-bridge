@@ -219,3 +219,18 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
   are the dev corridor, not a game level.
 - Read Verify 52977178045 (7b). If it runs over 12 hours, name the stuck job, treat it as UNVERIFIED and ask before cancelling.
   Then 7c: Check and Deploy green, play-test list, UNVERIFIED items, recorded misses.
+
+## 7c handover (draft, 31 Dec; add Verify 52977178045 before closing)
+Check 52954469219 and Deploy 52954469167 (21434ab, last change to the game) are green.
+
+Play-test (none seen on a device):
+- Lamp swap on touch, mouse, keyboard (key X); footer with four buttons on a narrow phone.
+- Level 50: thrown blocks, hidden-until-thrown drawing, figure, hands, glint, eyes in the blackout, control reversal.
+- Level 50 screen 1 after round 2 (gap ends at 640): is it too easy?
+- Level 50 clear: golden light, golden card, "The True Ending" (placeholder wording for you to rewrite).
+- Levels 46-49 feel and difficulty. Hints are yours to write.
+
+Recorded misses (medium-bot median deaths, target 12-20): L46 4, L47 2 (also easier than L46), L48 0, L49 3, L50 0.
+
+UNVERIFIED so far: control reversal timing (window check does not time it); levels 46-50 on a real device.
+From 7b: pending.
