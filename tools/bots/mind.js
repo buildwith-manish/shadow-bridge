@@ -61,15 +61,21 @@ function marginPortal(spans, x, portals) {
 export function windowScore(lx, ly, blocks, xs, lamps = null, portals = null, mirrors = null, hollow = false, upper = null, parked = null) {
   // hollow: your own shadow is drawn as not solid, so it counts for nothing
   const cast = (x, y) => blocks.map((b) => (!hollow && castsShadow(b, x, y) ? groundSpan(x, y, b) : null)); // ghosts it has noticed
-  const spans = parked ? cast(lx, ly).concat(cast(parked.x, parked.y)) : cast(lx, ly); // twin lamps: either shadow holds
+  // twin lamps: either lamp's shadow holds, and each lamp answers for its own mouths (as step() does)
+  const lights = parked ? [[lx, ly], [parked.x, parked.y]] : [[lx, ly]];
+  const spans = lights.map(([x, y]) => cast(x, y));
   let worst = MARGIN_CAP;
   for (let i = 0; i < xs.length; i++) {
-    let m = portals && portals.length ? marginPortal(spans, xs[i], portals) : margin(spans, xs[i]);
-    // chapter 7: a mouth it has learned. Where it will be shut when the feet get there, that patch is no ground.
-    for (const b of blocks) {
-      if (!b.biter || biterPhase(b.biter, xs[i]) !== 'shut') continue;
-      const s = groundSpan(lx, ly, mouthOf(b));
-      if (s) m = Math.min(m, Math.max(s[0] - xs[i], xs[i] - s[1], -30));
+    let m = -80;
+    for (let k = 0; k < lights.length; k++) {
+      let own = portals && portals.length ? marginPortal(spans[k], xs[i], portals) : margin(spans[k], xs[i]);
+      // chapter 7: a mouth it has learned. Where it will be shut when the feet get there, that patch is no ground.
+      for (const b of blocks) {
+        if (!b.biter || biterPhase(b.biter, xs[i]) !== 'shut') continue;
+        const s = groundSpan(lights[k][0], lights[k][1], mouthOf(b));
+        if (s) own = Math.min(own, Math.max(s[0] - xs[i], xs[i] - s[1], -30));
+      }
+      m = Math.max(m, own);
     }
     if (upper) m = Math.min(m, margin(blocks.map((b) => (castsShadow(b, lx, ly) ? groundSpan(lx, ly, b, upper.y) : null)), xs[i])); // the walker above needs it too
     // a second lamp: lit ground is plain to see (an orange strip), so it counts as no shadow at all;

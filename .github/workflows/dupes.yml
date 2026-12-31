@@ -2,6 +2,10 @@ name: Dupes
 # Manual: lists screens of levels 25-40 that copy another screen (data only, no game run).
 on:
   workflow_dispatch:
+    inputs:
+      min_level:
+        type: string
+        default: '25'
 permissions:
   contents: read
 jobs:
@@ -13,7 +17,7 @@ jobs:
       - uses: ./.github/actions/node-ci
       - run: |
           set +e
-          CH8_DRAFTS=1 node tools/dupes.js > dupes.log 2>&1
+          CH8_DRAFTS=1 MIN_LEVEL='${{ inputs.min_level }}' node tools/dupes.js > dupes.log 2>&1
           code=$?
           cat dupes.log
           echo "::notice title=dupes::$(sed 's/%/%25/g' dupes.log | awk '{printf "%s%%0A", $0}')"

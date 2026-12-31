@@ -7,6 +7,7 @@ import { build, KNOBS } from '../src/data/drafts/chapter8.js';
 import { BASE_SCREENS } from '../src/data/levels.js';
 
 const TOL = Number(process.env.TOL || 40);
+const MIN = Number(process.env.MIN_LEVEL || 25); // first level audited
 const MECH = ['flip', 'dark', 'dim', 'lamps', 'moths', 'eater', 'decoys', 'mirror', 'ceil', 'drips', 'companion', 'glow', 'card', 'fakeLedge', 'upper', 'wind', 'boss', 'carry', 'dawn', 'ice'];
 const recipe = (s) => JSON.stringify({
   traps: (s.traps || []).map((t) => `${t.kind}${t.plain ? '-plain' : ''}${t.yawn ? '-yawn' : ''}${t.dark ? '-dark' : ''}`).sort(),
@@ -27,7 +28,7 @@ for (const lv of LEVELS) {
 }
 let bad = 0;
 const label = (e) => `${e.lv}.${e.i + 1}`;
-for (const e of all.filter((x) => x.lv >= 25 && x.added)) {
+for (const e of all.filter((x) => x.lv >= MIN && x.added)) {
   const hits = [];
   for (const o of all) {
     if (o === e) continue;
