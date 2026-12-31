@@ -37,7 +37,7 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 | 6d-ii Register level 50 once all 3 routes are saved | done (e3feb71); Check 52932066922 and Deploy 52932066840 green |
 | 6d-iii Ending: golden light and the true ending | done (c1dd0d8); Check 52934232348 and Deploy 52934232325 green |
 | 6e Tune level 50 | round 1 of 2 on screen 1: Routes 52940060865 green, all 3 screens saved; Verify 52944522408 NOT READ YET |
-| 7a Save solver routes | open |
+| 7a Save solver routes | done: 46-50 all saved and solved; Check 52942515150 (tests/bots.test.js, hashes and replay) green. Round 2 of 6e must re-save 50 |
 | 7b Verify scope=all, max_reruns=40 | open |
 | 7c Check and Deploy green; list what the owner must play-test | open |
 
@@ -218,3 +218,5 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 - Check 52942515150 and Deploy 52942515025 (484a89a) are green.
 - Read Verify 52944522408 (scope=50, levels=50). Screen 1 needs a 300 ms window. If it misses, use tuning round 2 (the last).
   If it passes, mark 6e done; 7a is next.
+- While 52944522408 ran (31 Dec): job `windows L50 s1` failed ("window is too short or cannot be measured"), so screen 1
+  has not passed. Width not read yet (in bots-results.md once the run finishes). Read it before tuning round 2.
