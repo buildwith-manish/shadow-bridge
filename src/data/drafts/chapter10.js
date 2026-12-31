@@ -3,6 +3,7 @@
  * level, and each level's own trick is what makes it hard (docs/progress/chapter10-dedupe.md). */
 import { CONFIG } from '../../config.js';
 import { block, faller, ghost, hurl, lamp, level, moth, screen, stone, withExit } from '../sections.js';
+import { unit } from './chapter9.js';
 
 const ZONE = { x: 130, y: 26, w: 700, h: 130 };
 const LONG = { gap: [240, 700], light: [330, 90], zone: ZONE, blocks: [block(300, 240, 210, 26), block(500, 225, 200, 26)] };
@@ -26,8 +27,7 @@ const L46 = level({ id: 46, title: 'Old Friends' }, [
   // 2. a Ghost fades while two Biters work
   bridge({ ...R10, blocks: [...R10.blocks, block(440, 130, 80, 24)], traps: [ghost(2, { at: 340, warn: 0.9 }), ...pair()] }),
   // 3. a blinking second lamp over two Biters
-  bridge({ ...two(250, 690, 360, 100, [345, 270, 150], [530, 205, 190]), traps: [biter(0, 0, 250), biter(1, 0, 400)],
-    lamps: [lamp(860, 120, { aim: 140, spread: 30, ...BLINK })] }),
+  bridge({ ...LONG, traps: MOUTHS, lamps: [lamp(860, 120, { aim: 140, spread: 30, ...BLINK })] }),
   // 4. the other Ghost, on the other bridge
   bridge({ ...R9, blocks: [...R9.blocks, block(440, 130, 80, 24)], traps: [ghost(2, { at: 340, warn: 0.9 }), ...pair()] }),
   // 5. a quick pair of mouths, one narrow
