@@ -32,7 +32,7 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 | 6b Boss: figure as lamp, own shadow as the last bridge | done (21aa8ee); Check 52837674649 and Deploy 52837674563 green |
 | 6c-i Boss: bot, solver and window check | done (018b072); Check 52919879318 and Deploy 52919879331 green |
 | 6c-ii Boss: renderer (gone blocks, figure, hand, glint, eyes) | done (b2118bb); Check 52922286943 and Deploy 52922286974 green; drawing not seen on a device |
-| 6c-iii Boss: sounds (hand, glint) | built; Check NOT READ YET |
+| 6c-iii Boss: sounds (hand, glint) | built (42e4fe9); Check 52925597119 and Deploy 52925597160 NOT READ YET |
 | 6d Draft level 50 (all three phases) and ending | open |
 | 6e Tune level 50 | open |
 | 7a Save solver routes | open |
