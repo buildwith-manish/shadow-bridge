@@ -38,8 +38,8 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 | 6d-iii Ending: golden light and the true ending | done (c1dd0d8); Check 52934232348 and Deploy 52934232325 green |
 | 6e Tune level 50 | done: Verify 52965174703 s1 600 ms (need 300), s2 2000 ms, soft-lock ok; MISS median deaths 0 (target 12-20); both rounds used |
 | 7a Save solver routes | done: 46-50 all saved and solved; Check 52942515150 (tests/bots.test.js, hashes and replay) green. Round 2 of 6e must re-save 50 |
-| 7b Verify scope=all, max_reruns=40 | Verify 52977178045 (scope=all, max_reruns=40) NOT READ YET |
-| 7c Check and Deploy green; list what the owner must play-test | open |
+| 7b Verify scope=all, max_reruns=40 | done: Verify 52977178045, 41 of 51 pass; only death-target and monotonic misses |
+| 7c Check and Deploy green; list what the owner must play-test | done: see handover below |
 
 ## Decisions
 - 46 and 47 were drafted before the twin-light and boss mechanics, because they need neither.
@@ -215,13 +215,12 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
   flight 0.6 s unchanged. Level 50's saved routes are stale until Routes finishes.
 
 ## Next
-- Verify 52965174703: level 50 passes windows and soft-lock; only the death target misses (recorded). The level 99 lines
-  are the dev corridor, not a game level.
-- Read Verify 52977178045 (7b). If it runs over 12 hours, name the stuck job, treat it as UNVERIFIED and ask before cancelling.
-  Then 7c: Check and Deploy green, play-test list, UNVERIFIED items, recorded misses.
+- Chapter 10 is finished. Nothing is waiting on a run. Owner play-test below.
 
-## 7c handover (draft, 31 Dec; add Verify 52977178045 before closing)
+## 7c handover (final)
 Check 52954469219 and Deploy 52954469167 (21434ab, last change to the game) are green.
+Verify 52977178045: all 51 rows solvable and soft-lock ok, no window short or unmeasured (L38 s8 unbounded, L46 s5 2325 ms),
+levels 1-45 layout hashes identical to BASE_SHA.
 
 Play-test (none seen on a device):
 - Lamp swap on touch, mouse, keyboard (key X); footer with four buttons on a narrow phone.
@@ -230,7 +229,8 @@ Play-test (none seen on a device):
 - Level 50 clear: golden light, golden card, "The True Ending" (placeholder wording for you to rewrite).
 - Levels 46-49 feel and difficulty. Hints are yours to write.
 
-Recorded misses (medium-bot median deaths, target 12-20): L46 4, L47 2 (also easier than L46), L48 0, L49 3, L50 0.
+UNVERIFIED: control reversal timing (the window check does not time it); levels 46-50 on a real device.
 
-UNVERIFIED so far: control reversal timing (window check does not time it); levels 46-50 on a real device.
-From 7b: pending.
+Recorded misses, medium-bot median deaths (target): L26 4 (7-10), L41 9, L42 7, L43 7 (10-16), L44 17 (10-16, too hard),
+L46 4, L47 2, L48 0, L49 3, L50 0 (12-20).
+Recorded monotonic misses (easier than the level before): L24, L26, L38, L41, L42, L45, L46, L47, L48, L50.
