@@ -23,13 +23,13 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 | 4c-iv Human bot: twin lamps and door behind | built (3be7e9e); Check 52819956912 and Deploy 52819957112 green |
 | 4d-i Draft level 48 | done (4ac8774); Check 52821924184, Deploy 52821924273 green; Routes 52821921306 solved all 5 (9bda6f6) |
 | 4d-ii Register level 48 once all 5 routes are saved | built (f6df8b4); Check 52828366626 and Deploy 52828366575 failed (L48 used before defined); done; fixed (35d4f3f); Check 52829028942 and Deploy 52829029165 green |
-| 4e Tune level 48 | started: Verify 52830500977 (scope=48, on 0aa99b5) NOT READ YET |
+| 4e Tune level 48 | closed: Verify 52830500977 done; only the death target missed, recorded; no rounds used |
 | 5a Draft level 49 | done (done early, at the owner's request, while 3a ran) |
 | 5b-i Save routes for 49 | done: Routes 52832688602 solved all 6 (b4f2a22) |
 | 5b-ii Register level 49 once all 6 routes are saved | done (a433926); Check 52833832172 and Deploy 52833832057 green |
-| 5b-iii Verify and tune level 49 | open |
+| 5b-iii Verify and tune level 49 | started: Verify 52919106105 (scope=49) NOT READ YET |
 | 6a Boss core: thrown blocks, control reversal, warnings | done (f35512f); Check 52835570283 and Deploy 52835570065 green |
-| 6b Boss: figure as lamp, own shadow as the last bridge | built (21aa8ee); Check 52837674649 and Deploy 52837674563 NOT READ YET |
+| 6b Boss: figure as lamp, own shadow as the last bridge | done (21aa8ee); Check 52837674649 and Deploy 52837674563 green |
 | 6c Boss: renderer, sounds, bot, solver, window-check support | open |
 | 6d Draft level 50 (all three phases) and ending | open |
 | 6e Tune level 50 | open |
@@ -177,7 +177,11 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 - Known issues for 6c: draw the figure; human bot (mind.js) treats its light as erasing everything; phase 2 (glowing eyes
   in a blackout) still needs drawing.
 
+## 4e results (Verify 52830500977, scope=48)
+- Level 48: solvable, no soft-lock, safe windows meet the minimum (s3 is at the 150 ms floor).
+- Recorded miss: median deaths 0 / 0 / 0, 100% clear (target 12-20). The owner can ask for tuning (two rounds unused).
+- The report also fails level 99 (Dev Corridor, not a game level): "NOT RUN, no bot data". Not a chapter 10 result.
+
 ## Next
-- Read the 6b Check and Deploy. Fix a failure first.
-- Read Verify 52830500977 (4e). At 20:51 UTC 30 Dec only `windows L48 s4` was still running. If done: tune 48.
-- Still running: do 6c (renderer, sounds, bot, solver, window check; split it first). 5b-iii needs no Verify running.
+- Read Verify 52919106105 (49). If done: record it (death-target misses only recorded; fix windows or soft-locks, max two rounds).
+- Still running: do 6c (renderer, sounds, bot, solver, window check; split it first).
