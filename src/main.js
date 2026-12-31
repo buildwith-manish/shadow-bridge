@@ -5,7 +5,7 @@ import { keyboardMove, releaseDrag, reanchorDrag } from './input.js';
 import { step, drainEvents, analyzeBridge, windTell, dawnTell, iceTell } from './core/game.js';
 import { darkTick } from './dark-ui.js';
 import { state } from './state.js';
-import { calm, sfxGo, sfxFall, sfxWin, sfxAha, sfxCheckpoint, sfxCrunch, sfxClick, sfxGhost, sfxRail, sfxBite, sfxLampOn, sfxLampWarn, sfxWind, sfxMoth, sfxMothOff, sfxPortal, sfxCrack, sfxShatter, sfxCue, sfxDawn, sfxBurn, sfxIceCreak, sfxSlide, sfxSwap, sfxTurn } from './audio.js';
+import { calm, sfxGo, sfxFall, sfxWin, sfxAha, sfxCheckpoint, sfxCrunch, sfxClick, sfxGhost, sfxRail, sfxBite, sfxLampOn, sfxLampWarn, sfxWind, sfxMoth, sfxMothOff, sfxPortal, sfxCrack, sfxShatter, sfxCue, sfxDawn, sfxBurn, sfxIceCreak, sfxSlide, sfxSwap, sfxTurn, sfxHand, sfxGlint } from './audio.js';
 import { spawnBridgeAhaParticles, spawnVictoryParticles, spawnFootPuff } from './particles.js';
 import { resizeCanvas, view } from './canvas.js';
 import { DEV } from './data/all.js';
@@ -80,8 +80,17 @@ function handleEvent(ev) {
       else if (ev.kind === 'mirror') sfxCrack();
       else if (ev.kind === 'shatter') sfxShatter();
       else if (ev.kind === 'twin') { sfxLampOn(); state.alert.symbol = '!'; state.alert.t = 0.7; }
-      else if (ev.kind === 'cue') { sfxCue(); state.alert.symbol = '⇆'; state.alert.t = 0.8; } // the alert is the cue for a muted phone
+      else if (ev.kind === 'cue') { if (!g.level.screens[ev.screen].flip.glint) { sfxCue(); state.alert.symbol = '⇆'; state.alert.t = 0.8; } } // the alert is the cue for a muted phone
+      else if (ev.kind === 'throw') sfxCrunch(); // level 50: the block leaves the hand
       else if (ev.kind === 'moth' && !ev.silent) sfxMoth(); // the wing sound; the moth flying in is the visible twin
+      break;
+    case 'hand': // level 50: the warning of a throw
+      sfxHand();
+      break;
+    case 'glint': // level 50: the controls are about to reverse; the alert shows it on a muted phone
+      sfxGlint();
+      state.alert.symbol = '⇆';
+      state.alert.t = 0.8;
       break;
     case 'portal':
       sfxPortal();

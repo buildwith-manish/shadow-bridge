@@ -103,6 +103,16 @@ export function sfxCue() {
   playTone(660, 0.35, 'sine', 0.09, 0.2);
 }
 
+/* Level 50: the hand goes up (a low swell that rises), and the silver glint (two thin high notes). */
+export function sfxHand() {
+  playTone(110, 0.55, 'sawtooth', 0.05, 0, 330);
+}
+
+export function sfxGlint() {
+  playTone(2093, 0.12, 'sine', 0.06, 0);
+  playTone(3136, 0.3, 'sine', 0.05, 0.08);
+}
+
 export function sfxShatter() {
   playTone(3100, 0.18, 'sawtooth', 0.04, 0, 900);
   playTone(2200, 0.24, 'triangle', 0.05, 0.03, 600);
