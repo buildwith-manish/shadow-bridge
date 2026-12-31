@@ -35,7 +35,7 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 | 6c-iii Boss: sounds (hand, glint) | done (42e4fe9); Check 52925597119 and Deploy 52925597160 green |
 | 6d-i Draft level 50 (three phases) and save its routes | done (2e3ddf2); Check 52928523550, Deploy 52928523560 green; Routes 52928521564 solved all 3 (25011b9) |
 | 6d-ii Register level 50 once all 3 routes are saved | done (e3feb71); Check 52932066922 and Deploy 52932066840 green |
-| 6d-iii Ending: golden light and the true ending | built; Check NOT READ YET |
+| 6d-iii Ending: golden light and the true ending | built (c1dd0d8); Check 52934232348 and Deploy 52934232325 NOT READ YET |
 | 6e Tune level 50 | open |
 | 7a Save solver routes | open |
 | 7b Verify scope=all, max_reruns=40 | open |
