@@ -92,4 +92,50 @@ for (const [n, l] of [['2', M2], ['3', M3], ['4', M4], ['5', M5]]) {
   add(`M${n}d`, 49, br({ ...l, traps: m2 }, { dark: [{ from: 380, to: 560 }] }));
 }
 
+// ---- wave 3
+// twin lamps on slabs no single lamp can join, with traps that each make you plan the pair again
+const HI = block(420, 165, 80, 24);
+add('V1', 48, twin({ blocks: [...PAIR, HI], traps: [faller(1, 330, 0.8, 300), biter(0, 0, 250, { bw: 70, period: 2.4 })] }));
+add('V2', 48, twin({ blocks: [...PAIR, HI], traps: [biter(0, 0, 250, { bw: 60, period: 2.4, shut: 0.6 }), biter(1, 60, 420, { bw: 60, period: 2.4, shut: 0.6 })] }));
+add('V3', 48, twin({ blocks: [...PAIR, HI], traps: [faller(0, 280, 0.7, 300), ghost(1, { at: 420, warn: 0.8 })] }));
+add('V4', 48, twin({ blocks: [...PAIR, HI], traps: [ghost(0, { at: 330, warn: 0.8 }), faller(1, 420, 0.7, 300), biter(2, 0, 250, { bw: 80 })] }));
+add('V5', 48, twin({ traps: [biter(0, 0, 250, { bw: 60, period: 2.4, shut: 0.6 }), biter(1, 70, 420, { bw: 60, period: 2.4, shut: 0.6 })] }));
+add('V6', 48, twin({ blocks: [sw(PAIR[0], 30, 1.5), sw(PAIR[1], 30, 1.5, 3.14)], traps: [biter(0, 0, 250, { bw: 70 })] }));
+add('V7', 48, twin({ blocks: [sw(PAIR[0], 50, 1.5), sw(PAIR[1], 50, 1.5, 3.14)] }));
+add('V8', 48, twin({ blocks: [sw(PAIR[0], 70, 1.4), PAIR[1]] }));
+add('V9', 48, twin({ blocks: [...PAIR, HI], traps: [faller(2, 300, 0.6, 300), faller(0, 340, 0.6, 300), faller(1, 460, 0.6, 300)] }));
+add('W1', 48, twin({ blocks: [block(285, 215, 130, 26), block(520, 258, 140, 26), block(440, 150, 70, 24)], traps: [faller(0, 300, 0.7, 300), biter(1, 0, 400, { bw: 70 })] }));
+add('W2', 48, twin({ blocks: [block(260, 255, 120, 26), block(520, 215, 120, 26)], traps: [biter(0, 0, 260, { bw: 70 }), ghost(1, { at: 450, warn: 0.9 })] }));
+// more new layouts
+const M4 = lay([240, 720], [320, 90], [block(255, 250, 150, 26), block(420, 190, 140, 26), block(585, 245, 140, 26)]);
+const M5 = lay([240, 700], [320, 90], [block(285, 215, 250, 26), block(575, 195, 140, 26)]);
+const M6 = lay([220, 700], [300, 90], [block(255, 190, 190, 26), block(470, 255, 190, 26)]);
+const M7 = lay([250, 690], [360, 100], [block(345, 270, 150, 26), block(530, 205, 190, 26)]);
+const mm = (w0, w1) => [biter(0, 20, 250, { bw: w0 }), biter(1, 20, 400, { bw: w1 })];
+add('N4', 47, br({ ...M4, traps: [biter(0, 20, 250), biter(2, 20, 430)] }));
+add('N4f', 46, br({ ...M4, traps: [biter(0, 20, 250), faller(1, 330, 0.7, 300), biter(2, 20, 430)] }));
+add('N4g', 46, br({ ...M4, traps: [biter(0, 20, 250), ghost(1, { at: 330, warn: 0.8 }), biter(2, 20, 430)] }));
+add('N5', 47, br({ ...M5, traps: mm(100, 80) }));
+add('N5b', 49, br({ ...M5, traps: mm(100, 80) }, { dark: [{ from: 380, to: 560 }] }));
+add('N6', 47, br({ ...M6, traps: mm(100, 100) }));
+add('N6w', 49, br({ ...M6, traps: mm(100, 100) }, wall(80, 1)));
+add('N6l', 46, br({ ...M6, traps: mm(100, 100), lamps: [lamp(860, 120, { aim: 140, spread: 30, blink: { on: 1.2, off: 3.2 } })] }));
+add('N7', 47, br({ ...M7, traps: mm(100, 100) }));
+add('N7l', 46, br({ ...M7, traps: mm(100, 100), lamps: [lamp(860, 120, { aim: 140, spread: 30, blink: { on: 1.2, off: 3.2 } })] }));
+add('N3g', 46, br({ ...M3, blocks: [...M3.blocks, block(470, 130, 80, 24)], traps: [...m2, ghost(2)] }));
+add('N3s', 46, br({ ...M3, blocks: [stone(320, 205, 170, 26, { min: 270, max: 380 }), M3.blocks[1]], traps: m2 }));
+add('N3m', 47, br({ ...M3, traps: m2, moths: [moth({ at: 430, dir: 'up', speed: 100 })] }));
+add('N3r', 47, br({ ...M3, zone: { x: 130, y: 26, w: 650, h: 130 }, mirror: { x: 810, y0: 150, y1: 310, helps: true }, traps: m2 }));
+add('N3h', 49, br({ ...M3, traps: [biter(0, 60, 250, { period: 1.5 }), biter(1, 60, 400, { period: 1.5 })] }));
+add('N5m', 49, br({ ...M5, traps: mm(100, 80), moths: [moth({ at: 420, dir: 'right', speed: 70 })] }));
+// figure screens with traps of its own
+const F = (blocks, traps, more = {}, extra = {}) => br({ gap: [250, 720], light: [340, 90], zone: ZONE, blocks, traps, ...more }, extra);
+add('H1', 50, F([block(320, 205, 170, 26), block(550, 265, 180, 26), FIG(470, 120, 80, 50)], [hurl(0, 250, { x: 820, y: 70 }), hurl(1, 340, { x: 820, y: 70 }), biter(2, 0, 250, { bw: 80 })]));
+add('H2', 50, F([block(320, 205, 170, 26), block(550, 265, 180, 26), FIG(750, 150, 60, 130)], m2, {}, { dark: [{ from: 390, to: 570 }] }));
+add('H3', 50, F([block(320, 205, 170, 26), block(550, 265, 180, 26), FIG(750, 150, 60, 130)], [biter(0, 60, 250, { period: 2 }), biter(1, 60, 400, { period: 2 })], { lamps: [flamp({ x: 860, y: 120, aim: 140, spread: 30, blink: { on: 1.2, off: 3.2 } })] }));
+add('H4', 50, F([FIG(300, 240, 210, 26), block(500, 225, 200, 26)], [...MOUTHS], { lamps: [flamp({ spread: 40, at: 330 })] }));
+add('H5', 50, F([block(320, 205, 170, 26), FIG(530, 250, 180, 40, sway(40, 1.5))], [], { lamps: [flamp()] }));
+add('H6', 50, br({ gap: [240, 700], light: [330, 90], zone: ZONE, blocks: [FIG(420, 190, 110, 100, sway(75, 1.8))], lamps: [flamp()] }));
+add('H7', 50, br({ gap: [240, 700], light: [330, 90], zone: ZONE, blocks: [FIG(420, 190, 110, 100, sway(90, 2))], lamps: [flamp()] }));
+
 export const CANDS = C;

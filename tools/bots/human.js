@@ -318,6 +318,11 @@ export function createHuman(seed, overrides = {}) {
           // and after a fall it starts a little later each time, so it does not repeat the same wrong start forever
           thinkT += 0.37 * memory.falls.filter((f) => f.screen === o.checkpoint).length;
         }
+        // a swaying figure, or swaying blocks under twin lamps, move on the respawn clock too: without a later start it
+        // presses GO at the same moment after every death and dies the same death until it gives up
+        else if ((s.twinLight || s.blocks.some((b) => b.figure)) && s.blocks.some((b) => b.motion)) {
+          thinkT += 0.37 * memory.falls.filter((f) => f.screen === o.checkpoint).length;
+        }
       }
       const T = age + 0.4;
       const still = !moving(o);
