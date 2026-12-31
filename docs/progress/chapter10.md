@@ -33,7 +33,7 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 | 6c-i Boss: bot, solver and window check | done (018b072); Check 52919879318 and Deploy 52919879331 green |
 | 6c-ii Boss: renderer (gone blocks, figure, hand, glint, eyes) | done (b2118bb); Check 52922286943 and Deploy 52922286974 green; drawing not seen on a device |
 | 6c-iii Boss: sounds (hand, glint) | done (42e4fe9); Check 52925597119 and Deploy 52925597160 green |
-| 6d-i Draft level 50 (three phases) and save its routes | built (c7ca812); Check 52927243886, Deploy 52927243929 and Routes 52927241875 NOT READ YET |
+| 6d-i Draft level 50 (three phases) and save its routes | c7ca812 failed (screen 3 had no exit); fixed; Check and Routes NOT READ YET |
 | 6d-ii Register level 50 once all 3 routes are saved | open |
 | 6d-iii Ending: golden light and the true ending | open |
 | 6e Tune level 50 | open |

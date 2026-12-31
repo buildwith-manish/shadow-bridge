@@ -100,8 +100,8 @@ const L50 = level({ id: 50, title: 'The Devil\'s Shadow' }, [
   bridge({ ...LONG, blocks: plus({ ...block(730, 160, 60, 120), figure: true }) },
     { dark: [{ from: 380, to: 560 }], dawn: [{ from: 240 - CONFIG.SPAWN_MARGIN - 140, speed: 70, delay: 1.5 }] }),
   // 3. its light erases every shadow but its own: drag yours behind it
-  bridge({ gap: [270, 500], light: [330, 90], blocks: [{ ...block(560, 150, 90, 200), figure: true }, block(320, 230, 120, 26)],
-    lamps: [{ ...lamp(480, 60, { aim: 110, spread: 60 }), figure: true }] })
+  withExit(bridge({ gap: [270, 500], light: [330, 90], blocks: [{ ...block(560, 150, 90, 200), figure: true }, block(320, 230, 120, 26)],
+    lamps: [{ ...lamp(480, 60, { aim: 110, spread: 60 }), figure: true }] }), 825)
 ]);
 
 /* levels.js registers these. Declared here, after every level in the list. */
