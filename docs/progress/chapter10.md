@@ -218,3 +218,4 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 - Routes 52940060865 (8ed4d76) succeeded: all 3 screens of 50 solved and saved (7e043ac, hash 3e302ed5de5e).
 - Read the Check and Deploy runs for the commit "Chapter10 6e: level 50 routes read". If both are green, start Verify
   scope=50, levels=50 (screen 1 needs a 300 ms window; one tuning round left). If either failed, fix that first.
+- Runs for 484a89a (NOT READ YET): Check 52942515150, Deploy game 52942515025.
