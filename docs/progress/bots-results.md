@@ -1,4 +1,4 @@
-# Bot CI results (run 52977178045, commit 437b73d)
+# Bot CI results (run 53019098978, commit 64a5f7a)
 
 Bots: strong / medium / weak = the human-like bot with a 30 / 80 / 250 ms reaction delay, through the same `step()` as the game. 60 runs each; levels that fail a bot rule or sit within 1 death of a limit are rerun with 300 runs (3 shards, own seed ranges) and the 300-run numbers replace the 60-run ones. Rules: solvable (solver), no soft-lock (any bot), safe timing window >= 150 ms (>= 300 ms where a hazard first appears), medium-bot median deaths inside the LEVELS.md chapter target. See `tools/level-rules.js`. Also: the medium bot's mean deaths must not drop from one level to the next by more than noise (`tools/monotonic-check.js`).
 
@@ -44,40 +44,25 @@ Bots: strong / medium / weak = the human-like bot with a 30 / 80 / 250 ms reacti
 | 38 Glow | ok | ok | s1: 2950 ms (need 150)<br>s2: unbounded (need 150)<br>s3: 3025 ms (need 150)<br>s4: unbounded (need 150)<br>s5: 1025 ms (need 150)<br>s6: 475 ms (need 150)<br>s7: 1075 ms (need 150)<br>s8: unbounded (need 150) | 11 / 10 / 12 | 9-14 | ok | 100% / 100% / 100% | 4 (2.7) | 92.6 | 60 | PASS |
 | 39 False Night | ok | ok | s1: 150 ms (need 150)<br>s2: 300 ms (need 150)<br>s3: 300 ms (need 150)<br>s4: 300 ms (need 150)<br>s5: 600 ms (need 150) | 14 / 12 / 12 | 9-14 | ok | 99% / 99% / 100% | 4 (5.8) | 64.3 | 300 (confirmed) | PASS |
 | 40 BOSS: The Lamp Eater | ok | ok | s1: unbounded (need 300)<br>s2: 1600 ms (need 150)<br>s3: unbounded (need 150)<br>s4: 1325 ms (need 150)<br>s5: 1625 ms (need 150) | 11 / 10 / 13 | 9-14 | ok | 100% / 100% / 98% | 4 (4.4) | 70.9 | 60 | PASS |
-| 41 Sunrise | ok | ok | s1: 450 ms (need 300)<br>s2: 450 ms (need 150)<br>s3: 450 ms (need 150)<br>s4: 150 ms (need 150) | 9 / 9 / 10 | 10-16 | **FAIL** | 100% / 99% / 100% | 2 (3.6) | 47.2 | 300 (confirmed) | **FAIL** |
-| 42 No Rest | ok | ok | s1: 425 ms (need 150)<br>s2: 2000 ms (need 150)<br>s3: 600 ms (need 150)<br>s4: 450 ms (need 150) | 6 / 7 / 9 | 10-16 | **FAIL** | 100% / 100% / 87% | 4 (4) | 42.6 | 300 (confirmed) | **FAIL** |
-| 43 Overtaken | ok | ok | s1: 500 ms (need 300)<br>s2: 450 ms (need 150)<br>s3: 1225 ms (need 150)<br>s4: 600 ms (need 150) | 7.5 / 7 / 7 | 10-16 | **FAIL** | 95% / 96% / 96% | 2 (5.8) | 43.3 | 300 (confirmed) | **FAIL** |
-| 44 Snooze | ok | ok | s1: 450 ms (need 150)<br>s2: 450 ms (need 150)<br>s3: 450 ms (need 150)<br>s4: 450 ms (need 150)<br>s5: 150 ms (need 150) | 17 / 17 / 16 | 10-16 | **FAIL** | 100% / 99% / 99% | 1 (3.9) | 75.1 | 300 (confirmed) | **FAIL** |
-| 45 High Noon | ok | ok | s1: 450 ms (need 150)<br>s2: 450 ms (need 150)<br>s3: 450 ms (need 150)<br>s4: 600 ms (need 150)<br>s5: 600 ms (need 150) | 11 / 11 / 10 | 10-16 | ok | 100% / 100% / 100% | 1 (3.6) | 61 | 300 (confirmed) | PASS |
-| 46 Old Friends | ok | ok | s1: 600 ms (need 150)<br>s2: 150 ms (need 150)<br>s3: 600 ms (need 150)<br>s5: 2325 ms (need 150) | 4 / 4 / 4.5 | 12-20 | **FAIL** | 100% / 99% / 100% | 3 (3.6) | 45.5 | 300 (confirmed) | **FAIL** |
-| 47 Bad Company | ok | ok | s1: 450 ms (need 150)<br>s3: 2325 ms (need 150)<br>s4: 150 ms (need 150)<br>s5: 600 ms (need 150) | 2 / 2 / 2 | 12-20 | **FAIL** | 100% / 100% / 100% | 1 (1.7) | 38.1 | 300 (confirmed) | **FAIL** |
-| 48 Everything You Learned Is Wrong | ok | ok | s1: 600 ms (need 150)<br>s2: 600 ms (need 150)<br>s3: 150 ms (need 150)<br>s4: 600 ms (need 150)<br>s5: 600 ms (need 150) | 0 / 0 / 0 | 12-20 | **FAIL** | 100% / 100% / 100% | 3 (0.1) | 33.6 | 300 (confirmed) | **FAIL** |
-| 49 Last Breath | ok | ok | s1: 150 ms (need 150)<br>s2: 1050 ms (need 150)<br>s3: 2000 ms (need 150)<br>s5: 150 ms (need 150) | 3 / 3 / 3 | 12-20 | **FAIL** | 100% / 100% / 100% | 1 (3.1) | 45.4 | 300 (confirmed) | **FAIL** |
-| 50 The Devil's Shadow | ok | ok | s1: 600 ms (need 300)<br>s2: 2000 ms (need 150) | 0 / 0 / 0 | 12-20 | **FAIL** | 100% / 100% / 100% | 1 (0.4) | 18.1 | 300 (confirmed) | **FAIL** |
+| 41 Sunrise | ok | ok | s1: 450 ms (need 300)<br>s2: 450 ms (need 150)<br>s3: 450 ms (need 150)<br>s4: 150 ms (need 150) | 12 / 11.5 / 13 | 10-16 | ok | 100% / 100% / 100% | 3 (3.8) | 53.9 | 60 | PASS |
+| 42 No Rest | ok | ok | s1: 450 ms (need 150)<br>s2: 2000 ms (need 150)<br>s3: 600 ms (need 150)<br>s4: 150 ms (need 150)<br>s5: 150 ms (need 150)<br>s6: 450 ms (need 150) | 12 / 12.5 / 14.5 | 10-16 | ok | 100% / 100% / 97% | 6 (4.2) | 69.3 | 60 | PASS |
+| 43 Overtaken | ok | ok | s1: 500 ms (need 300)<br>s2: 450 ms (need 150)<br>s3: 1225 ms (need 150)<br>s4: 450 ms (need 150)<br>s5: 450 ms (need 150)<br>s6: 600 ms (need 150) | 13.5 / 12 / 14 | 10-16 | ok | 100% / 100% / 100% | 2 (4.1) | 73.6 | 60 | PASS |
+| 44 Snooze | ok | ok | s1: 450 ms (need 150)<br>s2: 450 ms (need 150)<br>s3: 450 ms (need 150)<br>s4: 450 ms (need 150)<br>s5: 150 ms (need 150) | 13 / 14 / 13 | 10-16 | ok | 100% / 98% / 98% | 4 (3.7) | 63.9 | 60 | PASS |
+| 45 High Noon | ok | ok | s1: 450 ms (need 150)<br>s2: 450 ms (need 150)<br>s3: 450 ms (need 150)<br>s4: 600 ms (need 150)<br>s5: 600 ms (need 150) | 13.5 / 13 / 13 | 10-16 | ok | 100% / 100% / 100% | 1 (4.1) | 67.6 | 60 | PASS |
+| 46 Old Friends | ok | ok | s1: 600 ms (need 150)<br>s2: 150 ms (need 150)<br>s3: 600 ms (need 150)<br>s5: 450 ms (need 150)<br>s6: 150 ms (need 150)<br>s7: 150 ms (need 150)<br>s8: UNVERIFIED (need 150) | 15.5 / 14.5 / 13 | 12-20 | ok | 100% / 98% / 100% | 3 (5) | 94.5 | 60 | **FAIL** |
+| 47 Bad Company | ok | ok | s1: 450 ms (need 150)<br>s2: 600 ms (need 150)<br>s3: 2325 ms (need 150)<br>s4: 450 ms (need 150)<br>s5: 450 ms (need 150)<br>s6: 450 ms (need 150)<br>s7: 450 ms (need 150)<br>s8: 600 ms (need 150) | 13 / 13.5 / 15 | 12-20 | ok | 100% / 100% / 100% | 5 (4) | 87.8 | 60 | PASS |
+| 48 Everything You Learned Is Wrong | ok | ok | s1: 600 ms (need 150)<br>s2: 600 ms (need 150)<br>s3: 150 ms (need 150)<br>s4: 600 ms (need 150)<br>s5: 450 ms (need 150)<br>s6: 450 ms (need 150)<br>s7: 450 ms (need 150)<br>s8: 450 ms (need 150)<br>s9: 150 ms (need 150)<br>s10: 600 ms (need 150) | 16 / 15.5 / 16 | 12-20 | ok | 100% / 98% / 97% | 6 (3.8) | 104.6 | 60 | PASS |
+| 49 Last Breath | ok | ok | s1: 150 ms (need 150)<br>s2: 1050 ms (need 150)<br>s3: 450 ms (need 150)<br>s4: 450 ms (need 150)<br>s5: 150 ms (need 150)<br>s6: 450 ms (need 150)<br>s7: 450 ms (need 150) | 19.5 / 16 / 17 | 12-20 | ok | 100% / 100% / 98% | 6 (3.7) | 96.1 | 60 | PASS |
+| 50 The Devil's Shadow | ok | ok | s1: 600 ms (need 300)<br>s2: 150 ms (need 150)<br>s3: 450 ms (need 150)<br>s4: 450 ms (need 150)<br>s5: 450 ms (need 150)<br>s6: 450 ms (need 150)<br>s7: 450 ms (need 150) | 20 / 18 / 20 | 12-20 | ok | 100% / 100% / 100% | 5 (3.9) | 99.3 | 300 (confirmed) | PASS |
 | 99 Dev Corridor | ok | ok | no timed hazard | 0 / 0 / 0 | n/a | n/a | 100% / 100% / 100% | 2 (0.1) | 17.7 | 60 | PASS |
 
 ## Failures
 
 - level 26: deaths: medium bot median 4 deaths is below the target 7-10 (too easy)
-- level 41: deaths: medium bot median 9 deaths is below the target 10-16 (too easy)
-- level 42: deaths: medium bot median 7 deaths is below the target 10-16 (too easy)
-- level 43: deaths: medium bot median 7 deaths is below the target 10-16 (too easy)
-- level 44: deaths: medium bot median 17 deaths is above the target 10-16 (too hard)
-- level 46: deaths: medium bot median 4 deaths is below the target 12-20 (too easy)
-- level 47: deaths: medium bot median 2 deaths is below the target 12-20 (too easy)
-- level 48: deaths: medium bot median 0 deaths is below the target 12-20 (too easy)
-- level 49: deaths: medium bot median 3 deaths is below the target 12-20 (too easy)
-- level 50: deaths: medium bot median 0 deaths is below the target 12-20 (too easy)
+- level 46: window: UNVERIFIED: no window result for screen 8
 - level 24: monotonic: medium bot mean 6.48 deaths is easier than level 23 (10.10): drop 3.62, allowed 0.88
 - level 26: monotonic: medium bot mean 4.17 deaths is easier than level 25 (6.93): drop 2.75, allowed 0.67
 - level 38: monotonic: medium bot mean 10.48 deaths is easier than level 37 (12.43): drop 1.95, allowed 1.86
-- level 41: monotonic: medium bot mean 10.16 deaths is easier than level 40 (12.73): drop 2.57, allowed 2.01
-- level 42: monotonic: medium bot mean 7.50 deaths is easier than level 41 (10.16): drop 2.66, allowed 0.74
-- level 45: monotonic: medium bot mean 11.41 deaths is easier than level 44 (17.15): drop 5.74, allowed 0.89
-- level 46: monotonic: medium bot mean 5.77 deaths is easier than level 45 (11.41): drop 5.63, allowed 0.83
-- level 47: monotonic: medium bot mean 2.72 deaths is easier than level 46 (5.77): drop 3.05, allowed 0.67
-- level 48: monotonic: medium bot mean 0.15 deaths is easier than level 47 (2.72): drop 2.58, allowed 0.50
-- level 50: monotonic: medium bot mean 0.44 deaths is easier than level 49 (3.53): drop 3.08, allowed 0.50
 
 ## Notes (not failures)
 
@@ -130,24 +115,24 @@ Bots: strong / medium / weak = the human-like bot with a 30 / 80 / 250 ms reacti
 - level 39: medium bot gave up (30 deaths on one screen) in 4 of 300 runs
 - level 39: strong bot (30 ms) has MORE median deaths than the weak bot (250 ms): check the bot
 - level 40: weak bot gave up (30 deaths on one screen) in 1 of 60 runs
-- level 41: medium bot gave up (30 deaths on one screen) in 2 of 300 runs
-- level 42: weak bot gave up (30 deaths on one screen) in 38 of 300 runs
-- level 43: strong bot gave up (30 deaths on one screen) in 16 of 300 runs
-- level 43: medium bot gave up (30 deaths on one screen) in 11 of 300 runs
-- level 43: weak bot gave up (30 deaths on one screen) in 13 of 300 runs
-- level 43: strong bot (30 ms) has MORE median deaths than the weak bot (250 ms): check the bot
-- level 44: medium bot gave up (30 deaths on one screen) in 2 of 300 runs
-- level 44: weak bot gave up (30 deaths on one screen) in 4 of 300 runs
-- level 44: strong bot (30 ms) has MORE median deaths than the weak bot (250 ms): check the bot
-- level 45: strong bot gave up (30 deaths on one screen) in 1 of 300 runs
+- level 42: weak bot gave up (30 deaths on one screen) in 2 of 60 runs
+- level 44: medium bot gave up (30 deaths on one screen) in 1 of 60 runs
+- level 44: weak bot gave up (30 deaths on one screen) in 1 of 60 runs
 - level 45: strong bot (30 ms) has MORE median deaths than the weak bot (250 ms): check the bot
-- level 46: medium bot gave up (30 deaths on one screen) in 2 of 300 runs
+- level 46: medium bot gave up (30 deaths on one screen) in 1 of 60 runs
+- level 46: strong bot (30 ms) has MORE median deaths than the weak bot (250 ms): check the bot
+- level 48: medium bot gave up (30 deaths on one screen) in 1 of 60 runs
+- level 48: weak bot gave up (30 deaths on one screen) in 2 of 60 runs
+- level 49: weak bot gave up (30 deaths on one screen) in 1 of 60 runs
+- level 49: strong bot (30 ms) has MORE median deaths than the weak bot (250 ms): check the bot
+- level 50: medium bot gave up (30 deaths on one screen) in 1 of 300 runs
+- level 50: weak bot gave up (30 deaths on one screen) in 1 of 300 runs
 
-Status: **FAIL** (41 of 51 levels pass).
+Status: **FAIL** (49 of 51 levels pass).
 
 ### Level identity (layout hash at BASE_SHA vs HEAD)
 
-Allowed to change: 46, 47, 48, 49, 50
+Allowed to change: 41, 42, 43, 44, 45, 46, 47, 48, 49, 50
 
 | Level | Base | HEAD | Result |
 |---|---|---|---|
@@ -191,16 +176,16 @@ Allowed to change: 46, 47, 48, 49, 50
 | 38 | 14a32c00f132a272 | 14a32c00f132a272 | identical |
 | 39 | 3fa68acf0994f31c | 3fa68acf0994f31c | identical |
 | 40 | 5927acd2c15e7c0a | 5927acd2c15e7c0a | identical |
-| 41 | 68f24ec85fe1c2ee | 68f24ec85fe1c2ee | identical |
-| 42 | 9a83fec21e020144 | 9a83fec21e020144 | identical |
-| 43 | bd189968a97c7171 | bd189968a97c7171 | identical |
-| 44 | 88a1ab40a8ddfaac | 88a1ab40a8ddfaac | identical |
-| 45 | ade77fa5553a39ad | ade77fa5553a39ad | identical |
-| 46 | - | ad99648cfaaa37f5 | added (allowed) |
-| 47 | - | c5a41a7da2de68ef | added (allowed) |
-| 48 | - | 00899dc70cd7432e | added (allowed) |
-| 49 | - | 62380c6a0928577c | added (allowed) |
-| 50 | - | 738ee892251a0c03 | added (allowed) |
+| 41 | 68f24ec85fe1c2ee | 055af558ad850cc0 | CHANGED (allowed) |
+| 42 | 9a83fec21e020144 | a8a1a91985283d82 | CHANGED (allowed) |
+| 43 | bd189968a97c7171 | e032ce1dff88cf5c | CHANGED (allowed) |
+| 44 | 88a1ab40a8ddfaac | fd1e501dc44c26bc | CHANGED (allowed) |
+| 45 | ade77fa5553a39ad | b4ffae998875faf6 | CHANGED (allowed) |
+| 46 | ad99648cfaaa37f5 | ed963b31276c75ae | CHANGED (allowed) |
+| 47 | c5a41a7da2de68ef | 092590796119e1cb | CHANGED (allowed) |
+| 48 | 00899dc70cd7432e | 439dc4011e9d091a | CHANGED (allowed) |
+| 49 | 62380c6a0928577c | 295bff8cf33ce2e5 | CHANGED (allowed) |
+| 50 | 738ee892251a0c03 | 95af165bb8735270 | CHANGED (allowed) |
 | 99 | 37bbc364960df4fc | 37bbc364960df4fc | identical |
 
 Every level that was not meant to change has the same layout hash.
