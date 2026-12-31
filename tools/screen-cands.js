@@ -57,4 +57,39 @@ add('A5', 46, br({ ...LONG, traps: MOUTHS, lamps: [lamp(860, 120, { aim: 140, sp
 add('A6', 46, br({ ...LONG, traps: [biter(0, 70, 250, { period: 2.4 }), biter(1, 80, 400, { period: 2.4 })] }, { dark: [{ from: 380, to: 540 }] }));
 add('A7', 46, br({ ...LONG, traps: [biter(0, 70, 250)] , blocks: plus(block(430, 140, 90, 26))}, wall()));
 
+// ---- wave 2
+const sw = (b, amp, speed, phase = 0) => ({ ...b, motion: sway(amp, speed, phase) });
+// twin lamps with shadows that move: both lamps have to be worked during the walk
+add('U1', 48, twin({ blocks: [sw(PAIR[0], 50, 1.5), sw(PAIR[1], 50, 1.5, 3.14)] }));
+add('U2', 48, twin({ blocks: [sw(PAIR[0], 80, 1.6), sw(PAIR[1], 80, 1.6, 1.6)] }));
+add('U3', 48, twin({ blocks: [sw(PAIR[0], 60, 2.2), PAIR[1]] }));
+add('U4', 48, twin({ blocks: [sw(PAIR[0], 110, 1.6), sw(PAIR[1], 110, 1.6, 3.14)] }));
+add('U5', 48, twin({ blocks: [block(280, 240, 100, 26), block(550, 240, 100, 26)], traps: [biter(0, 0, 250), biter(1, 0, 420)] }));
+add('U6', 48, twin({ blocks: [sw(PAIR[0], 60, 1.8), sw(PAIR[1], 60, 1.8, 3.14)] }, wall(60, 2.5)));
+add('U7', 48, twin({ blocks: [sw(PAIR[0], 60, 1.8), sw(PAIR[1], 60, 1.8, 3.14)] }, { dark: [{ from: 380, to: 540 }] }));
+add('U8', 48, twin({ blocks: [...PAIR, block(420, 160, 80, 24)], traps: [faller(0, 260, 0.6, 300), faller(1, 400, 0.6, 300)] }));
+// the figure swaying under its own light
+const fig = (x, y, w, h, amp, speed, more = {}, extra = {}) => br({ gap: [240, 700], light: [330, 90], zone: ZONE, blocks: [FIG(x, y, w, h, sway(amp, speed))], lamps: [flamp()], ...more }, extra);
+add('G1', 50, fig(420, 190, 110, 100, 60, 2));
+add('G2', 50, fig(420, 190, 110, 100, 90, 1.5));
+add('G3', 50, fig(420, 190, 110, 100, 75, 1.8));
+add('G4', 50, fig(420, 190, 100, 90, 90, 2));
+add('G5', 50, fig(420, 180, 130, 100, 110, 2));
+add('G6', 50, fig(420, 200, 120, 90, 80, 2.4));
+add('G7', 50, fig(420, 190, 110, 100, 90, 2, { lamps: [flamp({ at: 360 })], blocks: [FIG(420, 190, 110, 100, sway(90, 2)), block(270, 250, 120, 26)] }));
+add('G8', 50, fig(420, 190, 110, 100, 90, 2, { gap: [260, 620] }));
+// new layouts, two mouths each (none of them matches an older screen's blocks)
+const lay = (gap, light, blocks) => ({ gap, light, zone: ZONE, blocks });
+const M2 = lay([230, 710], [300, 80], [block(285, 262, 180, 26), block(455, 185, 170, 26)]);
+const M3 = lay([250, 720], [340, 90], [block(320, 205, 170, 26), block(550, 265, 180, 26)]);
+const M4 = lay([240, 720], [320, 90], [block(255, 250, 150, 26), block(420, 190, 140, 26), block(585, 245, 140, 26)]);
+const M5 = lay([240, 700], [320, 90], [block(285, 215, 250, 26), block(575, 195, 140, 26)]);
+const m2 = [biter(0, 60, 250), biter(1, 60, 400)];
+for (const [n, l] of [['2', M2], ['3', M3], ['4', M4], ['5', M5]]) {
+  add(`M${n}`, 47, br({ ...l, traps: m2 }));
+  add(`M${n}w`, 47, br({ ...l, traps: m2 }, wall()));
+  add(`M${n}b`, 46, br({ ...l, traps: m2, lamps: [lamp(860, 120, { aim: 140, spread: 30, blink: { on: 1.2, off: 3.2 } })] }));
+  add(`M${n}d`, 49, br({ ...l, traps: m2 }, { dark: [{ from: 380, to: 560 }] }));
+}
+
 export const CANDS = C;
