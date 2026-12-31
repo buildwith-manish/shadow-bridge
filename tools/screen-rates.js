@@ -9,9 +9,17 @@ import { makeCiBot, ciSeed, REACTS } from './bots/ci-bots.js';
 import { solveScreen } from './bots/solver.js';
 import { measureWindow } from './bots/window.js';
 import { CANDS } from './screen-cands.js';
+import { runGame } from '../src/core/run.js';
+import { tracker } from '../tests/helpers.js';
 
 const name = process.argv[2];
 const say = (title, text) => console.log(`::notice title=${title}::${text}`);
+// "T48": does the tracker of tests/core.test.js win level 48, and if not on which screen does it stop?
+if (/^T\d+$/.test(name)) {
+  const g = runGame(LEVELS.find((l) => l.id === Number(name.slice(1))), tracker(), { maxSeconds: 90 });
+  console.log(`::notice title=rates ${name}::tracker ${g.mode === 'VICTORY' ? 'wins' : `FAILS on screen ${g.screen + 1} (${g.mode}, ${g.deaths} deaths)`}`);
+  process.exit(0);
+}
 const cand = CANDS[name];
 const whole = /^L\d+$/.test(name); // "L48": the whole level as shipped
 const [lid, sn] = cand ? [cand.level, 1] : whole ? [Number(name.slice(1)), 1] : name.split('.').map(Number);

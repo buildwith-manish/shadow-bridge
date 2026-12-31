@@ -242,4 +242,11 @@ g49('n6', LAYS.r5, [ghost(2, { at: 340, warn: 0.9 }), ...P(70, 70, 2.2)], {}, [b
 g49('n7', lay([230, 700], [330, 90], [block(350, 215, 170, 26), block(500, 265, 200, 26)]), P(90, 90, 2));
 g49('n8', lay([250, 720], [330, 90], [block(265, 225, 230, 26), block(580, 225, 150, 26)]), P(90, 90, 2));
 
+// ---- wave 10: a moth screen of its own for level 48 (the solver cannot plan twin lamps with a moth, so one lamp)
+const helper = () => moth({ at: 420, dir: 'right', speed: 70, stay: 1.6 });
+full('mo1', 48, br({ ...LONG, moths: [helper()] }));
+full('mo2', 48, br({ ...two(260, 700, 340, 90, [330, 250, 150], [530, 165, 160]), traps: [biter(0, 30, 250, { bw: 70, period: 2.2 })], moths: [helper()] }));
+full('mo3', 48, br({ ...two(250, 710, 350, 90, [330, 180, 180], [540, 255, 170]), traps: [biter(1, 30, 400, { bw: 80, period: 2.2 })], moths: [helper()] }));
+full('mo4', 48, br({ ...LONG, traps: [biter(1, 80, 400)], moths: [helper()] }));
+
 export const CANDS = C;
