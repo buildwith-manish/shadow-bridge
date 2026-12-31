@@ -198,3 +198,13 @@ Check on a phone:
 - Screen 1: the breathing bridge has almost no deaths (about 0.2). Is it a fair opener, or too gentle for a boss?
 - Does the level feel like a boss, harder than 34 (Good Dog, median 3 / 3.5 / 5)? A median of 7 is under the chapter target.
 - Length: bots finish in about 45 s; LEVELS.md asks 1-2 minutes for a boss run.
+
+## Final tuning (levels 41-50), not seen on a device
+- Length: 46-50 now have 8, 8, 10, 8, 8 screens. Is 48 too long? Do the added screens feel like repeats of 41-45?
+- 48: screens 5-9 are single-lamp screens between the twin-lamp ones. Is the change of controls (Swap button gone, then back
+  on the last screen) confusing?
+- 50: does it still feel like a boss fight with chase screens between the three phases? Does it feel hardest?
+- 42.1 (slower passing wall) and 43.2 (normal mouths): no longer a wall you get stuck on?
+- 44.1 (one mouth), 41.1 and 45.3 (two mouths; 45.3 is in a blackout): is 41.1 fair as the first wall screen of the chapter?
+- 42.4 of 6 (two wide mouths): its timing window is 150 ms, the floor. Feels fair on a thumb?
+- Hints: the added screens have none. 41.1's hint still speaks only of the light behind you, though it now has mouths.

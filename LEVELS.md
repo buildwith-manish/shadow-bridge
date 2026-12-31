@@ -387,14 +387,16 @@ Each screen keeps its checkpoint; the wall restarts a fair distance behind.
 3. Ghost ahead.
 4. Sprint to the door.
 
-### 42. No Rest (4 screens)
+### 42. No Rest (6 screens)
+*Final tuning added 2 screens (measured chase and trap screens) before the last one; see docs/progress/final-tuning.md.*
 *Difficulty 83/100*
 1. The wall erases blocks' shadows from behind.
 2. Shy stone under pressure.
 3. Moth while running.
 4. The ledge is safe, and waiting on it is rewarded: the wall stops.
 
-### 43. Overtaken (4 screens)
+### 43. Overtaken (6 screens)
+*Final tuning added 2 screens (measured chase and trap screens) before the last one; see docs/progress/final-tuning.md.*
 *Difficulty 86/100*
 **New:** Ice ledge: the walker slides and cannot stop for a moment. Show it alone first, then mix it with this level's traps.
 1. The wall passes you and becomes the second lamp.
@@ -420,11 +422,13 @@ Each screen keeps its checkpoint; the wall restarts a fair distance behind.
 
 ## Chapter 10: Devil's Bridge (all traps)
 
-### 46. Old Friends (5 screens)
+### 46. Old Friends (8 screens)
+*Final tuning added 3 screens (measured chase and trap screens) before the last one; see docs/progress/final-tuning.md.*
 *Difficulty 91/100*
 1. Faller. 2. Ghost. 3. Second lamp. 4. Shy stone. 5. All four in one gap.
 
-### 47. Bad Company (5 screens)
+### 47. Bad Company (8 screens)
+*Final tuning added 3 screens (measured chase and trap screens) before the last one; see docs/progress/final-tuning.md.*
 *Difficulty 93/100*
 1. Moth and Biter.
 2. Mirror and Shy stone.
@@ -432,7 +436,8 @@ Each screen keeps its checkpoint; the wall restarts a fair distance behind.
 4. Dawn wall and Ghost.
 5. Three traps triggered one after another.
 
-### 48. Everything You Learned Is Wrong (5 screens)
+### 48. Everything You Learned Is Wrong (10 screens)
+*Final tuning added 5 screens (measured chase and trap screens) before the last one; see docs/progress/final-tuning.md.*
 *Difficulty 96/100*
 **New:** Twin lights: you switch between two lamps to build one bridge. Show it alone first, then mix it with this level's traps.
 1. The level 1 layout; the plain block falls.
@@ -441,7 +446,8 @@ Each screen keeps its checkpoint; the wall restarts a fair distance behind.
 4. The Biter is safe, the ledge is not.
 5. Door is behind the start.
 
-### 49. Last Breath (6 screens)
+### 49. Last Breath (8 screens)
+*Final tuning added 2 screens (measured chase and trap screens) before the last one; see docs/progress/final-tuning.md.*
 *Difficulty 98/100*
 1. Precise rhythm with Biters, wide tolerances.
 2. Herding under a blinking lamp.
@@ -451,6 +457,7 @@ Each screen keeps its checkpoint; the wall restarts a fair distance behind.
 6. Quiet, empty, easy bridge. Nothing happens.
 
 ### 50. BOSS: The Devil's Shadow (3 phases)
+*Final tuning: 8 screens, the three phases with chase screens between them; see docs/progress/final-tuning.md.*
 *Difficulty 100/100*
 **Win:** turn its own shadow into the last bridge. A giant figure that is also the lamp.
 1. It throws blocks and reverses your controls. A raised hand warns of a throw, a silver glint warns of the reversal. Use its blocks as casters.
