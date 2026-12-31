@@ -75,7 +75,9 @@ export function windowScore(lx, ly, blocks, xs, lamps = null, portals = null, mi
     // a second lamp: lit ground is plain to see (an orange strip), so it counts as no shadow at all;
     // a helper lamp's shadow is a bridge. `lamps[i]` is what the bot expects at the moment it reaches xs[i].
     if (lamps && lamps[i] && lamps[i].length) {
-      if (lamps[i].some((L) => !L.helps && lampLit(L, blocks, xs[i]))) m = -30;
+      // level 50: the figure's own light cannot erase the figure's shadow
+      const kept = blocks.some((b) => b.figure && castsShadow(b, lx, ly) && margin([groundSpan(lx, ly, b)], xs[i]) >= 0);
+      if (lamps[i].some((L) => !L.helps && !(kept && L.figure) && lampLit(L, blocks, xs[i]))) m = -30;
       else if (m < 0 && lamps[i].some((L) => L.helps && lampShadows(L, blocks, xs[i]))) m = 12;
     }
     // a mirror's reflection goes where this light would put it. `mirrors[i]` is what the bot expects at xs[i].

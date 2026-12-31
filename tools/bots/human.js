@@ -143,6 +143,7 @@ export function createHuman(seed, overrides = {}) {
           x: b.x, y: b.y, w: b.w, h: b.h,
           ...(known ? { near: b.near } : {}),
           ...(b.gone ? { gone: true } : {}),
+          ...(b.figure ? { figure: true } : {}), // level 50
           ...(b.dawnOut ? { dawnOut: true } : {}), ...(b.shade ? { shade: b.shade } : {}), // chapter 9
           ...(b.angle !== undefined ? { angle: b.angle } : {}),
           ...(slideOf(g, i) ? { slide: slideOf(g, i) } : {}),
@@ -177,7 +178,15 @@ export function createHuman(seed, overrides = {}) {
       .map((m) => ({ ...m.t, at: m.t.at + m.off }));
     if (!traps.length) return blocks;
     const wx = o.mode === 'WALKING' ? progressOf(o) + CONFIG.WALK_SPEED * (T + 0.2) : progressOf(o);
-    return applyTraps({ ...levelRef.screens[si], traps }, blocks, wx);
+    // level 50: a thrown block is worked out from the hand and from where it comes down, both in screen x here
+    const from = blocks.slice();
+    const local = traps.map((t) => {
+      if (t.kind !== 'throw') return t;
+      const src = levelRef.screens[si].blocks[t.block];
+      from[t.block] = { ...from[t.block], x: src.x - o.camX, y: src.y, gone: false };
+      return { ...t, from: { x: t.from.x - o.camX, y: t.from.y } };
+    });
+    return applyTraps({ ...levelRef.screens[si], traps: local }, from, wx);
   }
 
   function guess(o, T) {

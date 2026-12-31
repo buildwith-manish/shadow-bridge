@@ -30,7 +30,9 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 | 5b-iii Verify and tune level 49 | started: Verify 52919106105 (scope=49) NOT READ YET |
 | 6a Boss core: thrown blocks, control reversal, warnings | done (f35512f); Check 52835570283 and Deploy 52835570065 green |
 | 6b Boss: figure as lamp, own shadow as the last bridge | done (21aa8ee); Check 52837674649 and Deploy 52837674563 green |
-| 6c Boss: renderer, sounds, bot, solver, window-check support | open |
+| 6c-i Boss: bot, solver and window check | built; Check NOT READ YET |
+| 6c-ii Boss: renderer (gone blocks, figure, hand, glint, eyes) | open |
+| 6c-iii Boss: sounds (hand, glint) | open |
 | 6d Draft level 50 (all three phases) and ending | open |
 | 6e Tune level 50 | open |
 | 7a Save solver routes | open |
@@ -182,6 +184,12 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 - Recorded miss: median deaths 0 / 0 / 0, 100% clear (target 12-20). The owner can ask for tuning (two rounds unused).
 - The report also fails level 99 (Dev Corridor, not a game level): "NOT RUN, no bot data". Not a chapter 10 result.
 
+## 6c-i notes
+- window.js measures `throw` like other position traps. The bot scorer knows the figure's light; bot recall places a
+  learned throw in screen x. Solver needs no change: it probes through `applyTraps` and `supportedWith`.
+- Not covered: the window check does not time the control reversal (chapter 6 flips are not timed either).
+
 ## Next
-- Read Verify 52919106105 (49). If done: record it (death-target misses only recorded; fix windows or soft-locks, max two rounds).
-- Still running: do 6c (renderer, sounds, bot, solver, window check; split it first).
+- Read the 6c-i Check and Deploy. Fix a failure first.
+- Read Verify 52919106105 (49); started 06:54 UTC 31 Dec. If done: record it.
+- Then 6c-ii (renderer).

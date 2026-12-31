@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { createGame, glintOn, isSupported, probeBlocks, step, supportedWith } from '../src/core/game.js';
 import { validateLevel } from '../src/core/compile.js';
 import { hurl } from '../src/data/sections.js';
+import { windowScore } from '../tools/bots/mind.js';
+import { hazardsOf } from '../tools/bots/window.js';
 
 // the edges cover this narrow gap, so only the walking is tested
 const screen = (extra = {}) => ({ gap: { x0: 400, x1: 420 }, spawnX: 200, light: { x: 500, y: 100 }, exitX: 700,
@@ -77,4 +79,18 @@ test("the figure's light needs the figure", () => {
   const def = last(true);
   def.screens[0].blocks = [FIGURE];
   assert.match(validateLevel(def).join(' | '), /needs the figure/);
+});
+
+test('the bot scorer and the window check know the boss', () => {
+  const g = createGame(last(true));
+  step(g);
+  const blocks = probeBlocks(g, 0, g.clock, g.walker.x);
+  const lamps = (figure) => [[{ ...g.level.screens[0].lamps[0], aim: (110 * Math.PI) / 180, spread: (60 * Math.PI) / 180, on: true, helps: false, figure }]];
+  const xs = [];
+  for (let x = 280; x <= 490; x += 5) xs.push(x);
+  const score = (x, l) => windowScore(700, 60, blocks, [x], l);
+  assert.ok(xs.some((x) => score(x, null) > 0));
+  assert.ok(xs.every((x) => score(x, null) < 0 || score(x, lamps(true)) === score(x, null)));
+  assert.ok(xs.some((x) => score(x, null) > 0 && score(x, lamps(false)) < 0));
+  assert.deepEqual(hazardsOf(screen(THROW)), { kinds: ['throw'], unknown: [] });
 });

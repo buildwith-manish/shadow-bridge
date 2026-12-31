@@ -7,7 +7,7 @@ import { extras, replayScreen } from './route.js';
  * early or late the finger may be. A window of W ms means there is a route that still wins when
  * the whole finger motion runs W/2 early or W/2 late (searched, then replayed through step()). */
 export const TRAP_WINDOWS = [600, 450, 300, 150];
-export const TIMED_TRAPS = ['faller', 'plate', 'ghost', 'lunge', 'biter'];
+export const TIMED_TRAPS = ['faller', 'plate', 'ghost', 'lunge', 'biter', 'throw'];
 /** A ghost with no mark never changes, so it has no timing. */
 export const isTimed = (t) => !(t.kind === 'ghost' && t.at == null && !t.dark);
 
