@@ -21,6 +21,19 @@ if (/^T\d+$/.test(name)) {
   process.exit(0);
 }
 const cand = CANDS[name];
+;
+// "t:46.4" or "t:n1": the same tracker on one screen alone
+if (name.startsWith('t:')) {
+  const out = name.slice(2).split('+').map((n) => {
+    const c = CANDS[n];
+    const [l, k] = c ? [c.level, 1] : n.split('.').map(Number);
+    const sc = c ? c.screen : LEVELS.find((x) => x.id === l).screens[k - 1];
+    const g = runGame({ id: l, title: 'alone', screens: [{ ...sc, exitX: sc.exitX ?? 825 }] }, tracker(), { maxSeconds: 30 });
+    return `${n}:${g.mode === 'VICTORY' ? `ok(${g.deaths})` : 'FAIL'}`;
+  });
+  console.log(`::notice title=rates ${name.slice(0, 20)}::${out.join(' ')}`);
+  process.exit(0);
+}
 const whole = /^L\d+$/.test(name); // "L48": the whole level as shipped
 const [lid, sn] = cand ? [cand.level, 1] : whole ? [Number(name.slice(1)), 1] : name.split('.').map(Number);
 const raw = cand ? cand.screen : LEVELS.find((l) => l.id === lid).screens[sn - 1];
