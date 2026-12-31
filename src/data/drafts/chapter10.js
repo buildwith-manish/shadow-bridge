@@ -27,8 +27,8 @@ const L46 = level({ id: 46, title: 'Old Friends' }, [
   // 3. a blinking second lamp over two Biters
   bridge({ ...LONG, traps: MOUTHS, lamps: [lamp(860, 120, { aim: 140, spread: 30, ...BLINK })] }),
   // 4. and 5. two quick rounds with the Biters, on new ground
-  bridge({ ...two(260, 700, 340, 80, [330, 250, 150], [530, 165, 160]), traps: pair({ bw: 70, period: 2.2 }) }),
-  bridge({ ...two(230, 690, 320, 90, [265, 240, 220], [520, 200, 140]), traps: pair({ bw: 70, period: 2.2 }) }),
+  bridge({ ...two(240, 690, 320, 90, [330, 265, 190], [540, 210, 160]), traps: pair({ bw: 70, period: 2.2 }) }),
+  bridge({ ...two(230, 690, 340, 100, [255, 275, 180], [455, 230, 190]), traps: [biter(0, 30, 250, { period: 2 }), biter(1, 30, 400, { bw: 60 })] }),
   // all four in one gap
   withExit(bridge({ gap: LONG.gap, light: LONG.light, zone: ZONE,
     blocks: [stone(300, 240, 210, 26, { min: 250, max: 360 }), block(500, 225, 200, 26), block(430, 130, 90, 24), block(600, 150, 60, 26)],
@@ -56,7 +56,7 @@ const L47 = level({ id: 47, title: 'Bad Company' }, [
     traps: [faller(2, 330, 0.6, 214), ghost(1, { at: 390, warn: 0.9 }), biter(0, 70, 520)] }), 825)
 ]);
 
-/* 48 "Everything You Learned Is Wrong": twin lamps on every screen. No single light joins the two slabs, so the second
+/* 48 "Everything You Learned Is Wrong": twin lamps on screens 2-6. No single light joins their two slabs, so the second
  * lamp has to be parked right and swapped to, and each lamp answers for its own mouths. */
 const TWIN = { twinLight: { x: 660, y: 90 } };
 const twins = (gx0, gx1, lx, a, b, m0, m1) => bridge({ ...two(gx0, gx1, lx, 100, a, b),
@@ -64,7 +64,8 @@ const twins = (gx0, gx1, lx, a, b, m0, m1) => bridge({ ...two(gx0, gx1, lx, 100,
 const SHORT = { bw: 60, period: 2.4, shut: 0.6 };
 const LONGER = { bw: 70, period: 2.4, shut: 0.9 };
 const L48 = level({ id: 48, title: 'Everything You Learned Is Wrong' }, [
-  twins(230, 710, 320, [260, 215, 150], [540, 260, 120], LONGER, { ...LONGER, bx: 50 }),
+  // 1. one lamp first, and a moth that lies the other way: it helps, so leave it alone
+  bridge({ ...LONG, moths: [moth({ at: 420, dir: 'right', speed: 70, stay: 1.6 })] }),
   twins(240, 720, 330, [290, 262, 110], [520, 205, 150], { ...LONGER, bx: 0 }, { ...LONGER, bx: 80 }),
   twins(240, 710, 330, [285, 195, 130], [545, 195, 130], SHORT, { ...SHORT, bx: 70 }),
   twins(250, 700, 340, [300, 200, 140], [520, 258, 120], { ...LONGER, bx: 0 }, { ...LONGER, bx: 50 }),
@@ -82,7 +83,7 @@ const L49 = level({ id: 49, title: 'Last Breath' }, [
   bridge({ ...two(240, 700, 320, 90, [285, 215, 250], [575, 195, 140]), traps: [biter(0, 20, 250), biter(1, 20, 400, { bw: 80 })] }, DARK),
   bridge({ ...two(240, 690, 320, 90, [330, 265, 190], [540, 210, 160]), traps: [biter(0, 30, 250, { bw: 70, period: 2.2 }), biter(1, 30, 400, { bw: 85, period: 2.2 })] }, DARK),
   bridge(ghosted(two(260, 720, 350, 90, [300, 195, 160], [500, 245, 210]), pair({ bw: 70, period: 2.2 }))),
-  withExit(bridge(ghosted(two(230, 690, 340, 100, [255, 275, 180], [455, 230, 190]), pair({ bw: 70, period: 2.2 }))), 825)
+  withExit(bridge(ghosted(two(230, 720, 350, 80, [310, 180, 200], [560, 230, 150]), pair({ bw: 70, period: 2.2 }))), 825)
 ]);
 
 /* 50 "The Devil's Shadow": the boss. The figure is in every screen: it throws your blocks, comes through the dark,

@@ -11,6 +11,7 @@ import { measureWindow } from './bots/window.js';
 import { CANDS } from './screen-cands.js';
 import { runGame } from '../src/core/run.js';
 import { tracker } from '../tests/helpers.js';
+import { extras } from './bots/route.js';
 
 const name = process.argv[2];
 const say = (title, text) => console.log(`::notice title=${title}::${text}`);
@@ -22,6 +23,16 @@ if (/^T\d+$/.test(name)) {
 }
 const cand = CANDS[name];
 ;
+// "route:46.4": prove one screen of a level and print its saved-route row (for assembling tests/routes).
+if (name.startsWith('route:')) {
+  const [l, k] = name.slice(6).split('.').map(Number);
+  const r = solveScreen(LEVELS.find((x) => x.id === l), k - 1);
+  const { route, ...rest } = r;
+  const row = { screen: rest.screen, id: rest.id, solved: rest.solved, slack: rest.slack, needsMovement: rest.needsMovement,
+    ...(route ? { goClock: route.goClock, slice: route.slice, path: route.path, ...extras(route) } : {}) };
+  console.log(`::notice title=rates ${name}::${JSON.stringify(row)}`);
+  process.exit(0);
+}
 // "t:46.4" or "t:n1": the same tracker on one screen alone
 if (name.startsWith('t:')) {
   const out = name.slice(2).split('+').map((n) => {
