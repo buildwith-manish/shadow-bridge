@@ -11,7 +11,7 @@ and order only. Token is given by the owner per session: never write or print it
 | 1 Ease give-up screens of 42, 43 | done: 42.1 wall 160->130 (weak give-ups 38->0 of 300, alone), 43.2 fr25b2h->fr25b2 (~16->0); whole levels 42, 43: every bot <= 0.7% (probe 53013711263) |
 | 2 Fault check 48/50, harden 46-50 | done: screens added/mouths added; whole levels measured next |
 | 3 Even out 41-45 | done: 41.1 two mouths, 44.1 one mouth, 45.3 two mouths, two extra screens each on 42 and 43; whole levels measured next |
-| 4 Routes, Verify scope=all, Check, Deploy | routes pushed; Check 53017876608 green; Deploy 53018982359 (rerun after a Pages flake); Verify 53019098978 running |
+| 4 Routes, Verify scope=all, Check, Deploy | routes pushed; Check 53017876608 green; Deploy 53018982359 (rerun after a Pages flake); Verify 53019098978: all finished jobs passed; 46 s8 and 48 s4 windows still running when the session ended |
 
 Method: `probe.yml` mode `rates` (tools/screen-rates.js) measures single screens over 300 runs with all three bots.
 
@@ -51,3 +51,12 @@ Method: `probe.yml` mode `rates` (tools/screen-rates.js) measures single screens
   difficulty of 46-50 comes mostly from the added chase and Biter screens, which repeat screens from 41-45 and 49.
 - 50.1 has no added mouth (it beat the test tracker), so phase 1 is still easy (mean 0.3).
 - Levels 24, 26, 38 unchanged as asked; their old death-target / order misses remain.
+
+## Verify 53019098978 (scope=all, on 64a5f7a), read with 422 of 424 jobs done
+- No failed job. Identity: only 41-50 changed. 71 window files read (levels 40-50), none failing.
+- OPEN: `windows L46 s8` (about 140 min) and `windows L48 s4` (about 47 min). Both screens are unchanged and passed in
+  52977178045 (as 46.5 and 48.4), but count as UNVERIFIED until this run finishes. Next session: read the run and report.
+- Its 41-50 medium medians: 11.5, 12.5, 12, 14, 13, 14.5, 13.5, 15.5, 16, 18. Order dips left: 23->24, 25->26, 37->38 (unchanged).
+  Death target: level 26 only (unchanged).
+- Non-flagged levels get only 60 runs there: weak bot gave up 2 of 60 on 42 and 48 (300 runs: 0.7 %, 1.3 %), and level 35
+  (unchanged) strong 2 of 60.

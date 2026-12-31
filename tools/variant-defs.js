@@ -740,15 +740,3 @@ ch9(45, 'D', { mirrorBase: { gap: [240, 700], light: [330, 90], zone: { x: 130, 
 import { LEVELS as SHIPPED } from '../src/data/levels.js';
 for (let id = 41; id <= 50; id++) VARIANTS[`N${id}`] = { level: id, nocheck: true, def: () => SHIPPED.find((l) => l.id === id) };
 
-// Level 50 screen 1: the tracker must win. a = no mouth, an extra ghost sprint instead; b-d = other mouths.
-import { unit as unit9 } from '../src/data/drafts/chapter9.js';
-const l50 = (name, mouth, extra = []) => { VARIANTS[`Y50${name}`] = { level: 50, nocheck: true, def: () => {
-  const l = SHIPPED.find((x) => x.id === 50);
-  const first = { ...l.screens[0], traps: [...l.screens[0].traps.filter((t) => t.kind !== 'biter'), ...(mouth ? [mouth] : [])] };
-  return { ...l, screens: [first, ...extra, ...l.screens.slice(1)] };
-} }; };
-const m1 = (o) => ({ kind: 'biter', block: 0, bx: 70, bw: 100, at: 250, warn: 0.6, shut: 0.9, period: 1.7, ...o });
-l50('a', null, [unit9(41, 4)]);
-l50('b', m1({ at: 330 }));
-l50('c', m1({ bw: 70, shut: 0.7, period: 2.2 }));
-l50('d', m1({ bx: 30, period: 2.4 }));
