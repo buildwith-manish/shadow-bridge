@@ -36,7 +36,7 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 | 6d-i Draft level 50 (three phases) and save its routes | done (2e3ddf2); Check 52928523550, Deploy 52928523560 green; Routes 52928521564 solved all 3 (25011b9) |
 | 6d-ii Register level 50 once all 3 routes are saved | done (e3feb71); Check 52932066922 and Deploy 52932066840 green |
 | 6d-iii Ending: golden light and the true ending | done (c1dd0d8); Check 52934232348 and Deploy 52934232325 green |
-| 6e Tune level 50 | started: Verify 52936327730 (scope=50) NOT READ YET |
+| 6e Tune level 50 | round 1 of 2 on screen 1: Routes NOT READ YET |
 | 7a Save solver routes | open |
 | 7b Verify scope=all, max_reruns=40 | open |
 | 7c Check and Deploy green; list what the owner must play-test | open |
@@ -208,6 +208,12 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 - Level 50 clear: still golden light on the canvas, golden result card, "The True Ending". The wording is a placeholder
   for the owner to rewrite (src/flow.js). Not seen on a device.
 
+## 6e results and round 1
+- Verify 52936327730: level 50 solvable, no soft-lock. FAILED: screen 1 window 150 ms (needs 300, first `throw`).
+  Screen 2 2000 ms; screen 3 has no timed hazard. Median deaths 0 (target 12-20): recorded.
+- Round 1: both throws now start at x 230 (were 260 and 330), so the blocks land before they are needed. Warning 0.8 s and
+  flight 0.6 s unchanged. Level 50's saved routes are stale until Routes finishes.
+
 ## Next
-- Read Verify 52936327730 (50). If done: record it (death-target misses only recorded; fix windows or soft-locks, max two rounds).
-- Then 7a (save solver routes), 7b (Verify scope=all, max_reruns=40), 7c.
+- Read the Routes run (50). The change was pushed with [skip ci]: once routes are committed, push a normal commit so that
+  Check and Deploy run (the routes commit alone does not start them). Then start Verify (scope=50).
