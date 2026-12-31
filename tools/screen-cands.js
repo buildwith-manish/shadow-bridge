@@ -205,4 +205,13 @@ add('H8', 50, on([FIG(320, 205, 170, 26), block(550, 265, 180, 26)], 280, [biter
 add('H9', 50, on([block(300, 190, 190, 26), FIG(470, 255, 190, 26)], 330, [biter(0, 30, 250)], [240, 710]));
 add('H10', 50, br({ ...LONG, blocks: [...LONG.blocks, FIG(430, 150, 90, 60)], lamps: [flamp({ at: 300, spread: 40 })] }));
 
+// ---- wave 7: longer-shut twin mouths on separate slab pairs, and checks of the chosen screens
+const s8 = (o = {}) => ({ period: 2.2, shut: 0.8, bw: 70, ...o });
+add('W4', 48, tw(240, 720, 330, [290, 262, 110], [520, 205, 150], s8({ bx: 0 }), s8({ bx: 60 })));
+add('W5', 48, tw(250, 700, 340, [300, 200, 140], [520, 258, 120], s8({ bx: 0 }), s8({ bx: 50 })));
+add('W6', 48, tw(220, 690, 310, [250, 255, 130], [480, 200, 150], s8(), s8({ bx: 60 })));
+add('W8', 48, tw(260, 720, 350, [305, 228, 120], [575, 215, 120], s8(), s8({ bx: 50 })));
+add('W9', 48, tw(230, 710, 320, [260, 215, 150], [540, 260, 120], s8(), s8({ bx: 40 })));
+for (const n of ['Z6', 'm2', 'Z4', 'Z3', 'm8b', 'Y8', 'Y4', 'Y5', 'X6']) C[`${n}k`] = { level: C[n].level, screen: C[n].screen };
+
 export const CANDS = C;
