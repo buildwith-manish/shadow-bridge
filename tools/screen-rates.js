@@ -13,28 +13,30 @@ import { CANDS } from './screen-cands.js';
 const name = process.argv[2];
 const say = (title, text) => console.log(`::notice title=${title}::${text}`);
 const cand = CANDS[name];
-const [lid, sn] = cand ? [cand.level, 1] : name.split('.').map(Number);
+const whole = /^L\d+$/.test(name); // "L48": the whole level as shipped
+const [lid, sn] = cand ? [cand.level, 1] : whole ? [Number(name.slice(1)), 1] : name.split('.').map(Number);
 const raw = cand ? cand.screen : LEVELS.find((l) => l.id === lid).screens[sn - 1];
-const one = { id: lid, title: 'alone', screens: [{ ...raw, exitX: raw.exitX ?? (raw.doorBehind ? 150 : 825) }] };
+const one = whole ? LEVELS.find((l) => l.id === lid) : { id: lid, title: 'alone', screens: [{ ...raw, exitX: raw.exitX ?? (raw.doorBehind ? 150 : 825) }] };
 const errs = validateLevel(one);
 if (errs.length) { say(`rates ${name}`, `INVALID ${errs.join('; ')}`); process.exit(0); }
 
+const N = cand?.quick ? 20 : 100; // per seed range; three ranges
 const out = REACTS.map((r) => {
   const d = [];
   let gave = 0;
   for (const seed of [200000, 300000, 400000]) {
-    for (let i = 0; i < 100; i++) {
+    for (let i = 0; i < N; i++) {
       const res = playBot(one, makeCiBot(r, ciSeed(lid, seed + (sn - 1) * 7919, i)));
       d.push(res.deaths);
       if (!res.won) gave++;
     }
   }
   d.sort((a, b) => a - b);
-  return `${r}:mean ${(d.reduce((a, b) => a + b, 0) / d.length).toFixed(2)} med ${d[150]} gave ${gave}`;
+  return `${r}:mean ${(d.reduce((a, b) => a + b, 0) / d.length).toFixed(2)} med ${d[Math.floor(d.length / 2)]} gave ${gave}`;
 });
 say(`rates ${name}`, out.join(' | '));
 
-if (cand) {
+if (cand && !cand.quick) {
   const res = solveScreen(one, 0, { quick: true, slackSteps: [10] });
   const t0 = Date.now();
   const win = res.solved ? measureWindow(one, 0) : { timed: false };
