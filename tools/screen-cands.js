@@ -62,3 +62,21 @@ add('V49d', 49, mouths(src(49, 2), [0], M.W));
 add('W50a', 50, mouths(src(50, 1), [0, 1], M.H));
 add('W50b', 50, mouths(src(50, 2), [0, 1], M.H));
 add('W50c', 50, mouths(src(50, 3), [1], M.H));
+
+/* round 2 */
+const one = (s, j, o) => mouths(s, [j], o);
+const S = { shut: 0.7, period: 2.2, bw: 70 };
+const real = (s) => ({ ...s, traps: s.traps.map((t) => ({ ...t, yawn: undefined })) });
+add('T48a1', 48, one(src(48, 1), 1, S));
+add('T48a2', 48, one(src(48, 1), 0, S));
+add('T48b1', 48, one(src(48, 2), 0, S));
+add('T48c1', 48, real(src(48, 4)));
+add('U47a1', 47, mouths(src(47, 4), [0, 1], M.N));
+add('U47a2', 47, one(src(47, 4), 0, M.N));
+add('U47c1', 47, one(src(47, 2), 1, S));
+add('U47c2', 47, one(src(47, 2), 0, M.N));
+add('V49a1', 49, mouths(src(49, 3), [0, 1], M.N));
+add('V49b1', 49, mouths(src(49, 4), [0, 1], M.N));
+add('W50a1', 50, one(src(50, 1), 0, M.N));
+add('W50b1', 50, mouths(src(50, 2), [0, 1], M.N));
+add('W50c1', 50, one(src(50, 3), 1, M.W));

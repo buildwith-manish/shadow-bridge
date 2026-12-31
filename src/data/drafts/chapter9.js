@@ -130,7 +130,7 @@ const BUILDERS = { 41: l41, 42: l42, 43: l43, 44: l44, 45: l45 };
 export const KNOBS = {
   41: { slow: { back: 140, speed: 70, delay: 1.5 }, sprint: { back: 220, speed: 80, delay: 0.8 }, fallAt: 420, ghostAt: 330 },
   42: {
-    eat: { back: 60, speed: 160, delay: 0.8, kill: false }, slow: { back: 140, speed: 70, delay: 1.5 },
+    eat: { back: 60, speed: 130, delay: 0.8, kill: false }, slow: { back: 140, speed: 70, delay: 1.5 },
     rest: { back: 200, speed: 40, delay: 1.0, halt: 2.5, moves: [{ at: 3.0, speed: 220 }] }, mothAt: 410, mothSpeed: 100
   },
   43: {
@@ -162,7 +162,7 @@ export const KNOBS = {
 export const PICKS = {
   '41.1': 'b1', '41.2': 'b2', '41.3': 'b2', '41.4': 'g',
   '42.1': 'b1', '42.4': 'l260b2',
-  '43.1': 'b2w', '43.2': 'fr25b2h', '43.3': 'fl', '43.4': 'b2w',
+  '43.1': 'b2w', '43.2': 'fr25b2', '43.3': 'fl', '43.4': 'b2w',
   '44.1': 'b2', '44.2': 'b2', '44.3': 'b2', '44.4': 'b2', '44.5': 'g',
   '45.1': 'b2', '45.3': 'b1', '45.5': 'g'
 };
