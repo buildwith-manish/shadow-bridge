@@ -1,7 +1,7 @@
 # Chapter 10: Devil's Bridge (levels 46-50)
 
 BASE_SHA: 9de75cf
-Changed levels: 46, 47, 48, 49 (50 not built yet)
+Changed levels: 46, 47, 48, 49, 50
 
 Rules: levels 1-40, existing tests, thresholds, warning times and SHADOW_TOLERANCE stay. No hints (the owner writes them).
 All tests and bots run in GitHub Actions. At most two tuning rounds per level.
@@ -33,8 +33,8 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 | 6c-i Boss: bot, solver and window check | done (018b072); Check 52919879318 and Deploy 52919879331 green |
 | 6c-ii Boss: renderer (gone blocks, figure, hand, glint, eyes) | done (b2118bb); Check 52922286943 and Deploy 52922286974 green; drawing not seen on a device |
 | 6c-iii Boss: sounds (hand, glint) | done (42e4fe9); Check 52925597119 and Deploy 52925597160 green |
-| 6d-i Draft level 50 (three phases) and save its routes | c7ca812 failed (screen 3 had no exit); fixed (2e3ddf2): Check 52928523550, Deploy 52928523560 and Routes 52928521564 NOT READ YET |
-| 6d-ii Register level 50 once all 3 routes are saved | open |
+| 6d-i Draft level 50 (three phases) and save its routes | done (2e3ddf2); Check 52928523550, Deploy 52928523560 green; Routes 52928521564 solved all 3 (25011b9) |
+| 6d-ii Register level 50 once all 3 routes are saved | built; Check NOT READ YET |
 | 6d-iii Ending: golden light and the true ending | open |
 | 6e Tune level 50 | open |
 | 7a Save solver routes | open |
@@ -205,5 +205,5 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 - All numbers untuned; solvability UNVERIFIED until the Routes run is read. Nothing seen on a device.
 
 ## Next
-- Read the 6d-i Check and Routes (50). Fix a failed Check first; screens with no route need new numbers.
-  All 3 saved: do 6d-ii (add 50 to Changed levels here and in bots.md).
+- Read the 6d-ii Check and Deploy. Fix a failure first.
+- Then 6d-iii (golden light and the true ending). 6e starts with Verify scope=50 if none is running.

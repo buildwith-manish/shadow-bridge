@@ -1,4 +1,4 @@
-/* Chapter 10, Devil's Bridge: levels 46-49 (registered in levels.js, routes saved).
+/* Chapter 10, Devil's Bridge: levels 46-50 (registered in levels.js, routes saved).
  * No hints on purpose: the project owner writes them. Screens reuse proven layouts where one exists.
  * 46.5 and 47.1-47.5 are new mixes of proven parts and are untuned guesses until Verify has measured them. */
 import { CONFIG } from '../../config.js';
@@ -91,7 +91,7 @@ const L49 = level({ id: 49, title: 'Last Breath' }, [
   withExit(bridge({ ...LONG }), 825)
 ]);
 
-/* 50 "The Devil's Shadow": the boss, one screen a phase. Draft: NOT registered (needs saved routes); untuned guesses. */
+/* 50 "The Devil's Shadow": the boss, one screen a phase. Untuned guesses until Verify has measured them. */
 const L50 = level({ id: 50, title: 'The Devil\'s Shadow' }, [
   // 1. it throws the blocks you need, then reverses your hand (raised hand, silver glint)
   bridge({ ...LONG, blocks: plus(block(390, 140, 80, 26)), flip: { x: true, from: 520, glint: 1.0 },
@@ -105,7 +105,7 @@ const L50 = level({ id: 50, title: 'The Devil\'s Shadow' }, [
 ]);
 
 /* levels.js registers these. Declared here, after every level in the list. */
-export const DRAFT_LEVELS = [L46, L47, L48, L49];
+export const DRAFT_LEVELS = [L46, L47, L48, L49, L50];
 
 /* Kept apart from DRAFT_LEVELS, which levels.js registers. */
-export const LATER_LEVELS = [L50];
+export const LATER_LEVELS = [];
