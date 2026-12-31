@@ -79,11 +79,13 @@ const DARK = { dark: [{ from: 380, to: 560 }] };
 const ghosted = (l, traps) => ({ ...l, blocks: [...l.blocks, block(430, 120, 80, 24)], traps: [ghost(2, { at: 340, warn: 0.9 }), ...traps] });
 const L49 = level({ id: 49, title: 'Last Breath' }, [
   bridge({ ...two(250, 710, 350, 90, [330, 180, 180], [540, 255, 170]), traps: pair({ bw: 70, period: 2.2 }) }, { dark: [{ from: 390, to: 560 }] }),
-  bridge({ ...two(250, 720, 330, 90, [265, 225, 230], [580, 225, 150]), traps: pair({ bw: 90, period: 2 }) }),
+  // two Moths and a Faller
+  bridge({ ...LONG, blocks: plus(block(390, 140, 60, 26)), traps: [faller(2, 330, 0.6, 214)],
+    moths: [moth({ at: 420, dir: 'right', speed: 70 }), moth({ at: 560, dir: 'upright', speed: 45 })] }),
   bridge({ ...two(240, 700, 320, 90, [285, 215, 250], [575, 195, 140]), traps: [biter(0, 20, 250), biter(1, 20, 400, { bw: 80 })] }, DARK),
   bridge({ ...two(240, 690, 320, 90, [330, 265, 190], [540, 210, 160]), traps: [biter(0, 30, 250, { bw: 70, period: 2.2 }), biter(1, 30, 400, { bw: 85, period: 2.2 })] }, DARK),
   bridge(ghosted(two(260, 720, 350, 90, [300, 195, 160], [500, 245, 210]), pair({ bw: 70, period: 2.2 }))),
-  withExit(bridge(ghosted(two(230, 720, 350, 80, [310, 180, 200], [560, 230, 150]), pair({ bw: 70, period: 2.2 }))), 825)
+  withExit(bridge(ghosted(two(230, 690, 340, 100, [255, 275, 180], [455, 230, 190]), pair({ bw: 70, period: 2.2 }))), 825)
 ]);
 
 /* 50 "The Devil's Shadow": the boss. The figure is in every screen: it throws your blocks, comes through the dark,

@@ -639,7 +639,8 @@ export function solveScreen(levelDef, screenIndex, { slackSteps = SLACK_STEPS, q
   out.needsMovement = true;
   const parks = s.twinLight ? parkSpots(base, screenIndex) : [undefined];
   const starts = clocks.flatMap((t) => parks.map((park) => ({ t, park })));
-  for (const { t, park } of starts) {
+  // twin lamps: carrying the second lamp to another spot is moving a light, so only its start spot counts here
+  for (const { t, park } of starts.filter((x) => x.park === parks[0])) {
     const res = searchScreen(base, screenIndex, t, { still: true, r: 0, park });
     out.nodes += res.nodes;
     if (res.found) { out.needsMovement = false; out.stillClock = t; break; }
