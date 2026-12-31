@@ -1,6 +1,6 @@
 import { clockPeriod, dawnCaught, dawnStates, gameAtScreen, lungeClock } from '../../src/core/game.js';
 import { CONFIG } from '../../src/config.js';
-import { goClocks, searchScreen, SLICE_TICKS } from './solver.js';
+import { goClocks, parkSpots, searchScreen, SLICE_TICKS } from './solver.js';
 import { extras, replayScreen } from './route.js';
 
 /* Trap screens. Traps fire by position, so the GO clock does not matter; what matters is how
@@ -33,13 +33,24 @@ export function measureTrapWindow(levelDef, screenIndex) {
       if (res.found) mothRoutes.push({ screen: screenIndex, goClock: res.goClock, slice: SLICE_TICKS, path: res.path, ...extras(res) });
     }
   }
+  // Twin lamps: the player may leave the second lamp anywhere before GO, as the solver does. Search from the spots that
+  // have a route at all (where it starts comes first); every route is still replayed early and late through step().
+  let parks = [undefined];
+  if (sc.twinLight) {
+    const good = [];
+    for (const park of parkSpots(base, screenIndex)) {
+      if (searchScreen(base, screenIndex, start, { speedFrac: 0.85, park }).found) good.push(park);
+      if (good.length >= 6) break;
+    }
+    if (good.length) parks = good;
+  }
   for (const widthMs of TRAP_WINDOWS) {
     const shift = Math.round(widthMs / 2000 / CONFIG.DT);
     for (const route of mothRoutes) {
       if ([-shift, 0, shift].every((d) => replayScreen(levelDef, screenIndex, route, { shift: d }).ok)) return { widthMs };
     }
-    for (const r of robust ? [WINDOW_SLACK, 0] : [0]) {
-      const res = searchScreen(base, screenIndex, start, r ? { shift, speedFrac: 0.85, r } : { shift, speedFrac: 0.85 });
+    for (const [r, park] of (robust ? [WINDOW_SLACK, 0] : [0]).flatMap((x) => parks.map((p) => [x, p]))) {
+      const res = searchScreen(base, screenIndex, start, { shift, speedFrac: 0.85, ...(r ? { r } : {}), ...(park ? { park } : {}) });
       if (!res.found) continue;
       const route = { screen: screenIndex, goClock: res.goClock, slice: SLICE_TICKS, path: res.path, ...extras(res) };
       if ([-shift, 0, shift].every((d) => replayScreen(levelDef, screenIndex, route, { shift: d }).ok)) return { widthMs };

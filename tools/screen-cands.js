@@ -171,4 +171,18 @@ add('K5', 50, br({ gap: [230, 720], light: [350, 80], zone: ZONE, blocks: [block
 add('K6', 50, br({ gap: [240, 690], light: [320, 90], zone: ZONE, blocks: [block(330, 265, 190, 26), block(540, 210, 160, 26), FIG(430, 130, 80, 50)], traps: [hurl(0, 250, { x: 820, y: 70 }), hurl(1, 340, { x: 820, y: 70 }), biter(2, 0, 330, { bw: 80 })] }));
 C.V5s = { level: 48, screen: C.V5.screen };
 
+// ---- wave 5
+const mild = (n, at0 = 250, at1 = 400, o = {}) => [biter(0, 30, at0, { bw: 70, period: 2.2, ...o }), biter(1, 30, at1, { bw: 70, period: 2.2, ...o })];
+const nine = (name, l, traps, extra = {}) => add(name, 49, br({ ...l, traps }, extra));
+nine('m1', LAYS.r1, mild()); nine('m2', LAYS.r2, mild()); nine('m5', LAYS.r5, mild()); nine('m7', LAYS.r7, mild()); nine('m8', LAYS.r8, mild());
+nine('m1b', LAYS.r1, [biter(0, 30, 250, { bw: 85 }), biter(1, 30, 400, { bw: 85 })], { dark: [{ from: 380, to: 560 }] });
+nine('m5b', LAYS.r5, [biter(0, 30, 250, { period: 2 }), biter(1, 30, 400, { bw: 60 })]);
+nine('m8b', LAYS.r8, [biter(0, 30, 250, { bw: 80 }), biter(1, 30, 400, { bw: 60 })]);
+nine('m2b', M2, mild(250, 400, { bw: 80, period: 2 }), { dark: [{ from: 380, to: 560 }] });
+nine('m3b', M3, [biter(0, 60, 250, { period: 2.2 }), biter(1, 60, 400, { period: 2.2 })], { dark: [{ from: 380, to: 560 }] });
+add('P9g', 46, br({ ...LAYS.r9, blocks: [...LAYS.r9.blocks, block(440, 130, 80, 24)], traps: [ghost(2, { at: 340, warn: 0.9 }), biter(0, 30, 250), biter(1, 30, 400)] }));
+add('P10g', 46, br({ ...LAYS.r10, blocks: [...LAYS.r10.blocks, block(440, 130, 80, 24)], traps: [ghost(2, { at: 340, warn: 0.9 }), biter(0, 30, 250), biter(1, 30, 400)] }));
+// non-quick: the same screens again with the solve and timing window checks
+for (const n of ['r9', 'r10', 'N7l', 'A5', 'N3r', 'A1', 'N5', 'X1', 'X2', 'X4', 'X5', 'X6', 'J1', 'J4', 'J5', 'H4', 'F8', 'F10', 'V5']) C[`${n}s`] = { level: C[n].level, screen: C[n].screen };
+
 export const CANDS = C;
