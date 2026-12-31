@@ -36,9 +36,17 @@ if (mode === 'windows') {
   // Chapter 3 diagnostic: the safe timing window of single screens, one annotation each. List entries are
   // "13" (every screen of level 13) or "13.2" (screen 2 only). Same tool and rules as tools/windows.js.
   const { measureWindow, hazardsOf } = await import('./bots/window.js');
-  for (const item of list.split(',')) {
+  // PATCH = [{ "name": "B", field: value }] (the workflow's seed input): measure each candidate, which replaces those
+  // top-level fields of the listed screen ("50.1"). Nothing in src/ changes. Empty = measure the screens as they are.
+  const cands = process.env.PATCH?.startsWith('[') ? JSON.parse(process.env.PATCH) : [{}];
+  for (const item of list.split(',')) for (const { name = '', ...fields } of cands) {
     const [lid, sn] = item.split('.').map(Number);
-    const lv = LEVELS.find((l) => l.id === lid);
+    const found = LEVELS.find((l) => l.id === lid);
+    const lv = { ...found, screens: found.screens.map((s, k) => (k === sn - 1 ? { ...s, ...fields } : s)) };
+    if (Object.keys(fields).length) {
+      const bad = validateLevel(lv);
+      if (Array.isArray(bad) && bad.length) { say(`windows ${lid}.${sn} ${name}`, ['invalid', ...bad.map(String)]); continue; }
+    }
     for (let i = 0; i < lv.screens.length; i++) {
       const sc = lv.screens[i];
       if (sn && sn !== i + 1) continue;
@@ -61,7 +69,7 @@ if (mode === 'windows') {
           diag.push(`${ms} ms: route found, replays ${reps.join(' ')}`);
         }
       }
-      say(`windows ${lid}.${i + 1}`, [`hazards ${h}`, `window ${w}`, `took ${Math.round((Date.now() - t0) / 1000)} s`, ...diag]);
+      say(`windows ${lid}.${i + 1} ${name}`, [`hazards ${h}`, `window ${w}`, `took ${Math.round((Date.now() - t0) / 1000)} s`, ...diag]);
     }
   }
   process.exit(0);
