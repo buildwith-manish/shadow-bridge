@@ -115,7 +115,8 @@ const L49 = level({ id: 49, title: 'Last Breath' }, [
 const L50 = level({ id: 50, title: 'The Devil\'s Shadow' }, [
   // 1. it throws the blocks you need, then reverses your hand (raised hand, silver glint)
   bridge({ ...LONG, gap: [240, 640], blocks: plus(block(390, 140, 80, 26)), flip: { x: true, from: 520, glint: 1.0 },
-    traps: [hurl(1, 230, { x: 820, y: 70 }), hurl(2, 230, { x: 820, y: 70 }), biter(0, 70, 250)] }),
+    traps: [hurl(1, 230, { x: 820, y: 70 }), hurl(2, 230, { x: 820, y: 70 })] }),
+  unit(41, 4),
   unit(41, 1),
   unit(42, 4),
   // 2. the light goes out while the wall comes on; its eyes and the layout you saw are what is left
