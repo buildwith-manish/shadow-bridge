@@ -36,9 +36,9 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 | 6d-i Draft level 50 (three phases) and save its routes | done (2e3ddf2); Check 52928523550, Deploy 52928523560 green; Routes 52928521564 solved all 3 (25011b9) |
 | 6d-ii Register level 50 once all 3 routes are saved | done (e3feb71); Check 52932066922 and Deploy 52932066840 green |
 | 6d-iii Ending: golden light and the true ending | done (c1dd0d8); Check 52934232348 and Deploy 52934232325 green |
-| 6e Tune level 50 | round 2 of 2 applied; Check and Deploy green; Verify 52965174703 NOT READ YET |
+| 6e Tune level 50 | done: Verify 52965174703 s1 600 ms (need 300), s2 2000 ms, soft-lock ok; MISS median deaths 0 (target 12-20); both rounds used |
 | 7a Save solver routes | done: 46-50 all saved and solved; Check 52942515150 (tests/bots.test.js, hashes and replay) green. Round 2 of 6e must re-save 50 |
-| 7b Verify scope=all, max_reruns=40 | open |
+| 7b Verify scope=all, max_reruns=40 | Verify 52977178045 (scope=all, max_reruns=40) NOT READ YET |
 | 7c Check and Deploy green; list what the owner must play-test | open |
 
 ## Decisions
@@ -215,5 +215,7 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
   flight 0.6 s unchanged. Level 50's saved routes are stale until Routes finishes.
 
 ## Next
-- Read Verify 52965174703 (scope=50, levels=50). Screen 1 needs 300 ms. No tuning rounds left: record any miss.
-  Then 6e is done; 7b (Verify scope=all, max_reruns=40) is next.
+- Verify 52965174703: level 50 passes windows and soft-lock; only the death target misses (recorded). The level 99 lines
+  are the dev corridor, not a game level.
+- Read Verify 52977178045 (7b). If it runs over 12 hours, name the stuck job, treat it as UNVERIFIED and ask before cancelling.
+  Then 7c: Check and Deploy green, play-test list, UNVERIFIED items, recorded misses.
