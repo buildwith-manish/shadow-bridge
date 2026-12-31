@@ -4,6 +4,7 @@ import { drawShrink } from './render-shrink.js';
 import { drawDrips } from './render-drip.js';
 import { drawDark } from './render-dark.js';
 import { drawChase } from './render-chase.js';
+import { drawFigure, drawGlint, drawHands } from './render-boss.js';
 import { dripStates } from './core/drip.js';
 import { biterPhase } from './core/biter.js';
 import { CONFIG } from './config.js';
@@ -11,7 +12,7 @@ import { ctx } from './dom.js';
 import { state, bgStars, bgPillars } from './state.js';
 import { view, upright } from './canvas.js';
 import { buildBlockShadowPolygon } from './geometry.js';
-import { applyTraps, blockPosition, castsShadow, liveDoorX, trapElapsed } from './core/game.js';
+import { applyTraps, blockPosition, castsShadow, glintOn, liveDoorX, trapElapsed } from './core/game.js';
 import { bestStars } from './save.js';
 import { ALL_LEVELS } from './data/all.js';
 import { drawLampBeams, drawLampBodies, drawSliderMark, drawSliderTrack, drawWind } from './render-lamps.js';
@@ -192,7 +193,7 @@ function drawBlock(b, motion, lightY) {
  * be seen before the walker reaches it. The arrows say which way is turned round. */
 function drawMirrorFrame(s, walkerX) {
   const f = s.flip || {};
-  if (f.unframed || (f.until != null && walkerX >= f.until)) return;
+  if (f.unframed || (f.until != null && walkerX >= f.until) || (f.glint && walkerX < f.from)) return; // a glint comes first
   const x0 = s.origin + 8;
   const x1 = f.until != null ? f.until : s.origin + CONFIG.SCREEN_W - 8;
   ctx.save();
@@ -463,6 +464,9 @@ export function drawScene() {
       const leap = k === g.screen && s.traps.find((t) => t.kind === 'lunge' && t.block === i);
       const waking = leap && g.clock > leap.clock - 0.9; // the warning: it shakes and shows its face
       if (waking && g.clock < leap.clock) tmp.x += Math.sin(state.globalTime * 40) * 3;
+      // level 50: a block still to be thrown is not there yet
+      if (s.traps.some((t) => t.kind === 'throw' && t.block === i) && (k > g.screen || (k === g.screen && g.blocks[i].gone))) continue;
+      if (src.figure) { drawFigure({ x: tmp.x, y: tmp.y, w: src.w, h: src.h }, !!s.dark); continue; }
       ctx.save();
       ctx.globalAlpha = alpha;
       if (!solidNow) ctx.setLineDash([11, 4]); // still visible with reduced motion
@@ -501,6 +505,12 @@ export function drawScene() {
     }
   }
   for (let k = first; k <= lastIdx; k++) if (L.screens[k].flip || L.screens[k].frame) drawMirrorFrame(L.screens[k], k === g.screen ? g.walker.x : -Infinity);
+  for (let k = first; k <= lastIdx; k++) { // level 50
+    const s = L.screens[k];
+    const wx = k === g.screen ? g.walker.x : k < g.screen ? Infinity : -Infinity;
+    drawHands(s, wx);
+    if (k === g.screen && glintOn(s, wx)) drawGlint(s, state.globalTime);
+  }
   for (let k = first; k <= lastIdx; k++) { // level 35
     const s = L.screens[k];
     if (s.drips) drawDrips(ctx, dripStates(s.drips, k === g.screen ? g.clock : 0), CONFIG.BRIDGE_Y);

@@ -27,11 +27,11 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 | 5a Draft level 49 | done (done early, at the owner's request, while 3a ran) |
 | 5b-i Save routes for 49 | done: Routes 52832688602 solved all 6 (b4f2a22) |
 | 5b-ii Register level 49 once all 6 routes are saved | done (a433926); Check 52833832172 and Deploy 52833832057 green |
-| 5b-iii Verify and tune level 49 | started: Verify 52919106105 (scope=49) NOT READ YET |
+| 5b-iii Verify and tune level 49 | closed: Verify 52919106105 done; only the death target missed, recorded; no rounds used |
 | 6a Boss core: thrown blocks, control reversal, warnings | done (f35512f); Check 52835570283 and Deploy 52835570065 green |
 | 6b Boss: figure as lamp, own shadow as the last bridge | done (21aa8ee); Check 52837674649 and Deploy 52837674563 green |
-| 6c-i Boss: bot, solver and window check | built (018b072); Check 52919879318 and Deploy 52919879331 NOT READ YET |
-| 6c-ii Boss: renderer (gone blocks, figure, hand, glint, eyes) | open |
+| 6c-i Boss: bot, solver and window check | done (018b072); Check 52919879318 and Deploy 52919879331 green |
+| 6c-ii Boss: renderer (gone blocks, figure, hand, glint, eyes) | built; Check NOT READ YET |
 | 6c-iii Boss: sounds (hand, glint) | open |
 | 6d Draft level 50 (all three phases) and ending | open |
 | 6e Tune level 50 | open |
@@ -189,7 +189,14 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
   learned throw in screen x. Solver needs no change: it probes through `applyTraps` and `supportedWith`.
 - Not covered: the window check does not time the control reversal (chapter 6 flips are not timed either).
 
+## 5b-iii results (Verify 52919106105)
+- Level 49: solvable, no soft-lock, timed safe windows meet the minimum (s1 and s5 at the 150 ms floor).
+- Recorded miss: median deaths 3 / 3 / 3, 100% clear (target 12-20).
+
+## 6c-ii notes
+- src/render-boss.js (figure, hands, glint); render.js hides a block until it is thrown; a glint screen shows the silver
+  frame only once reversed. NOT SEEN on a device: nothing draws it until level 50 exists, and no test draws the canvas.
+
 ## Next
-- Read the 6c-i Check and Deploy. Fix a failure first.
-- Read Verify 52919106105 (49); started 06:54 UTC 31 Dec. If done: record it.
-- Then 6c-ii (renderer).
+- Read the 6c-ii Check and Deploy. Fix a failure first.
+- Then 6c-iii (sounds for the `hand` and `glint` events).

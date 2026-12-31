@@ -117,7 +117,7 @@ export function drawLampBodies(g, first, lastIdx) {
       ctx.beginPath();
       ctx.moveTo(lamp.x, 0);
       ctx.lineTo(lamp.x, lamp.y - 12);
-      ctx.stroke();
+      if (!lamp.figure) ctx.stroke(); // the figure's own light hangs from nothing
       upright(lamp.x, lamp.y, () => {
         const show = !lamp.warn || flick;
         if (lamp.on && show) {
