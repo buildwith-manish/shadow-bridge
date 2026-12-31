@@ -3,12 +3,15 @@
  * 46.5 and 47.1-47.5 are new mixes of proven parts and are untuned guesses until Verify has measured them. */
 import { CONFIG } from '../../config.js';
 import { block, faller, ghost, hurl, lamp, level, moth, screen, slider, stone, withExit } from '../sections.js';
+import { unit } from './chapter9.js';
 
 const ZONE = { x: 130, y: 26, w: 700, h: 130 };
 const LONG = { gap: [240, 700], light: [330, 90], zone: ZONE, blocks: [block(300, 240, 210, 26), block(500, 225, 200, 26)] };
 const bridge = (params, extra = {}) => ({ ...screen('bridge', params), ...extra });
 const plus = (...more) => [...LONG.blocks, ...more];
 const biter = (b, bx, at) => ({ kind: 'biter', block: b, bx, bw: 100, at, warn: 0.6, shut: 0.9, period: 1.7 });
+/** The usual pair of mouths on the two long blocks. */
+const MOUTHS = [biter(0, 70, 250), biter(1, 80, 400)];
 
 /* 46 "Old Friends": one trap per screen, then all four in one gap. */
 const L46 = level({ id: 46, title: 'Old Friends' }, [
@@ -27,7 +30,11 @@ const L46 = level({ id: 46, title: 'Old Friends' }, [
   // 4. Shy stone
   bridge({ gap: [260, 700], light: [215, 112], zone: { x: 130, y: 26, w: 740, h: 110 },
     blocks: [stone(230, 272, 170, 26), stone(440, 200, 170, 26)] }),
-  // 5. all four in one gap
+  // extra steps before the finale: a halting wall, two Biters in rhythm, a sprint past a Ghost
+  unit(42, 4),
+  bridge({ ...LONG, traps: [{ ...biter(0, 70, 250), period: 2.4 }, { ...biter(1, 80, 400), period: 2.4 }] }),
+  unit(41, 4),
+  // all four in one gap
   withExit(bridge({ gap: LONG.gap, light: LONG.light, zone: ZONE,
     blocks: [stone(300, 240, 210, 26, { min: 250, max: 360 }), block(500, 225, 200, 26), block(430, 130, 90, 24), block(600, 150, 60, 26)],
     traps: [ghost(2), faller(3, 420, 0.6, 199)],
@@ -41,13 +48,17 @@ const L47 = level({ id: 47, title: 'Bad Company' }, [
   // 2. Mirror and Shy stone
   bridge({ gap: LONG.gap, light: LONG.light, zone: { x: 130, y: 26, w: 650, h: 130 },
     blocks: [stone(300, 240, 210, 26, { min: 250, max: 360 }), block(500, 225, 200, 26)],
-    mirror: { x: 810, y0: 150, y1: 310, helps: true } }),
+    mirror: { x: 810, y0: 150, y1: 310, helps: true }, traps: [biter(0, 70, 250)] }),
   // 3. Blackout and second lamp
   bridge({ ...LONG, lamps: [lamp(860, 120, { aim: 140, spread: 30, blink: { on: 1.2, off: 3.2 } })] }, { dark: [{ from: 380, to: 540 }] }),
   // 4. Dawn wall and Ghost
-  bridge({ ...LONG, blocks: plus(block(430, 140, 90, 26)), traps: [ghost(1, { at: 330, warn: 0.9 })] },
+  bridge({ ...LONG, blocks: plus(block(430, 140, 90, 26)), traps: [ghost(1, { at: 330, warn: 0.9 }), ...MOUTHS] },
     { dawn: [{ from: 240 - CONFIG.SPAWN_MARGIN - 140, speed: 70, delay: 1.5 }] }),
-  // 5. three traps, one after another: a drop, then a fade, then a mouth
+  // extra steps: a wall that retreats, a painted wall with a Faller, a wall that pauses
+  unit(44, 2),
+  unit(44, 4),
+  unit(44, 1),
+  // three traps, one after another: a drop, then a fade, then a mouth
   withExit(bridge({ ...LONG, blocks: plus(block(390, 140, 60, 26), block(430, 100, 90, 24)),
     traps: [faller(2, 330, 0.6, 214), ghost(1, { at: 390, warn: 0.9 }), biter(0, 70, 520)] }), 825)
 ]);
@@ -67,7 +78,13 @@ const L48 = level({ id: 48, title: 'Everything You Learned Is Wrong' }, [
   // 4. the Biter only yawns; waiting on the ledge is what kills
   bridge({ ...LONG, traps: [{ ...biter(0, 70, 250), yawn: true }] },
     { ...TWIN, dawn: [{ from: 240 - CONFIG.SPAWN_MARGIN - 140, speed: 70, delay: 1.5 }] }),
-  // 5. the door is behind the start
+  // extra steps: everything learned before, one more time
+  unit(45, 1),
+  unit(45, 2),
+  unit(41, 3),
+  unit(44, 2),
+  unit(41, 4),
+  // the door is behind the start
   withExit(bridge({ ...LONG, blocks: plus(block(430, 140, 90, 26)), traps: [faller(2, 330, 1.0, 214)] },
     { ...TWIN, doorBehind: true }), 150)
 ]);
@@ -81,24 +98,31 @@ const L49 = level({ id: 49, title: 'Last Breath' }, [
   bridge({ ...HERD, lamps: [lamp(860, 120, { aim: 140, spread: 30, blink: { on: 1.2, off: 3.2 } })] }),
   // 3. mirrored chase: a helping mirror ahead, the wall behind
   bridge({ gap: LONG.gap, light: LONG.light, zone: { x: 130, y: 26, w: 650, h: 130 }, blocks: LONG.blocks,
-    mirror: { x: 810, y0: 150, y1: 310, helps: true } }, { dawn: [{ from: 240 - CONFIG.SPAWN_MARGIN - 140, speed: 70, delay: 1.5 }] }),
+    mirror: { x: 810, y0: 150, y1: 310, helps: true }, traps: MOUTHS }, { dawn: [{ from: 240 - CONFIG.SPAWN_MARGIN - 140, speed: 70, delay: 1.5 }] }),
   // 4. blackout: place the light, then cross from memory
-  bridge({ ...LONG }, { dark: [{ from: 380, to: 560 }] }),
+  bridge({ ...LONG, traps: MOUTHS }, { dark: [{ from: 380, to: 560 }] }),
   // 5. two Moths and a Faller
   bridge({ ...LONG, blocks: plus(block(390, 140, 60, 26)), traps: [faller(2, 330, 0.6, 214)],
     moths: [moth({ at: 420, dir: 'right', speed: 70 }), moth({ at: 560, dir: 'upright', speed: 45 })] }),
-  // 6. quiet: nothing happens
+  // extra steps: a wall from the front, a wall from behind
+  unit(43, 2),
+  unit(41, 1),
+  // quiet: nothing happens
   withExit(bridge({ ...LONG }), 825)
 ]);
 
-/* 50 "The Devil's Shadow": the boss, one screen a phase. Untuned guesses until Verify has measured them. */
+/* 50 "The Devil's Shadow": the boss, three phases with chase screens between them. The hardest level. */
 const L50 = level({ id: 50, title: 'The Devil\'s Shadow' }, [
   // 1. it throws the blocks you need, then reverses your hand (raised hand, silver glint)
   bridge({ ...LONG, gap: [240, 640], blocks: plus(block(390, 140, 80, 26)), flip: { x: true, from: 520, glint: 1.0 },
-    traps: [hurl(1, 230, { x: 820, y: 70 }), hurl(2, 230, { x: 820, y: 70 })] }),
+    traps: [hurl(1, 230, { x: 820, y: 70 }), hurl(2, 230, { x: 820, y: 70 }), biter(0, 70, 250)] }),
+  unit(41, 1),
+  unit(42, 4),
   // 2. the light goes out while the wall comes on; its eyes and the layout you saw are what is left
-  bridge({ ...LONG, blocks: plus({ ...block(730, 160, 60, 120), figure: true }) },
+  bridge({ ...LONG, blocks: plus({ ...block(730, 160, 60, 120), figure: true }), traps: MOUTHS },
     { dark: [{ from: 380, to: 560 }], dawn: [{ from: 240 - CONFIG.SPAWN_MARGIN - 140, speed: 70, delay: 1.5 }] }),
+  unit(44, 4),
+  unit(41, 3),
   // 3. its light erases every shadow but its own: drag yours behind it
   withExit(bridge({ gap: [270, 500], light: [330, 90], blocks: [{ ...block(560, 150, 90, 200), figure: true }, block(320, 230, 120, 26)],
     lamps: [{ ...lamp(480, 60, { aim: 110, spread: 60 }), figure: true }] }), 825)

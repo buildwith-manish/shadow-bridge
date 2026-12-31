@@ -9,8 +9,18 @@ and order only. Token is given by the owner per session: never write or print it
 | Step | Status |
 |---|---|
 | 1 Ease give-up screens of 42, 43 | applied: 42.1 wall 160->130 (weak give-ups 38->0 of 300, alone), 43.2 fr25b2h->fr25b2 (~16->0); whole level checked in step 3 |
-| 2 Fault check 48/50, harden 46-50 | not started |
+| 2 Fault check 48/50, harden 46-50 | done: screens added/mouths added; whole levels measured next |
 | 3 Even out 41-45 | not started |
 | 4 Routes, Verify scope=all, Check, Deploy | not started |
 
 Method: `probe.yml` mode `rates` (tools/screen-rates.js) measures single screens over 300 runs with all three bots.
+
+## Step 2: fault check of 48 and 50
+- No bot or solver fault found that makes the new hazards harmless, so no code or test was changed. Per-screen rates:
+  every twin-lamp screen was ~0 as shipped, but one small mouth on 48.1 gave 15 mean deaths, so twin lamps and mouths do bite.
+  The harmlessness is layout: the second lamp covers what a Faller takes; the yawning Biter and helping moth are harmless by
+  design; the 50.1 throws land before they are needed; the reversal starts when the light need not move.
+- Two bot limits, NOT changed (shared code, would move other levels): the human bot sees through blackouts (ch. 8, 49.4, 50.2),
+  and mind.js windowScore treats a yawning Biter as biting (more careful, not less; level 34 uses yawns too).
+- Twin screens cannot be tuned in small steps (0 or 15+ mean deaths, or unsolvable), so 46-50 got their difficulty from
+  extra screens (copies of measured screens, no hints) and mouths on 47.2, 47.4, 49.3, 49.4, 50.1, 50.2.

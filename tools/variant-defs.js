@@ -735,3 +735,7 @@ ch9(43, 'D', { shelter: surge(1200) });
 ch9(45, 'B', { mirrorBase: { blocks: [block(380, 190, 190, 26), block(580, 290, 220, 26)] }, longBase: { light: [790, 70] } });
 ch9(45, 'C', { mirrorBase: { blocks: [block(370, 190, 210, 26), block(560, 270, 250, 26)] }, longBase: { blocks: [block(300, 262, 140, 24), block(600, 230, 150, 24)] } });
 ch9(45, 'D', { mirrorBase: { gap: [240, 700], light: [330, 90], zone: { x: 130, y: 26, w: 700, h: 130 }, blocks: [block(300, 240, 210, 26), block(500, 225, 200, 26)] }, longBase: { light: [200, 60] } });
+
+// Final tuning: levels 41-50 exactly as registered, whole level (probe.yml variants "N41".."N50").
+import { LEVELS as SHIPPED } from '../src/data/levels.js';
+for (let id = 41; id <= 50; id++) VARIANTS[`N${id}`] = { level: id, nocheck: true, def: () => SHIPPED.find((l) => l.id === id) };

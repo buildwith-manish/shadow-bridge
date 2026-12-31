@@ -168,5 +168,18 @@ export const PICKS = {
 };
 const harden = (id, screens, picks) => screens.map((s, i) => (picks[`${id}.${i + 1}`] ? RECIPES[picks[`${id}.${i + 1}`]](s) : s));
 
-export const build = (id, k = KNOBS[id], picks = PICKS) => level({ id, title: TITLES[id] }, harden(id, BUILDERS[id](k), picks));
+/* Final tuning: extra screens are copies of screens already measured (no exit, no hint), set before a level's last screen.
+ * Deaths add up screen by screen, so a level's difficulty is composed rather than re-tuned (docs/progress/final-tuning.md). */
+const plain = ({ exitX, runner: door, hint, ...s }) => ({ ...s, hint: '' });
+/** Screen n of level id as it ships (with its recipe), ready to be reused elsewhere. */
+export const unit = (id, n) => plain(harden(id, BUILDERS[id](KNOBS[id]), PICKS)[n - 1]);
+/** 41.1's plain chase with two wide, slow mouths. */
+const wideMouths = () => plain(RECIPES.b2w(BUILDERS[41](KNOBS[41])[0]));
+const EXTRAS = {
+};
+
+export const build = (id, k = KNOBS[id], picks = PICKS) => {
+  const base = harden(id, BUILDERS[id](k), picks);
+  return level({ id, title: TITLES[id] }, [...base.slice(0, -1), ...(EXTRAS[id] ? EXTRAS[id]() : []), base[base.length - 1]]);
+};
 export const DRAFT_LEVELS = Object.keys(BUILDERS).map((id) => build(Number(id)));
