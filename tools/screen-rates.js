@@ -1,0 +1,42 @@
+// Run in Actions (probe.yml, mode "rates", levels="42.4,E42a"). Plays ONE screen alone with all three bots, 300 runs each
+// (seeds of verify's 300-run reruns), and prints mean deaths and give-ups. Deaths add up over a level's screens, so levels
+// are composed from these numbers. An item is "level.screen" or a candidate in tools/screen-cands.js; candidates are also
+// checked for solvability with 10 units of finger slack and for their safe timing window. Changes nothing.
+import { LEVELS } from '../src/data/levels.js';
+import { validateLevel } from '../src/core/compile.js';
+import { playBot } from './bots/play.js';
+import { makeCiBot, ciSeed, REACTS } from './bots/ci-bots.js';
+import { solveScreen } from './bots/solver.js';
+import { measureWindow } from './bots/window.js';
+import { CANDS } from './screen-cands.js';
+
+const name = process.argv[2];
+const say = (title, text) => console.log(`::notice title=${title}::${text}`);
+const cand = CANDS[name];
+const [lid, sn] = cand ? [cand.level, 1] : name.split('.').map(Number);
+const raw = cand ? cand.screen : LEVELS.find((l) => l.id === lid).screens[sn - 1];
+const one = { id: lid, title: 'alone', screens: [{ ...raw, exitX: raw.exitX ?? (raw.doorBehind ? 150 : 825) }] };
+const errs = validateLevel(one);
+if (errs.length) { say(`rates ${name}`, `INVALID ${errs.join('; ')}`); process.exit(0); }
+
+const out = REACTS.map((r) => {
+  const d = [];
+  let gave = 0;
+  for (const seed of [200000, 300000, 400000]) {
+    for (let i = 0; i < 100; i++) {
+      const res = playBot(one, makeCiBot(r, ciSeed(lid, seed + (sn - 1) * 7919, i)));
+      d.push(res.deaths);
+      if (!res.won) gave++;
+    }
+  }
+  d.sort((a, b) => a - b);
+  return `${r}:mean ${(d.reduce((a, b) => a + b, 0) / d.length).toFixed(2)} med ${d[150]} gave ${gave}`;
+});
+say(`rates ${name}`, out.join(' | '));
+
+if (cand) {
+  const res = solveScreen(one, 0, { quick: true, slackSteps: [10] });
+  const t0 = Date.now();
+  const win = res.solved ? measureWindow(one, 0) : { timed: false };
+  say(`check ${name}`, `slack10 ${res.solved ? 'ok' : 'NO'} window ${win.timed ? (win.unbounded ? 'unbounded' : win.widthMs) : 'none'} (${Math.round((Date.now() - t0) / 1000)} s)`);
+}
