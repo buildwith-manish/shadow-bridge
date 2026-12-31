@@ -36,7 +36,7 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 | 6d-i Draft level 50 (three phases) and save its routes | done (2e3ddf2); Check 52928523550, Deploy 52928523560 green; Routes 52928521564 solved all 3 (25011b9) |
 | 6d-ii Register level 50 once all 3 routes are saved | done (e3feb71); Check 52932066922 and Deploy 52932066840 green |
 | 6d-iii Ending: golden light and the true ending | done (c1dd0d8); Check 52934232348 and Deploy 52934232325 green |
-| 6e Tune level 50 | round 2 of 2 applied (screen 1 gap ends 640); Routes 52954191132 green, 3/3 saved; waiting on Check and Deploy |
+| 6e Tune level 50 | round 2 of 2 applied; Check and Deploy green; Verify 52965174703 NOT READ YET |
 | 7a Save solver routes | done: 46-50 all saved and solved; Check 52942515150 (tests/bots.test.js, hashes and replay) green. Round 2 of 6e must re-save 50 |
 | 7b Verify scope=all, max_reruns=40 | open |
 | 7c Check and Deploy green; list what the owner must play-test | open |
@@ -215,8 +215,5 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
   flight 0.6 s unchanged. Level 50's saved routes are stale until Routes finishes.
 
 ## Next
-- Probe 52950638400: screen 1 as it was 150 ms; E (gap [240,640]) and F (E + wider first block) 600 ms; B, C, D, G 150 ms.
-- Round 2 = E. No rounds left. Saved routes of 50 are stale until Routes 52954191132 finishes.
-- Read Routes 52954191132. When all 3 screens are saved, push a normal commit (Check, Deploy). When both are green, run
-  Verify scope=50, levels=50.
-- Runs for 21434ab (NOT READ YET): Check 52954469219, Deploy game 52954469167. When both are green, run Verify scope=50, levels=50.
+- Read Verify 52965174703 (scope=50, levels=50). Screen 1 needs 300 ms. No tuning rounds left: record any miss.
+  Then 6e is done; 7b (Verify scope=all, max_reruns=40) is next.
