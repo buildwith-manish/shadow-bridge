@@ -253,4 +253,8 @@ const shifted = lay([240, 700], [330, 90], [block(300, 240, 210, 26), block(500,
 full('mo5', 48, br({ ...shifted, traps: [biter(1, 80, 400)], moths: [helper()] }));
 full('mo6', 48, br({ ...lay([240, 700], [330, 90], [block(300, 285, 210, 26), block(500, 225, 200, 26)]), traps: [biter(1, 80, 400)], moths: [helper()] }));
 
+const gh = (l) => br({ ...l, blocks: [...l.blocks, block(430, 120, 80, 24)], traps: [ghost(2, { at: 340, warn: 0.9 }), ...mild()] });
+full('s0', 46, C.m1.screen); full('s1', 46, C.m5b.screen); full('s2', 49, C.n7.screen);
+full('s3', 49, gh(LAYS.r1)); full('s4', 49, gh(LAYS.r9)); full('s5', 49, gh(LAYS.r10));
+
 export const CANDS = C;
