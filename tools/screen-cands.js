@@ -16,6 +16,7 @@ const flamp = (o = {}) => ({ ...lamp(480, 60, { aim: 90, spread: 60, ...o }), fi
 const sway = (amp, speed, phase = 0) => ({ axis: 'x', amp, speed, phase });
 
 const C = {};
+const DARK9 = () => ({ dark: [{ from: 380, to: 560 }] });
 const add = (name, level, s) => { C[name] = { level, screen: s, quick: true }; };
 
 // 48: twin lamps (neither lamp alone reaches both slabs)
@@ -228,5 +229,17 @@ q('q1', 230, 690, 320, 90, [265, 240, 220], [520, 200, 140]); q('q2', 250, 710, 
 q('q3', 220, 700, 310, 100, [250, 205, 210], [520, 240, 150]); q('q4', 260, 700, 340, 80, [330, 250, 150], [530, 165, 160]);
 full('N7s', 46, C.N7.screen); full('N5bs', 49, C.N5b.screen); full('r3s', 47, C.r3.screen);
 full('M3s', 47, br({ ...M3, zone: { x: 130, y: 26, w: 650, h: 130 }, mirror: { x: 810, y0: 150, y1: 310, helps: true }, traps: [biter(0, 60, 250, { bw: 90 }), biter(1, 60, 400, { bw: 90 })] }));
+
+// ---- wave 9: level 49, second round
+const g49 = (name, l, traps, extra = {}, more = []) => full(name, 49, br({ ...l, blocks: [...l.blocks, ...more], traps }, extra));
+const P = (w0, w1, period) => [biter(0, 30, 250, { bw: w0, period }), biter(1, 30, 400, { bw: w1, period })];
+g49('n1', LAYS.r5, P(80, 80, 2.2));
+g49('n2', LAYS.r2, P(85, 80, 2.2));
+g49('n3', LAYS.r8, P(75, 85, 2.2));
+g49('n4', LAYS.r1, P(70, 85, 2.2), DARK9());
+g49('n5', LAYS.r2, [ghost(2, { at: 340, warn: 0.9 }), ...P(70, 70, 2.2)], {}, [block(430, 120, 80, 24)]);
+g49('n6', LAYS.r5, [ghost(2, { at: 340, warn: 0.9 }), ...P(70, 70, 2.2)], {}, [block(430, 120, 80, 24)]);
+g49('n7', lay([230, 700], [330, 90], [block(350, 215, 170, 26), block(500, 265, 200, 26)]), P(90, 90, 2));
+g49('n8', lay([250, 720], [330, 90], [block(265, 225, 230, 26), block(580, 225, 150, 26)]), P(90, 90, 2));
 
 export const CANDS = C;
