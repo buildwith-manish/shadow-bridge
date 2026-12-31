@@ -160,11 +160,11 @@ export const KNOBS = {
 /** The harder pass: which recipe of chapter9-hard.js each screen uses, from the per-screen probes. 42.2 and 42.3 stay plain
  * (every addition was unsolvable, too narrow or easier). */
 export const PICKS = {
-  '41.1': 'b1', '41.2': 'b2', '41.3': 'b2', '41.4': 'g',
+  '41.1': 'b2', '41.2': 'b2', '41.3': 'b2', '41.4': 'g',
   '42.1': 'b1', '42.4': 'l260b2',
   '43.1': 'b2w', '43.2': 'fr25b2', '43.3': 'fl', '43.4': 'b2w',
-  '44.1': 'b2', '44.2': 'b2', '44.3': 'b2', '44.4': 'b2', '44.5': 'g',
-  '45.1': 'b2', '45.3': 'b1', '45.5': 'g'
+  '44.1': 'b1', '44.2': 'b2', '44.3': 'b2', '44.4': 'b2', '44.5': 'g',
+  '45.1': 'b2', '45.3': 'b2', '45.5': 'g'
 };
 const harden = (id, screens, picks) => screens.map((s, i) => (picks[`${id}.${i + 1}`] ? RECIPES[picks[`${id}.${i + 1}`]](s) : s));
 
@@ -176,6 +176,8 @@ export const unit = (id, n) => plain(harden(id, BUILDERS[id](KNOBS[id]), PICKS)[
 /** 41.1's plain chase with two wide, slow mouths. */
 const wideMouths = () => plain(RECIPES.b2w(BUILDERS[41](KNOBS[41])[0]));
 const EXTRAS = {
+  42: () => [wideMouths(), unit(41, 4)],
+  43: () => [unit(42, 4), unit(45, 3)]
 };
 
 export const build = (id, k = KNOBS[id], picks = PICKS) => {

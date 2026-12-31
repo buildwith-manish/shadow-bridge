@@ -10,7 +10,7 @@ and order only. Token is given by the owner per session: never write or print it
 |---|---|
 | 1 Ease give-up screens of 42, 43 | applied: 42.1 wall 160->130 (weak give-ups 38->0 of 300, alone), 43.2 fr25b2h->fr25b2 (~16->0); whole level checked in step 3 |
 | 2 Fault check 48/50, harden 46-50 | done: screens added/mouths added; whole levels measured next |
-| 3 Even out 41-45 | not started |
+| 3 Even out 41-45 | done: 41.1 two mouths, 44.1 one mouth, 45.3 two mouths, two extra screens each on 42 and 43; whole levels measured next |
 | 4 Routes, Verify scope=all, Check, Deploy | not started |
 
 Method: `probe.yml` mode `rates` (tools/screen-rates.js) measures single screens over 300 runs with all three bots.
