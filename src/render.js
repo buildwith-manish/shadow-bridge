@@ -4,7 +4,7 @@ import { drawShrink } from './render-shrink.js';
 import { drawDrips } from './render-drip.js';
 import { drawDark } from './render-dark.js';
 import { drawChase } from './render-chase.js';
-import { drawFigure, drawGlint, drawHands } from './render-boss.js';
+import { drawEyes, drawFigure, drawGlint, drawHands } from './render-boss.js';
 import { dripStates } from './core/drip.js';
 import { biterPhase } from './core/biter.js';
 import { CONFIG } from './config.js';
@@ -577,6 +577,8 @@ export function drawScene() {
   upright(lx, ly, () => drawLightOrb(lx, ly));
   drawMoths(g);
   drawDark(ctx, g, state.globalTime); // chapter 8
+  const here = g.level.screens[g.screen]; // level 50: the figure's eyes show through its blackout
+  if (here.dark) for (const b of here.blocks) if (b.figure) drawEyes(b, true);
 
   ctx.restore();
 }

@@ -2,7 +2,7 @@
  * No hints on purpose: the project owner writes them. Screens reuse proven layouts where one exists.
  * 46.5 and 47.1-47.5 are new mixes of proven parts and are untuned guesses until Verify has measured them. */
 import { CONFIG } from '../../config.js';
-import { block, faller, ghost, lamp, level, moth, screen, slider, stone, withExit } from '../sections.js';
+import { block, faller, ghost, hurl, lamp, level, moth, screen, slider, stone, withExit } from '../sections.js';
 
 const ZONE = { x: 130, y: 26, w: 700, h: 130 };
 const LONG = { gap: [240, 700], light: [330, 90], zone: ZONE, blocks: [block(300, 240, 210, 26), block(500, 225, 200, 26)] };
@@ -91,8 +91,21 @@ const L49 = level({ id: 49, title: 'Last Breath' }, [
   withExit(bridge({ ...LONG }), 825)
 ]);
 
+/* 50 "The Devil's Shadow": the boss, one screen a phase. Draft: NOT registered (needs saved routes); untuned guesses. */
+const L50 = level({ id: 50, title: 'The Devil\'s Shadow' }, [
+  // 1. it throws the blocks you need, then reverses your hand (raised hand, silver glint)
+  bridge({ ...LONG, blocks: plus(block(390, 140, 80, 26)), flip: { x: true, from: 520, glint: 1.0 },
+    traps: [hurl(1, 260, { x: 820, y: 70 }), hurl(2, 330, { x: 820, y: 70 })] }),
+  // 2. the light goes out while the wall comes on; its eyes and the layout you saw are what is left
+  bridge({ ...LONG, blocks: plus({ ...block(730, 160, 60, 120), figure: true }) },
+    { dark: [{ from: 380, to: 560 }], dawn: [{ from: 240 - CONFIG.SPAWN_MARGIN - 140, speed: 70, delay: 1.5 }] }),
+  // 3. its light erases every shadow but its own: drag yours behind it
+  bridge({ gap: [270, 500], light: [330, 90], blocks: [{ ...block(560, 150, 90, 200), figure: true }, block(320, 230, 120, 26)],
+    lamps: [{ ...lamp(480, 60, { aim: 110, spread: 60 }), figure: true }] })
+]);
+
 /* levels.js registers these. Declared here, after every level in the list. */
 export const DRAFT_LEVELS = [L46, L47, L48, L49];
 
 /* Kept apart from DRAFT_LEVELS, which levels.js registers. */
-export const LATER_LEVELS = [];
+export const LATER_LEVELS = [L50];

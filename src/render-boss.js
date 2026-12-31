@@ -30,6 +30,17 @@ export function drawFigure(b, dark) {
     ctx.stroke();
     disc(cx, b.y + head, head, '#141b2d');
     ctx.stroke();
+    ctx.restore();
+  });
+  drawEyes(b, dark);
+}
+
+/** The eyes alone: drawn again over a blackout, where they are the one thing left to see. */
+export function drawEyes(b, dark) {
+  const cx = b.x + b.w / 2;
+  const head = b.w * 0.3;
+  upright(cx, b.y + b.h / 2, () => {
+    ctx.save();
     ctx.shadowColor = '#fde68a';
     ctx.shadowBlur = dark ? 24 : 8;
     for (const s of [-1, 1]) disc(cx + s * head * 0.4, b.y + head * 0.9, dark ? 5 : 3.5, '#fde68a');

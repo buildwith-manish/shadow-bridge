@@ -32,8 +32,10 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 | 6b Boss: figure as lamp, own shadow as the last bridge | done (21aa8ee); Check 52837674649 and Deploy 52837674563 green |
 | 6c-i Boss: bot, solver and window check | done (018b072); Check 52919879318 and Deploy 52919879331 green |
 | 6c-ii Boss: renderer (gone blocks, figure, hand, glint, eyes) | done (b2118bb); Check 52922286943 and Deploy 52922286974 green; drawing not seen on a device |
-| 6c-iii Boss: sounds (hand, glint) | built (42e4fe9); Check 52925597119 and Deploy 52925597160 NOT READ YET |
-| 6d Draft level 50 (all three phases) and ending | open |
+| 6c-iii Boss: sounds (hand, glint) | done (42e4fe9); Check 52925597119 and Deploy 52925597160 green |
+| 6d-i Draft level 50 (three phases) and save its routes | built; Check and Routes NOT READ YET |
+| 6d-ii Register level 50 once all 3 routes are saved | open |
+| 6d-iii Ending: golden light and the true ending | open |
 | 6e Tune level 50 | open |
 | 7a Save solver routes | open |
 | 7b Verify scope=all, max_reruns=40 | open |
@@ -197,6 +199,11 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 - src/render-boss.js (figure, hands, glint); render.js hides a block until it is thrown; a glint screen shows the silver
   frame only once reversed. NOT SEEN on a device: nothing draws it until level 50 exists, and no test draws the canvas.
 
+## 6d-i notes
+- L50 in drafts/chapter10.js (LATER_LEVELS). Screen 1: two thrown blocks, reversal at 520. Screen 2: blackout plus wall
+  (same parts as 49.4 and 47.4), the figure's eyes drawn over the dark. Screen 3: figure, its light, one tempting block.
+- All numbers untuned; solvability UNVERIFIED until the Routes run is read. Nothing seen on a device.
+
 ## Next
-- Read the 6c-iii Check and Deploy. Fix a failure first.
-- Then the first open row after 6c-iii in the table above (the level 50 draft); split it first if it is big.
+- Read the 6d-i Check and Routes (50). Fix a failed Check first; screens with no route need new numbers.
+  All 3 saved: do 6d-ii (add 50 to Changed levels here and in bots.md).
