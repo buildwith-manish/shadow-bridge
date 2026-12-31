@@ -36,7 +36,7 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 | 6d-i Draft level 50 (three phases) and save its routes | done (2e3ddf2); Check 52928523550, Deploy 52928523560 green; Routes 52928521564 solved all 3 (25011b9) |
 | 6d-ii Register level 50 once all 3 routes are saved | done (e3feb71); Check 52932066922 and Deploy 52932066840 green |
 | 6d-iii Ending: golden light and the true ending | done (c1dd0d8); Check 52934232348 and Deploy 52934232325 green |
-| 6e Tune level 50 | round 1 of 2 on screen 1: Routes 52940060865 green, all 3 screens saved; Verify 52944522408 NOT READ YET |
+| 6e Tune level 50 | round 1 of 2 on screen 1: Routes 52940060865 green, all 3 screens saved; Verify 52944522408: s1 150 ms (need 300); Probe 52950638400 NOT READ YET |
 | 7a Save solver routes | done: 46-50 all saved and solved; Check 52942515150 (tests/bots.test.js, hashes and replay) green. Round 2 of 6e must re-save 50 |
 | 7b Verify scope=all, max_reruns=40 | open |
 | 7c Check and Deploy green; list what the owner must play-test | open |
@@ -215,8 +215,8 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
   flight 0.6 s unchanged. Level 50's saved routes are stale until Routes finishes.
 
 ## Next
-- Check 52942515150 and Deploy 52942515025 (484a89a) are green.
-- Read Verify 52944522408 (scope=50, levels=50). Screen 1 needs a 300 ms window. If it misses, use tuning round 2 (the last).
-  If it passes, mark 6e done; 7a is next.
-- While 52944522408 ran (31 Dec): job `windows L50 s1` failed ("window is too short or cannot be measured"), so screen 1
-  has not passed. Width not read yet (in bots-results.md once the run finishes). Read it before tuning round 2.
+- Verify 52944522408 (4b78628): screen 1 window 150 ms (need 300), screen 2 2000 ms, median deaths 0 (recorded miss).
+  Round 1 changed nothing. Round 2 (last) is not used yet.
+- Read Probe 52950638400 (mode windows, 50.1): candidates A-G measured with tools/probe.js, src/ unchanged. Annotations
+  "windows 50.1 <name>". Apply ONE candidate that reaches 300 ms as round 2, run Routes 50, then push, then Verify 50.
+  If none reaches 300 ms, do not spend the round: report to the owner.
