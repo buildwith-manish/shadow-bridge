@@ -249,4 +249,8 @@ full('mo2', 48, br({ ...two(260, 700, 340, 90, [330, 250, 150], [530, 165, 160])
 full('mo3', 48, br({ ...two(250, 710, 350, 90, [330, 180, 180], [540, 255, 170]), traps: [biter(1, 30, 400, { bw: 80, period: 2.2 })], moths: [helper()] }));
 full('mo4', 48, br({ ...LONG, traps: [biter(1, 80, 400)], moths: [helper()] }));
 
+const shifted = lay([240, 700], [330, 90], [block(300, 240, 210, 26), block(500, 180, 200, 26)]);
+full('mo5', 48, br({ ...shifted, traps: [biter(1, 80, 400)], moths: [helper()] }));
+full('mo6', 48, br({ ...lay([240, 700], [330, 90], [block(300, 285, 210, 26), block(500, 225, 200, 26)]), traps: [biter(1, 80, 400)], moths: [helper()] }));
+
 export const CANDS = C;
