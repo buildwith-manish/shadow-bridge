@@ -219,3 +219,4 @@ One sub-step per chat. After starting a run, do not wait: record its ID here, pu
 - Round 2 = E. No rounds left. Saved routes of 50 are stale until Routes 52954191132 finishes.
 - Read Routes 52954191132. When all 3 screens are saved, push a normal commit (Check, Deploy). When both are green, run
   Verify scope=50, levels=50.
+- Runs for 21434ab (NOT READ YET): Check 52954469219, Deploy game 52954469167. When both are green, run Verify scope=50, levels=50.
