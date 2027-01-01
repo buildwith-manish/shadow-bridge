@@ -47,7 +47,7 @@ permissions:
   contents: read
 concurrency:
   # per commit: a run on a newer commit does not cancel one that is still filling the window caches
-  group: verify-${{ github.sha }}
+  group: verify-${{ github.sha }}-${{ inputs.scope }}
   cancel-in-progress: true
 jobs:
   hashes:
