@@ -88,8 +88,8 @@ Every commit carries [skip ci] until the owner approves the screenshots. No depl
 4. [done dc0a4d6] Restart: quiet, away from GO, asks first.
 5. [done 777a3dc] Rotation, and GO never moves the light.
 6. [done e169fe3] Shop in landscape: first row with its buttons in view.
-7. [done] Reset popup: "Keep it" bright, "Reset" plain red.
-8. [todo] Landscape: "Level 13 · 1/4" on one line.
+7. [done 2a70865] Reset popup: "Keep it" bright, "Reset" plain red.
+8. [done] Landscape: "Level 13 · 1/4" on one line.
 9. [todo] FINAL: checks in tools/ci/screens.js, scenes in tools/ci/preview.js; run Screens and Preview; wait for approval.
 
 ## Decisions
@@ -99,5 +99,7 @@ Every commit carries [skip ci] until the owner approves the screenshots. No depl
 - Restart asks when the walker is moving, a checkpoint is reached or there is a death (the same rule as the Pause menu). The R key asks too.
 - The level, lamp and deaths live in the simulation, in world units, so a rotation never touched them. What could move the light was the canvas shifting under a finger that is dragging, when GO swaps a two-line hint for a one-line one.
 - Shop in landscape: the tabs move to the bottom row beside Back, so Back stays bottom left as on every screen.
+- The level rail is 88px wide (was 72) to hold the name on one line; the 6px side margins give most of that back to the stage.
 
 ## Known issues to check in the final step
+- 640x360: is the stage still big enough with the wider rails?
