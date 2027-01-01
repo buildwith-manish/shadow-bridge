@@ -82,8 +82,8 @@ Changed levels: none
 Every commit carries [skip ci] until the owner approves the screenshots. No deploy before that.
 
 ## Steps
-1. [done] Portrait: GO 64px high, widest, in the centre. Swap (twin lamps) floats above the dock.
-2. [todo] Landscape: GO in the bottom-right corner, at least 72x72.
+1. [done a991497] Portrait: GO 64px high, widest, in the centre. Swap (twin lamps) floats above the dock.
+2. [done] Landscape: GO in the bottom-right corner, at least 72x72.
 3. [todo] Left-handed setting.
 4. [todo] Restart: quiet, away from GO, asks first.
 5. [todo] Rotation, and GO never moves the light.
@@ -94,5 +94,6 @@ Every commit carries [skip ci] until the owner approves the screenshots. No depl
 
 ## Decisions
 - No rotation lock and no "rotate your phone" screen.
+- Landscape rails also apply to touch tablets. A desktop window with a mouse keeps the bottom bar.
 
 ## Known issues to check in the final step
