@@ -163,7 +163,7 @@
 .shop-note { text-wrap: balance; color: var(--text-dim); font-size: 0.78rem; text-align: center; flex-shrink: 0; }
 /* Landscape phones: Back and the tabs share the bottom row, so a whole row of items fits with its buttons. */
 @media (orientation: landscape) and (max-height: 520px) {
-  .screen-shop { display: grid; grid-template: "bar bar" auto "body body" minmax(0, 1fr) "dock tabs" auto / auto minmax(0, 1fr); justify-content: center; align-items: center; }
+  .screen-shop { display: grid; grid-template: "bar bar" auto "body body" minmax(0, 1fr) "dock tabs" auto / auto minmax(0, 1fr); justify-content: center; align-items: center; padding-left: max(10px, env(safe-area-inset-left), calc(50vw - 360px)); padding-right: max(10px, env(safe-area-inset-right), calc(50vw - 360px)); }
   .screen-shop > * { justify-self: center; max-width: 720px; }
   .screen-shop .screen-bar { grid-area: bar; }
   .screen-shop .screen-body { grid-area: body; align-self: stretch; }

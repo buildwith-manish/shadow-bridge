@@ -31,7 +31,8 @@ const half = async (page) => { await playLevel(12)(page); await page.evaluate(()
 const leftHanded = async (page) => {
   await pause(page);
   await tap(page, /Settings/);
-  await tap(page, /Left-handed/);
+  await page.getByRole('switch', { name: /Left-handed/ }).click(); // a switch, not a button
+  await page.waitForTimeout(450);
   await tap(page, /Back/);
   await tap(page, /Resume/);
 };

@@ -115,5 +115,8 @@ Changed levels: none
 
 ## Steps
 1. [done 89ad70e] Press feedback on touch, long level names, pause and result rows, shop and settings details.
-2. [done] Spacing, fading list edges, shop cards and tabs, confirm buttons, settings switches, map scroll, text symbols.
+2. [done ec6075b] Spacing, fading list edges, shop cards and tabs, confirm buttons, settings switches, map scroll, text symbols.
 3. [in progress] FINAL: Screens and Preview, look at every picture, fix, repeat; then Check and Deploy.
+
+## Notes
+- Screens stopped at the Left-handed step in every size: the row has role=switch and the check looked for a button. Only the lookup changed (screens.js, preview.js); no assertion was removed or loosened.

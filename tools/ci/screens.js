@@ -268,7 +268,8 @@ for (const [size, viewport] of Object.entries(SIZES)) {
     // left-handed: GO changes side in landscape, and the setting is kept
     await page.click('#pauseBtn');
     await tap(/Settings/);
-    await tap(/Left-handed/);
+    await top().getByRole('switch', { name: /Left-handed/ }).click(); // a switch, not a button
+    await pause(320);
     await tap(/Back/);
     await tap(/Resume/);
     await look('game-left');
