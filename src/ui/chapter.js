@@ -22,6 +22,6 @@ register('chapter', {
       el('div', 'chapter-summary', indexes.map((i) => el('div', 'summary-level', el('strong', '', String(LEVELS[i].id)), starRow(bestStars[i])))),
       el('p', 'modal-detail', `Level ${LEVELS[idx].id} crossed with ${deathWord(deaths)}. A finished chapter is worth ${PER_CHAPTER} coins.${reward}`),
       coinLine(gained),
-      resultActions(idx, button('btn-primary', `Chapter ${chapter + 2} ▶`, () => play(next))));
+      resultActions(idx, button('btn-primary', `Chapter ${chapter + 2} ▶︎`, () => play(next))));
   }
 });

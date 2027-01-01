@@ -11,7 +11,7 @@ export const coinLine = (gained) => el('div', 'coin-line', el('span', 'coin-gain
 
 /** Replay and Levels, under the main button. */
 export const resultActions = (idx, main) => el('div', 'result-actions', main,
-  button('btn-secondary', 'Replay', () => { ui.close(); loadLevel(idx); }),
+  button('btn-secondary', '↻ Replay', () => { ui.close(); loadLevel(idx); }),
   button('btn-secondary', '☰ Levels', () => ui.push('map')));
 
 export function showCard(name, params) {
@@ -34,6 +34,6 @@ register('complete', {
       starRow(stars, 'modal-stars stars'),
       el('p', 'modal-detail', `Beat level ${lvl.id} with ${deathWord(deaths)}.${stars < 3 ? ' 3★ needs 2 or fewer.' : ' Perfect!'}${reward}`),
       coinLine(gained),
-      resultActions(idx, button('btn-primary', `Level ${LEVELS[next].id} →`, () => play(next))));
+      resultActions(idx, button('btn-primary', `Level ${LEVELS[next].id} ▶︎`, () => play(next))));
   }
 });

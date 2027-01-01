@@ -10,7 +10,7 @@ register('home', {
     const next = profile.continueIndex();
     const total = bestStars.reduce((a, b) => a + b, 0);
     const playBtn = button('btn-primary btn-xl', '', () => play(next));
-    playBtn.replaceChildren(el('span', '', profile.hasProgress() ? 'Continue ▶' : 'Play ▶'), el('small', '', `Level ${LEVELS[next].id}`));
+    playBtn.replaceChildren(el('span', '', profile.hasProgress() ? 'Continue ▶︎' : 'Play ▶︎'), el('small', '', `Level ${LEVELS[next].id}`));
     const help = button('btn-secondary round-btn', '?', () => ui.push('howto'));
     help.setAttribute('aria-label', 'How to play');
     return [
@@ -21,7 +21,7 @@ register('home', {
           el('div', 'menu-row',
             button('btn-secondary', '☰ Levels', () => ui.push('map')),
             button('btn-secondary', '✦ Shop', () => ui.push('shop')),
-            button('btn-secondary', '⚙ Settings', () => ui.push('settings')))))
+            button('btn-secondary', '⚙︎ Settings', () => ui.push('settings')))))
     ];
   }
 });

@@ -108,3 +108,12 @@ Commits 1-9 carry [skip ci]. The owner then approved the release without screens
 # GO side (1 Jan)
 GO bottom-left for everyone was tried (0f95e65) and reverted at the owner's request before any deploy.
 Sideways, GO stays bottom-right by default; the Left-handed switch is back.
+
+# Polish pass (1 Jan)
+BASE_SHA: 25edc15
+Changed levels: none
+
+## Steps
+1. [done 89ad70e] Press feedback on touch, long level names, pause and result rows, shop and settings details.
+2. [done] Spacing, fading list edges, shop cards and tabs, confirm buttons, settings switches, map scroll, text symbols.
+3. [in progress] FINAL: Screens and Preview, look at every picture, fix, repeat; then Check and Deploy.

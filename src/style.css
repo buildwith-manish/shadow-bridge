@@ -38,7 +38,7 @@ html, body {
   height: 100%;
   max-width: 1200px;
   margin: 0 auto;
-  padding: env(safe-area-inset-top, 6px) max(10px, env(safe-area-inset-right, 10px)) max(8px, env(safe-area-inset-bottom, 8px)) max(10px, env(safe-area-inset-left, 10px));
+  padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right, 10px)) max(8px, env(safe-area-inset-bottom, 8px)) max(10px, env(safe-area-inset-left, 10px));
   gap: 6px;
 }
 
@@ -179,6 +179,7 @@ html, body {
 
 .hint-bar {
   min-height: 2.6em;
+  text-wrap: balance; /* no single word alone on the second line */
 }
 
 /* Stage */
@@ -250,8 +251,10 @@ canvas#gameCanvas.dragging {
 
 .modal-stars {
   font-size: 2.15rem;
+  display: block; /* a span: without this its margins do nothing and the stars touch the text */
   letter-spacing: 6px;
-  margin: 6px 0 10px;
+  padding-left: 6px; /* evens out the space after the last star */
+  margin: 6px 0 12px;
   line-height: 1;
 }
 
@@ -269,6 +272,7 @@ canvas#gameCanvas.dragging {
   color: var(--text-dim);
   margin-bottom: 18px;
   line-height: 1.4;
+  text-wrap: balance;
 }
 
 .modal-actions {
@@ -348,6 +352,7 @@ canvas#gameCanvas.dragging {
   height: 48px;
   padding: 0 18px;
   border-radius: 12px;
+  font-family: inherit;
   font-size: 0.9rem;
   font-weight: 700;
   cursor: pointer;
@@ -417,6 +422,7 @@ canvas#gameCanvas.dragging {
   min-width: 190px;
   padding: 0 34px;
   border-radius: 14px;
+  font-family: inherit;
   font-size: 1.12rem;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -427,7 +433,7 @@ canvas#gameCanvas.dragging {
   justify-content: center;
   gap: 9px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
-  transition: transform 0.12s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease, opacity 0.15s ease;
+  transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease, opacity 0.15s ease;
 }
 
 .go-btn.ready-glow {
@@ -463,7 +469,7 @@ canvas#gameCanvas.dragging {
 /* Compact responsive adjustments for phones */
 @media (max-width: 680px) {
   .app-shell {
-    padding: env(safe-area-inset-top, 4px) 6px max(6px, env(safe-area-inset-bottom, 6px)) 6px;
+    padding: max(6px, env(safe-area-inset-top)) 6px max(6px, env(safe-area-inset-bottom, 6px)) 6px;
     gap: 5px;
   }
   .top-bar {
@@ -540,7 +546,7 @@ canvas#gameCanvas.dragging {
   .top-bar { grid-area: top; flex-direction: column; justify-content: flex-start; gap: 10px; padding: 4px 2px; text-align: center; }
   .brand-group { flex: 0 0 auto; align-items: center; gap: 2px; max-width: 100%; }
   .level-title { font-size: 0.72rem; }
-  .level-subtitle { font-size: 0.64rem; }
+  .level-subtitle { font-size: 0.66rem; padding: 0 4px; -webkit-line-clamp: 3; }
   .move-badge { flex-direction: column; gap: 2px; padding: 4px; font-size: 0.66rem; }
   .par-stars { font-size: 0.6rem; }
   .hint-bar { grid-area: hint; }

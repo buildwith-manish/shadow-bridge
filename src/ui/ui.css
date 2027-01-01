@@ -40,7 +40,7 @@
 .screen-bar { justify-content: space-between; min-height: 48px; }
 .screen-bar h2 { font-size: 1.05rem; font-weight: 800; }
 .bar-right { display: flex; align-items: center; gap: 8px; }
-.screen-body { flex: 1; min-height: 0; width: 100%; max-width: 560px; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 10px; }
+.screen-body { flex: 1; min-height: 0; width: 100%; max-width: 560px; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 10px; padding-bottom: 12px; -webkit-mask-image: linear-gradient(#000 calc(100% - 12px), transparent); mask-image: linear-gradient(#000 calc(100% - 12px), transparent); } /* a list that goes on fades out instead of being cut */
 .dock { border-radius: 16px; justify-content: space-between; }
 .dock .btn-primary { max-width: 260px; margin-left: auto; }
 
@@ -72,7 +72,7 @@
 @media (orientation: landscape) and (max-height: 520px) {
   .home-top { max-width: 900px; }
   .home-main { flex-direction: row; align-items: center; }
-  .home-art { align-self: stretch; gap: 6px; }
+  .home-art { align-self: stretch; justify-content: flex-end; gap: 6px; } /* the scene ends level with the buttons */
   .home-menu { width: 44%; max-width: 340px; justify-content: flex-end; align-self: flex-end; }
   .game-title { font-size: 1.3rem; }
 }
@@ -85,7 +85,7 @@
 .chapter-head .modal-tag { margin-bottom: 0; }
 .chapter-stars { color: var(--accent-gold); font-size: 0.8rem; font-weight: 700; }
 .chapter-levels { display: grid; grid-template-columns: repeat(5, minmax(48px, 1fr)); gap: 6px; }
-.map-level { appearance: none; min-height: 56px; min-width: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 12px; border: 1px solid var(--border-subtle); background: var(--btn-surface); color: var(--text-main); font: 800 1rem inherit; font-family: inherit; cursor: pointer; transition: transform 0.12s ease; }
+.map-level { appearance: none; min-height: 56px; min-width: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 12px; border: 1px solid var(--border-subtle); background: var(--btn-surface); color: var(--text-main); font-family: inherit; font-size: 1rem; font-weight: 800; cursor: pointer; transition: transform 0.12s ease; }
 .map-level .stars { font-size: 0.6rem; }
 .map-level.done { border-color: rgba(251, 191, 36, 0.8); }
 .map-level.current { border-color: #a5f3fc; background: rgba(45, 212, 191, 0.18); box-shadow: 0 0 18px rgba(45, 212, 191, 0.55); }
@@ -106,6 +106,9 @@
   .pause-grid button:nth-child(5), .pause-grid button:last-child { grid-column: span 3; }
 }
 
+/* Confirm: two buttons of the same width */
+.screen .modal-actions button { flex: 1 1 0; padding-left: 8px; padding-right: 8px; }
+
 /* Level, chapter and game complete */
 .coin-line { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 14px; }
 .coin-gain { color: var(--accent-gold); font-weight: 800; }
@@ -114,7 +117,7 @@
 @media (max-height: 420px) {
   .screen .modal-card { padding: 14px 18px; }
   .screen .modal-stars { font-size: 1.6rem; margin: 0 0 4px; }
-  .screen .modal-detail { margin-bottom: 8px; }
+  .screen .modal-detail { margin-bottom: 10px; }
   .screen .coin-line { margin-bottom: 8px; }
   .screen .result-actions { grid-template-columns: 1.3fr 1fr 1fr; }
   .screen .result-actions button { padding-left: 6px; padding-right: 6px; }
@@ -147,12 +150,17 @@
 .shop-item strong { line-height: 1.2; }
 .screen .tab.active { background: rgba(45, 212, 191, 0.16); border-color: rgba(45, 212, 191, 0.65); color: #ecfeff; }
 .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
-.shop-item { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px; background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: 16px; font-size: 0.85rem; text-align: center; }
+.shop-item { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px; background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: 16px; font-size: 0.85rem; text-align: center; }
 .shop-item.worn { border-color: rgba(45, 212, 191, 0.65); }
 .shop-item canvas { width: 100%; max-width: 160px; height: auto; border-radius: 12px; }
-.shop-item small { color: var(--accent-gold); font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.14em; font-weight: 700; }
+/* The Reward label is a small tag in the corner of the card, so that every card has the same rows. */
+.shop-item small { position: absolute; top: 4px; left: 4px; padding: 2px 4px; color: var(--accent-gold); font-size: 0.56rem; line-height: 1.2; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; background: rgba(7, 10, 18, 0.88); border: 1px solid rgba(251, 191, 36, 0.45); border-radius: 9px; }
 .screen .shop-item button { width: 100%; margin-top: auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 6px; font-size: 0.85rem; flex: none; }
-.shop-note { color: var(--text-dim); font-size: 0.78rem; text-align: center; flex-shrink: 0; }
+.screen .shop-item button:disabled { opacity: 0.7; }
+.screen .shop-item.worn button:disabled { opacity: 1; background: rgba(45, 212, 191, 0.12); border-color: transparent; color: var(--accent-cyan); }
+.shop-grid.changed { animation: gridIn 0.2s ease; }
+@keyframes gridIn { from { opacity: 0; transform: translateY(6px); } }
+.shop-note { text-wrap: balance; color: var(--text-dim); font-size: 0.78rem; text-align: center; flex-shrink: 0; }
 /* Landscape phones: Back and the tabs share the bottom row, so a whole row of items fits with its buttons. */
 @media (orientation: landscape) and (max-height: 520px) {
   .screen-shop { display: grid; grid-template: "bar bar" auto "body body" minmax(0, 1fr) "dock tabs" auto / auto minmax(0, 1fr); justify-content: center; align-items: center; }
@@ -161,10 +169,9 @@
   .screen-shop .screen-body { grid-area: body; align-self: stretch; }
   .screen-shop .shop-tabs { grid-area: tabs; }
   .screen-shop .dock { grid-area: dock; width: auto; padding: 0; background: none; border: 0; }
-  .shop-item { position: relative; gap: 4px; }
+  .shop-item { gap: 4px; }
+  .shop-item strong { font-size: 0.8rem; }
   .shop-item canvas { max-width: 96px; }
-  /* the Reward label is a small tag in the corner of the card, clear of the picture */
-  .shop-item small { position: absolute; top: 5px; right: 5px; padding: 2px 5px; font-size: 0.5rem; letter-spacing: 0.1em; background: rgba(7, 10, 18, 0.88); border: 1px solid rgba(251, 191, 36, 0.45); border-radius: 9px; }
 }
 
 /* How to play */

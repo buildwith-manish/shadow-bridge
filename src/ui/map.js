@@ -41,9 +41,12 @@ register('map', {
     const body = el('div', 'screen-body', chapters);
     requestAnimationFrame(() => {
       const card = body.querySelector('.chapter.current');
-      if (card) body.scrollTop = card.offsetTop - body.offsetTop - (body.clientHeight - card.offsetHeight) / 2;
+      if (!card) return;
+      const a = card.getBoundingClientRect(); // not offsetTop: its parent changes while the screen slides in
+      const b = body.getBoundingClientRect();
+      body.scrollTop += (a.top + a.bottom - b.top - b.bottom) / 2;
     });
     return [titleBar('Levels'), body, dock(backButton(),
-      button('btn-primary', `Play Level ${LEVELS[current].id} ▶`, () => choose(current)))];
+      button('btn-primary', `Play Level ${LEVELS[current].id} ▶︎`, () => choose(current)))];
   }
 });

@@ -7,6 +7,7 @@ import { confirm } from './confirm.js';
 import { backButton, button, dock, el, register, titleBar, ui } from './shell.js';
 
 let tab = 'lamp';
+let changed = false; // another tab was just opened
 
 /** The item as it looks in the game. */
 function preview(item) {
@@ -66,14 +67,22 @@ function card(item) {
 register('shop', {
   build() {
     const tabs = SLOTS.map((s) => {
-      const b = button(`btn-secondary tab${s.id === tab ? ' active' : ''}`, s.name, () => { tab = s.id; ui.refresh(); });
+      const b = button(`btn-secondary tab${s.id === tab ? ' active' : ''}`, s.name, () => {
+        if (tab === s.id) return;
+        tab = s.id;
+        changed = true;
+        ui.refresh();
+        changed = false;
+        const list = document.querySelector('.screen-shop:not(.leaving) .screen-body');
+        if (list) list.scrollTop = 0; // a new tab starts at its first row
+      });
       b.setAttribute('aria-pressed', String(s.id === tab));
       return b;
     });
     return [
       titleBar('Shop'),
       el('nav', 'shop-tabs', tabs),
-      el('div', 'screen-body', el('div', 'shop-grid', ITEMS.filter((i) => i.slot === tab).map(card)),
+      el('div', 'screen-body', el('div', `shop-grid${changed ? ' changed' : ''}`, ITEMS.filter((i) => i.slot === tab).map(card)),
         el('p', 'shop-note', 'Looks only. Coins come from clearing levels and earning stars.')),
       dock(backButton())
     ];
