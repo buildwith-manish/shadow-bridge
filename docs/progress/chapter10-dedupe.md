@@ -52,8 +52,8 @@ Missed:
 | R1 Read Probe, Verify, Check, Deploy logs | done: one failing test (411, "twin still"), 418 of 419 pass |
 | R2 Fix the failing test's cause (test untouched) | done, unverified until CI |
 | R3 `shift: 9` in tests/twin-window.test.js | done: original assertion is FALSE, left as is, owner to decide |
-| R4 Level 50 weak give-ups below 2 % | round 1 applied; route being re-proven |
-| R5 Push, Check, Deploy, Verify scope=all | not started |
+| R4 Level 50 weak give-ups below 2 % | done (3 of 300 in the probe); route re-proven; confirm with Verify |
+| R5 Push, Check, Deploy, Verify scope=all | running |
 
 - R2 cause: the test's screen has no `zone`, so the held lamp could be lowered to (294,182) and hold the whole gap
   still. Every shipped twin screen has zone y 26-156. Now compile.js gives an unzoned twin screen that zone
@@ -71,3 +71,5 @@ Missed:
   A (50.5 speed 1.9, 50.6 sway 100) 0/1/3; B (speed 1.9, speed 1.8) 0/1/3; C (2.0, 1.9) 0/1/6; D (width 100, 1.9) 0/1/10;
   E (sway 85, sway 100) 0/1/9. Applied B: only the figure's sway speed on 50.5 and 50.6. Medians 16/17/17; medium mean
   16.48 against 15.36 on 49, so 50 is still the harder one. Round 2 not used.
+- R5: the src/ change alters the code hash, so every window is measured again; L38 s8 alone has taken 65-108 min.
+  If a session ends first: read the latest Verify run with scope=all in Actions and its report job.
