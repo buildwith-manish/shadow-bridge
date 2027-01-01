@@ -50,7 +50,7 @@ const L47 = level({ id: 47, title: 'Bad Company' }, [
   // 4. two mouths with a high block in the way
   bridge({ ...LONG, traps: MOUTHS, blocks: plus(block(430, 140, 90, 26)) }),
   // 5. two mouths, nothing else to hide behind
-  bridge({ ...two(220, 680, 300, 100, [270, 225, 170], [475, 180, 190]), traps: pair({ bw: 115, shut: 1 }) }),
+  bridge({ ...two(220, 680, 300, 100, [270, 225, 170], [475, 180, 190]), traps: pair({ bw: 116, shut: 1 }) }),
   // three traps, one after another: a drop, then a fade, then a mouth
   withExit(bridge({ ...LONG, blocks: plus(block(390, 140, 60, 26), block(430, 100, 90, 24)),
     traps: [faller(2, 330, 0.6, 214), ghost(1, { at: 390, warn: 0.9 }), biter(0, 70, 520)] }), 825)

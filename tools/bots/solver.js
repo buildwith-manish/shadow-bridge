@@ -296,6 +296,7 @@ function searchTwin({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, 
   const locks = (s.dark || []).filter((w) => w.lock);
   const lockedLayer = (k) => locks.some((w) => walkerX((k - 1) * SLICE_TICKS) < w.to && walkerX(k * SLICE_TICKS) >= w.from);
   const early = Math.max(0, ...shifts);
+  const rest = new Int32Array(L * size); // layers the held lamp has not moved (before GO it rests as long as it likes)
   const moves = offsets.slice().sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1]));
   let nodes = 0;
 
@@ -331,7 +332,7 @@ function searchTwin({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, 
   let frontier = []; // node ids inside one layer: plane * NC + cell
   for (let c = 0; c < NC; c++) {
     if (allowed(0, cellX(c), cellY(c)) && safe(0, cellX(c), cellY(c), park[0], park[1])) {
-      seen[c] = 1; px[c] = park[0]; py[c] = park[1]; frontier.push(c);
+      seen[c] = 1; rest[c] = L; px[c] = park[0]; py[c] = park[1]; frontier.push(c);
     }
   }
   for (let k = 1; k < L && frontier.length; k++) {
@@ -341,6 +342,7 @@ function searchTwin({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, 
     const locked = lockedLayer(k);
     const take = (id, from, qx, qy, swap) => {
       const at = base_ + id;
+      rest[at] = !swap && id % NC === (from % size) % NC ? rest[from] + 1 : 0;
       seen[at] = 1; parent[at] = from; px[at] = qx; py[at] = qy; swapped[at] = swap;
       next.push(id);
     };
@@ -357,7 +359,8 @@ function searchTwin({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, 
         if (edge(k, cellX(p), cellY(p), c, px[from], py[from])) take(to, from, px[from], py[from], 0);
       }
     }
-    // a route that must hold with the finger `early` ticks ahead cannot swap sooner: that press would fall before GO
+    // A route that must hold with the finger `early` ticks ahead cannot swap sooner than that (the press would fall before
+    // GO), and the held lamp must have rested that long, or the early press leaves it short of where this search parks it.
     if (!still && !locked && k >= 2 && (k - 1) * SLICE_TICKS >= early) {
       const span = Math.ceil(reach / GRID) + 1;
       for (const id of frontier) {
@@ -365,6 +368,7 @@ function searchTwin({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, 
         if (plane + 1 >= planes) continue;
         const p = id % NC;
         const from = prev + id;
+        if (rest[from] * SLICE_TICKS < early) continue;
         const hx = px[from], hy = py[from]; // the hand takes the parked lamp ...
         const qx = cellX(p), qy = cellY(p); // ... and leaves the one it held
         const hi = Math.round((hx - X0) / GRID), hj = Math.round((hy - Y0) / GRID);
