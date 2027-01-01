@@ -67,8 +67,8 @@ const SHORT = { bw: 60, period: 2.4, shut: 0.6 };
 const LONGER = { bw: 70, period: 2.4, shut: 0.9 };
 const L48 = level({ id: 48, title: 'Everything You Learned Is Wrong' }, [
   // 1. one lamp first, a moth that lies the other way (it helps, so leave it alone) and one mouth
-  bridge({ ...LONG, traps: [biter(0, 70, 250, { bw: 80, period: 2.4, shut: 0.6 })],
-    moths: [moth({ at: 420, dir: 'right', speed: 70, stay: 1.6 })] }),
+  bridge({ ...lay([230, 710], [330, 90], [block(295, 245, 150, 26), block(440, 190, 160, 26), block(590, 245, 100, 26)]),
+    traps: [biter(0, 50, 250, { bw: 80, period: 2.4, shut: 0.6 })], moths: [moth({ at: 420, dir: 'right', speed: 70, stay: 1.6 })] }),
   twins(240, 720, 330, [290, 262, 110], [520, 205, 150], { ...LONGER, bx: 0 }, { ...LONGER, bx: 80 }, LAMP_AT(180, 60)),
   twins(240, 710, 330, [285, 195, 130], [545, 195, 130], SHORT, { ...SHORT, bx: 70 }, LAMP_AT(830, 150)),
   twins(250, 700, 340, [300, 200, 140], [520, 258, 120], { ...LONGER, bx: 0 }, { ...LONGER, bx: 50 }),
@@ -83,11 +83,11 @@ const ghosted = (l, traps) => ({ ...l, blocks: [...l.blocks, block(430, 120, 80,
 const L49 = level({ id: 49, title: 'Last Breath' }, [
   bridge({ ...two(250, 710, 350, 90, [330, 180, 180], [540, 255, 170]), traps: pair({ bw: 90, period: 2 }) }, { dark: [{ from: 390, to: 560 }] }),
   // two Moths, a Faller and a mouth
-  bridge({ ...LONG, blocks: plus(block(390, 140, 60, 26)), traps: [faller(2, 330, 0.6, 214), biter(0, 70, 250, { bw: 70, period: 2.2 })],
+  bridge({ ...LONG, blocks: plus(block(390, 140, 60, 26)), traps: [faller(2, 330, 0.6, 214), biter(0, 70, 250, { bw: 50, period: 2.4, shut: 0.6 })],
     moths: [moth({ at: 420, dir: 'right', speed: 70 }), moth({ at: 560, dir: 'upright', speed: 45 })] }),
   bridge({ ...two(240, 700, 320, 90, [285, 215, 250], [575, 195, 140]), traps: [biter(0, 20, 250), biter(1, 20, 400, { bw: 80 })] }, DARK),
   bridge({ ...two(240, 690, 320, 90, [330, 265, 190], [540, 210, 160]), traps: [biter(0, 30, 250, { bw: 70, period: 2.2 }), biter(1, 30, 400, { bw: 85, period: 2.2 })] }, DARK),
-  bridge(ghosted(two(260, 720, 350, 90, [300, 195, 160], [500, 245, 210]), pair({ bw: 70, period: 2.2 }))),
+  bridge(ghosted(two(260, 720, 350, 90, [300, 195, 160], [500, 245, 210]), pair({ bw: 82, period: 2 }))),
   withExit(bridge(ghosted(two(230, 690, 340, 100, [255, 275, 180], [455, 230, 190]), pair({ bw: 70, period: 2.2 }))), 825)
 ]);
 
