@@ -33,6 +33,9 @@ if (name.startsWith('agree:')) {
 if (name === 'twin411') {
   const lv = { id: 910, title: 'twin still test', screens: [{ gap: { x0: 240, x1: 700 }, light: { x: 330, y: 100 },
     twinLight: { x: 660, y: 320 }, exitX: 825, blocks: [{ x: 280, y: 240, w: 130, h: 26 }, { x: 530, y: 240, w: 130, h: 26 }] }] };
+  const zoned = { ...lv, screens: [{ ...lv.screens[0], zone: { x: 130, y: 26, w: 700, h: 130 } }] };
+  const res = solveScreen(zoned, 0, { quick: true, slackSteps: [0] });
+  say(`rates ${name}z`, `with the first test's zone: solved ${res.solved} needsMovement ${res.needsMovement}, one still light ${JSON.stringify(staticSolutionExists(zoned, 0))}`);
   say(`rates ${name}`, `one still light crosses at ${JSON.stringify(staticSolutionExists(lv, 0))}; errors ${JSON.stringify(validateLevel(lv))}`);
   process.exit(0);
 }
