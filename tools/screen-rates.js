@@ -13,10 +13,34 @@ import { runGame } from '../src/core/run.js';
 import { tracker, staticSolutionExists } from '../tests/helpers.js';
 import { gameAtScreen } from '../src/core/game.js';
 import { goClocks } from './bots/solver.js';
-import { extras } from './bots/route.js';
+import { extras, replayScreen } from './bots/route.js';
+import { searchScreen, SLICE_TICKS } from './bots/solver.js';
 
 const name = process.argv[2];
 const say = (title, text) => console.log(`::notice title=${title}::${text}`);
+// "agree:47.5" or "agree:<candidate>": solver's "needs movement" against the one-light brute force of tests/bots.test.js
+if (name.startsWith('agree:')) {
+  const key = name.slice(6);
+  const [l, k] = key.split('.').map(Number);
+  const lv = CANDS[key] ? { id: CANDS[key].level, title: 'alone', screens: [{ ...CANDS[key].screen, exitX: CANDS[key].screen.exitX ?? 825 }] } : LEVELS.find((x) => x.id === l);
+  const i = CANDS[key] ? 0 : k - 1;
+  const res = solveScreen(lv, i, { quick: true, slackSteps: [] });
+  const brute = goClocks(gameAtScreen(lv, i).level.screens[i]).some((t) => staticSolutionExists(lv, i, 4, t) !== null);
+  say(`rates ${name}`, res.needsMovement === !brute ? `AGREE ${res.needsMovement}` : `DIFFER solver ${res.needsMovement} brute ${!brute}`);
+  process.exit(0);
+}
+// "twin410": is the route that tests/twin-window.test.js says cannot exist a real one? Replayed through step().
+if (name === 'twin410') {
+  const biter = (block, bx, at) => ({ kind: 'biter', block, bx, bw: 60, at, warn: 0.6, shut: 0.6, period: 2.4 });
+  const lv = { id: 909, title: 'twin window test', screens: [{ gap: { x0: 240, x1: 700 }, light: { x: 330, y: 100 },
+    twinLight: { x: 660, y: 90 }, zone: { x: 130, y: 26, w: 700, h: 130 }, exitX: 825,
+    blocks: [{ x: 280, y: 240, w: 130, h: 26 }, { x: 530, y: 240, w: 130, h: 26 }], traps: [biter(0, 0, 250), biter(1, 70, 420)] }] };
+  const res = searchScreen(gameAtScreen(lv, 0), 0, 1, { speedFrac: 0.85, shift: 9 });
+  const route = { screen: 0, goClock: 1, slice: SLICE_TICKS, path: res.path, ...extras(res) };
+  const reps = res.found ? [-9, -4, 0, 4, 9].map((d) => `${d}:${replayScreen(lv, 0, route, { shift: d }).ok}`).join(' ') : '';
+  say(`rates ${name}`, `found ${res.found} swaps ${JSON.stringify(res.swaps || [])} replay ${reps}`);
+  process.exit(0);
+}
 // "T48": does the tracker of tests/core.test.js win level 48, and if not on which screen does it stop?
 if (/^T\d+$/.test(name)) {
   const g = runGame(LEVELS.find((l) => l.id === Number(name.slice(1))), tracker(), { maxSeconds: 90 });
