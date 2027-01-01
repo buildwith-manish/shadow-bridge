@@ -65,8 +65,8 @@ Owner replied "continue next" after step 1; taken as approval of the proposed de
 7. [done b1b7a42] Level complete (src/ui/result.js).
 8. [done 480a573] Chapter complete (src/ui/chapter.js).
 9. [done 0f019b4] Golden game complete (src/ui/ending.js).
-10. [done] Settings (src/ui/settings.js); play data export moved there.
-11. [ ] Shop (and cosmetic drawing)
+10. [done c70466c] Settings (src/ui/settings.js); play data export moved there.
+11. [done] Shop (src/ui/shop.js); stone textures and trails drawn in the game.
 12. [ ] How to play
 13. [ ] Verify in Actions; Check and Deploy pass.
 Build commits carry [skip ci] so half-built UI is never deployed.

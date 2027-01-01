@@ -14,7 +14,7 @@ import { view, upright } from './canvas.js';
 import { buildBlockShadowPolygon } from './geometry.js';
 import { applyTraps, blockPosition, castsShadow, glintOn, liveDoorX, trapElapsed } from './core/game.js';
 import { profile } from './save.js';
-import { drawBloom, drawOrbCore, drawWalker } from './art.js';
+import { drawBloom, drawOrbCore, drawPuff, drawStoneTexture, drawWalker } from './art.js';
 import { drawLampBeams, drawLampBodies, drawSliderMark, drawSliderTrack, drawWind } from './render-lamps.js';
 import { drawMirrors, drawReflections } from './render-mirror.js';
 import { drawMothBody, drawMoths, mothHidesCrack } from './render-moth.js';
@@ -167,6 +167,8 @@ function drawBlock(b, motion, lightY) {
   drawRoundedRect(b.x, b.y, b.w, b.h, 5);
   ctx.fillStyle = motion ? '#22314c' : '#1b2438';
   ctx.fill();
+  drawStoneTexture(ctx, b, profile.equipped('stones').id);
+  drawRoundedRect(b.x, b.y, b.w, b.h, 5); // the texture used the path
   ctx.strokeStyle = motion ? 'rgba(56, 189, 248, 0.55)' : 'rgba(148, 163, 184, 0.35)';
   ctx.lineWidth = 1.5;
   ctx.stroke();
@@ -548,13 +550,10 @@ export function drawScene() {
   drawChase(ctx, g, first, lastIdx, viewL, viewR, state.globalTime); // chapter 9
 
   // 8. Dust and celebration particles
+  const trail = profile.equipped('trail');
   for (let i = 0; i < state.footPuffs.length; i++) {
     const f = state.footPuffs[i];
-    const a = Math.max(0, f.life / f.maxLife) * 0.45;
-    ctx.fillStyle = `rgba(203, 213, 225, ${a.toFixed(3)})`;
-    ctx.beginPath();
-    ctx.arc(f.x, f.y, f.r * (1.3 - a), 0, Math.PI * 2);
-    ctx.fill();
+    drawPuff(ctx, trail, f, Math.max(0, f.life / f.maxLife) * 0.45, i);
   }
   for (let i = 0; i < state.particles.length; i++) {
     const p = state.particles[i];

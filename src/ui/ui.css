@@ -122,3 +122,15 @@
 .switch.on { background: linear-gradient(135deg, #14b8a6, #0ea5e9); }
 .switch.on::after { transform: translateX(20px); background: #f8fafc; }
 .screen .setting.danger { justify-content: center; color: #f87171; border-color: rgba(248, 113, 113, 0.5); margin-top: 6px; }
+
+/* Shop */
+.shop-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: 100%; max-width: 560px; flex-shrink: 0; }
+.screen .shop-tabs .tab { padding: 0 2px; font-size: 0.85rem; }
+.screen .tab.active { background: rgba(45, 212, 191, 0.16); border-color: rgba(45, 212, 191, 0.65); color: #ecfeff; }
+.shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.shop-item { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px; background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: 16px; font-size: 0.85rem; text-align: center; }
+.shop-item.worn { border-color: rgba(45, 212, 191, 0.65); }
+.shop-item canvas { width: 100%; max-width: 160px; height: auto; border-radius: 12px; }
+.shop-item small { color: var(--accent-gold); font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.14em; font-weight: 700; }
+.screen .shop-item button { width: 100%; margin-top: auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 6px; font-size: 0.85rem; flex: none; }
+.shop-note { color: var(--text-dim); font-size: 0.78rem; text-align: center; flex-shrink: 0; }

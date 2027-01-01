@@ -95,7 +95,7 @@ export function el(tag, className = '', ...children) {
 
 /** Every menu button: press feedback (CSS), the click sound and a tiny buzz. */
 export function button(className, label, onClick) {
-  const b = el('button', className, label);
+  const b = el('button', className, ...[label].flat());
   b.type = 'button';
   b.addEventListener('click', () => { ensureAudio(); sfxClick(); vibrate(8); onClick(); });
   return b;
