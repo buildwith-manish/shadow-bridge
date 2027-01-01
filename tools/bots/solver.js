@@ -116,6 +116,18 @@ function cycleClocks(screen, { step: stp = 0.25, start = 1.0 } = {}) {
   return Array.from({ length: 8 }, (_, i) => out[Math.floor((i * (out.length - 1)) / 7)]);
 }
 
+/** The route played through the real step() from a copy of `base`, the finger `shift` ticks early or late. */
+function replays(base, screenIndex, route, shift) {
+  const g = structuredClone(base);
+  const ctl = routeController([route], { shift });
+  const last = screenIndex === g.level.screens.length - 1;
+  for (let n = 0; n < Math.round(30 / CONFIG.DT) && g.deaths === 0; n++) {
+    step(g, ctl(g));
+    if (g.deaths === 0 && (last ? g.mode === 'VICTORY' : g.checkpoint > screenIndex)) return true;
+  }
+  return false;
+}
+
 /**
  * One search for one GO clock. Returns { path, goClock, nodes } or null.
  * opts: { r, speedFrac, offsets ('all' | 'still') }
@@ -154,7 +166,13 @@ export function searchScreen(base, screenIndex, goClock, opts = {}) {
   if (s.twinLight) {
     if (movers) throw new Error(`${s.id}: the solver has no search for twin lamps with moving stones or moths`);
     const park = opts.park || [s.twinLight.x, s.twinLight.y];
-    return searchTwin({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, walkerX, camX, still, park, reach: CONFIG.LIGHT_SPEED * CONFIG.DT * SLICE_TICKS * sf });
+    const res = searchTwin({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, walkerX, camX, still, park, reach: CONFIG.LIGHT_SPEED * CONFIG.DT * SLICE_TICKS * sf });
+    // The search checks where the lamps are at shifted times, not what an early or late finger does to a swap (the press
+    // can be lost, or the lamp left behind short of its spot). So a route with a timing margin must also replay with it.
+    if (res.found && shift > 0 && !shifts.every((d) => replays(base, screenIndex, { screen: screenIndex, goClock, slice: SLICE_TICKS, path: res.path, ...extras(res) }, d))) {
+      return { found: false, nodes: res.nodes };
+    }
+    return res;
   }
   if (movers) {
     return searchRail({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, walkerX, camX, still });
@@ -295,8 +313,6 @@ function searchTwin({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, 
   const px = new Float64Array(L * size), py = new Float64Array(L * size); // the parked lamp at each node
   const locks = (s.dark || []).filter((w) => w.lock);
   const lockedLayer = (k) => locks.some((w) => walkerX((k - 1) * SLICE_TICKS) < w.to && walkerX(k * SLICE_TICKS) >= w.from);
-  const early = Math.max(0, ...shifts);
-  const rest = new Int32Array(L * size); // layers the held lamp has not moved (before GO it rests as long as it likes)
   const moves = offsets.slice().sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1]));
   let nodes = 0;
 
@@ -332,7 +348,7 @@ function searchTwin({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, 
   let frontier = []; // node ids inside one layer: plane * NC + cell
   for (let c = 0; c < NC; c++) {
     if (allowed(0, cellX(c), cellY(c)) && safe(0, cellX(c), cellY(c), park[0], park[1])) {
-      seen[c] = 1; rest[c] = L; px[c] = park[0]; py[c] = park[1]; frontier.push(c);
+      seen[c] = 1; px[c] = park[0]; py[c] = park[1]; frontier.push(c);
     }
   }
   for (let k = 1; k < L && frontier.length; k++) {
@@ -342,7 +358,6 @@ function searchTwin({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, 
     const locked = lockedLayer(k);
     const take = (id, from, qx, qy, swap) => {
       const at = base_ + id;
-      rest[at] = !swap && id % NC === (from % size) % NC ? rest[from] + 1 : 0;
       seen[at] = 1; parent[at] = from; px[at] = qx; py[at] = qy; swapped[at] = swap;
       next.push(id);
     };
@@ -359,16 +374,13 @@ function searchTwin({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, 
         if (edge(k, cellX(p), cellY(p), c, px[from], py[from])) take(to, from, px[from], py[from], 0);
       }
     }
-    // A route that must hold with the finger `early` ticks ahead cannot swap sooner than that (the press would fall before
-    // GO), and the held lamp must have rested that long, or the early press leaves it short of where this search parks it.
-    if (!still && !locked && k >= 2 && (k - 1) * SLICE_TICKS >= early) {
+    if (!still && !locked && k >= 2) {
       const span = Math.ceil(reach / GRID) + 1;
       for (const id of frontier) {
         const plane = Math.floor(id / NC);
         if (plane + 1 >= planes) continue;
         const p = id % NC;
         const from = prev + id;
-        if (rest[from] * SLICE_TICKS < early) continue;
         const hx = px[from], hy = py[from]; // the hand takes the parked lamp ...
         const qx = cellX(p), qy = cellY(p); // ... and leaves the one it held
         const hi = Math.round((hx - X0) / GRID), hj = Math.round((hy - Y0) / GRID);
