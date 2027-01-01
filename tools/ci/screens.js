@@ -113,8 +113,19 @@ for (const [size, viewport] of Object.entries(SIZES)) {
   const coins = async () => Number(await top().locator('.coin-chip').first().textContent());
 
   try {
-    await page.goto(URL, { waitUntil: 'commit' });
-    await picture('loading');
+    // The loading screen is only up until the scripts arrive: hold them back until its picture is taken.
+    let release;
+    const held = new Promise((r) => { release = r; });
+    const hold = async (route) => { await held; await route.continue(); };
+    await page.route('**/*.js', hold);
+    try {
+      await page.goto(URL, { waitUntil: 'commit' });
+      await page.waitForSelector('#loading');
+      await pause();
+      const cover = await page.evaluate(() => { const r = document.getElementById('loading').getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); });
+      expect(cover.join() === [0, 0, viewport.width, viewport.height].join(), `the loading screen covers ${cover}, not the display`);
+      await picture('loading');
+    } finally { release(); }
     await page.waitForSelector('.screen-home');
     await page.waitForSelector('#loading', { state: 'detached' });
     await look('home-new');

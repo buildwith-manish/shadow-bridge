@@ -123,3 +123,6 @@ Changed levels: none
 - Visible fixes outside the menus: the wind label ends at its flag (drawing only, src/render-lamps.js).
 - Screens got two more checks: the Swap button with twin lamps, and no label touching the edge of its button (found on 568x320: Settings on the home screen).
 - cf112ed: 6 of 7 sizes passed; landscape stopped at its first picture with Chromium's "Unable to capture screenshot". Only that error gets one second try; every other error still fails.
+- b13d209: Screens (7 sizes) and Preview passed; all pictures looked at. Two things found:
+  the wind label (TAILWIND >>) was crossed by the dashed edge of the light zone on level 13, now it ends inside it (drawing only, src/render-lamps.js);
+  the loading picture was taken before the page had its phone width (white strips, not in the game), now Screens holds the scripts back as Preview does and also checks that the loading screen fills the display.

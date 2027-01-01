@@ -1,7 +1,7 @@
 import { CONFIG } from './config.js';
 import { ctx } from './dom.js';
 import { state } from './state.js';
-import { upright } from './canvas.js';
+import { upright, view } from './canvas.js';
 import { lampLit, lampShadows, lampStates, windTell } from './core/game.js';
 
 /* =====================================================================
@@ -261,10 +261,11 @@ export function drawWind(g, act) {
     ctx.closePath();
     ctx.fill();
     ctx.font = `800 11px ${FONT}`;
-    ctx.textAlign = 'right'; // ends at the tip of the flag: centred, the longest label touched the edge of an upright phone
+    ctx.textAlign = 'right'; // ends at the tip of the flag, or inside the light zone when its dashed edge would cross the words
+    const edge = act.zone ? (o + act.zone.x + act.zone.w - 10 - px) / view.sprite : 30;
     ctx.fillStyle = strength > 0 ? 'rgb(186, 230, 253)' : 'rgba(148, 163, 184, 0.8)';
     const label = t.speed !== 1 ? (dir > 0 ? 'TAILWIND >>' : '<< HEADWIND') : t.coming ? (dir > 0 ? 'GUST >> SOON!' : '<< GUST SOON!') : 'WIND';
-    ctx.fillText(label, px + 30, 52);
+    ctx.fillText(label, px + Math.min(30, edge), 52);
   });
   ctx.restore();
 }
