@@ -36,7 +36,7 @@ const SCENES = [
   { name: 'pause', url: NOW, stars: PLAYER, run: pause },
   { name: 'howto', url: NOW, stars: PLAYER, run: async (p) => { await pause(p); await tap(p, /How to play/); } },
   { name: 'complete', url: `${NOW}?dev=1`, stars: NEARLY, run: win(12) },
-  { name: 'chapter', url: `${NOW}?dev=1`, stars: NEARLY, run: win(14) },
+  { name: 'chapter', url: `${NOW}?dev=1`, stars: save(upTo(14), () => 3), run: win(14) },
   { name: 'ending', url: `${NOW}?dev=1`, stars: NEARLY, run: win(49) },
   { name: 'shop-lamp', url: NOW, stars: PLAYER, run: shop() },
   { name: 'shop-walker', url: NOW, stars: PLAYER, run: shop('Walker') },
