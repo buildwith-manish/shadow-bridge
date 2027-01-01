@@ -24,6 +24,7 @@ import './ui/chapter.js';
 import './ui/ending.js';
 import './ui/settings.js';
 import './ui/shop.js';
+import './ui/howto.js';
 
 /* =====================================================================
  * MAIN LOOP: real time in, fixed simulation steps out.

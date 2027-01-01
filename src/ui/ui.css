@@ -134,3 +134,9 @@
 .shop-item small { color: var(--accent-gold); font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.14em; font-weight: 700; }
 .screen .shop-item button { width: 100%; margin-top: auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 6px; font-size: 0.85rem; flex: none; }
 .shop-note { color: var(--text-dim); font-size: 0.78rem; text-align: center; flex-shrink: 0; }
+
+/* How to play */
+.howto { list-style: none; display: flex; flex-direction: column; gap: 8px; counter-reset: step; }
+.howto li { counter-increment: step; position: relative; background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 10px 12px 10px 48px; }
+.howto li::before { content: counter(step); position: absolute; left: 12px; top: 10px; width: 24px; height: 24px; border-radius: 9px; background: rgba(45, 212, 191, 0.16); color: var(--accent-cyan); font-weight: 800; font-size: 0.8rem; display: flex; align-items: center; justify-content: center; }
+.howto p { color: #cbd5e1; font-size: 0.84rem; line-height: 1.4; margin-top: 2px; }
