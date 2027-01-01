@@ -295,6 +295,7 @@ function searchTwin({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, 
   const px = new Float64Array(L * size), py = new Float64Array(L * size); // the parked lamp at each node
   const locks = (s.dark || []).filter((w) => w.lock);
   const lockedLayer = (k) => locks.some((w) => walkerX((k - 1) * SLICE_TICKS) < w.to && walkerX(k * SLICE_TICKS) >= w.from);
+  const early = Math.max(0, ...shifts);
   const moves = offsets.slice().sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1]));
   let nodes = 0;
 
@@ -356,7 +357,8 @@ function searchTwin({ g, screenIndex, goClock, r, shifts, offsets, L, blocksAt, 
         if (edge(k, cellX(p), cellY(p), c, px[from], py[from])) take(to, from, px[from], py[from], 0);
       }
     }
-    if (!still && !locked && k >= 2) {
+    // a route that must hold with the finger `early` ticks ahead cannot swap sooner: that press would fall before GO
+    if (!still && !locked && k >= 2 && (k - 1) * SLICE_TICKS >= early) {
       const span = Math.ceil(reach / GRID) + 1;
       for (const id of frontier) {
         const plane = Math.floor(id / NC);

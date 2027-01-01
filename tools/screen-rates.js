@@ -7,7 +7,7 @@ import { validateLevel } from '../src/core/compile.js';
 import { playBot } from './bots/play.js';
 import { makeCiBot, ciSeed, REACTS } from './bots/ci-bots.js';
 import { solveScreen } from './bots/solver.js';
-import { measureWindow } from './bots/window.js';
+import { measureWindow, measureTrapWindow } from './bots/window.js';
 import { CANDS } from './screen-cands.js';
 import { runGame } from '../src/core/run.js';
 import { tracker, staticSolutionExists } from '../tests/helpers.js';
@@ -38,6 +38,7 @@ if (name === 'twin410') {
   const res = searchScreen(gameAtScreen(lv, 0), 0, 1, { speedFrac: 0.85, shift: 9 });
   const route = { screen: 0, goClock: 1, slice: SLICE_TICKS, path: res.path, ...extras(res) };
   const reps = res.found ? [-9, -4, 0, 4, 9].map((d) => `${d}:${replayScreen(lv, 0, route, { shift: d }).ok}`).join(' ') : '';
+  say(`rates ${name}w`, `window ${JSON.stringify(measureTrapWindow(lv, 0))}`);
   say(`rates ${name}`, `found ${res.found} swaps ${JSON.stringify(res.swaps || [])} replay ${reps}`);
   process.exit(0);
 }
