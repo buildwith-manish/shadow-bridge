@@ -10,7 +10,7 @@ export const PER_STAR = 5;
 export const PER_CHAPTER = 50;
 export const FOR_GAME = 200;
 export const CHAPTER_SIZE = 5;
-export const DEFAULT_SETTINGS = { sound: true, music: true, vibration: true, reducedMotion: null }; // null = follow the device
+export const DEFAULT_SETTINGS = { sound: true, music: true, vibration: true, reducedMotion: null, leftHanded: false }; // null = follow the device
 
 const clamp = (v) => Math.max(0, Math.min(3, Math.floor(Number(v)) || 0));
 const object = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});

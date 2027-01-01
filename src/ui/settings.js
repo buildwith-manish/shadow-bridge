@@ -1,4 +1,5 @@
 import { applyMotion, calm, sfxClick } from '../audio.js';
+import { applyHand } from '../dom.js';
 import { loadLevel } from '../flow.js';
 import { profile } from '../save.js';
 import { exportPlayData } from '../telemetry.js';
@@ -32,6 +33,8 @@ register('settings', {
         toggle('Vibration', canBuzz ? 'A short buzz on falls and wins' : 'Not available on this phone', canBuzz && s.vibration, set('vibration'), !canBuzz),
         toggle('Reduced motion', s.reducedMotion === null ? 'Following your phone' : 'Less movement in menus and effects', calm.matches,
           (v) => { profile.setSetting('reducedMotion', v); applyMotion(); }),
+        toggle('Left-handed', 'GO on the left when the phone is sideways', s.leftHanded,
+          (v) => { profile.setSetting('leftHanded', v); applyHand(v); }),
         exportBtn,
         button('btn-secondary setting danger', 'Reset progress', () => confirm({
           title: 'Reset all progress?',

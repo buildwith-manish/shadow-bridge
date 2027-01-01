@@ -120,6 +120,15 @@ test('reset erases progress, coins and purchases but keeps settings', () => {
   assert.equal(p.coins(), 175, 'nothing is still owed for the erased purchase');
 });
 
+test('left-handed is off at first, and is saved with the other settings', () => {
+  const storage = memory({ [META_KEY]: JSON.stringify({ settings: { sound: false } }) }); // a save from before the setting
+  const p = make(storage);
+  assert.equal(p.settings.leftHanded, false);
+  p.setSetting('leftHanded', true);
+  assert.equal(make(storage).settings.leftHanded, true);
+  assert.equal(make(storage).settings.sound, false);
+});
+
 test('broken or blocked storage never throws', () => {
   const bad = make(memory({ [STARS_KEY]: '{oops', [META_KEY]: '[1]' }));
   assert.equal(bad.coins(), 0);
