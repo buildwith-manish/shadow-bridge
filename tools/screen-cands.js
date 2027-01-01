@@ -24,17 +24,13 @@ const small = { bw: 60, period: 2.4, shut: 0.6 };
 const lay3 = (gap, a, b) => over(48, 3, { gap: { x0: gap[0], x1: gap[1] }, blocks: [block(a[0], a[1], a[2], 26), block(b[0], b[1], b[2], 26)] });
 const rawLay = (gap, a, b, m0, m1, x = 660, y = 90) => br({ ...two(gap[0], gap[1], 330, 100, a, b), traps: [biter(0, 0, 250, m0), biter(1, 0, 420, m1)] }, { twinLight: { x, y } });
 const S = { bw: 60, period: 2.4, shut: 0.6 };
+const m1 = (gap, blocks, mouth) => br({ gap, light: [330, 90], zone: ZONE, blocks, traps: [{ ...biter(mouth[0], mouth[1], mouth[2], { bw: mouth[3], period: 2.4, shut: 0.6 }) }],
+  moths: [moth({ at: 420, dir: 'right', speed: 70, stay: 1.6 })] });
 export const CANDS = {
-  R3a: c(48, park(3, 130, 150)),
-  R3b: c(48, park(3, 830, 150)),
-  R3c: c(48, park(3, 830, 26)),
-  R3d: c(48, park(3, 360, 150)),
-  R3e: c(48, rawLay([240, 720], [285, 195, 130], [565, 195, 130], S, { ...S, bx: 60 })),
-  R3f: c(48, rawLay([230, 710], [275, 190, 115], [550, 190, 120], S, { ...S, bx: 55 })),
-  R3g: c(48, rawLay([240, 720], [285, 200, 120], [560, 215, 125], S, { ...S, bx: 60 }, 180, 60)),
-  R3h: c(48, rawLay([230, 720], [280, 255, 120], [560, 180, 140], S, { ...S, bx: 70 })),
-  N48e: c(48, { ...M, traps: [biter(0, 70, 250, { bw: 95, period: 2.4, shut: 0.7 })] }),
-  N48f: c(48, { ...M, traps: [biter(1, 80, 400, { bw: 100, period: 1.7, shut: 0.9 })] }),
-  WIN46: { level: 46, screen: all4() },
-  L46a: { level: 46, screen: all4(), quick: true }
+  V1: c(48, m1([240, 700], [block(300, 250, 150, 26), block(450, 180, 250, 26)], [0, 40, 250, 80])),
+  V2: c(48, m1([240, 700], [block(290, 185, 230, 26), block(505, 248, 195, 26)], [0, 70, 250, 80])),
+  V3: c(48, m1([230, 710], [block(295, 245, 150, 26), block(440, 190, 160, 26), block(590, 245, 100, 26)], [0, 50, 250, 80])),
+  V4: c(48, m1([240, 690], [block(300, 190, 180, 26), block(470, 250, 220, 26)], [1, 70, 420, 80])),
+  V5: c(48, m1([240, 700], [block(300, 185, 210, 26), block(500, 165, 200, 26)], [0, 70, 250, 90])),
+  V6: c(48, m1([260, 720], [block(310, 255, 190, 26), block(520, 195, 180, 26)], [0, 60, 280, 95]))
 };
