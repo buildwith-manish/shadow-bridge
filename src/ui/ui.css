@@ -73,7 +73,9 @@
   .home-top { max-width: 900px; }
   .home-main { flex-direction: row; align-items: center; }
   .home-art { align-self: stretch; justify-content: flex-end; gap: 6px; } /* the scene ends level with the buttons */
-  .home-menu { width: 44%; max-width: 340px; justify-content: flex-end; align-self: flex-end; }
+  .home-menu .menu-row { gap: 6px; }
+  .home-menu .menu-row button { font-size: 0.8rem; }
+  .home-menu { width: 48%; max-width: 340px; justify-content: flex-end; align-self: flex-end; }
   .game-title { font-size: 1.3rem; }
 }
 

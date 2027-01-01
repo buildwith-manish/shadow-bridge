@@ -24,7 +24,17 @@ for (const [size, viewport] of Object.entries(SIZES)) {
   page.on('pageerror', (e) => fail(`page error ${e.message}`));
   page.on('console', (m) => { if (m.type() === 'error') fail(`console ${m.text()}`); });
   const pause = (ms = 450) => page.waitForTimeout(ms);
-  const shot = async (what) => { await pause(); await page.screenshot({ path: `${OUT}/${what}-${size}.jpg`, type: 'jpeg', quality: 70 }); };
+  /** Chromium sometimes cannot take a picture right after a page opens: that one error gets a second try. */
+  const picture = async (what) => {
+    const options = { path: `${OUT}/${what}-${size}.jpg`, type: 'jpeg', quality: 70 };
+    await page.screenshot(options).catch(async (e) => {
+      if (!e.message.includes('Unable to capture screenshot')) throw e;
+      console.log(`${size} ${what}: second try for the picture`);
+      await page.waitForTimeout(300);
+      await page.screenshot(options);
+    });
+  };
+  const shot = async (what) => { await pause(); await picture(what); };
   const expect = (ok, msg) => { if (!ok) fail(msg); };
   const top = () => page.locator('#ui > .screen:not(.leaving)').last();
   const tap = async (name) => { await top().getByRole('button', { name }).first().click(); await pause(320); };
@@ -46,6 +56,18 @@ for (const [size, viewport] of Object.entries(SIZES)) {
       });
     });
     for (const b of bad) fail(`${where}: ${b}`);
+    const tight = await page.evaluate(() => {
+      const screens = [...document.querySelectorAll('#ui > .screen:not(.leaving)')];
+      const host = screens.length ? screens[screens.length - 1] : document.querySelector('.app-shell');
+      return [...host.querySelectorAll('button')].filter((b) => {
+        const r = b.getBoundingClientRect();
+        const range = document.createRange();
+        range.selectNodeContents(b);
+        const t = range.getBoundingClientRect();
+        return r.width && t.width && (t.left < r.left + 3 || t.right > r.right - 3);
+      }).map((b) => b.textContent.trim());
+    });
+    for (const b of tight) fail(`${where}: the label of "${b}" touches the edge of its button`);
     const clipped = await page.evaluate(() => [...document.querySelectorAll('#ui .modal-card, #ui .home-main')].some((c) => c.scrollHeight > c.clientHeight + 2));
     expect(!clipped, `${where}: content does not fit without scrolling`);
   };
@@ -92,7 +114,7 @@ for (const [size, viewport] of Object.entries(SIZES)) {
 
   try {
     await page.goto(URL, { waitUntil: 'commit' });
-    await page.screenshot({ path: `${OUT}/loading-${size}.jpg`, type: 'jpeg', quality: 70 });
+    await picture('loading');
     await page.waitForSelector('.screen-home');
     await page.waitForSelector('#loading', { state: 'detached' });
     await look('home-new');

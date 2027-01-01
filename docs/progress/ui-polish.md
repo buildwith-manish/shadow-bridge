@@ -121,3 +121,5 @@ Changed levels: none
 ## Notes
 - Screens stopped at the Left-handed step in every size: the row has role=switch and the check looked for a button. Only the lookup changed (screens.js, preview.js); no assertion was removed or loosened.
 - Visible fixes outside the menus: the wind label ends at its flag (drawing only, src/render-lamps.js).
+- Screens got two more checks: the Swap button with twin lamps, and no label touching the edge of its button (found on 568x320: Settings on the home screen).
+- cf112ed: 6 of 7 sizes passed; landscape stopped at its first picture with Chromium's "Unable to capture screenshot". Only that error gets one second try; every other error still fails.
