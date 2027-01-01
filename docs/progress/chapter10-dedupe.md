@@ -75,3 +75,22 @@ Missed:
   If a session ends first: read the latest Verify run with scope=all in Actions and its report job.
 - R5: commit 32131df: Check run 53108806507 and Deploy run 53108806547 passed (chapter 10 is live). Verify scope=all,
   max_reruns=50: run 53108814127, started 07:51 UTC. Stale Verify #109 was cancelled.
+
+## Results, Verify run 53108814127 (commit 32131df, scope=all)
+
+All jobs passed except windows L38 s8 (slow: 65-108 min in earlier runs), still running when this was written.
+Its result and the report land in bots-results.md when the run ends. All solve jobs, unit tests and build passed;
+no soft-locks. Death targets: only level 26 misses (accepted). Order dips (same formula as monotonic-check.js):
+only 24, 26, 38 (accepted). Level 29 sits on its lower limit (medium median 7 at 300 runs, 6 at 60).
+
+| Level | Median deaths strong/medium/weak | Gave up of 300 (probe, same seeds as verify reruns) |
+|---|---|---|
+| 46 | 13 / 13 / 13 (60 runs) | see run 53111223154 |
+| 47 | 15 / 15 / 16 | 1 / 0 / 1 |
+| 48 | 14 / 15 / 14 | 1 / 2 / 5 |
+| 49 | 15 / 14 / 15 | 0 / 1 / 4 |
+| 50 | 16 / 17 / 17 | 0 / 1 / 3 |
+
+Open for the owner:
+1. tests/twin-window.test.js still has `shift: 9` (from 665817f). The original claim is false (see R3).
+2. The engine default CONFIG.TWIN_ZONE (R2): keep it, or put the zone in the test and remove the default.
