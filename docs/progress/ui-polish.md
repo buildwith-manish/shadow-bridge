@@ -59,8 +59,8 @@ Owner replied "continue next" after step 1; taken as approval of the proposed de
 1. [done] Inventory, screenshot workflow, preview. (2e36cbf, e31cf19)
 2. [done 3c2ebe2] Save, coins and purchases: src/profile.js, src/cosmetics.js, src/save.js, tests/profile.test.js.
 3. [done 198c593] UI shell (src/ui/shell.js), loading, home (src/ui/home.js, scene.js), shared art (src/art.js), sounds, music, vibration, reduced motion.
-4. [done] Confirm popups (src/ui/confirm.js).
-5. [ ] Level map
+4. [done 0454c2b] Confirm popups (src/ui/confirm.js).
+5. [done] Level map (src/ui/map.js); old level select removed.
 6. [ ] In game + pause
 7. [ ] Level complete
 8. [ ] Chapter complete

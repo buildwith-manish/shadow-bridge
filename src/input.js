@@ -3,7 +3,7 @@ import { toFinger, viewY } from './core/controls.js';
 import { canvas, swapBtn, retryBtn, goBtn, restartBtn, victoryModal, modalReplayBtn, modalNextBtn } from './dom.js';
 import { ensureAudio, sfxClick } from './audio.js';
 import { state } from './state.js';
-import { loadLevel, handleGoPressed, handleRetryPressed, handleRestartPressed, closeLevelSelect } from './flow.js';
+import { loadLevel, handleGoPressed, handleRetryPressed, handleRestartPressed } from './flow.js';
 import { view } from './canvas.js';
 import { ui } from './ui/shell.js';
 import { ALL_LEVELS as LEVELS, DEV } from './data/all.js';

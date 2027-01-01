@@ -73,3 +73,16 @@
   .home-menu { width: 44%; max-width: 340px; justify-content: flex-end; align-self: flex-end; }
   .game-title { font-size: 1.3rem; }
 }
+
+/* Level map */
+.chapter { background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 10px; flex-shrink: 0; }
+.chapter.done { border-color: rgba(251, 191, 36, 0.5); }
+.chapter.current { border-color: rgba(45, 212, 191, 0.65); }
+.chapter-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.chapter-stars { color: var(--accent-gold); font-size: 0.8rem; font-weight: 700; }
+.chapter-levels { display: grid; grid-template-columns: repeat(5, minmax(48px, 1fr)); gap: 6px; }
+.map-level { appearance: none; min-height: 56px; min-width: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 12px; border: 1px solid var(--border-subtle); background: var(--btn-surface); color: var(--text-main); font: 800 1rem inherit; font-family: inherit; cursor: pointer; transition: transform 0.12s ease; }
+.map-level .stars { font-size: 0.6rem; }
+.map-level.done { border-color: rgba(251, 191, 36, 0.8); }
+.map-level.current { border-color: #a5f3fc; background: rgba(45, 212, 191, 0.18); box-shadow: 0 0 18px rgba(45, 212, 191, 0.55); }
+.map-level.locked { color: var(--text-dim); }

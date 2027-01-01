@@ -10,56 +10,21 @@ import { ALL_LEVELS as LEVELS } from './data/all.js';
 /* =====================================================================
  * LEVEL MANAGEMENT & UI FLOW
  * ===================================================================== */
-const PAGE_SIZE = 12;
-let page = 0;
-const levelSelect = document.getElementById('levelSelect');
 const totalStars = () => bestStars.reduce((a, b) => a + b, 0);
 
-function makeButton(className, text, onClick) {
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = className;
-  btn.textContent = text;
-  btn.addEventListener('click', () => { sfxClick(); onClick(); });
-  return btn;
+/** Is there something in this level that leaving would lose? */
+export function midLevel() {
+  const g = state.game;
+  return !!g && g.mode !== 'VICTORY' && (g.mode !== 'READY' || g.checkpoint > 0 || g.deaths > 0);
 }
 
 export function renderLevelPills() {
-  levelPillsEl.replaceChildren(makeButton('lvl-pill', `☰ Levels · ${totalStars()}★`, openLevelSelect));
-}
-
-export function openLevelSelect() {
-  page = Math.floor(state.levelIndex / PAGE_SIZE);
-  renderLevelSelect();
-  levelSelect.classList.add('visible');
-}
-
-export function closeLevelSelect() {
-  levelSelect.classList.remove('visible');
-}
-
-function renderLevelSelect() {
-  const pages = Math.ceil(LEVELS.length / PAGE_SIZE);
-  const grid = document.createElement('div');
-  grid.className = 'level-grid';
-  LEVELS.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).forEach((lvl, i) => {
-    const idx = page * PAGE_SIZE + i;
-    const stars = bestStars[idx];
-    const btn = makeButton('lvl-pill' + (idx === state.levelIndex ? ' active' : ''), '', () => loadLevel(idx));
-    btn.title = lvl.title;
-    btn.innerHTML = `<span>${lvl.id}</span><span class="pill-stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</span>`;
-    grid.appendChild(btn);
-  });
-
-  const nav = document.createElement('div');
-  nav.className = 'level-nav';
-  const turn = (d) => () => { page += d; renderLevelSelect(); };
-  const prev = makeButton('btn-secondary', '‹', turn(-1));
-  const next = makeButton('btn-secondary', '›', turn(1));
-  prev.disabled = page === 0;
-  next.disabled = page >= pages - 1;
-  nav.append(prev, `${page + 1} / ${pages}`, next, makeButton('btn-secondary', 'Close', closeLevelSelect));
-  levelSelect.replaceChildren(grid, nav);
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'lvl-pill';
+  btn.textContent = `☰ Levels · ${totalStars()}★`;
+  btn.addEventListener('click', () => { sfxClick(); ui.push('map'); });
+  levelPillsEl.replaceChildren(btn);
 }
 
 const cache = { key: '', deaths: -1, retryDisabled: null, goDisabled: null, goGlow: null, status: '' };
@@ -107,7 +72,6 @@ export function loadLevel(idx) {
   state.levelIndex = Math.max(0, Math.min(LEVELS.length - 1, idx));
   state.game = createGame(LEVELS[state.levelIndex]);
   victoryModal.classList.remove('visible');
-  closeLevelSelect();
   state.pointer.active = false;
   state.pointer.id = null;
   state.pointer.target = null;

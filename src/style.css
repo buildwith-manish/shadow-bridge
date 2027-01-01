@@ -528,12 +528,6 @@ canvas#gameCanvas.dragging {
 }
 
 
-.level-select { flex-direction: column; gap: 12px; overflow-y: auto; justify-content: safe center; }
-.level-grid { display: grid; grid-template-columns: repeat(4, minmax(48px, 72px)); gap: 8px; }
-.level-grid .lvl-pill { padding: 8px 4px; font-size: 1rem; }
-.level-nav { display: flex; align-items: center; gap: 10px; }
-.level-nav button:disabled { opacity: 0.4; }
-
 /* The true ending (level 50) */
 .modal-backdrop.golden .modal-card {
   border-color: rgba(251, 191, 36, 0.9);
