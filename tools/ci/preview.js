@@ -8,6 +8,11 @@ const NOW = 'http://localhost:4173/';
 const BEFORE = 'http://localhost:4174/';
 const OUT = 'screens';
 const SIZES = { portrait: { width: 360, height: 640 }, landscape: { width: 640, height: 360 } };
+// The wind label (level 13, the 'game' scene) and the loading screen are also wanted at the other sizes screens.js walks.
+const EXTRA = {
+  tiny: { width: 320, height: 568 }, tall: { width: 412, height: 915 }, wide: { width: 915, height: 412 },
+  short: { width: 568, height: 320 }, tablet: { width: 1024, height: 768 }
+};
 const save = (ids, stars) => JSON.stringify(Object.fromEntries(ids.map((id) => [id, stars(id)])));
 const upTo = (n) => Array.from({ length: n }, (_, i) => i + 1);
 const PLAYER = save(upTo(12), (id) => (id % 3 === 2 ? 2 : 3));
@@ -66,7 +71,7 @@ const SCENES = [
 
 mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch();
-for (const [size, viewport] of Object.entries(SIZES)) {
+for (const [size, viewport] of Object.entries({ ...SIZES, ...EXTRA })) {
   const open = async (stars) => {
     const context = await browser.newContext({ viewport, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
     if (stars) await context.addInitScript((s) => localStorage.setItem('shadowBridgeStarsV3', s), stars);
@@ -89,6 +94,7 @@ for (const [size, viewport] of Object.entries(SIZES)) {
   await loading.context.close();
 
   for (const scene of SCENES) {
+    if (EXTRA[size] && scene.name !== 'game') continue;
     const { context, page } = await open(scene.stars);
     try {
       await page.goto(scene.url);
