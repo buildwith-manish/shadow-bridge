@@ -18,7 +18,7 @@ register('pause', {
       el('h2', 'modal-title', `Level ${LEVELS[state.levelIndex].id}`),
       el('div', 'pause-grid',
         button('btn-primary', 'Resume ▶', () => ui.back()),
-        button('btn-secondary', '↻ Restart level', () => leave('Restart this level?', 'Restart', () => { ui.close(); loadLevel(state.levelIndex); })),
+        button('btn-secondary', '↻ Restart', () => leave('Restart this level?', 'Restart', () => { ui.close(); loadLevel(state.levelIndex); })),
         button('btn-secondary', '☰ Levels', () => ui.push('map')),
         button('btn-secondary', '⚙ Settings', () => ui.push('settings')),
         button('btn-secondary', '? How to play', () => ui.push('howto')),

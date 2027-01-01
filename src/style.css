@@ -82,11 +82,14 @@ html, body {
 
 .level-subtitle {
   font-size: 0.8rem;
+  line-height: 1.2;
   color: var(--text-dim);
-  white-space: nowrap;
   max-width: 100%;
   overflow: hidden;
-  text-overflow: ellipsis;
+  /* a long level name takes a second line instead of being cut off */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .stats-group {
@@ -135,11 +138,13 @@ html, body {
   justify-content: center;
   cursor: pointer;
   font-size: 0.9rem;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease;
 }
 
 .icon-btn:active {
   transform: scale(0.96);
+  background: var(--btn-surface-hover);
+  color: var(--text-main);
 }
 
 .pause-bars {
@@ -156,9 +161,11 @@ html, body {
   white-space: nowrap;
 }
 
-.icon-btn:hover {
-  background: var(--btn-surface-hover);
-  color: var(--text-main);
+@media (hover: hover) {
+  .icon-btn:hover {
+    background: var(--btn-surface-hover);
+    color: var(--text-main);
+  }
 }
 
 .hint-bar {
@@ -288,8 +295,10 @@ canvas#gameCanvas.dragging {
   color: var(--text-main);
 }
 
-.btn-secondary:hover {
-  background: var(--btn-surface-hover);
+@media (hover: hover) {
+  .btn-secondary:hover {
+    background: var(--btn-surface-hover);
+  }
 }
 
 .btn-primary {
@@ -299,12 +308,23 @@ canvas#gameCanvas.dragging {
   flex: 1;
 }
 
-.btn-primary:hover {
-  filter: brightness(1.08);
+@media (hover: hover) {
+  .btn-primary:hover {
+    filter: brightness(1.08);
+  }
 }
 
 .btn-secondary:active, .btn-primary:active {
   transform: scale(0.97);
+}
+
+/* A press shows on a touch screen too, where there is no hover. */
+.btn-secondary:active:not(:disabled) {
+  background: var(--btn-surface-hover);
+}
+
+.btn-primary:active:not(:disabled) {
+  filter: brightness(1.12);
 }
 
 /* Bottom Controls Dock */
@@ -339,13 +359,17 @@ canvas#gameCanvas.dragging {
   transition: transform 0.1s ease, background 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
 }
 
-.ctrl-btn:hover:not(:disabled) {
-  background: var(--btn-surface-hover);
-  border-color: rgba(148, 163, 184, 0.32);
+@media (hover: hover) {
+  .ctrl-btn:hover:not(:disabled) {
+    background: var(--btn-surface-hover);
+    border-color: rgba(148, 163, 184, 0.32);
+  }
 }
 
 .ctrl-btn:active:not(:disabled) {
   transform: scale(0.96);
+  background: var(--btn-surface-hover);
+  border-color: rgba(148, 163, 184, 0.32);
 }
 
 .ctrl-btn:disabled {
@@ -357,14 +381,23 @@ canvas#gameCanvas.dragging {
   display: none;
 }
 
-/* Restart is quieter than the rest, so that it is not pressed by mistake. */
-.controls-bar #restartBtn:not(:hover) {
+/* Restart is quieter than the rest, so that it is not pressed by mistake. It lights up under a mouse or a finger only:
+ * a hover that sticks after a tap on a touch screen no longer leaves it lit. */
+.controls-bar #restartBtn {
   background: transparent;
   border-color: transparent;
-}
-.controls-bar #restartBtn {
   color: var(--text-dim);
   font-weight: 600;
+}
+.controls-bar #restartBtn:active:not(:disabled) {
+  background: var(--btn-surface-hover);
+  border-color: rgba(148, 163, 184, 0.32);
+}
+@media (hover: hover) {
+  .controls-bar #restartBtn:hover:not(:disabled) {
+    background: var(--btn-surface-hover);
+    border-color: rgba(148, 163, 184, 0.32);
+  }
 }
 
 /* Twin lamps: Swap sits above the dock, over the empty ground, so GO keeps its size and its place in the centre. */
@@ -405,12 +438,15 @@ canvas#gameCanvas.dragging {
   animation: goPulse 1.6s ease-in-out infinite;
 }
 
-.go-btn:hover:not(:disabled) {
-  filter: brightness(1.07);
+@media (hover: hover) {
+  .go-btn:hover:not(:disabled) {
+    filter: brightness(1.07);
+  }
 }
 
 .go-btn:active:not(:disabled) {
   transform: scale(0.96);
+  filter: brightness(1.15);
 }
 
 .go-btn:disabled {
@@ -504,7 +540,7 @@ canvas#gameCanvas.dragging {
   .top-bar { grid-area: top; flex-direction: column; justify-content: flex-start; gap: 10px; padding: 4px 2px; text-align: center; }
   .brand-group { flex: 0 0 auto; align-items: center; gap: 2px; max-width: 100%; }
   .level-title { font-size: 0.72rem; }
-  .level-subtitle { font-size: 0.64rem; white-space: normal; max-height: 2.6em; }
+  .level-subtitle { font-size: 0.64rem; }
   .move-badge { flex-direction: column; gap: 2px; padding: 4px; font-size: 0.66rem; }
   .par-stars { font-size: 0.6rem; }
   .hint-bar { grid-area: hint; }

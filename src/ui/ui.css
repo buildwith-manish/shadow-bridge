@@ -45,11 +45,13 @@
 .dock .btn-primary { max-width: 260px; margin-left: auto; }
 
 .screen .btn-primary, .screen .btn-secondary { min-height: 48px; min-width: 48px; font-family: inherit; }
+.screen button { transition: transform 0.12s ease, filter 0.15s ease, background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease; }
 .screen button:active:not(:disabled) { transform: scale(0.96); }
+.screen .btn-primary, .screen .btn-secondary { white-space: nowrap; }
 .screen button:disabled { opacity: 0.4; }
 .screen button:focus-visible, .app-shell button:focus-visible { outline: 2px solid var(--accent-cyan-bright); outline-offset: 2px; }
 
-.coin-chip, .star-total { display: inline-flex; align-items: center; gap: 6px; background: rgba(15, 23, 42, 0.7); border: 1px solid var(--border-subtle); border-radius: 9px; padding: 5px 10px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.coin-chip, .star-total { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; line-height: 1; background: rgba(15, 23, 42, 0.7); border: 1px solid var(--border-subtle); border-radius: 9px; padding: 5px 10px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .coin { width: 13px; height: 13px; border-radius: 50%; background: radial-gradient(circle, #fffbeb 20%, #fbbf24 60%, #d97706 100%); box-shadow: 0 0 8px rgba(251, 191, 36, 0.7); }
 .star-total { color: var(--accent-gold); }
 .stars .star-on { color: var(--accent-gold); text-shadow: 0 0 12px rgba(251, 191, 36, 0.5); }
@@ -68,6 +70,7 @@
 .menu-row button { padding-left: 4px; padding-right: 4px; font-size: 0.86rem; }
 
 @media (orientation: landscape) and (max-height: 520px) {
+  .home-top { max-width: 900px; }
   .home-main { flex-direction: row; align-items: center; }
   .home-art { align-self: stretch; gap: 6px; }
   .home-menu { width: 44%; max-width: 340px; justify-content: flex-end; align-self: flex-end; }
@@ -79,6 +82,7 @@
 .chapter.done { border-color: rgba(251, 191, 36, 0.5); }
 .chapter.current { border-color: rgba(45, 212, 191, 0.65); }
 .chapter-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.chapter-head .modal-tag { margin-bottom: 0; }
 .chapter-stars { color: var(--accent-gold); font-size: 0.8rem; font-weight: 700; }
 .chapter-levels { display: grid; grid-template-columns: repeat(5, minmax(48px, 1fr)); gap: 6px; }
 .map-level { appearance: none; min-height: 56px; min-width: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 12px; border: 1px solid var(--border-subtle); background: var(--btn-surface); color: var(--text-main); font: 800 1rem inherit; font-family: inherit; cursor: pointer; transition: transform 0.12s ease; }
@@ -86,11 +90,21 @@
 .map-level.done { border-color: rgba(251, 191, 36, 0.8); }
 .map-level.current { border-color: #a5f3fc; background: rgba(45, 212, 191, 0.18); box-shadow: 0 0 18px rgba(45, 212, 191, 0.55); }
 .map-level.locked { color: var(--text-dim); }
+.map-level:active:not(:disabled) { background: var(--btn-surface-hover); }
 
 /* Pause */
 .screen .modal-card { max-height: 100%; overflow-y: auto; touch-action: pan-y; }
 .pause-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
-.pause-grid .btn-primary { grid-column: 1 / -1; min-height: 56px; }
+.pause-grid button { padding-left: 6px; padding-right: 6px; }
+.pause-grid .btn-primary, .pause-grid button:last-child { grid-column: 1 / -1; }
+.pause-grid .btn-primary { min-height: 56px; }
+/* Landscape phones: three buttons, then two, so that no row has a hole in it. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .screen-pause .modal-card { max-width: 440px; }
+  .pause-grid { grid-template-columns: repeat(6, 1fr); }
+  .pause-grid button { grid-column: span 2; }
+  .pause-grid button:nth-child(5), .pause-grid button:last-child { grid-column: span 3; }
+}
 
 /* Level, chapter and game complete */
 .coin-line { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 14px; }
@@ -98,11 +112,12 @@
 .result-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .result-actions .btn-primary { grid-column: 1 / -1; min-height: 56px; }
 @media (max-height: 420px) {
-  .screen .modal-card { padding: 10px 18px; }
+  .screen .modal-card { padding: 14px 18px; }
   .screen .modal-stars { font-size: 1.6rem; margin: 0 0 4px; }
   .screen .modal-detail { margin-bottom: 8px; }
   .screen .coin-line { margin-bottom: 8px; }
-  .screen .result-actions { grid-template-columns: 1.6fr 1fr 1fr; }
+  .screen .result-actions { grid-template-columns: 1.3fr 1fr 1fr; }
+  .screen .result-actions button { padding-left: 6px; padding-right: 6px; }
   .screen .result-actions .btn-primary { grid-column: auto; min-height: 48px; }
 }
 .chapter-summary { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 10px; }
@@ -116,7 +131,9 @@
 /* Settings */
 .screen .setting { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; flex-shrink: 0; text-align: left; }
 .setting-text { display: flex; flex-direction: column; gap: 2px; }
+.screen .setting { white-space: normal; }
 .setting-text small { font-size: 0.75rem; font-weight: 500; color: var(--text-dim); }
+.setting-icon { flex-shrink: 0; width: 46px; display: flex; justify-content: center; color: var(--text-dim); }
 .switch { position: relative; flex-shrink: 0; width: 46px; height: 26px; border-radius: 14px; background: rgba(15, 23, 42, 0.9); border: 1px solid var(--border-subtle); transition: background 0.2s ease; }
 .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--text-dim); transition: transform 0.2s ease; }
 .switch.on { background: linear-gradient(135deg, #14b8a6, #0ea5e9); }
@@ -127,6 +144,7 @@
 /* Shop */
 .shop-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: 100%; max-width: 560px; flex-shrink: 0; }
 .screen .shop-tabs .tab { padding: 0 2px; font-size: 0.85rem; }
+.shop-item strong { line-height: 1.2; }
 .screen .tab.active { background: rgba(45, 212, 191, 0.16); border-color: rgba(45, 212, 191, 0.65); color: #ecfeff; }
 .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
 .shop-item { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px; background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: 16px; font-size: 0.85rem; text-align: center; }
@@ -145,7 +163,8 @@
   .screen-shop .dock { grid-area: dock; width: auto; padding: 0; background: none; border: 0; }
   .shop-item { position: relative; gap: 4px; }
   .shop-item canvas { max-width: 96px; }
-  .shop-item small { position: absolute; top: 12px; left: 0; right: 0; }
+  /* the Reward label is a small tag in the corner of the card, clear of the picture */
+  .shop-item small { position: absolute; top: 5px; right: 5px; padding: 2px 5px; font-size: 0.5rem; letter-spacing: 0.1em; background: rgba(7, 10, 18, 0.88); border: 1px solid rgba(251, 191, 36, 0.45); border-radius: 9px; }
 }
 
 /* How to play */
