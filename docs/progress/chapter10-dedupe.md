@@ -73,3 +73,5 @@ Missed:
   16.48 against 15.36 on 49, so 50 is still the harder one. Round 2 not used.
 - R5: the src/ change alters the code hash, so every window is measured again; L38 s8 alone has taken 65-108 min.
   If a session ends first: read the latest Verify run with scope=all in Actions and its report job.
+- R5: commit 32131df: Check run 53108806507 and Deploy run 53108806547 passed (chapter 10 is live). Verify scope=all,
+  max_reruns=50: run 53108814127, started 07:51 UTC. Stale Verify #109 was cancelled.
