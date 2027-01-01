@@ -105,3 +105,9 @@
   .screen .result-actions { grid-template-columns: 1.6fr 1fr 1fr; }
   .screen .result-actions .btn-primary { grid-column: auto; min-height: 48px; }
 }
+.chapter-summary { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 10px; }
+.summary-level { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border: 1px solid rgba(251, 191, 36, 0.5); border-radius: 9px; background: var(--btn-surface); }
+.summary-level .stars { font-size: 0.6rem; }
+@media (max-height: 420px) {
+  .screen-chapter .modal-stars, .screen-chapter .modal-detail { display: none; }
+}

@@ -2,6 +2,7 @@ import { deathCountLabel, levelNameLabel, levelHintBar, levelSubLabel, parHintLa
 import { sfxClick } from './audio.js';
 import { profile } from './save.js';
 import { showCard } from './ui/result.js';
+import { CHAPTER_SIZE } from './profile.js';
 import { ui } from './ui/shell.js';
 import { state } from './state.js';
 import { createGame } from './core/game.js';
@@ -107,5 +108,7 @@ export function showResult() {
   const deaths = state.game.deaths;
   const stars = starsForDeaths(deaths);
   const gained = profile.recordClear(idx, stars);
-  showCard('complete', { idx, stars, deaths, gained });
+  const chapter = Math.floor(idx / CHAPTER_SIZE);
+  const chapterEnd = idx % CHAPTER_SIZE === CHAPTER_SIZE - 1 && idx < profile.mainCount && profile.chapterDone(chapter);
+  showCard(chapterEnd ? 'chapter' : 'complete', { idx, stars, deaths, gained });
 }
