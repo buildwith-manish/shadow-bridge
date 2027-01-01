@@ -86,53 +86,6 @@ html, body {
   text-overflow: ellipsis;
 }
 
-.level-pills {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.lvl-pill {
-  appearance: none;
-  border: 1px solid var(--border-subtle);
-  background: rgba(27, 36, 56, 0.75);
-  color: var(--text-dim);
-  border-radius: 9px;
-  padding: 4px 8px;
-  font-size: 0.76rem;
-  font-weight: 700;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  line-height: 1.05;
-  min-width: 34px;
-  transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-}
-
-.lvl-pill:hover {
-  background: var(--btn-surface-hover);
-  color: var(--text-main);
-}
-
-.lvl-pill.active {
-  background: rgba(45, 212, 191, 0.16);
-  border-color: rgba(45, 212, 191, 0.65);
-  color: #ecfeff;
-}
-
-.lvl-pill .pill-stars {
-  font-size: 0.56rem;
-  letter-spacing: -0.5px;
-  color: var(--accent-gold);
-  min-height: 8px;
-  margin-top: 1px;
-}
-
-.lvl-pill .pill-stars.empty {
-  color: rgba(148, 163, 184, 0.35);
-}
-
 .stats-group {
   display: flex;
   align-items: center;
@@ -169,15 +122,35 @@ html, body {
   border: 1px solid var(--border-subtle);
   background: var(--btn-surface);
   color: var(--text-dim);
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  font-family: inherit;
+  border-radius: 12px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   font-size: 0.9rem;
   transition: background 0.15s ease, color 0.15s ease;
+}
+
+.icon-btn:active {
+  transform: scale(0.96);
+}
+
+.pause-bars {
+  width: 14px;
+  height: 16px;
+  border-style: solid;
+  border-width: 0 4px;
+  border-color: var(--text-main);
+}
+
+.level-title {
+  font-size: 1rem;
+  font-weight: 800;
+  white-space: nowrap;
 }
 
 .icon-btn:hover {
@@ -464,20 +437,8 @@ canvas#gameCanvas.dragging {
     gap: 5px;
   }
   .top-bar {
-    flex-wrap: wrap;
     padding: 5px 8px;
     gap: 6px;
-  }
-  .level-subtitle {
-    display: none;
-  }
-  .brand-title {
-    font-size: 0.86rem;
-  }
-  .lvl-pill {
-    min-width: 30px;
-    padding: 3px 6px;
-    font-size: 0.72rem;
   }
   .move-badge {
     padding: 3px 8px;
@@ -490,7 +451,7 @@ canvas#gameCanvas.dragging {
   .ctrl-btn {
     min-width: 82px;
     padding: 0 12px;
-    height: 46px;
+    height: 48px;
     font-size: 0.82rem;
   }
   .go-btn {
@@ -514,12 +475,6 @@ canvas#gameCanvas.dragging {
   .controls-bar {
     padding: 4px 10px;
   }
-  .ctrl-btn {
-    height: 40px;
-  }
-  .go-btn {
-    height: 42px;
-  }
 }
 
 .reduce-motion *, .reduce-motion .go-btn.ready-glow {
@@ -535,3 +490,27 @@ canvas#gameCanvas.dragging {
 }
 .modal-backdrop.golden .modal-tag,
 .modal-backdrop.golden .modal-title { color: #fde68a; }
+
+/* Landscape phones: the controls move to side rails so the stage keeps its height and the thumbs keep the buttons. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .app-shell {
+    display: grid;
+    max-width: none;
+    grid-template-columns: 72px minmax(0, 1fr) 80px;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas: "top hint dock" "top stage dock";
+  }
+  .top-bar { grid-area: top; flex-direction: column; justify-content: flex-start; gap: 10px; padding: 8px 4px; text-align: center; }
+  .brand-group { flex-direction: column; gap: 2px; max-width: 100%; }
+  .level-title { font-size: 0.74rem; white-space: normal; }
+  .level-subtitle { font-size: 0.64rem; white-space: normal; max-height: 2.6em; }
+  .move-badge { flex-direction: column; gap: 2px; padding: 4px; font-size: 0.66rem; }
+  .par-stars { font-size: 0.6rem; }
+  .hint-bar { grid-area: hint; }
+  .stage-wrap { grid-area: stage; }
+  .controls-bar { grid-area: dock; flex-direction: column; justify-content: flex-end; gap: 10px; padding: 8px 4px; }
+  .controls-bar .ctrl-btn, .controls-bar .go-btn { flex: 0 0 auto; width: 100%; min-width: 0; padding: 0; }
+  .controls-bar .ctrl-btn { height: 52px; flex-direction: column; gap: 0; font-size: 0.68rem; }
+  .controls-bar .go-btn { height: 72px; flex-direction: column; gap: 2px; order: 2; }
+  .controls-bar #restartBtn { order: -1; }
+}

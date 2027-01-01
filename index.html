@@ -15,19 +15,18 @@
   <div class="app-shell">
     <!-- Header HUD -->
     <header class="top-bar">
-      <div class="brand-group">
-        <span class="brand-orb" aria-hidden="true"></span>
-        <span class="brand-title">SHADOW BRIDGE</span>
-        <span class="level-subtitle" id="levelNameLabel">Level 1 · First Cast</span>
-      </div>
+      <button class="icon-btn" id="pauseBtn" type="button" title="Pause (Esc)" aria-label="Pause"><span class="pause-bars" aria-hidden="true"></span></button>
 
-      <nav class="level-pills" id="levelPills" aria-label="Select Level"></nav>
+      <div class="brand-group">
+        <span class="level-title" id="levelNameLabel">Level 1</span>
+        <span class="level-subtitle" id="levelSubLabel">First Cast</span>
+      </div>
 
       <div class="stats-group">
         <div class="move-badge" title="Fewer deaths earn more stars">
           <span>Deaths</span>
           <strong id="deathCountLabel">0</strong>
-          <span class="par-stars" id="parHintLabel">★★★ ≤1</span>
+          <span class="par-stars" id="parHintLabel">★★★ ≤2</span>
         </div>
       </div>
     </header>

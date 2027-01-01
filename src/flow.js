@@ -1,4 +1,4 @@
-import { deathCountLabel, levelNameLabel, levelHintBar, levelPillsEl, parHintLabel, retryBtn, goBtn, victoryModal, modalTag, modalTitle, modalStars, modalDetail, modalNextBtn, canvas, swapBtn } from './dom.js';
+import { deathCountLabel, levelNameLabel, levelHintBar, levelSubLabel, parHintLabel, retryBtn, goBtn, victoryModal, modalTag, modalTitle, modalStars, modalDetail, modalNextBtn, canvas, swapBtn } from './dom.js';
 import { sfxClick } from './audio.js';
 import { bestStars, profile } from './save.js';
 import { ui } from './ui/shell.js';
@@ -18,15 +18,6 @@ export function midLevel() {
   return !!g && g.mode !== 'VICTORY' && (g.mode !== 'READY' || g.checkpoint > 0 || g.deaths > 0);
 }
 
-export function renderLevelPills() {
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'lvl-pill';
-  btn.textContent = `☰ Levels · ${totalStars()}★`;
-  btn.addEventListener('click', () => { sfxClick(); ui.push('map'); });
-  levelPillsEl.replaceChildren(btn);
-}
-
 const cache = { key: '', deaths: -1, retryDisabled: null, goDisabled: null, goGlow: null, status: '' };
 
 /** Cheap: only touches the DOM when something changed. Call every frame. */
@@ -41,7 +32,8 @@ export function syncControlsUI() {
   const key = `${state.levelIndex}:${g.screen}`;
   if (cache.key !== key) {
     cache.key = key;
-    levelNameLabel.textContent = `Level ${lvl.id} · ${lvl.title}` + (n > 1 ? ` · ${g.screen + 1}/${n}` : '');
+    levelNameLabel.textContent = `Level ${lvl.id}` + (n > 1 ? ` · ${g.screen + 1}/${n}` : '');
+    levelSubLabel.textContent = lvl.title;
     parHintLabel.textContent = '★★★ ≤2';
   }
   if (cache.deaths !== g.deaths) {
@@ -87,7 +79,6 @@ export function loadLevel(idx) {
   canvas.classList.remove('dragging');
   cache.key = '';
   cache.deaths = -1;
-  renderLevelPills();
   syncControlsUI();
 }
 
@@ -119,7 +110,6 @@ export function showVictoryModal() {
   const deaths = state.game.deaths;
   const earned = starsForDeaths(deaths);
   profile.recordClear(idx, earned);
-  renderLevelPills();
 
   const isLast = idx === LEVELS.length - 1;
   modalTag.textContent = isLast ? `All ${LEVELS.length} Bridges Crossed` : `Level ${lvl.id} Clear`;

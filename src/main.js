@@ -19,6 +19,7 @@ import { ui } from './ui/shell.js';
 import './ui/home.js';
 import './ui/confirm.js';
 import './ui/map.js';
+import './ui/pause.js';
 
 /* =====================================================================
  * MAIN LOOP: real time in, fixed simulation steps out.

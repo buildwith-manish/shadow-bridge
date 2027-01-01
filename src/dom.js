@@ -8,7 +8,8 @@ export const canvasFrame = document.getElementById('canvasFrame');
 
 export const levelNameLabel = document.getElementById('levelNameLabel');
 export const levelHintBar = document.getElementById('levelHintBar');
-export const levelPillsEl = document.getElementById('levelPills');
+export const levelSubLabel = document.getElementById('levelSubLabel');
+export const pauseBtn = document.getElementById('pauseBtn');
 export const deathCountLabel = document.getElementById('deathCountLabel');
 export const parHintLabel = document.getElementById('parHintLabel');
 export const swapBtn = document.getElementById('swapBtn');

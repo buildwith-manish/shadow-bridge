@@ -1,6 +1,6 @@
 import { CONFIG } from './config.js';
 import { toFinger, viewY } from './core/controls.js';
-import { canvas, swapBtn, retryBtn, goBtn, restartBtn, victoryModal, modalReplayBtn, modalNextBtn } from './dom.js';
+import { canvas, swapBtn, retryBtn, goBtn, restartBtn, victoryModal, modalReplayBtn, modalNextBtn, pauseBtn } from './dom.js';
 import { ensureAudio, sfxClick } from './audio.js';
 import { state } from './state.js';
 import { loadLevel, handleGoPressed, handleRetryPressed, handleRestartPressed } from './flow.js';
@@ -105,6 +105,7 @@ export function reanchorDrag() {
 /** Called by the main loop when a respawn or checkpoint resets the light. */
 export function releaseDrag() { endDrag(); }
 
+pauseBtn.addEventListener('click', () => { ensureAudio(); sfxClick(); ui.push('pause'); });
 goBtn.addEventListener('click', () => { ensureAudio(); handleGoPressed(); });
 swapBtn.addEventListener('click', () => { ensureAudio(); queueSwap(); });
 retryBtn.addEventListener('click', () => { ensureAudio(); handleRetryPressed(); });
@@ -132,7 +133,7 @@ window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') ui.back();
     return; // Enter and Space press the focused button, as everywhere
   }
-  if (e.key === 'Escape') { ui.push('pause'); return; }
+  if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') { ui.push('pause'); return; }
   if (KEYMAP[e.key]) {
     e.preventDefault();
     state.keys[KEYMAP[e.key]] = true;

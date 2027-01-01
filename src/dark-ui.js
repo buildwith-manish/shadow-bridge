@@ -18,7 +18,7 @@ function showCard(text) {
     const close = document.createElement('button');
     close.type = 'button';
     close.textContent = '✕ Close';
-    close.style.cssText = 'font:700 15px system-ui,sans-serif;padding:8px 18px;border-radius:10px;border:1px solid #fbbf24;background:#2a3358;color:#fff;min-height:44px;';
+    close.style.cssText = 'font:700 15px system-ui,sans-serif;padding:8px 18px;border-radius:10px;border:1px solid #fbbf24;background:#2a3358;color:#fff;min-height:48px;';
     close.addEventListener('click', hideCard);
     close.addEventListener('pointerdown', (e) => e.stopPropagation());
     card.appendChild(close);
