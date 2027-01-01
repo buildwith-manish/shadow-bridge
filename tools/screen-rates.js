@@ -39,6 +39,18 @@ if (name === 'twin411') {
   say(`rates ${name}`, `one still light crosses at ${JSON.stringify(staticSolutionExists(lv, 0))}; errors ${JSON.stringify(validateLevel(lv))}`);
   process.exit(0);
 }
+// "twin410orig": the assertion of that test before 665817f (no shift): is there any route at all from the start spot?
+if (name === 'twin410orig') {
+  const biter = (block, bx, at) => ({ kind: 'biter', block, bx, bw: 60, at, warn: 0.6, shut: 0.6, period: 2.4 });
+  const lv = { id: 909, title: 'twin window test', screens: [{ gap: { x0: 240, x1: 700 }, light: { x: 330, y: 100 },
+    twinLight: { x: 660, y: 90 }, zone: { x: 130, y: 26, w: 700, h: 130 }, exitX: 825,
+    blocks: [{ x: 280, y: 240, w: 130, h: 26 }, { x: 530, y: 240, w: 130, h: 26 }], traps: [biter(0, 0, 250), biter(1, 70, 420)] }] };
+  const res = searchScreen(gameAtScreen(lv, 0), 0, 1, { speedFrac: 0.85 });
+  const route = res.found ? { screen: 0, goClock: 1, slice: SLICE_TICKS, path: res.path, ...extras(res) } : null;
+  const ok = route ? [-9, -4, -2, -1, 0, 1, 2, 4, 9].map((d) => `${d}:${replayScreen(lv, 0, route, { shift: d }).ok}`).join(' ') : '';
+  say(`rates ${name}`, `found ${res.found} swaps ${JSON.stringify(res.swaps || [])} replay through step() ${ok}`);
+  process.exit(0);
+}
 // "twin410": is the route that tests/twin-window.test.js says cannot exist a real one? Replayed through step().
 if (name === 'twin410') {
   const biter = (block, bx, at) => ({ kind: 'biter', block, bx, bw: 60, at, warn: 0.6, shut: 0.6, period: 2.4 });

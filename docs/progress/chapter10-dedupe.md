@@ -44,3 +44,20 @@ Missed:
 - 50: weak bot gives up in 15 of 300 (5 %), over the 2 % limit (screen 50.6). Medium and strong are fine.
 - 46.4 and several twin / figure screens still look alike (within 40 units, same hazards); tools/dupes.js finds no copy.
 - A local brute-force diagnostic was run once in the sandbox, against CLAUDE.md; everything else ran in Actions.
+
+## Resume session, 1 Jan 2027 07:10 UTC (start: aaf7043)
+
+| Step | Status |
+|---|---|
+| R1 Read Probe, Verify, Check, Deploy logs | done: one failing test (411, "twin still"), 418 of 419 pass |
+| R2 Fix the failing test's cause (test untouched) | done, unverified until CI |
+| R3 `shift: 9` in tests/twin-window.test.js | measuring |
+| R4 Level 50 weak give-ups below 2 % | measuring |
+| R5 Push, Check, Deploy, Verify scope=all | not started |
+
+- R2 cause: the test's screen has no `zone`, so the held lamp could be lowered to (294,182) and hold the whole gap
+  still. Every shipped twin screen has zone y 26-156. Now compile.js gives an unzoned twin screen that zone
+  (CONFIG.TWIN_ZONE). This is a new engine default; no shipped layout changes. Alternative for the owner: put the zone
+  in the test and drop the default.
+- Level 50 on the current layout (probe, run 53102797524): weak bot gives up in 8 of 300 (limit 6); the 15 of 300 in
+  the table above was the earlier layout.

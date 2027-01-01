@@ -5,6 +5,7 @@
 export const CONFIG = {
   WORLD_W: 960,
   WORLD_H: 540,
+  TWIN_ZONE: { x: 130, y: 26, w: 700, h: 130 }, // where the lamps of a twin-lamp screen can be carried unless it says otherwise
   BRIDGE_Y: 385,          // Top surface Y of left & right cliffs
   CUE_WARN: 0.8,          // s of walking between the sound cue and an unframed reversal (chapter 6)
   WALK_SPEED: 175,        // Character horizontal walking speed (px/sec)

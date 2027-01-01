@@ -56,7 +56,8 @@ export function compileLevel(def) {
       spawnX: o + (s.spawnX != null ? s.spawnX : s.gap.x0 - CONFIG.SPAWN_MARGIN),
       lightStart: { x: s.light.x, y: s.light.y },
       ...(s.twinLight ? { twinLight: { x: s.twinLight.x, y: s.twinLight.y } } : {}), // level 48: a second lamp, parked here
-      zone: s.zone ? { x: s.zone.x, y: s.zone.y, w: s.zone.w, h: s.zone.h } : null,
+      // twin lamps always have a zone: lowered to the slabs, one lamp alone could cover what takes two
+      zone: s.zone ? { x: s.zone.x, y: s.zone.y, w: s.zone.w, h: s.zone.h } : s.twinLight ? { ...CONFIG.TWIN_ZONE } : null,
       exitX: s.exitX != null ? o + s.exitX : null,
       // level 48: the door is behind the start. The walker crosses, turns at turnX on the far ledge and walks back.
       ...(s.doorBehind ? { turnX: o + Math.min(s.gap.x1 + TURN_PAST, CONFIG.VIEW_X1 - 24) } : {}),
