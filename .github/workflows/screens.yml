@@ -1,5 +1,5 @@
 name: Screens
-# Manual: screenshots of the game on a small phone, uploaded as an artifact. Changes nothing.
+# Manual: walks every screen on a small phone, checks flows and touch targets, uploads screenshots. Changes nothing.
 on:
   workflow_dispatch:
 permissions:
@@ -16,12 +16,14 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      - run: npm test
       - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
       - run: |
           npx vite preview --port 4173 --strictPort &
           for i in $(seq 1 30); do curl -sf http://localhost:4173/ >/dev/null && break; sleep 1; done
           node tools/ci/screens.js
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: screens
           path: screens/

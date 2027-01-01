@@ -67,8 +67,8 @@ Owner replied "continue next" after step 1; taken as approval of the proposed de
 9. [done 0f019b4] Golden game complete (src/ui/ending.js).
 10. [done c70466c] Settings (src/ui/settings.js); play data export moved there.
 11. [done e3a652e] Shop (src/ui/shop.js); stone textures and trails drawn in the game.
-12. [done] How to play (src/ui/howto.js).
-13. [ ] Verify in Actions; Check and Deploy pass.
+12. [done 0dbb9a6] How to play (src/ui/howto.js).
+13. [in progress] Verify: tools/ci/screens.js walks every screen in the Screens workflow (+ npm test), then Check and Deploy.
 Build commits carry [skip ci] so half-built UI is never deployed.
 
 ## Known issues to check in the final step
