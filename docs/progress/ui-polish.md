@@ -63,8 +63,8 @@ Owner replied "continue next" after step 1; taken as approval of the proposed de
 5. [done 6a04241] Level map (src/ui/map.js); old level select removed.
 6. [done ccbd9a5] In game (pause button, level number, landscape side rails) + pause (src/ui/pause.js).
 7. [done b1b7a42] Level complete (src/ui/result.js).
-8. [done] Chapter complete (src/ui/chapter.js).
-9. [ ] Game complete
+8. [done 480a573] Chapter complete (src/ui/chapter.js).
+9. [done] Golden game complete (src/ui/ending.js).
 10. [ ] Settings
 11. [ ] Shop (and cosmetic drawing)
 12. [ ] How to play

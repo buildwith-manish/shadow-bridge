@@ -110,5 +110,7 @@ export function showResult() {
   const gained = profile.recordClear(idx, stars);
   const chapter = Math.floor(idx / CHAPTER_SIZE);
   const chapterEnd = idx % CHAPTER_SIZE === CHAPTER_SIZE - 1 && idx < profile.mainCount && profile.chapterDone(chapter);
-  showCard(chapterEnd ? 'chapter' : 'complete', { idx, stars, deaths, gained });
+  const trueEnding = LEVELS[idx].id === 50; // the last boss: golden light and the true ending
+  showCard(trueEnding ? 'ending' : chapterEnd ? 'chapter' : 'complete', { idx, stars, deaths, gained });
+  if (trueEnding) document.querySelector('.screen-ending').classList.add('golden');
 }
