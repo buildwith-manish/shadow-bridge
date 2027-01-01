@@ -25,7 +25,23 @@ const win = (idx) => async (page) => {
 };
 const shop = (tab) => async (page) => { await tap(page, /Shop/); if (tab) await tap(page, tab); };
 
+const level = (idx) => async (page) => { await page.evaluate((i) => window.__sb.loadLevel(i), idx); await page.waitForTimeout(400); };
+const playLevel = (idx) => async (page) => { await tap(page, /Continue/); await level(idx)(page); };
+const half = async (page) => { await playLevel(12)(page); await page.evaluate(() => { window.__sb.state.game.deaths = 4; }); await page.click('#restartBtn'); };
+const leftHanded = async (page) => {
+  await pause(page);
+  await tap(page, /Settings/);
+  await tap(page, /Left-handed/);
+  await tap(page, /Back/);
+  await tap(page, /Resume/);
+};
+
 const SCENES = [
+  { name: 'before-game-13', url: `${BEFORE}?dev=1`, stars: PLAYER, run: level(12) },
+  { name: 'before-game-twin', url: `${BEFORE}?dev=1`, stars: PLAYER, run: level(47) },
+  { name: 'game-twin', url: `${NOW}?dev=1`, stars: PLAYER, run: playLevel(47) },
+  { name: 'game-left', url: NOW, stars: PLAYER, run: leftHanded },
+  { name: 'confirm-restart', url: `${NOW}?dev=1`, stars: PLAYER, run: half },
   { name: 'before-game', url: BEFORE, stars: PLAYER },
   { name: 'before-levels', url: `${BEFORE}?dev=1`, stars: PLAYER, run: (p) => p.click('#levelPills button') },
   { name: 'before-win', url: `${BEFORE}?dev=1`, stars: PLAYER, run: (p) => p.evaluate(() => window.__sb.state.game.events.push({ type: 'win' })) },
