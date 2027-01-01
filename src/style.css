@@ -522,11 +522,9 @@ canvas#gameCanvas.dragging {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *, .go-btn.ready-glow {
-    animation: none !important;
-    transition: none !important;
-  }
+.reduce-motion *, .reduce-motion .go-btn.ready-glow {
+  animation: none !important;
+  transition: none !important;
 }
 
 

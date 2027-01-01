@@ -1,4 +1,5 @@
 import './style.css';
+import './ui/ui.css';
 import { CONFIG } from './config.js';
 import { loadLevel, syncControlsUI, showVictoryModal } from './flow.js';
 import { keyboardMove, releaseDrag, reanchorDrag } from './input.js';
@@ -9,8 +10,13 @@ import { calm, sfxGo, sfxFall, sfxWin, sfxAha, sfxCheckpoint, sfxCrunch, sfxClic
 import { spawnBridgeAhaParticles, spawnVictoryParticles, spawnFootPuff } from './particles.js';
 import { resizeCanvas, view } from './canvas.js';
 import { DEV } from './data/all.js';
+import { profile } from './save.js';
 import { drawScene } from './render.js';
 import { startTelemetry } from './telemetry.js';
+import { applyMotion, blindHum, startMusic, vibrate } from './audio.js';
+import { releaseDrag as dropDrag } from './input.js';
+import { ui } from './ui/shell.js';
+import './ui/home.js';
 
 /* =====================================================================
  * MAIN LOOP: real time in, fixed simulation steps out.
@@ -48,6 +54,7 @@ function handleEvent(ev) {
       break;
     case 'fall':
       sfxFall();
+      vibrate(40);
       state.alert.symbol = '!';
       state.alert.t = 0.7;
       break;
@@ -101,6 +108,7 @@ function handleEvent(ev) {
       break;
     case 'win':
       sfxWin();
+      vibrate([30, 60, 30]);
       if (!calm.matches) spawnVictoryParticles(g.walker.x, CONFIG.BRIDGE_Y - 24);
       showVictoryModal();
       break;
@@ -114,7 +122,7 @@ function frame(now) {
   const g = state.game;
   telemetry.watch(g);
 
-  acc += real;
+  acc = ui.live() ? acc + real : 0; // paused: the simulation does not move
   let n = 0;
   while (acc >= CONFIG.DT && n < MAX_STEPS_PER_FRAME) {
     const input = buildInput();
@@ -128,11 +136,12 @@ function frame(now) {
   const events = drainEvents(g);
   for (let i = 0; i < events.length; i++) handleEvent(events[i]);
   watchTells(g);
-  darkTick(g, events);
-
-  updateEffects(real);
-  syncControlsUI();
-  drawScene();
+  if (ui.live()) {
+    darkTick(g, events);
+    updateEffects(real);
+    syncControlsUI();
+  }
+  if (!ui.covered()) drawScene();
   requestAnimationFrame(frame);
 }
 
@@ -214,6 +223,25 @@ function updateEffects(dt) {
 // QA hook, only with ?dev=1
 if (DEV) window.__sb = { state, view, loadLevel };
 
+/* Opening a menu drops whatever the player was holding. */
+ui.onChange(() => {
+  dropDrag();
+  Object.keys(state.keys).forEach((k) => { state.keys[k] = false; });
+  state.goQueued = false;
+  state.retryQueued = false;
+  state.swapQueued = false;
+  if (!ui.live()) blindHum(-1);
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && ui.playing()) ui.push('pause'); });
+
+applyMotion();
 resizeCanvas();
-loadLevel(0);
+loadLevel(profile.continueIndex());
+ui.go('home');
+startMusic(() => !ui.playing() && ui.covered());
 requestAnimationFrame(frame);
+setTimeout(() => {
+  const loading = document.getElementById('loading');
+  loading?.classList.add('done');
+  setTimeout(() => loading?.remove(), 400);
+}, 450);

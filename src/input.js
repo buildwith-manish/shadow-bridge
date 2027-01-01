@@ -1,11 +1,12 @@
 import { CONFIG } from './config.js';
 import { toFinger, viewY } from './core/controls.js';
-import { canvas, soundToggleBtn, swapBtn, retryBtn, goBtn, restartBtn, victoryModal, modalReplayBtn, modalNextBtn } from './dom.js';
-import { ensureAudio, sfxClick, toggleSound } from './audio.js';
+import { canvas, swapBtn, retryBtn, goBtn, restartBtn, victoryModal, modalReplayBtn, modalNextBtn } from './dom.js';
+import { ensureAudio, sfxClick } from './audio.js';
 import { state } from './state.js';
 import { loadLevel, handleGoPressed, handleRetryPressed, handleRestartPressed, closeLevelSelect } from './flow.js';
 import { view } from './canvas.js';
-import { ALL_LEVELS as LEVELS } from './data/all.js';
+import { ui } from './ui/shell.js';
+import { ALL_LEVELS as LEVELS, DEV } from './data/all.js';
 
 /* =====================================================================
  * POINTER / TOUCH / KEYBOARD CONTROLS
@@ -108,7 +109,6 @@ goBtn.addEventListener('click', () => { ensureAudio(); handleGoPressed(); });
 swapBtn.addEventListener('click', () => { ensureAudio(); queueSwap(); });
 retryBtn.addEventListener('click', () => { ensureAudio(); handleRetryPressed(); });
 restartBtn.addEventListener('click', () => { ensureAudio(); handleRestartPressed(); });
-soundToggleBtn.addEventListener('click', () => { soundToggleBtn.textContent = toggleSound() ? '🔊' : '🔇'; });
 
 modalReplayBtn.addEventListener('click', () => { sfxClick(); loadLevel(state.levelIndex); });
 modalNextBtn.addEventListener('click', () => {
@@ -128,15 +128,11 @@ export function keyboardMove() {
 }
 
 window.addEventListener('keydown', (e) => {
-  const levelSelect = document.getElementById('levelSelect');
-  if (victoryModal.classList.contains('visible')) {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); modalNextBtn.click(); }
-    return;
+  if (!ui.playing()) {
+    if (e.key === 'Escape') ui.back();
+    return; // Enter and Space press the focused button, as everywhere
   }
-  if (levelSelect.classList.contains('visible')) {
-    if (e.key === 'Escape') closeLevelSelect();
-    return;
-  }
+  if (e.key === 'Escape') { ui.push('pause'); return; }
   if (KEYMAP[e.key]) {
     e.preventDefault();
     state.keys[KEYMAP[e.key]] = true;
@@ -156,7 +152,7 @@ window.addEventListener('keydown', (e) => {
   } else if (e.key === 'r' || e.key === 'R') {
     e.preventDefault();
     handleRestartPressed();
-  } else if (e.key >= '1' && e.key <= '9' && Number(e.key) <= LEVELS.length) {
+  } else if (DEV && e.key >= '1' && e.key <= '9' && Number(e.key) <= LEVELS.length) {
     loadLevel(Number(e.key) - 1);
   }
 });

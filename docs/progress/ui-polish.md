@@ -57,8 +57,8 @@ Existing save: localStorage shadowBridgeStarsV3 = {levelId: stars}. Telemetry ha
 ## Steps
 Owner replied "continue next" after step 1; taken as approval of the proposed design and its defaults.
 1. [done] Inventory, screenshot workflow, preview. (2e36cbf, e31cf19)
-2. [done] Save, coins and purchases: src/profile.js, src/cosmetics.js, src/save.js, tests/profile.test.js.
-3. [ ] UI shell, loading, home
+2. [done 3c2ebe2] Save, coins and purchases: src/profile.js, src/cosmetics.js, src/save.js, tests/profile.test.js.
+3. [done] UI shell (src/ui/shell.js), loading, home (src/ui/home.js, scene.js), shared art (src/art.js), sounds, music, vibration, reduced motion.
 4. [ ] Confirm popups
 5. [ ] Level map
 6. [ ] In game + pause
@@ -73,3 +73,4 @@ Build commits carry [skip ci] so half-built UI is never deployed.
 
 ## Known issues to check in the final step
 - tests or tools that look for #soundToggleBtn, #exportDataBtn or .stats-group need checking when the header changes.
+- Decision: ambient music plays on menu screens only, so it never covers an audio tell.

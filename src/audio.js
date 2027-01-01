@@ -2,12 +2,19 @@
 /* =====================================================================
  * LIGHTWEIGHT WEB AUDIO SYNTH (NO EXTERNAL ASSETS)
  * ===================================================================== */
-export const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+import { profile } from './save.js';
+
+const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+/** Reduced motion: the player's choice, else the device setting. */
+export const calm = { get matches() { return profile.settings.reducedMotion ?? motion.matches; } };
+export function applyMotion() {
+  document.documentElement.classList.toggle('reduce-motion', calm.matches);
+}
+motion.addEventListener?.('change', applyMotion);
 export let audioCtx = null;
-export let soundEnabled = true;
 
 export function ensureAudio() {
-  if (!soundEnabled) return null;
+  if (!profile.settings.sound && !profile.settings.music) return null;
   if (!audioCtx) {
     try {
       const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -23,6 +30,7 @@ export function ensureAudio() {
 }
 
 export function playTone(freq, duration, type = 'sine', gainPeak = 0.08, delay = 0, slideTo = null) {
+  if (!profile.settings.sound) return;
   const ac = ensureAudio();
   if (!ac) return;
   try {
@@ -153,10 +161,40 @@ export function sfxClick() {
 }
 
 
-export function toggleSound() {
-  soundEnabled = !soundEnabled;
-  if (soundEnabled) { ensureAudio(); sfxClick(); }
-  return soundEnabled;
+export function sfxCoin() {
+  playTone(987.77, 0.1, 'triangle', 0.06, 0);
+  playTone(1318.5, 0.28, 'sine', 0.06, 0.07);
+}
+
+export function vibrate(pattern) {
+  if (!profile.settings.vibration) return;
+  try { navigator.vibrate?.(pattern); } catch (_) {}
+}
+
+/* Ambient music: slow, quiet sine chords. Menus only, so it never covers a sound the player needs to hear. */
+const CHORDS = [[146.83, 220], [130.81, 196], [174.61, 261.63], [164.81, 246.94]];
+let chord = 0;
+export function startMusic(inMenu) {
+  setInterval(() => {
+    const ac = audioCtx;
+    if (!ac || ac.state !== 'running' || !profile.settings.music || document.hidden || !inMenu()) return;
+    const t0 = ac.currentTime;
+    for (const freq of CHORDS[chord++ % CHORDS.length]) {
+      try {
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.linearRampToValueAtTime(0.022, t0 + 1.4);
+        gain.gain.linearRampToValueAtTime(0.0001, t0 + 4);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(t0);
+        osc.stop(t0 + 4.05);
+      } catch (_) {}
+    }
+  }, 3200);
 }
 
 /* Chapter 9: the sky brightens (rising), the wall takes you (flare), the ice creaks, then the slide. */
@@ -198,7 +236,7 @@ export function sfxSputter() {
 let hum = null;
 /** The hum of the block above a blind light. level < 0 = off; 0..1 = pitch and loudness. */
 export function blindHum(level) {
-  if (level < 0) {
+  if (level < 0 || !profile.settings.sound) {
     if (hum) { try { hum.gain.gain.setTargetAtTime(0.0001, hum.ac.currentTime, 0.05); } catch (_) {} }
     return;
   }

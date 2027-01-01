@@ -13,8 +13,8 @@ import { state, bgStars, bgPillars } from './state.js';
 import { view, upright } from './canvas.js';
 import { buildBlockShadowPolygon } from './geometry.js';
 import { applyTraps, blockPosition, castsShadow, glintOn, liveDoorX, trapElapsed } from './core/game.js';
-import { bestStars } from './save.js';
-import { ALL_LEVELS } from './data/all.js';
+import { profile } from './save.js';
+import { drawBloom, drawOrbCore, drawWalker } from './art.js';
 import { drawLampBeams, drawLampBodies, drawSliderMark, drawSliderTrack, drawWind } from './render-lamps.js';
 import { drawMirrors, drawReflections } from './render-mirror.js';
 import { drawMothBody, drawMoths, mothHidesCrack } from './render-moth.js';
@@ -865,86 +865,12 @@ export function drawCharacter(at = null) {
   const stride = isMoving ? Math.sin(ch.walkCycle) : 0;
   const bodyBob = isMoving ? Math.abs(Math.cos(ch.walkCycle)) * 2.2 : Math.sin(state.globalTime * 3) * 0.8;
 
-  // Feet
-  ctx.strokeStyle = '#e2e8f0';
-  ctx.lineWidth = 3;
-  ctx.lineCap = 'round';
-
-  ctx.beginPath();
-  ctx.moveTo(-3, -7);
-  ctx.lineTo(-3 + stride * 5, 0);
-  ctx.stroke();
-
-  ctx.beginPath();
-  ctx.moveTo(3, -7);
-  ctx.lineTo(3 - stride * 5, 0);
-  ctx.stroke();
-
-  // Cloak / Body
-  ctx.translate(0, -bodyBob);
-  // the Mimic's reward: a cracked-stone cloak once level 10 has been cleared
-  const stone = bestStars[ALL_LEVELS.findIndex((l) => l.id === 10)] > 0;
-  ctx.fillStyle = stone ? '#94a3b8' : '#38bdf8';
-  ctx.beginPath();
-  ctx.moveTo(-9, -6);
-  ctx.lineTo(-6, -22);
-  ctx.lineTo(6, -22);
-  ctx.lineTo(8, -6);
-  ctx.closePath();
-  ctx.fill();
-  if (stone) {
-    ctx.strokeStyle = '#334155';
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(-5, -20);
-    ctx.lineTo(0, -15);
-    ctx.lineTo(-3, -11);
-    ctx.lineTo(3, -7);
-    ctx.stroke();
-  }
-
-  // the Reflection's reward: a mirrored cloak once level 30 has been cleared (worn over the others)
-  if (bestStars[ALL_LEVELS.findIndex((l) => l.id === 30)] > 0) {
-    const sheen = ctx.createLinearGradient(-9, -22, 8, -6);
-    sheen.addColorStop(0, '#f8fafc');
-    sheen.addColorStop(0.45, '#94a3b8');
-    sheen.addColorStop(0.55, '#f8fafc');
-    sheen.addColorStop(1, '#cbd5e1');
-    ctx.fillStyle = sheen;
-    ctx.beginPath();
-    ctx.moveTo(-10, -5);
-    ctx.lineTo(-6, -22);
-    ctx.lineTo(6, -22);
-    ctx.lineTo(9, -5);
-    ctx.closePath();
-    ctx.fill();
-  }
-
-  // Trailing scarf
-  const scarfWave = Math.sin(state.globalTime * 7) * 2 + (isMoving ? -4 : 0);
-  ctx.strokeStyle = '#fbbf24';
-  ctx.lineWidth = 3.2;
-  ctx.beginPath();
-  ctx.moveTo(-3, -20);
-  ctx.quadraticCurveTo(-11, -18, -14 + scarfWave, -13);
-  ctx.stroke();
-
-  // Head / Hood
-  ctx.fillStyle = '#0f172a';
-  ctx.beginPath();
-  ctx.arc(1, -26, 7.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = '#7dd3fc';
-  ctx.lineWidth = 1.6;
-  ctx.stroke();
-
-  // Glowing eyes looking right (or down at the gap when waiting!)
-  const peerDown = ch.mode === 'READY' && !state.bridge.connected ? 1.3 : 0;
-  ctx.fillStyle = '#fef08a';
-  ctx.beginPath();
-  ctx.arc(3.2, -26.5 + peerDown, 1.4, 0, Math.PI * 2);
-  ctx.arc(6.2, -26.5 + peerDown, 1.3, 0, Math.PI * 2);
-  ctx.fill();
+  drawWalker(ctx, profile.equipped('walker'), {
+    stride,
+    bob: bodyBob,
+    scarfWave: Math.sin(state.globalTime * 7) * 2 + (isMoving ? -4 : 0),
+    peerDown: ch.mode === 'READY' && !state.bridge.connected ? 1.3 : 0 // looking down at the gap while waiting
+  });
 
   ctx.restore(); // end of the mirrored body
 
@@ -990,16 +916,8 @@ export function drawLightOrb(lx, ly) {
   const locked = false;
   const pulse = 1 + 0.07 * Math.sin(state.globalTime * 4.2);
 
-  // Outer warm bloom
-  const glow = ctx.createRadialGradient(lx, ly, 4, lx, ly, 52);
-  glow.addColorStop(0.0, 'rgba(254, 243, 199, 0.92)');
-  glow.addColorStop(0.32, 'rgba(251, 191, 36, 0.55)');
-  glow.addColorStop(0.7, 'rgba(245, 158, 11, 0.14)');
-  glow.addColorStop(1.0, 'rgba(245, 158, 11, 0)');
-  ctx.fillStyle = glow;
-  ctx.beginPath();
-  ctx.arc(lx, ly, 52, 0, Math.PI * 2);
-  ctx.fill();
+  const skin = profile.equipped('lamp');
+  drawBloom(ctx, skin, lx, ly);
 
   // Drag tutorial ripple on Level 1 before first move
   if (!state.hasMovedLightOnce && state.levelIndex === 0 && state.game.mode === 'READY') {
@@ -1028,25 +946,5 @@ export function drawLightOrb(lx, ly) {
   ctx.arc(lx, ly, (CONFIG.LIGHT_RADIUS + 6) * (state.pointer.active ? 1.12 : pulse), 0, Math.PI * 2);
   ctx.stroke();
 
-  // Solid luminous orb core
-  // the Shepherd's reward: a green lantern once level 20 has been cleared
-  const green = bestStars[ALL_LEVELS.findIndex((l) => l.id === 20)] > 0;
-  if (green) {
-    const tint = ctx.createRadialGradient(lx, ly, 4, lx, ly, 46);
-    tint.addColorStop(0, 'rgba(110, 231, 183, 0.55)');
-    tint.addColorStop(1, 'rgba(16, 185, 129, 0)');
-    ctx.fillStyle = tint;
-    ctx.beginPath();
-    ctx.arc(lx, ly, 46, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.fillStyle = green ? '#34d399' : '#fbbf24';
-  ctx.beginPath();
-  ctx.arc(lx, ly, CONFIG.LIGHT_RADIUS, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = green ? '#ecfdf5' : '#fffbeb';
-  ctx.beginPath();
-  ctx.arc(lx, ly, CONFIG.LIGHT_RADIUS * 0.58, 0, Math.PI * 2);
-  ctx.fill();
+  drawOrbCore(ctx, skin, lx, ly, CONFIG.LIGHT_RADIUS);
 }

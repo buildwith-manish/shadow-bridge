@@ -1,6 +1,7 @@
 import { deathCountLabel, levelNameLabel, levelHintBar, levelPillsEl, parHintLabel, retryBtn, goBtn, victoryModal, modalTag, modalTitle, modalStars, modalDetail, modalNextBtn, canvas, swapBtn } from './dom.js';
 import { sfxClick } from './audio.js';
-import { bestStars, saveStars } from './save.js';
+import { bestStars, profile } from './save.js';
+import { ui } from './ui/shell.js';
 import { state } from './state.js';
 import { createGame } from './core/game.js';
 import { starsForDeaths } from './core/rules.js';
@@ -126,6 +127,13 @@ export function loadLevel(idx) {
   syncControlsUI();
 }
 
+/** Leave the menus and play this level. */
+export function play(idx) {
+  ui.close();
+  loadLevel(idx);
+  profile.setLast(state.levelIndex);
+}
+
 export function handleGoPressed() {
   if (state.game.mode === 'READY') state.goQueued = true;
 }
@@ -146,10 +154,7 @@ export function showVictoryModal() {
   const lvl = LEVELS[idx];
   const deaths = state.game.deaths;
   const earned = starsForDeaths(deaths);
-  if (earned > bestStars[idx]) {
-    bestStars[idx] = earned;
-    saveStars();
-  }
+  profile.recordClear(idx, earned);
   renderLevelPills();
 
   const isLast = idx === LEVELS.length - 1;

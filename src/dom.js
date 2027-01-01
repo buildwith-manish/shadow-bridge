@@ -11,7 +11,6 @@ export const levelHintBar = document.getElementById('levelHintBar');
 export const levelPillsEl = document.getElementById('levelPills');
 export const deathCountLabel = document.getElementById('deathCountLabel');
 export const parHintLabel = document.getElementById('parHintLabel');
-export const soundToggleBtn = document.getElementById('soundToggleBtn');
 export const swapBtn = document.getElementById('swapBtn');
 export const retryBtn = document.getElementById('retryBtn');
 export const goBtn = document.getElementById('goBtn');
