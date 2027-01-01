@@ -52,7 +52,7 @@ Missed:
 | R1 Read Probe, Verify, Check, Deploy logs | done: one failing test (411, "twin still"), 418 of 419 pass |
 | R2 Fix the failing test's cause (test untouched) | done, unverified until CI |
 | R3 `shift: 9` in tests/twin-window.test.js | done: original assertion is FALSE, left as is, owner to decide |
-| R4 Level 50 weak give-ups below 2 % | measuring |
+| R4 Level 50 weak give-ups below 2 % | round 1 applied; route being re-proven |
 | R5 Push, Check, Deploy, Verify scope=all | not started |
 
 - R2 cause: the test's screen has no `zone`, so the held lamp could be lowered to (294,182) and hold the whole gap
@@ -67,3 +67,7 @@ Missed:
   to "no route with a 150 ms margin".
 - R4 per screen (300 runs, weak gave up): 50.1-50.4 0, 50.5 9, 50.6 8. Round 1 candidates (tools/screen-cands.js):
   width / sway size / sway speed of the figure on 50.5 and 50.6 only.
+- R4 round 1, whole level, 300 runs, give-ups strong/medium/weak (run 53106727405): unchanged 0/1/8;
+  A (50.5 speed 1.9, 50.6 sway 100) 0/1/3; B (speed 1.9, speed 1.8) 0/1/3; C (2.0, 1.9) 0/1/6; D (width 100, 1.9) 0/1/10;
+  E (sway 85, sway 100) 0/1/9. Applied B: only the figure's sway speed on 50.5 and 50.6. Medians 16/17/17; medium mean
+  16.48 against 15.36 on 49, so 50 is still the harder one. Round 2 not used.

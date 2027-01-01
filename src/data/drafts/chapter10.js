@@ -111,9 +111,9 @@ const L50 = level({ id: 50, title: 'The Devil\'s Shadow' }, [
   bridge({ ...LONG, blocks: plus(FIG(730, 160, 60, 120)), traps: MOUTHS },
     { dark: [{ from: 380, to: 560 }], dawn: [{ from: 240 - CONFIG.SPAWN_MARGIN - 140, speed: 70, delay: 1.5 }] }),
   // 5. it stands tall and sways
-  itsShadow(FIG(430, 165, 90, 130, sway(95, 2.1)), [230, 690], [320, 90]),
+  itsShadow(FIG(430, 165, 90, 130, sway(95, 1.9)), [230, 690], [320, 90]),
   // the last one: big, and it never stands still
-  withExit(itsShadow(FIG(420, 190, 130, 100, sway(110, 2))), 825)
+  withExit(itsShadow(FIG(420, 190, 130, 100, sway(110, 1.8))), 825)
 ]);
 
 /* levels.js registers these. Declared here, after every level in the list. */
