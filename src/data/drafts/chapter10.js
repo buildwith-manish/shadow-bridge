@@ -101,14 +101,14 @@ const itsShadow = (blk, gap = [240, 700], light = [330, 90]) => bridge({ gap, li
 const L50 = level({ id: 50, title: 'The Devil\'s Shadow' }, [
   // 1. it throws the blocks you need, then reverses your hand (raised hand, silver glint)
   bridge({ ...LONG, gap: [240, 640], blocks: plus(block(390, 140, 80, 26)), flip: { x: true, from: 520, glint: 1.0 },
-    traps: [hurl(1, 230, { x: 820, y: 70 }), hurl(2, 230, { x: 820, y: 70 }), biter(0, 70, 250, { bw: 60, period: 2.4, shut: 0.6 })] }),
+    traps: [hurl(1, 230, { x: 820, y: 70 }), hurl(2, 230, { x: 820, y: 70 })] }),
   // 2. its light: a low, wide figure sways
   itsShadow(FIG(410, 215, 150, 60, sway(100, 2.2)), [250, 720], [340, 90]),
   // 3. its light comes on while you are on the way
   bridge({ ...two(220, 680, 340, 90, [270, 225, 170], [475, 180, 190]), blocks: [FIG(270, 225, 170, 26), block(475, 180, 190, 26)],
-    traps: [biter(1, 30, 420, { bw: 110 })], lamps: [ITS_LIGHT({ spread: 40, at: 360 })] }),
+    traps: [biter(1, 30, 420)], lamps: [ITS_LIGHT({ spread: 40, at: 360 })] }),
   // 4. the light goes out while the wall comes on; its eyes and the layout you saw are what is left
-  bridge({ ...LONG, blocks: plus(FIG(730, 160, 60, 120)), traps: MOUTHS.map((t) => ({ ...t, bw: 90, shut: 1 })) },
+  bridge({ ...LONG, blocks: plus(FIG(730, 160, 60, 120)), traps: MOUTHS },
     { dark: [{ from: 380, to: 560 }], dawn: [{ from: 240 - CONFIG.SPAWN_MARGIN - 140, speed: 70, delay: 1.5 }] }),
   // 5. it stands tall and sways
   itsShadow(FIG(430, 165, 90, 130, sway(95, 2.1)), [230, 690], [320, 90]),
