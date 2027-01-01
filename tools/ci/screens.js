@@ -87,6 +87,7 @@ for (const [size, viewport] of Object.entries(SIZES)) {
     await tap(/Back/);
     await onScreen('pause');
     await tap(/Home/);
+    if ((await top().getAttribute('class')).includes('screen-confirm')) await tap('Leave'); // a fall before the retry counts
     await onScreen('home');
 
     await tap(/Shop/);
