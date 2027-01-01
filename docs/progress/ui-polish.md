@@ -1,0 +1,49 @@
+# UI polish
+
+Task: finish the UI/UX in the game's current visual style. Not a redesign.
+BASE_SHA: 66ad2c4
+Changed levels: none
+
+## Rules for this task
+- Level data, src/core, bots, layout hashes and difficulty are not touched.
+- No new framework or shipped dependency, no copyrighted art, no level hints.
+- One screen per commit in Phase 2.
+
+## Style inventory (reuse, do not invent)
+Colours (src/style.css): bg-deep #070a12, page gradient from #11182b; panel rgba(15,21,36,.92); border rgba(148,163,184,.16);
+text #f1f5f9, dim #94a3b8, hint #cbd5e1; gold #fbbf24; teal #2dd4bf; cyan #38bdf8; button #1b2438, hover #25314d.
+Primary gradient #14b8a6 -> #0ea5e9 (ink #04131d). GO gradient #1e3a5f -> #164e63, ready #14b8a6 -> #38bdf8.
+Canvas: sky #090d18, pillars #0e1424, ground #111827 with #27344d lip, block #1b2438 (moving #22314c),
+lamp #fbbf24 / core #fffbeb, reward green #34d399, danger #f87171.
+Fonts: system stack only. Weights 700/800. Uppercase letter-spaced tags (.modal-tag), GO with .08em.
+Shapes: radii 9 (pills), 12 (buttons), 14 (bars, GO), 16 (stage, dock), 20 (modal card). 1px subtle borders. Glow shadows.
+Buttons: .ctrl-btn, .go-btn, .btn-primary, .btn-secondary, .lvl-pill, .icon-btn. Press = scale(.96-.97).
+Art (all drawn in code): lamp orb with bloom and drag ring, hooded walker with gold scarf, stone blocks, exit arch with
+floating diamond, checkpoint flag, twinkling stars, pillars, mist, brand orb, star ratings, bosses.
+Animations: goPulse 1.6s; modal fade .24s + card rise .26s cubic-bezier(.22,1,.36,1); lamp pulse; stars twinkle;
+scarf wave; walker bob; foot puffs; bridge sweep and sparks; win burst. prefers-reduced-motion removes them.
+Sounds: src/audio.js, synthesised tones (sfxClick, sfxCheckpoint, sfxWin ...).
+Existing rewards: stone cloak (level 10), green lantern (level 20), mirror cloak (level 30).
+Existing save: localStorage shadowBridgeStarsV3 = {levelId: stars}. Telemetry has its own keys.
+
+## Proposed design (waiting for approval)
+- Screens: loading, home, level map, game, pause, level / chapter / game complete, shop, settings, confirms, how to play.
+- Coins are worked out from progress, not counted separately: 10 per level cleared, 5 per star, 50 per finished chapter,
+  200 for the whole game (1950 in all). Balance = earned - price of owned items. Existing players get their coins at once.
+  Replaying earns nothing new unless it adds a star.
+- The three existing rewards appear in the Shop as earned items (never sold) and stay equipped for players who have them.
+- Map locking: a level is open if it, or the one before it, has been cleared (level 1 always). Today every level is open.
+- Save: the V3 stars key is kept as it is. New keys hold last level, owned and equipped items, and settings.
+- Cosmetics change colour and texture only. Cracks, eyes, dashes, motion edges, shadows and the light pool stay.
+  No red or rose lamp (red marks a gap in the bridge).
+- Reduced motion: follows the device setting until changed in Settings.
+
+## Steps
+1. [in progress] Inventory, screenshot workflow (.github/workflows/screens.yml), preview. STOP for approval.
+2. Save, coins and purchases module with unit tests.
+3. One screen per commit: home + loading, level map, in game + pause, level complete, chapter complete,
+   game complete, settings, shop, confirms, how to play.
+4. Verify in Actions; Check and Deploy pass.
+
+## Known issues to check in the final step
+- none yet
