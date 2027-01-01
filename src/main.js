@@ -9,7 +9,6 @@ import { state } from './state.js';
 import { calm, sfxGo, sfxFall, sfxWin, sfxAha, sfxCheckpoint, sfxCrunch, sfxClick, sfxGhost, sfxRail, sfxBite, sfxLampOn, sfxLampWarn, sfxWind, sfxMoth, sfxMothOff, sfxPortal, sfxCrack, sfxShatter, sfxCue, sfxDawn, sfxBurn, sfxIceCreak, sfxSlide, sfxSwap, sfxTurn, sfxHand, sfxGlint } from './audio.js';
 import { spawnBridgeAhaParticles, spawnVictoryParticles, spawnFootPuff } from './particles.js';
 import { resizeCanvas, view } from './canvas.js';
-import { applyHand } from './dom.js';
 import { DEV } from './data/all.js';
 import { profile } from './save.js';
 import { drawScene } from './render.js';
@@ -244,7 +243,6 @@ ui.onChange(() => {
 document.addEventListener('visibilitychange', () => { if (document.hidden && ui.playing()) ui.push('pause'); });
 
 applyMotion();
-applyHand(profile.settings.leftHanded);
 resizeCanvas();
 loadLevel(profile.continueIndex());
 ui.go('home');

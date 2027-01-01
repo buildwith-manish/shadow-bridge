@@ -16,6 +16,3 @@ export const swapBtn = document.getElementById('swapBtn');
 export const retryBtn = document.getElementById('retryBtn');
 export const goBtn = document.getElementById('goBtn');
 export const restartBtn = document.getElementById('restartBtn');
-
-/** Left-handed: the landscape layout is mirrored (src/style.css). */
-export const applyHand = (left) => document.documentElement.classList.toggle('left-handed', !!left);

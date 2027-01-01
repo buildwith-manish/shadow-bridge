@@ -50,7 +50,7 @@ for (const [size, viewport] of Object.entries(SIZES)) {
     expect(!clipped, `${where}: content does not fit without scrolling`);
   };
   /** The game buttons: GO is the biggest and under the thumb, Restart is not beside it, the level number is on one line. */
-  const gameLayout = async (where, hand = 'right') => {
+  const gameLayout = async (where) => {
     await pause(320);
     const m = await page.evaluate(() => {
       const box = (id) => { const r = document.getElementById(id).getBoundingClientRect(); return { x: r.left, y: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
@@ -69,7 +69,7 @@ for (const [size, viewport] of Object.entries(SIZES)) {
     expect(m.lines === 1 && !m.clipped, `${where}: the level number is on ${m.lines} lines${m.clipped ? ', clipped' : ''}`);
     if (W > H) {
       expect(go.w >= 72 && go.h >= 72, `${where}: GO is ${Math.round(go.w)}x${Math.round(go.h)}`);
-      expect(H - go.b <= 20 && (hand === 'left' ? go.x : W - go.r) <= 20, `${where}: GO is not in the bottom-${hand} corner`);
+      expect(H - go.b <= 20 && go.x <= 20, `${where}: GO is not in the bottom-left corner`);
     } else {
       expect(go.h >= 64 && go.w > m.retry.w, `${where}: GO is ${Math.round(go.w)}x${Math.round(go.h)}`);
       expect(Math.abs((go.x + go.r) / 2 - W / 2) <= 2 && H - go.b <= 24, `${where}: GO is not at the bottom centre`);
@@ -264,19 +264,6 @@ for (const [size, viewport] of Object.entries(SIZES)) {
       expect(Math.hypot(a.x - b.x, a.y - b.y) < 2, `GO by ${how} moved the lamp ${JSON.stringify(a)} -> ${JSON.stringify(b)}`);
       if (how.endsWith('dragging')) await page.mouse.up();
     }
-
-    // left-handed: GO changes side in landscape, and the setting is kept
-    await page.click('#pauseBtn');
-    await tap(/Settings/);
-    await tap(/Left-handed/);
-    await tap(/Back/);
-    await tap(/Resume/);
-    await look('game-left');
-    await gameLayout('game-left', 'left');
-    await page.reload();
-    await page.waitForSelector('#loading', { state: 'detached' });
-    await tap(/Continue/);
-    await gameLayout('game-left after a reload', 'left');
   } catch (e) {
     fail(`stopped: ${e.message.split('\n')[0]}`);
     await shot('stopped').catch(() => {});

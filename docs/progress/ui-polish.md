@@ -104,3 +104,17 @@ Commits 1-9 carry [skip ci]. The owner then approved the release without screens
 
 ## Known issues to check in the final step
 - 640x360: is the stage still big enough with the wider rails?
+
+# GO on the left (1 Jan)
+Request from the owner: sideways, GO is bottom-left for everyone; remove the right-side layout and the Left-handed switch.
+BASE_SHA: d9ac36c
+Changed levels: none
+
+## Steps
+1. [done] The mirrored landscape layout is now the only one. Switch, setting, applyHand and its unit test removed.
+   screens.js now requires GO bottom-left sideways; preview.js lost the game-left scene. Portrait is unchanged.
+2. [ ] FINAL: npm test and build, Screens and Preview, then release (Check and Deploy).
+
+## Decisions
+- The owner was told a left-side GO is harder to reach for right-handed players, and chose it for everyone.
+- The earlier Screens failure on d9ac36c was the script: it looked for a button where the setting is a switch.

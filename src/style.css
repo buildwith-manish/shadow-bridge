@@ -484,22 +484,18 @@ canvas#gameCanvas.dragging {
 .screen.golden .modal-tag,
 .screen.golden .modal-title { color: #fde68a; }
 
-/* Landscape phones and tablets: the controls move to side rails so the stage keeps its height and GO is in the corner,
- * under the thumb. */
+/* Landscape phones and tablets: the controls move to side rails so the stage keeps its height and GO is in the
+ * bottom-left corner, under the thumb. */
 @media (orientation: landscape) and (max-height: 520px), (orientation: landscape) and (pointer: coarse) {
   .app-shell {
     display: grid;
     max-width: none;
-    grid-template-columns: 88px minmax(0, 1fr) 84px;
+    grid-template-columns: 84px minmax(0, 1fr) 88px;
     padding-left: max(6px, env(safe-area-inset-left));
     padding-right: max(6px, env(safe-area-inset-right));
     grid-template-rows: auto minmax(0, 1fr);
-    grid-template-areas: "top hint dock" "top stage dock";
-    padding-top: max(6px, env(safe-area-inset-top));
-  }
-  .left-handed .app-shell {
-    grid-template-columns: 84px minmax(0, 1fr) 88px;
     grid-template-areas: "dock hint top" "dock stage top";
+    padding-top: max(6px, env(safe-area-inset-top));
   }
   .top-bar { grid-area: top; flex-direction: column; justify-content: flex-start; gap: 10px; padding: 4px 2px; text-align: center; }
   .brand-group { flex: 0 0 auto; align-items: center; gap: 2px; max-width: 100%; }
