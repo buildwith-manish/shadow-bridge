@@ -55,12 +55,21 @@ Existing save: localStorage shadowBridgeStarsV3 = {levelId: stars}. Telemetry ha
 - Level locking, coin amounts, synthesised ambient music, vibration note on iPhone.
 
 ## Steps
-1. [done, awaiting approval] Inventory, screenshot workflow (.github/workflows/screens.yml, run 53124482433 passed),
-   preview (built outside the repo; no game code changed). STOP for approval.
-2. Save, coins and purchases module with unit tests.
-3. One screen per commit: home + loading, level map, in game + pause, level complete, chapter complete,
-   game complete, settings, shop, confirms, how to play.
-4. Verify in Actions; Check and Deploy pass.
+Owner replied "continue next" after step 1; taken as approval of the proposed design and its defaults.
+1. [done] Inventory, screenshot workflow, preview. (2e36cbf, e31cf19)
+2. [done] Save, coins and purchases: src/profile.js, src/cosmetics.js, src/save.js, tests/profile.test.js.
+3. [ ] UI shell, loading, home
+4. [ ] Confirm popups
+5. [ ] Level map
+6. [ ] In game + pause
+7. [ ] Level complete
+8. [ ] Chapter complete
+9. [ ] Game complete
+10. [ ] Settings
+11. [ ] Shop (and cosmetic drawing)
+12. [ ] How to play
+13. [ ] Verify in Actions; Check and Deploy pass.
+Build commits carry [skip ci] so half-built UI is never deployed.
 
 ## Known issues to check in the final step
 - tests or tools that look for #soundToggleBtn, #exportDataBtn or .stats-group need checking when the header changes.
