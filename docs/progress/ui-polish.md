@@ -38,12 +38,29 @@ Existing save: localStorage shadowBridgeStarsV3 = {levelId: stars}. Telemetry ha
   No red or rose lamp (red marks a gap in the bridge).
 - Reduced motion: follows the device setting until changed in Settings.
 
+## Screen notes from the preview
+- Menu screens: title bar with coin count on top; dock at the bottom with Back (bottom left) and the main action.
+- Home: lamp-sway scene from the game renderer; Continue/Play; Levels, Shop, Settings; "?" opens how to play.
+- Map: 10 chapter cards of 5 levels (done = gold border, current = teal glow, locked = padlock), "Chapter N" only.
+- In game: Pause button + level number on top; Retry, GO, Restart below. Landscape phones: side rails 72px / 80px.
+- Pause: Resume, Restart level, Levels, Settings, How to play, Home. Leaving mid-level asks first.
+- Sound button moves to Settings; the telemetry export button (added by src/telemetry.js to .stats-group) becomes
+  the Settings row "Export play data".
+- Level complete adds coins and a Levels button. Chapter complete after every 5th level. Golden game complete.
+- Shop tabs Lamp / Walker / Stones / Trails. Prices: lamp 100, 150, 200; walker 120, 180; stones 150, 200, 250;
+  trails 100, 150, 200 (1800 in all).
+- Every control is at least 48px.
+
+## Open questions for the owner
+- Level locking, coin amounts, synthesised ambient music, vibration note on iPhone.
+
 ## Steps
-1. [in progress] Inventory, screenshot workflow (.github/workflows/screens.yml), preview. STOP for approval.
+1. [done, awaiting approval] Inventory, screenshot workflow (.github/workflows/screens.yml, run 53124482433 passed),
+   preview (built outside the repo; no game code changed). STOP for approval.
 2. Save, coins and purchases module with unit tests.
 3. One screen per commit: home + loading, level map, in game + pause, level complete, chapter complete,
    game complete, settings, shop, confirms, how to play.
 4. Verify in Actions; Check and Deploy pass.
 
 ## Known issues to check in the final step
-- none yet
+- tests or tools that look for #soundToggleBtn, #exportDataBtn or .stats-group need checking when the header changes.
