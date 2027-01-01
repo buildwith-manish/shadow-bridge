@@ -10,7 +10,9 @@ import { solveScreen } from './bots/solver.js';
 import { measureWindow } from './bots/window.js';
 import { CANDS } from './screen-cands.js';
 import { runGame } from '../src/core/run.js';
-import { tracker } from '../tests/helpers.js';
+import { tracker, staticSolutionExists } from '../tests/helpers.js';
+import { gameAtScreen } from '../src/core/game.js';
+import { goClocks } from './bots/solver.js';
 import { extras } from './bots/route.js';
 
 const name = process.argv[2];
@@ -51,6 +53,13 @@ const raw = cand ? cand.screen : LEVELS.find((l) => l.id === lid).screens[sn - 1
 const one = whole ? LEVELS.find((l) => l.id === lid) : { id: lid, title: 'alone', screens: [{ ...raw, exitX: raw.exitX ?? (raw.doorBehind ? 150 : 825) }] };
 const errs = validateLevel(one);
 if (errs.length) { say(`rates ${name}`, `INVALID ${errs.join('; ')}`); process.exit(0); }
+
+// twin lamps: tests/bots.test.js wants the solver's "needs movement" to equal its one-light brute force
+if (one.screens.length === 1 && one.screens[0].twinLight) {
+  const res = solveScreen(one, 0, { quick: true, slackSteps: [10] });
+  const brute = goClocks(gameAtScreen(one, 0).level.screens[0]).some((t) => staticSolutionExists(one, 0, 4, t) !== null);
+  say(`twin ${name}`, `solved ${res.solved} needsMovement ${res.needsMovement} brute ${!brute} ${res.needsMovement === !brute ? 'AGREE' : 'DIFFER'}`);
+}
 
 const N = cand?.quick ? 20 : 100; // per seed range; three ranges
 const out = REACTS.map((r) => {
