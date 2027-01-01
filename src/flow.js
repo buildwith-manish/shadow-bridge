@@ -2,6 +2,7 @@ import { deathCountLabel, levelNameLabel, levelHintBar, levelSubLabel, parHintLa
 import { sfxClick } from './audio.js';
 import { profile } from './save.js';
 import { showCard } from './ui/result.js';
+import { confirm } from './ui/confirm.js';
 import { CHAPTER_SIZE } from './profile.js';
 import { ui } from './ui/shell.js';
 import { state } from './state.js';
@@ -100,7 +101,9 @@ export function handleRetryPressed() {
 
 export function handleRestartPressed() {
   sfxClick();
-  loadLevel(state.levelIndex);
+  const restart = () => loadLevel(state.levelIndex);
+  if (!midLevel()) restart();
+  else confirm({ title: 'Restart this level?', text: 'Your place in this level will be lost.', yes: 'Restart', no: 'Stay', onYes: restart });
 }
 
 export function showResult() {

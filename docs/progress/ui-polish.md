@@ -84,8 +84,8 @@ Every commit carries [skip ci] until the owner approves the screenshots. No depl
 ## Steps
 1. [done a991497] Portrait: GO 64px high, widest, in the centre. Swap (twin lamps) floats above the dock.
 2. [done 9bbd381] Landscape: GO in the bottom-right corner, at least 72x72.
-3. [done] Left-handed setting.
-4. [todo] Restart: quiet, away from GO, asks first.
+3. [done 0de754c] Left-handed setting.
+4. [done] Restart: quiet, away from GO, asks first.
 5. [todo] Rotation, and GO never moves the light.
 6. [todo] Shop in landscape: first row with its buttons in view.
 7. [todo] Reset popup: "Keep it" bright, "Reset" plain red.
@@ -96,5 +96,6 @@ Every commit carries [skip ci] until the owner approves the screenshots. No depl
 - No rotation lock and no "rotate your phone" screen.
 - Landscape rails also apply to touch tablets. A desktop window with a mouse keeps the bottom bar.
 - Left-handed changes landscape only: in portrait GO is in the centre for both hands.
+- Restart asks when the walker is moving, a checkpoint is reached or there is a death (the same rule as the Pause menu). The R key asks too.
 
 ## Known issues to check in the final step

@@ -357,6 +357,16 @@ canvas#gameCanvas.dragging {
   display: none;
 }
 
+/* Restart is quieter than the rest, so that it is not pressed by mistake. */
+.controls-bar #restartBtn:not(:hover) {
+  background: transparent;
+  border-color: transparent;
+}
+.controls-bar #restartBtn {
+  color: var(--text-dim);
+  font-weight: 600;
+}
+
 /* Twin lamps: Swap sits above the dock, over the empty ground, so GO keeps its size and its place in the centre. */
 .controls-bar { position: relative; }
 .controls-bar #swapBtn {
@@ -504,5 +514,5 @@ canvas#gameCanvas.dragging {
   .controls-bar #swapBtn { position: static; }
   .controls-bar .ctrl-btn { height: 52px; flex-direction: column; gap: 0; font-size: 0.68rem; }
   .controls-bar .go-btn { height: 76px; flex-direction: column; gap: 2px; order: 2; }
-  .controls-bar #restartBtn { order: -1; }
+  .controls-bar #restartBtn { order: -1; margin-bottom: auto; } /* the far end of the rail from GO */
 }
