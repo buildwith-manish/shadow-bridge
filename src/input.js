@@ -4,7 +4,7 @@ import { canvas, swapBtn, retryBtn, goBtn, restartBtn, pauseBtn } from './dom.js
 import { ensureAudio, sfxClick } from './audio.js';
 import { state } from './state.js';
 import { loadLevel, handleGoPressed, handleRetryPressed, handleRestartPressed } from './flow.js';
-import { view } from './canvas.js';
+import { onCanvasResize, view } from './canvas.js';
 import { ui } from './ui/shell.js';
 import { ALL_LEVELS as LEVELS, DEV } from './data/all.js';
 
@@ -65,6 +65,7 @@ canvas.addEventListener('pointerdown', (e) => {
   state.pointer.offY = f.y - pt.y;
   state.pointer.target = f;
   state.pointer.pt = pt;
+  state.pointer.client = { x: e.clientX, y: e.clientY };
   canvas.classList.add('dragging');
   try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
 });
@@ -77,6 +78,7 @@ canvas.addEventListener('pointermove', (e) => {
   const ty = pt.y + state.pointer.offY;
   state.pointer.target = { x: tx, y: ty };
   state.pointer.pt = pt;
+  state.pointer.client = { x: e.clientX, y: e.clientY };
   const g = state.game;
   const at = toFinger(g.controls, { x: g.light.lx, y: g.light.ly });
   if (Math.hypot(tx - at.x, ty - at.y) > 4) state.hasMovedLightOnce = true;
@@ -101,6 +103,16 @@ export function reanchorDrag() {
   p.offY = f.y - p.pt.y;
   p.target = f;
 }
+
+/* The canvas moved under a resting finger (the hint changes length when GO is pressed, or the phone is turned): the light
+ * keeps its target, and the grab offset is redone for the new place of the canvas. */
+onCanvasResize(() => {
+  const p = state.pointer;
+  if (!p.active || !p.client || !p.target) return;
+  p.pt = clientToLocal(p.client.x, p.client.y);
+  p.offX = p.target.x - p.pt.x;
+  p.offY = p.target.y - p.pt.y;
+});
 
 /** Called by the main loop when a respawn or checkpoint resets the light. */
 export function releaseDrag() { endDrag(); }

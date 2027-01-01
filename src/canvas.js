@@ -7,6 +7,10 @@ import { canvas, ctx, canvasFrame } from './dom.js';
 // view: visible world x range, buffer px per world unit, and vertical stretch k
 export const view = { x0: 0, w: CONFIG.WORLD_W, sx: 1, sy: 1, k: 1, sprite: 1, flip: false };
 
+/** Called after the canvas may have moved or changed size (rotation, a longer hint, the address bar). */
+let afterResize = null;
+export function onCanvasResize(fn) { afterResize = fn; }
+
 export function resizeCanvas() {
   const rect = canvasFrame.getBoundingClientRect();
   if (rect.width <= 0 || rect.height <= 0) return;
@@ -42,6 +46,7 @@ export function resizeCanvas() {
   view.sy = bufH / CONFIG.WORLD_H;
   view.k = view.sy / view.sx;
   view.sprite = Math.min(1.4, view.k);
+  afterResize?.();
 }
 
 // Draw sprites and text unstretched, anchored at world point (x, y)
