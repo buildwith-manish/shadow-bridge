@@ -85,7 +85,7 @@ only 24, 26, 38 (accepted). Level 29 sits on its lower limit (medium median 7 at
 
 | Level | Median deaths strong/medium/weak | Gave up of 300 (probe, same seeds as verify reruns) |
 |---|---|---|
-| 46 | 13 / 13 / 13 (60 runs) | see run 53111223154 |
+| 46 | 13 / 13 / 13 | 2 / 1 / 0 |
 | 47 | 15 / 15 / 16 | 1 / 0 / 1 |
 | 48 | 14 / 15 / 14 | 1 / 2 / 5 |
 | 49 | 15 / 14 / 15 | 0 / 1 / 4 |
@@ -94,3 +94,5 @@ only 24, 26, 38 (accepted). Level 29 sits on its lower limit (medium median 7 at
 Open for the owner:
 1. tests/twin-window.test.js still has `shift: 9` (from 665817f). The original claim is false (see R3).
 2. The engine default CONFIG.TWIN_ZONE (R2): keep it, or put the zone in the test and remove the default.
+
+Verify run 53108814127 at 08:46 UTC: in_progress null. If it was still in progress, read its report job when it ends.
