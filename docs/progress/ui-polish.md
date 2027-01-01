@@ -64,8 +64,8 @@ Owner replied "continue next" after step 1; taken as approval of the proposed de
 6. [done ccbd9a5] In game (pause button, level number, landscape side rails) + pause (src/ui/pause.js).
 7. [done b1b7a42] Level complete (src/ui/result.js).
 8. [done 480a573] Chapter complete (src/ui/chapter.js).
-9. [done] Golden game complete (src/ui/ending.js).
-10. [ ] Settings
+9. [done 0f019b4] Golden game complete (src/ui/ending.js).
+10. [done] Settings (src/ui/settings.js); play data export moved there.
 11. [ ] Shop (and cosmetic drawing)
 12. [ ] How to play
 13. [ ] Verify in Actions; Check and Deploy pass.

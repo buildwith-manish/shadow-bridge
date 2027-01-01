@@ -116,28 +116,19 @@ async function share(text) {
   return true;
 }
 
-/** Browser wiring: the batch timer, the flush on page hide and the export button. */
+let running = null;
+
+/** Browser wiring: the batch timer and the flush on page hide. */
 export function startTelemetry() {
   const t = createTelemetry();
+  running = t;
   setInterval(t.tick, FLUSH_MS);
   window.addEventListener('pagehide', t.flush);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') t.flush(); });
-  const host = document.querySelector('.stats-group');
-  if (host) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.id = 'exportDataBtn';
-    btn.className = 'icon-btn';
-    btn.title = 'Export play data (no personal data)';
-    btn.setAttribute('aria-label', btn.title);
-    btn.textContent = '📤';
-    btn.addEventListener('click', async () => {
-      btn.blur(); // so that Space keeps meaning GO
-      if (!(await share(t.exportText()))) return;
-      btn.textContent = '✓';
-      setTimeout(() => { btn.textContent = '📤'; }, 1500);
-    });
-    host.appendChild(btn);
-  }
   return t;
+}
+
+/** The Settings row. True when the data left the game (shared, copied or downloaded). */
+export async function exportPlayData() {
+  return running ? share(running.exportText()) : false;
 }

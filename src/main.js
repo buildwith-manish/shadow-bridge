@@ -22,6 +22,7 @@ import './ui/map.js';
 import './ui/pause.js';
 import './ui/chapter.js';
 import './ui/ending.js';
+import './ui/settings.js';
 
 /* =====================================================================
  * MAIN LOOP: real time in, fixed simulation steps out.
