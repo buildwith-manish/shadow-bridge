@@ -51,7 +51,7 @@ Missed:
 |---|---|
 | R1 Read Probe, Verify, Check, Deploy logs | done: one failing test (411, "twin still"), 418 of 419 pass |
 | R2 Fix the failing test's cause (test untouched) | done, unverified until CI |
-| R3 `shift: 9` in tests/twin-window.test.js | measuring |
+| R3 `shift: 9` in tests/twin-window.test.js | done: original assertion is FALSE, left as is, owner to decide |
 | R4 Level 50 weak give-ups below 2 % | measuring |
 | R5 Push, Check, Deploy, Verify scope=all | not started |
 
@@ -61,3 +61,9 @@ Missed:
   in the test and drop the default.
 - Level 50 on the current layout (probe, run 53102797524): weak bot gives up in 8 of 300 (limit 6); the 15 of 300 in
   the table above was the earlier layout.
+- R3 (probe twin410orig, run 53105509690): without shift the search finds a route from the start spot with a swap at
+  layer 4; it replays through step() at 0, +-1, +2, -4, -9 ticks and dies at +4 and +9. "Not crossable from the start
+  spot" is not true, so it cannot be restored without making the solver deny a real route. 665817f narrowed the claim
+  to "no route with a 150 ms margin".
+- R4 per screen (300 runs, weak gave up): 50.1-50.4 0, 50.5 9, 50.6 8. Round 1 candidates (tools/screen-cands.js):
+  width / sway size / sway speed of the figure on 50.5 and 50.6 only.
