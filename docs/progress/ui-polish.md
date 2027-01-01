@@ -86,8 +86,8 @@ Every commit carries [skip ci] until the owner approves the screenshots. No depl
 2. [done 9bbd381] Landscape: GO in the bottom-right corner, at least 72x72.
 3. [done 0de754c] Left-handed setting.
 4. [done dc0a4d6] Restart: quiet, away from GO, asks first.
-5. [done] Rotation, and GO never moves the light.
-6. [todo] Shop in landscape: first row with its buttons in view.
+5. [done 777a3dc] Rotation, and GO never moves the light.
+6. [done] Shop in landscape: first row with its buttons in view.
 7. [todo] Reset popup: "Keep it" bright, "Reset" plain red.
 8. [todo] Landscape: "Level 13 · 1/4" on one line.
 9. [todo] FINAL: checks in tools/ci/screens.js, scenes in tools/ci/preview.js; run Screens and Preview; wait for approval.
@@ -98,5 +98,6 @@ Every commit carries [skip ci] until the owner approves the screenshots. No depl
 - Left-handed changes landscape only: in portrait GO is in the centre for both hands.
 - Restart asks when the walker is moving, a checkpoint is reached or there is a death (the same rule as the Pause menu). The R key asks too.
 - The level, lamp and deaths live in the simulation, in world units, so a rotation never touched them. What could move the light was the canvas shifting under a finger that is dragging, when GO swaps a two-line hint for a one-line one.
+- Shop in landscape: the tabs move to the bottom row beside Back, so Back stays bottom left as on every screen.
 
 ## Known issues to check in the final step

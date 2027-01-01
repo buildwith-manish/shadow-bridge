@@ -134,6 +134,18 @@
 .shop-item small { color: var(--accent-gold); font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.14em; font-weight: 700; }
 .screen .shop-item button { width: 100%; margin-top: auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 6px; font-size: 0.85rem; flex: none; }
 .shop-note { color: var(--text-dim); font-size: 0.78rem; text-align: center; flex-shrink: 0; }
+/* Landscape phones: Back and the tabs share the bottom row, so a whole row of items fits with its buttons. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .screen-shop { display: grid; grid-template: "bar bar" auto "body body" minmax(0, 1fr) "dock tabs" auto / auto minmax(0, 1fr); justify-content: center; align-items: center; }
+  .screen-shop > * { justify-self: center; max-width: 720px; }
+  .screen-shop .screen-bar { grid-area: bar; }
+  .screen-shop .screen-body { grid-area: body; align-self: stretch; }
+  .screen-shop .shop-tabs { grid-area: tabs; }
+  .screen-shop .dock { grid-area: dock; width: auto; padding: 0; background: none; border: 0; }
+  .shop-item { position: relative; gap: 4px; }
+  .shop-item canvas { max-width: 96px; }
+  .shop-item small { position: absolute; top: 12px; left: 0; right: 0; }
+}
 
 /* How to play */
 .howto { list-style: none; display: flex; flex-direction: column; gap: 8px; counter-reset: step; }
