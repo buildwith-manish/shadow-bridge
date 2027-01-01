@@ -12,8 +12,11 @@ const fig = (k, { w, amp, speed } = {}) => {
     motion: { ...b.motion, amp: amp ?? b.motion.amp, speed: speed ?? b.motion.speed } }] } };
 };
 
-// tuning round 1 of the resume session: only 50.5 and 50.6, where the weak bot gets stuck
+// tuning round 1 of the resume session: only 50.5 and 50.6, where the weak bot gets stuck. Whole level, so the seeds
+// are the ones verify uses.
+const whole = (five, six) => ({ level: 50, screens: L50.screens.map((s, i) => (i === 4 && five ? { ...s, blocks: fig(5, five).screen.blocks }
+  : i === 5 && six ? { ...s, blocks: fig(6, six).screen.blocks } : s)) });
 export const CANDS = {
-  f5_0: fig(5), f5_amp: fig(5, { amp: 85 }), f5_spd: fig(5, { speed: 1.9 }), f5_w: fig(5, { w: 100 }), f5_ws: fig(5, { w: 100, speed: 1.95 }),
-  f6_0: fig(6), f6_amp: fig(6, { amp: 100 }), f6_spd: fig(6, { speed: 1.8 }), f6_w: fig(6, { w: 140 }), f6_ws: fig(6, { w: 140, speed: 1.85 })
+  A: whole({ speed: 1.9 }, { amp: 100 }), B: whole({ speed: 1.9 }, { speed: 1.8 }), C: whole({ speed: 2 }, { speed: 1.9 }),
+  D: whole({ w: 100 }, { speed: 1.9 }), E: whole({ amp: 85 }, { amp: 100 })
 };
