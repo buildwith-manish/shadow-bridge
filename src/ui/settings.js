@@ -41,6 +41,7 @@ register('settings', {
           text: 'This erases your stars, coins and shop items on this device. It cannot be undone.',
           yes: 'Reset',
           no: 'Keep it',
+          danger: true,
           onYes: () => { profile.reset(); loadLevel(0); ui.go('home'); }
         }))),
       dock(backButton())

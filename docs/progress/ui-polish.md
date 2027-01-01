@@ -87,8 +87,8 @@ Every commit carries [skip ci] until the owner approves the screenshots. No depl
 3. [done 0de754c] Left-handed setting.
 4. [done dc0a4d6] Restart: quiet, away from GO, asks first.
 5. [done 777a3dc] Rotation, and GO never moves the light.
-6. [done] Shop in landscape: first row with its buttons in view.
-7. [todo] Reset popup: "Keep it" bright, "Reset" plain red.
+6. [done e169fe3] Shop in landscape: first row with its buttons in view.
+7. [done] Reset popup: "Keep it" bright, "Reset" plain red.
 8. [todo] Landscape: "Level 13 · 1/4" on one line.
 9. [todo] FINAL: checks in tools/ci/screens.js, scenes in tools/ci/preview.js; run Screens and Preview; wait for approval.
 
