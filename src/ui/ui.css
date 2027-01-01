@@ -91,3 +91,17 @@
 .screen .modal-card { max-height: 100%; overflow-y: auto; touch-action: pan-y; }
 .pause-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
 .pause-grid .btn-primary { grid-column: 1 / -1; min-height: 56px; }
+
+/* Level, chapter and game complete */
+.coin-line { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 14px; }
+.coin-gain { color: var(--accent-gold); font-weight: 800; }
+.result-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.result-actions .btn-primary { grid-column: 1 / -1; min-height: 56px; }
+@media (max-height: 420px) {
+  .screen .modal-card { padding: 10px 18px; }
+  .screen .modal-stars { font-size: 1.6rem; margin: 0 0 4px; }
+  .screen .modal-detail { margin-bottom: 8px; }
+  .screen .coin-line { margin-bottom: 8px; }
+  .screen .result-actions { grid-template-columns: 1.6fr 1fr 1fr; }
+  .screen .result-actions .btn-primary { grid-column: auto; min-height: 48px; }
+}

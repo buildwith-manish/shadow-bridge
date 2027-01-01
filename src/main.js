@@ -1,7 +1,7 @@
 import './style.css';
 import './ui/ui.css';
 import { CONFIG } from './config.js';
-import { loadLevel, syncControlsUI, showVictoryModal } from './flow.js';
+import { loadLevel, syncControlsUI, showResult } from './flow.js';
 import { keyboardMove, releaseDrag, reanchorDrag } from './input.js';
 import { step, drainEvents, analyzeBridge, windTell, dawnTell, iceTell } from './core/game.js';
 import { darkTick } from './dark-ui.js';
@@ -113,7 +113,7 @@ function handleEvent(ev) {
       sfxWin();
       vibrate([30, 60, 30]);
       if (!calm.matches) spawnVictoryParticles(g.walker.x, CONFIG.BRIDGE_Y - 24);
-      showVictoryModal();
+      showResult();
       break;
     default:
   }

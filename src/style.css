@@ -204,29 +204,7 @@ canvas#gameCanvas.dragging {
   cursor: grabbing;
 }
 
-/* Overlay Card (Level Clear & Game Complete) */
-.modal-backdrop {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(6, 9, 17, 0.62);
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
-  border-radius: 16px;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.24s ease;
-  z-index: 20;
-  padding: 16px;
-}
-
-.modal-backdrop.visible {
-  opacity: 1;
-  pointer-events: auto;
-}
-
+/* Card for pause, confirms and results (drawn on a .screen.sheet) */
 .modal-card {
   background: linear-gradient(180deg, rgba(22, 31, 52, 0.97) 0%, rgba(13, 18, 32, 0.98) 100%);
   border: 1px solid rgba(56, 189, 248, 0.32);
@@ -240,7 +218,7 @@ canvas#gameCanvas.dragging {
   transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.modal-backdrop.visible .modal-card {
+.screen.visible .modal-card {
   transform: translateY(0) scale(1);
 }
 
@@ -284,6 +262,7 @@ canvas#gameCanvas.dragging {
 }
 
 .modal-actions {
+  margin-top: 4px;
   display: flex;
   gap: 10px;
   justify-content: center;
@@ -484,12 +463,12 @@ canvas#gameCanvas.dragging {
 
 
 /* The true ending (level 50) */
-.modal-backdrop.golden .modal-card {
+.screen.golden .modal-card {
   border-color: rgba(251, 191, 36, 0.9);
   box-shadow: 0 0 60px rgba(251, 191, 36, 0.55);
 }
-.modal-backdrop.golden .modal-tag,
-.modal-backdrop.golden .modal-title { color: #fde68a; }
+.screen.golden .modal-tag,
+.screen.golden .modal-title { color: #fde68a; }
 
 /* Landscape phones: the controls move to side rails so the stage keeps its height and the thumbs keep the buttons. */
 @media (orientation: landscape) and (max-height: 520px) {

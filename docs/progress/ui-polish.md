@@ -61,8 +61,8 @@ Owner replied "continue next" after step 1; taken as approval of the proposed de
 3. [done 198c593] UI shell (src/ui/shell.js), loading, home (src/ui/home.js, scene.js), shared art (src/art.js), sounds, music, vibration, reduced motion.
 4. [done 0454c2b] Confirm popups (src/ui/confirm.js).
 5. [done 6a04241] Level map (src/ui/map.js); old level select removed.
-6. [done] In game (pause button, level number, landscape side rails) + pause (src/ui/pause.js).
-7. [ ] Level complete
+6. [done ccbd9a5] In game (pause button, level number, landscape side rails) + pause (src/ui/pause.js).
+7. [done] Level complete (src/ui/result.js).
 8. [ ] Chapter complete
 9. [ ] Game complete
 10. [ ] Settings

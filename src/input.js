@@ -1,6 +1,6 @@
 import { CONFIG } from './config.js';
 import { toFinger, viewY } from './core/controls.js';
-import { canvas, swapBtn, retryBtn, goBtn, restartBtn, victoryModal, modalReplayBtn, modalNextBtn, pauseBtn } from './dom.js';
+import { canvas, swapBtn, retryBtn, goBtn, restartBtn, pauseBtn } from './dom.js';
 import { ensureAudio, sfxClick } from './audio.js';
 import { state } from './state.js';
 import { loadLevel, handleGoPressed, handleRetryPressed, handleRestartPressed } from './flow.js';
@@ -110,12 +110,6 @@ goBtn.addEventListener('click', () => { ensureAudio(); handleGoPressed(); });
 swapBtn.addEventListener('click', () => { ensureAudio(); queueSwap(); });
 retryBtn.addEventListener('click', () => { ensureAudio(); handleRetryPressed(); });
 restartBtn.addEventListener('click', () => { ensureAudio(); handleRestartPressed(); });
-
-modalReplayBtn.addEventListener('click', () => { sfxClick(); loadLevel(state.levelIndex); });
-modalNextBtn.addEventListener('click', () => {
-  sfxClick();
-  loadLevel(state.levelIndex < LEVELS.length - 1 ? state.levelIndex + 1 : 0);
-});
 
 const KEYMAP = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
 

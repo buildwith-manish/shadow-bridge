@@ -16,11 +16,3 @@ export const swapBtn = document.getElementById('swapBtn');
 export const retryBtn = document.getElementById('retryBtn');
 export const goBtn = document.getElementById('goBtn');
 export const restartBtn = document.getElementById('restartBtn');
-
-export const victoryModal = document.getElementById('victoryModal');
-export const modalTag = document.getElementById('modalTag');
-export const modalTitle = document.getElementById('modalTitle');
-export const modalStars = document.getElementById('modalStars');
-export const modalDetail = document.getElementById('modalDetail');
-export const modalReplayBtn = document.getElementById('modalReplayBtn');
-export const modalNextBtn = document.getElementById('modalNextBtn');

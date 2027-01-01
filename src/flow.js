@@ -1,6 +1,7 @@
-import { deathCountLabel, levelNameLabel, levelHintBar, levelSubLabel, parHintLabel, retryBtn, goBtn, victoryModal, modalTag, modalTitle, modalStars, modalDetail, modalNextBtn, canvas, swapBtn } from './dom.js';
+import { deathCountLabel, levelNameLabel, levelHintBar, levelSubLabel, parHintLabel, retryBtn, goBtn, canvas, swapBtn } from './dom.js';
 import { sfxClick } from './audio.js';
-import { bestStars, profile } from './save.js';
+import { profile } from './save.js';
+import { showCard } from './ui/result.js';
 import { ui } from './ui/shell.js';
 import { state } from './state.js';
 import { createGame } from './core/game.js';
@@ -10,8 +11,6 @@ import { ALL_LEVELS as LEVELS } from './data/all.js';
 /* =====================================================================
  * LEVEL MANAGEMENT & UI FLOW
  * ===================================================================== */
-const totalStars = () => bestStars.reduce((a, b) => a + b, 0);
-
 /** Is there something in this level that leaving would lose? */
 export function midLevel() {
   const g = state.game;
@@ -63,7 +62,6 @@ export function syncControlsUI() {
 export function loadLevel(idx) {
   state.levelIndex = Math.max(0, Math.min(LEVELS.length - 1, idx));
   state.game = createGame(LEVELS[state.levelIndex]);
-  victoryModal.classList.remove('visible');
   state.pointer.active = false;
   state.pointer.id = null;
   state.pointer.target = null;
@@ -104,34 +102,10 @@ export function handleRestartPressed() {
   loadLevel(state.levelIndex);
 }
 
-export function showVictoryModal() {
+export function showResult() {
   const idx = state.levelIndex;
-  const lvl = LEVELS[idx];
   const deaths = state.game.deaths;
-  const earned = starsForDeaths(deaths);
-  profile.recordClear(idx, earned);
-
-  const isLast = idx === LEVELS.length - 1;
-  modalTag.textContent = isLast ? `All ${LEVELS.length} Bridges Crossed` : `Level ${lvl.id} Clear`;
-  modalTitle.textContent = isLast ? 'Master of Shadows!' : lvl.title;
-
-  let starsHtml = '';
-  for (let s = 1; s <= 3; s++) starsHtml += `<span class="${s <= earned ? 'star-on' : 'star-off'}">★</span>`;
-  modalStars.innerHTML = starsHtml;
-
-  const deathWord = deaths === 0 ? 'no deaths' : deaths === 1 ? '1 death' : `${deaths} deaths`;
-  modalDetail.textContent = isLast
-    ? `Beat level ${lvl.id} with ${deathWord}. Total: ${totalStars()} / ${LEVELS.length * 3} ★`
-    : `Beat level ${lvl.id} with ${deathWord}.` + (earned < 3 ? ' 3★ needs 2 or fewer.' : ' Perfect!');
-  if (lvl.id === 10) modalDetail.textContent += ' Reward: the cracked-stone cloak.';
-  if (lvl.id === 20) modalDetail.textContent += ' Reward: a green lantern.';
-  modalNextBtn.textContent = isLast ? 'Play Again ↻' : `Level ${LEVELS[idx + 1].id} →`;
-  const trueEnding = lvl.id === 50; // the last boss: golden light and the true ending
-  victoryModal.classList.toggle('golden', trueEnding);
-  if (trueEnding) {
-    modalTag.textContent = 'The True Ending';
-    modalTitle.textContent = 'The Bridge Is Yours';
-    modalDetail.textContent = `The Devil's own shadow carried you across. Cleared with ${deathWord}. Total: ${totalStars()} / ${LEVELS.length * 3} ★`;
-  }
-  victoryModal.classList.add('visible');
+  const stars = starsForDeaths(deaths);
+  const gained = profile.recordClear(idx, stars);
+  showCard('complete', { idx, stars, deaths, gained });
 }
