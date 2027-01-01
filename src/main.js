@@ -17,6 +17,7 @@ import { applyMotion, blindHum, startMusic, vibrate } from './audio.js';
 import { releaseDrag as dropDrag } from './input.js';
 import { ui } from './ui/shell.js';
 import './ui/home.js';
+import './ui/confirm.js';
 
 /* =====================================================================
  * MAIN LOOP: real time in, fixed simulation steps out.
