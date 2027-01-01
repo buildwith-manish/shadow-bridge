@@ -79,7 +79,7 @@ Build commits carry [skip ci] so half-built UI is never deployed.
 Request from the owner: portrait and landscape layout, GO under the thumb, left-handed setting, three fixes.
 BASE_SHA: 5d66c91
 Changed levels: none
-Every commit carries [skip ci] until the owner approves the screenshots. No deploy before that.
+Commits 1-9 carry [skip ci]. The owner then approved the release without screenshots.
 
 ## Steps
 1. [done a991497] Portrait: GO 64px high, widest, in the centre. Swap (twin lamps) floats above the dock.
@@ -91,6 +91,7 @@ Every commit carries [skip ci] until the owner approves the screenshots. No depl
 7. [done 2a70865] Reset popup: "Keep it" bright, "Reset" plain red.
 8. [done 1a6d6ab] Landscape: "Level 13 · 1/4" on one line.
 9. [in progress] FINAL: checks in tools/ci/screens.js, scenes in tools/ci/preview.js; run Screens and Preview; wait for approval.
+   Checks and scenes written (1c9ebd3). Screens and Preview have NOT run on this layout: the owner chose to release without screenshots.
 
 ## Decisions
 - No rotation lock and no "rotate your phone" screen.
