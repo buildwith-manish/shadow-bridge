@@ -1,0 +1,39 @@
+name: Preview
+# Manual: screenshots of the game before the UI task and of every new screen, saved to the ref refs/previews/ui so that
+# they can be read with git. Changes no branch and deploys nothing.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Build the game as it was before the UI task
+        run: |
+          git worktree add ../before 66ad2c4
+          cd ../before && npm ci && npm run build
+      - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: Take the screenshots
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          (cd ../before && npx vite preview --port 4174 --strictPort) &
+          for p in 4173 4174; do for i in $(seq 1 30); do curl -sf http://localhost:$p/ >/dev/null && break; sleep 1; done; done
+          node tools/ci/preview.js
+      - name: Save them to refs/previews/ui
+        run: |
+          export GIT_INDEX_FILE="$RUNNER_TEMP/preview-index"
+          git add -f screens
+          tree=$(git write-tree --prefix=screens/)
+          commit=$(git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit-tree "$tree" -m "UI preview of ${GITHUB_SHA::7}")
+          git push -f origin "$commit:refs/previews/ui"
