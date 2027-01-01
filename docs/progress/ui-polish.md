@@ -74,3 +74,25 @@ Build commits carry [skip ci] so half-built UI is never deployed.
 ## Known issues to check in the final step
 - tests or tools that look for #soundToggleBtn, #exportDataBtn or .stats-group need checking when the header changes.
 - Decision: ambient music plays on menu screens only, so it never covers an audio tell.
+
+# Layout before release (1 Jan)
+Request from the owner: portrait and landscape layout, GO under the thumb, left-handed setting, three fixes.
+BASE_SHA: 5d66c91
+Changed levels: none
+Every commit carries [skip ci] until the owner approves the screenshots. No deploy before that.
+
+## Steps
+1. [done] Portrait: GO 64px high, widest, in the centre. Swap (twin lamps) floats above the dock.
+2. [todo] Landscape: GO in the bottom-right corner, at least 72x72.
+3. [todo] Left-handed setting.
+4. [todo] Restart: quiet, away from GO, asks first.
+5. [todo] Rotation, and GO never moves the light.
+6. [todo] Shop in landscape: first row with its buttons in view.
+7. [todo] Reset popup: "Keep it" bright, "Reset" plain red.
+8. [todo] Landscape: "Level 13 · 1/4" on one line.
+9. [todo] FINAL: checks in tools/ci/screens.js, scenes in tools/ci/preview.js; run Screens and Preview; wait for approval.
+
+## Decisions
+- No rotation lock and no "rotate your phone" screen.
+
+## Known issues to check in the final step

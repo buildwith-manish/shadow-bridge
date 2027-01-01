@@ -357,10 +357,12 @@ canvas#gameCanvas.dragging {
   display: none;
 }
 
-/* four buttons on a narrow phone (twin lamps) */
-.controls-bar.has-swap .ctrl-btn {
-  min-width: 0;
-  padding: 0 10px;
+/* Twin lamps: Swap sits above the dock, over the empty ground, so GO keeps its size and its place in the centre. */
+.controls-bar { position: relative; }
+.controls-bar #swapBtn {
+  position: absolute;
+  right: 8px;
+  bottom: calc(100% + 14px);
 }
 
 .go-btn {
@@ -368,8 +370,8 @@ canvas#gameCanvas.dragging {
   border: 1px solid rgba(56, 189, 248, 0.42);
   background: linear-gradient(135deg, #1e3a5f 0%, #164e63 100%);
   color: #e0f2fe;
-  height: 52px;
-  min-width: 170px;
+  height: 64px;
+  min-width: 190px;
   padding: 0 34px;
   border-radius: 14px;
   font-size: 1.12rem;
@@ -427,21 +429,20 @@ canvas#gameCanvas.dragging {
     font-size: 0.73rem;
   }
   .controls-bar {
-    gap: 8px;
+    gap: 12px;
     padding: 6px 8px;
   }
   .ctrl-btn {
-    min-width: 82px;
-    padding: 0 12px;
+    flex: 0 0 82px; /* the same on both sides, so that GO is in the centre */
+    min-width: 0;
+    padding: 0 4px;
     height: 48px;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
   }
   .go-btn {
     flex: 1;
-    min-width: 124px;
-    height: 50px;
-    padding: 0 18px;
-    font-size: 1.04rem;
+    min-width: 0;
+    padding: 0 12px;
   }
 }
 
@@ -493,6 +494,7 @@ canvas#gameCanvas.dragging {
   .stage-wrap { grid-area: stage; }
   .controls-bar { grid-area: dock; flex-direction: column; justify-content: flex-end; gap: 10px; padding: 8px 4px; }
   .controls-bar .ctrl-btn, .controls-bar .go-btn { flex: 0 0 auto; width: 100%; min-width: 0; padding: 0; }
+  .controls-bar #swapBtn { position: static; }
   .controls-bar .ctrl-btn { height: 52px; flex-direction: column; gap: 0; font-size: 0.68rem; }
   .controls-bar .go-btn { height: 72px; flex-direction: column; gap: 2px; order: 2; }
   .controls-bar #restartBtn { order: -1; }
