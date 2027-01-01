@@ -29,6 +29,13 @@ if (name.startsWith('agree:')) {
   say(`rates ${name}`, res.needsMovement === !brute ? `AGREE ${res.needsMovement}` : `DIFFER solver ${res.needsMovement} brute ${!brute}`);
   process.exit(0);
 }
+// "twin411": the screen of the second test in tests/twin-window.test.js, tried with the test's own one-light brute force
+if (name === 'twin411') {
+  const lv = { id: 910, title: 'twin still test', screens: [{ gap: { x0: 240, x1: 700 }, light: { x: 330, y: 100 },
+    twinLight: { x: 660, y: 320 }, exitX: 825, blocks: [{ x: 280, y: 240, w: 130, h: 26 }, { x: 530, y: 240, w: 130, h: 26 }] }] };
+  say(`rates ${name}`, `one still light crosses at ${JSON.stringify(staticSolutionExists(lv, 0))}; errors ${JSON.stringify(validateLevel(lv))}`);
+  process.exit(0);
+}
 // "twin410": is the route that tests/twin-window.test.js says cannot exist a real one? Replayed through step().
 if (name === 'twin410') {
   const biter = (block, bx, at) => ({ kind: 'biter', block, bx, bw: 60, at, warn: 0.6, shut: 0.6, period: 2.4 });
