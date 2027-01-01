@@ -120,3 +120,4 @@ Changed levels: none
 
 ## Notes
 - Screens stopped at the Left-handed step in every size: the row has role=switch and the check looked for a button. Only the lookup changed (screens.js, preview.js); no assertion was removed or loosened.
+- Visible fixes outside the menus: the wind label ends at its flag (drawing only, src/render-lamps.js).

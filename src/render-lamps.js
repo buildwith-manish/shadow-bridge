@@ -261,10 +261,10 @@ export function drawWind(g, act) {
     ctx.closePath();
     ctx.fill();
     ctx.font = `800 11px ${FONT}`;
-    ctx.textAlign = 'center';
+    ctx.textAlign = 'right'; // ends at the tip of the flag: centred, the longest label touched the edge of an upright phone
     ctx.fillStyle = strength > 0 ? 'rgb(186, 230, 253)' : 'rgba(148, 163, 184, 0.8)';
     const label = t.speed !== 1 ? (dir > 0 ? 'TAILWIND >>' : '<< HEADWIND') : t.coming ? (dir > 0 ? 'GUST >> SOON!' : '<< GUST SOON!') : 'WIND';
-    ctx.fillText(label, px, 52);
+    ctx.fillText(label, px + 30, 52);
   });
   ctx.restore();
 }
