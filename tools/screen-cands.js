@@ -26,11 +26,24 @@ const rawLay = (gap, a, b, m0, m1, x = 660, y = 90) => br({ ...two(gap[0], gap[1
 const S = { bw: 60, period: 2.4, shut: 0.6 };
 const m1 = (gap, blocks, mouth) => br({ gap, light: [330, 90], zone: ZONE, blocks, traps: [{ ...biter(mouth[0], mouth[1], mouth[2], { bw: mouth[3], period: 2.4, shut: 0.6 }) }],
   moths: [moth({ at: 420, dir: 'right', speed: 70, stay: 1.6 })] });
+const lv = (l) => LEVELS.find((x) => x.id === l).screens;
+const swap = (screens, k, sc) => screens.map((s, i) => (i === k - 1 ? { ...sc, exitX: s.exitX } : s));
+const whole = (level, ...changes) => ({ level, quick: true, screens: changes.reduce((a, [k, sc]) => swap(a, k, sc), lv(level)) });
+const v3 = br({ gap: [230, 710], light: [330, 90], zone: ZONE, blocks: [block(295, 245, 150, 26), block(440, 190, 160, 26), block(590, 245, 100, 26)],
+  traps: [biter(0, 50, 250, { bw: 80, period: 2.4, shut: 0.6 })], moths: [moth({ at: 420, dir: 'right', speed: 70, stay: 1.6 })] });
+const v4 = br({ gap: [240, 690], light: [330, 90], zone: ZONE, blocks: [block(300, 190, 180, 26), block(470, 250, 220, 26)],
+  traps: [biter(1, 70, 420, { bw: 80, period: 2.4, shut: 0.6 })], moths: [moth({ at: 420, dir: 'right', speed: 70, stay: 1.6 })] });
+const old492 = over(49, 2, { traps: shipped(49, 2).traps.filter((t) => t.kind !== 'biter') });
+const m495 = (bw, period) => mouths(49, 5, { bw, period });
+const fig = (o) => over(50, 6, { blocks: [{ ...shipped(50, 6).blocks[0], ...o }] });
 export const CANDS = {
-  V1: c(48, m1([240, 700], [block(300, 250, 150, 26), block(450, 180, 250, 26)], [0, 40, 250, 80])),
-  V2: c(48, m1([240, 700], [block(290, 185, 230, 26), block(505, 248, 195, 26)], [0, 70, 250, 80])),
-  V3: c(48, m1([230, 710], [block(295, 245, 150, 26), block(440, 190, 160, 26), block(590, 245, 100, 26)], [0, 50, 250, 80])),
-  V4: c(48, m1([240, 690], [block(300, 190, 180, 26), block(470, 250, 220, 26)], [1, 70, 420, 80])),
-  V5: c(48, m1([240, 700], [block(300, 185, 210, 26), block(500, 165, 200, 26)], [0, 70, 250, 90])),
-  V6: c(48, m1([260, 720], [block(310, 255, 190, 26), block(520, 195, 180, 26)], [0, 60, 280, 95]))
+  W48v4: whole(48, [1, v4]),
+  W48v3: whole(48, [1, v3]),
+  W49a: whole(49, [2, old492], [5, m495(90, 2)]),
+  W49b: whole(49, [2, old492], [5, m495(82, 2)]),
+  W49c: whole(49, [2, old492], [5, m495(90, 2.15)]),
+  W49d: whole(49, [2, over(49, 2, { traps: shipped(49, 2).traps.map((t) => (t.kind === 'biter' ? { ...t, bw: 50, period: 2.4, shut: 0.6 } : t)) })], [5, m495(82, 2)]),
+  W50a: whole(50, [6, fig({ motion: { axis: 'x', amp: 104, speed: 2, phase: 0 } })]),
+  W50b: whole(50, [6, fig({ motion: { axis: 'x', amp: 110, speed: 1.9, phase: 0 } })]),
+  W50c: whole(50, [6, fig({ x: 415, w: 140 })])
 };

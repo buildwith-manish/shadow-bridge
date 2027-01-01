@@ -47,10 +47,10 @@ if (name.startsWith('t:')) {
   console.log(`::notice title=rates ${name.slice(0, 20)}::${out.join(' ')}`);
   process.exit(0);
 }
-const whole = /^L\d+$/.test(name); // "L48": the whole level as shipped
+const whole = /^L\d+$/.test(name) || !!cand?.screens; // "L48": the whole level as shipped; a candidate may be a whole level
 const [lid, sn] = cand ? [cand.level, 1] : whole ? [Number(name.slice(1)), 1] : name.split('.').map(Number);
-const raw = cand ? cand.screen : LEVELS.find((l) => l.id === lid).screens[sn - 1];
-const one = whole ? LEVELS.find((l) => l.id === lid) : { id: lid, title: 'alone', screens: [{ ...raw, exitX: raw.exitX ?? (raw.doorBehind ? 150 : 825) }] };
+const raw = cand ? cand.screen || cand.screens[0] : LEVELS.find((l) => l.id === lid).screens[sn - 1];
+const one = cand?.screens ? { id: lid, title: 'variant', screens: cand.screens } : whole ? LEVELS.find((l) => l.id === lid) : { id: lid, title: 'alone', screens: [{ ...raw, exitX: raw.exitX ?? (raw.doorBehind ? 150 : 825) }] };
 const errs = validateLevel(one);
 if (errs.length) { say(`rates ${name}`, `INVALID ${errs.join('; ')}`); process.exit(0); }
 
@@ -61,7 +61,7 @@ if (one.screens.length === 1 && one.screens[0].twinLight) {
   say(`twin ${name}`, `solved ${res.solved} needsMovement ${res.needsMovement} brute ${!brute} ${res.needsMovement === !brute ? 'AGREE' : 'DIFFER'}`);
 }
 
-const N = cand?.quick ? 20 : 100; // per seed range; three ranges
+const N = cand?.quick && !cand.screens ? 20 : 100; // per seed range; three ranges
 const out = REACTS.map((r) => {
   const d = [];
   let gave = 0;
@@ -77,7 +77,7 @@ const out = REACTS.map((r) => {
 });
 say(`rates ${name}`, out.join(' | '));
 
-if (cand && !cand.quick) {
+if (cand && !cand.quick && !cand.screens) {
   const res = solveScreen(one, 0, { quick: true, slackSteps: [10] });
   const t0 = Date.now();
   const win = res.solved ? measureWindow(one, 0) : { timed: false };
