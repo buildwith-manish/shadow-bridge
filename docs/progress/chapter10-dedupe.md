@@ -7,7 +7,7 @@ Changed levels: 46-50
 |---|---|
 | 1 Bot and tool faults, dupes audit for 46-50 | done |
 | 2 New screens: at most 6 a level, no `unit()` copies | done |
-| 3 Routes, Verify scope=all, Check, Deploy | routes saved; Check, Deploy and Verify started on this commit |
+| 3 Routes, Verify scope=all, Check, Deploy | first try (6b3a7c9) failed on two unit tests; fixed, two tuning rounds, see below |
 
 ## Faults fixed (each with a unit test)
 - mind.js: under twin lamps the held lamp's mouth was applied to the parked lamp's shadow too (tests/twin-mouth.test.js).
