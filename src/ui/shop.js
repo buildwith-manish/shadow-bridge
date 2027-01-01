@@ -83,7 +83,7 @@ register('shop', {
       titleBar('Shop'),
       el('nav', 'shop-tabs', tabs),
       el('div', 'screen-body', el('div', `shop-grid${changed ? ' changed' : ''}`, ITEMS.filter((i) => i.slot === tab).map(card)),
-        el('p', 'shop-note', 'Looks only. Coins come from clearing levels and earning stars.')),
+        el('p', 'shop-note', 'Looks only. Levels and stars earn coins.')),
       dock(backButton())
     ];
   }

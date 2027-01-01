@@ -211,6 +211,10 @@ for (const [size, viewport] of Object.entries(SIZES)) {
     await page.evaluate(() => window.__sb.loadLevel(47));
     await look('game-twin');
     await gameLayout('game-twin');
+    await page.evaluate(() => { const g = window.__sb.state.game; g.second = { lx: g.light.lx + 90, ly: g.light.ly, x: g.light.x + 90, y: g.light.y }; }); // the lamp of a later screen
+    await look('game-swap');
+    expect(await page.locator('#swapBtn').isVisible(), 'the Swap button is not shown with twin lamps');
+    await gameLayout('game-swap');
     await page.evaluate(() => window.__sb.loadLevel(12));
 
     // Restart: at once at the start of a level, and a question when it is half done

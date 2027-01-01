@@ -42,9 +42,11 @@ register('map', {
     requestAnimationFrame(() => {
       const card = body.querySelector('.chapter.current');
       if (!card) return;
-      const a = card.getBoundingClientRect(); // not offsetTop: its parent changes while the screen slides in
-      const b = body.getBoundingClientRect();
-      body.scrollTop += (a.top + a.bottom - b.top - b.bottom) / 2;
+      const top = (c) => c.getBoundingClientRect().top; // not offsetTop: its parent changes while the screen slides in
+      const end = card.getBoundingClientRect().bottom;
+      // start at a whole chapter: about the middle one above, as long as the current chapter is in view to its end
+      const first = chapters.find((c) => end - top(c) <= Math.max(card.offsetHeight, body.clientHeight * 0.7)) || card;
+      body.scrollTop += top(first) - top(body);
     });
     return [titleBar('Levels'), body, dock(backButton(),
       button('btn-primary', `Play Level ${LEVELS[current].id} ▶︎`, () => choose(current)))];
