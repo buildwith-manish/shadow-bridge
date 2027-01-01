@@ -29,9 +29,9 @@ const L46 = level({ id: 46, title: 'Old Friends' }, [
   // 4. and 5. two quick rounds with the Biters, on new ground
   bridge({ ...two(240, 690, 320, 90, [330, 265, 190], [540, 210, 160]), traps: pair({ bw: 70, period: 2.2 }) }),
   bridge({ ...two(230, 690, 340, 100, [255, 275, 180], [455, 230, 190]), traps: [biter(0, 30, 250, { period: 2 }), biter(1, 30, 400, { bw: 60 })] }),
-  // all four in one gap
+  // a Ghost, a Faller and the blinking lamp in one gap (no moving stone: its timing-window check took 168 minutes)
   withExit(bridge({ gap: LONG.gap, light: LONG.light, zone: ZONE,
-    blocks: [stone(300, 240, 210, 26, { min: 250, max: 360 }), block(500, 225, 200, 26), block(430, 130, 90, 24), block(600, 150, 60, 26)],
+    blocks: [block(300, 240, 210, 26), block(500, 225, 200, 26), block(430, 130, 90, 24), block(600, 150, 60, 26)],
     traps: [ghost(2), faller(3, 420, 0.6, 199)],
     lamps: [lamp(860, 120, { aim: 140, spread: 30, ...BLINK })] }), 825)
 ]);
@@ -50,7 +50,7 @@ const L47 = level({ id: 47, title: 'Bad Company' }, [
   // 4. two mouths with a high block in the way
   bridge({ ...LONG, traps: MOUTHS, blocks: plus(block(430, 140, 90, 26)) }),
   // 5. two mouths, nothing else to hide behind
-  bridge({ ...two(220, 680, 300, 100, [270, 225, 170], [475, 180, 190]), traps: pair() }),
+  bridge({ ...two(220, 680, 300, 100, [270, 225, 170], [475, 180, 190]), traps: pair({ bw: 115, shut: 1 }) }),
   // three traps, one after another: a drop, then a fade, then a mouth
   withExit(bridge({ ...LONG, blocks: plus(block(390, 140, 60, 26), block(430, 100, 90, 24)),
     traps: [faller(2, 330, 0.6, 214), ghost(1, { at: 390, warn: 0.9 }), biter(0, 70, 520)] }), 825)
@@ -59,15 +59,18 @@ const L47 = level({ id: 47, title: 'Bad Company' }, [
 /* 48 "Everything You Learned Is Wrong": twin lamps on screens 2-6. No single light joins their two slabs, so the second
  * lamp has to be parked right and swapped to, and each lamp answers for its own mouths. */
 const TWIN = { twinLight: { x: 660, y: 90 } };
-const twins = (gx0, gx1, lx, a, b, m0, m1) => bridge({ ...two(gx0, gx1, lx, 100, a, b),
-  traps: [biter(0, 0, 250, m0), biter(1, 0, 420, m1)] }, TWIN);
+const twins = (gx0, gx1, lx, a, b, m0, m1, extra = TWIN) => bridge({ ...two(gx0, gx1, lx, 100, a, b),
+  traps: [biter(0, 0, 250, m0), biter(1, 0, 420, m1)] }, extra);
+/** The second lamp starts where leaving it there is no use: it has to be carried over. */
+const LAMP_AT = (x, y) => ({ twinLight: { x, y } });
 const SHORT = { bw: 60, period: 2.4, shut: 0.6 };
 const LONGER = { bw: 70, period: 2.4, shut: 0.9 };
 const L48 = level({ id: 48, title: 'Everything You Learned Is Wrong' }, [
-  // 1. one lamp first, and a moth that lies the other way: it helps, so leave it alone
-  bridge({ ...LONG, moths: [moth({ at: 420, dir: 'right', speed: 70, stay: 1.6 })] }),
-  twins(240, 720, 330, [290, 262, 110], [520, 205, 150], { ...LONGER, bx: 0 }, { ...LONGER, bx: 80 }),
-  twins(240, 710, 330, [285, 195, 130], [545, 195, 130], SHORT, { ...SHORT, bx: 70 }),
+  // 1. one lamp first, a moth that lies the other way (it helps, so leave it alone) and one mouth
+  bridge({ ...LONG, traps: [biter(0, 70, 250, { bw: 80, period: 2.4, shut: 0.6 })],
+    moths: [moth({ at: 420, dir: 'right', speed: 70, stay: 1.6 })] }),
+  twins(240, 720, 330, [290, 262, 110], [520, 205, 150], { ...LONGER, bx: 0 }, { ...LONGER, bx: 80 }, LAMP_AT(180, 60)),
+  twins(240, 710, 330, [285, 195, 130], [545, 195, 130], SHORT, { ...SHORT, bx: 70 }, LAMP_AT(830, 150)),
   twins(250, 700, 340, [300, 200, 140], [520, 258, 120], { ...LONGER, bx: 0 }, { ...LONGER, bx: 50 }),
   twins(260, 720, 350, [305, 228, 120], [575, 215, 120], { bw: 70, period: 2.2, shut: 0.8 }, { bw: 70, period: 2.2, shut: 0.8, bx: 50 }),
   // the hardest pair: the mouths stay shut longer
@@ -78,9 +81,9 @@ const L48 = level({ id: 48, title: 'Everything You Learned Is Wrong' }, [
 const DARK = { dark: [{ from: 380, to: 560 }] };
 const ghosted = (l, traps) => ({ ...l, blocks: [...l.blocks, block(430, 120, 80, 24)], traps: [ghost(2, { at: 340, warn: 0.9 }), ...traps] });
 const L49 = level({ id: 49, title: 'Last Breath' }, [
-  bridge({ ...two(250, 710, 350, 90, [330, 180, 180], [540, 255, 170]), traps: pair({ bw: 70, period: 2.2 }) }, { dark: [{ from: 390, to: 560 }] }),
-  // two Moths and a Faller
-  bridge({ ...LONG, blocks: plus(block(390, 140, 60, 26)), traps: [faller(2, 330, 0.6, 214)],
+  bridge({ ...two(250, 710, 350, 90, [330, 180, 180], [540, 255, 170]), traps: pair({ bw: 90, period: 2 }) }, { dark: [{ from: 390, to: 560 }] }),
+  // two Moths, a Faller and a mouth
+  bridge({ ...LONG, blocks: plus(block(390, 140, 60, 26)), traps: [faller(2, 330, 0.6, 214), biter(0, 70, 250, { bw: 70, period: 2.2 })],
     moths: [moth({ at: 420, dir: 'right', speed: 70 }), moth({ at: 560, dir: 'upright', speed: 45 })] }),
   bridge({ ...two(240, 700, 320, 90, [285, 215, 250], [575, 195, 140]), traps: [biter(0, 20, 250), biter(1, 20, 400, { bw: 80 })] }, DARK),
   bridge({ ...two(240, 690, 320, 90, [330, 265, 190], [540, 210, 160]), traps: [biter(0, 30, 250, { bw: 70, period: 2.2 }), biter(1, 30, 400, { bw: 85, period: 2.2 })] }, DARK),
@@ -98,14 +101,14 @@ const itsShadow = (blk, gap = [240, 700], light = [330, 90]) => bridge({ gap, li
 const L50 = level({ id: 50, title: 'The Devil\'s Shadow' }, [
   // 1. it throws the blocks you need, then reverses your hand (raised hand, silver glint)
   bridge({ ...LONG, gap: [240, 640], blocks: plus(block(390, 140, 80, 26)), flip: { x: true, from: 520, glint: 1.0 },
-    traps: [hurl(1, 230, { x: 820, y: 70 }), hurl(2, 230, { x: 820, y: 70 })] }),
+    traps: [hurl(1, 230, { x: 820, y: 70 }), hurl(2, 230, { x: 820, y: 70 }), biter(0, 70, 250, { bw: 60, period: 2.4, shut: 0.6 })] }),
   // 2. its light: a low, wide figure sways
   itsShadow(FIG(410, 215, 150, 60, sway(100, 2.2)), [250, 720], [340, 90]),
   // 3. its light comes on while you are on the way
   bridge({ ...two(220, 680, 340, 90, [270, 225, 170], [475, 180, 190]), blocks: [FIG(270, 225, 170, 26), block(475, 180, 190, 26)],
-    traps: [biter(1, 30, 420)], lamps: [ITS_LIGHT({ spread: 40, at: 360 })] }),
+    traps: [biter(1, 30, 420, { bw: 110 })], lamps: [ITS_LIGHT({ spread: 40, at: 360 })] }),
   // 4. the light goes out while the wall comes on; its eyes and the layout you saw are what is left
-  bridge({ ...LONG, blocks: plus(FIG(730, 160, 60, 120)), traps: MOUTHS },
+  bridge({ ...LONG, blocks: plus(FIG(730, 160, 60, 120)), traps: MOUTHS.map((t) => ({ ...t, bw: 90, shut: 1 })) },
     { dark: [{ from: 380, to: 560 }], dawn: [{ from: 240 - CONFIG.SPAWN_MARGIN - 140, speed: 70, delay: 1.5 }] }),
   // 5. it stands tall and sways
   itsShadow(FIG(430, 165, 90, 130, sway(95, 2.1)), [230, 690], [320, 90]),
